@@ -63,3 +63,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 回覆動畫比較 Demo（方案 0 現在／1 穩定框／2 想完再說／3 逐句浮現／4 打字機；5 則示範回覆共用同一份模型送字時間表，可慢放、直接顯示、看模型送來的資料） | https://mgitclau.github.io/mgitclau/laptop-reply-anim-demo.html | 2026-12-01 |
 | AI 筆電選購助手 · 卡片動畫三選一 Demo（12 種回覆卡片 × 不動／A 輕巧／B 重演過程／C 先講重點；權重變化卡 4 種畫法都能播，右邊候選池名次同步換位；卡片用系統 v2.1.10 White A 原樣式；可慢放、重播、每張卡選一種並儲存複製） | https://mgitclau.github.io/mgitclau/laptop-card-anim-demo.html | 2026-12-01 |
 | AI 筆電選購助手 · 代理 2.0 節點圖 Demo（ComfyUI 風格：系統圖＋對話詳情的節點圖；分流開關、線的粗細＝多常走這條路、可依意圖看、開關關掉＝繞過、三道檢查退回線；可播放 7 句開發庫真實紀錄；展開／地圖兩種排法、淺色／深色畫布） | https://mgitclau.github.io/mgitclau/laptop-agent2-node-graph-demo.html | 2026-12-01 |
+| 十家组件库地图（shadcn/ui、Motion Primitives、Animate UI、React Bits、Aceternity UI、Magic UI、Cult UI、libraries.dev、affectUI、21st.dev：「动效多张扬 × 一块多大」地图，点一家只亮它的样品；按底座／细腻微动效／炫技特效／垂直场景／集市 5 区排 26 块纯 HTML 仿制样品，撞题效果并排对比） | https://mgitclau.github.io/mgitclau/ui-libraries-map.html | 2026-12-01 |
