@@ -250,6 +250,13 @@ h1 { margin: 6px 0 4px; font: 600 26px/1.2 var(--display); letter-spacing: -.02e
 .stepbox > b { display: block; padding-top: 6px; font: 600 13px var(--display); }
 .stepbox > small { display: block; font-size: 12px; color: var(--ink3); margin-bottom: 2px; }
 .stepbox .fld { border-top-color: #E1E5EE; }
+/* 浮出的設定框 */
+.grp.floating { position: fixed; z-index: 90; width: min(460px, calc(100vw - 16px)); max-height: min(78vh, 760px); min-width: 300px; min-height: 140px; overflow: auto; resize: both; padding-top: 0; box-shadow: 0 30px 70px -20px rgba(18, 21, 28, .55), 0 0 0 1.5px var(--edge); scroll-margin-top: 0; }
+.grp.floating .grp-top { position: sticky; top: 0; z-index: 3; margin: 0 -18px; padding: 12px 18px 8px; background: var(--card); border-bottom: 1px solid var(--line); cursor: grab; touch-action: none; }
+.grp.floating.dragging { user-select: none; }
+.grp.floating.dragging .grp-top { cursor: grabbing; }
+.grp-ph { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; border: 1.5px dashed var(--bubble-edge); background: rgba(255, 255, 255, .55); box-shadow: none; color: var(--ink2); font-size: 13px; }
+.fl-btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
 details.adv { margin-top: 2px; }
 details.adv > summary { cursor: pointer; padding: 6px 0; font-size: 12.5px; color: var(--accent); }
 @media (max-width: 560px) { .fld { grid-template-columns: minmax(0, 1fr); } .was { grid-column: 1; } }
@@ -259,7 +266,7 @@ details.adv > summary { cursor: pointer; padding: 6px 0; font-size: 12.5px; colo
 .savebar .sum { font-size: 13px; color: var(--ink2); }
 .savebar .sum b { color: var(--ink); }
 .savebar .ok { font-size: 12.5px; color: var(--good); }
-.copybox { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgba(18, 21, 28, .35); }
+.copybox { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(18, 21, 28, .35); }
 .copybox .panel { width: min(640px, 100%); }
 .copybox textarea { width: 100%; height: 260px; margin: 10px 0; padding: 10px; border-radius: 12px; border: 1px solid var(--line); font: 12px/1.5 var(--mono); }
 .foot-note { margin-top: 18px; font-size: 12.5px; color: var(--ink3); max-width: 900px; }
@@ -325,7 +332,7 @@ details.adv > summary { cursor: pointer; padding: 6px 0; font-size: 12.5px; colo
 
   <div class="tune-head">
     <h2>調整每一段動畫</h2>
-    <p>綠色標籤＝後台就能調；橘色＝要改程式；藍色＝新做法。橘點＝和現在的系統不一樣。</p>
+    <p>按設定框右上角「⇱ 浮出」變成小視窗，就能捲回上面邊看邊調（拖標題移動、拖右下角改大小）。綠色標籤＝後台就能調；橘色＝要改程式；藍色＝新做法。橘點＝和現在的系統不一樣。</p>
   </div>
   <div class="tune" id="tune"></div>
 
@@ -340,6 +347,7 @@ details.adv > summary { cursor: pointer; padding: 6px 0; font-size: 12.5px; colo
   <button type="button" class="pill small primary" id="saveBtn">儲存</button>
   <button type="button" class="pill small" id="copyBtn">複製給 Lumi</button>
   <button type="button" class="pill small" id="resetAllBtn">全部還原成現在的系統</button>
+  <button type="button" class="pill small" id="dockAllBtn" hidden>浮出的視窗全部放回</button>
   <span class="ok" id="saveMsg"></span>
 </div>
 <div id="fx"></div>
@@ -693,7 +701,7 @@ const Player = {
   pause() {
     if (!this.playing) return;
     this.playing = false; this.paused = true;
-    this.anims = document.getAnimations().filter((a) => a.playState === "running" && !a.effect?.target?.closest?.(".tune, .tl-panel"));
+    this.anims = document.getAnimations().filter((a) => a.playState === "running" && !a.effect?.target?.closest?.(".tune, .tl-panel, .grp"));
     this.anims.forEach((a) => a.pause());
     updateBar();
   },
@@ -1216,7 +1224,8 @@ function buildTune() {
     const play = tx("button", "pill small", "▶ 從這段播"); play.type = "button"; play.onclick = () => { PLAY.src = "mine"; Player.start(groupStart(g.id)); };
     const rs = tx("button", "pill small", "還原"); rs.type = "button"; rs.title = "這一組還原成現在的系統";
     rs.onclick = () => { ROWS.filter((r) => r.g === g).forEach((r) => setK(MINE, r.f.k, clone(getK(DEFAULTS, r.f.k)))); onEdit(g, true); };
-    btns.append(play, rs);
+    const fl = tx("button", "pill small fl-btn", "⇱ 浮出"); fl.type = "button"; fl.title = "變成可以拖動的小視窗"; fl.onclick = () => toggleFloat(g.id); g._fl = fl;
+    btns.append(fl, play, rs);
     top.append(left, btns); sec.append(top, tx("p", "desc", g.desc));
     const main = g.fields.filter((f) => !f.adv), adv = g.fields.filter((f) => f.adv);
     main.forEach((f) => sec.append(fieldRow(f, g)));
@@ -1232,6 +1241,7 @@ function buildTune() {
       sec.append(box);
     }
     root.append(sec);
+    makeDraggable(sec);
   }
   refreshTune();
 }
@@ -1259,7 +1269,8 @@ function groupStart(gid) {
 }
 function jumpGroup(gid) {
   const el = $(`g-${gid}`); if (!el) return;
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (el.classList.contains("floating")) bringFront(el);
+  else el.scrollIntoView({ behavior: "smooth", block: "start" });
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
 }
 function onEdit(g, commit) {
@@ -1272,6 +1283,92 @@ function onEdit(g, commit) {
   if (PLAY.auto) Player.start(groupStart(g.id));
   else { Player.load(); TL.render(Player.sch); if (wasNow) updateBar(); }
 }
+
+/* ============ 浮出的設定框（可拖動的小視窗） ============ */
+const FLOAT_KEY = "la-motion-tuner:float";
+let zTop = 90, floatSaveTimer = 0;
+const floatState = () => { try { return JSON.parse(localStorage.getItem(FLOAT_KEY) || "{}"); } catch { return {}; } };
+function saveFloats() {
+  clearTimeout(floatSaveTimer);
+  floatSaveTimer = setTimeout(() => {
+    const out = {};
+    document.querySelectorAll(".grp.floating").forEach((sec) => {
+      out[sec.id.slice(2)] = { x: parseFloat(sec.style.left) || 0, y: parseFloat(sec.style.top) || 0, w: sec.style.width || "", h: sec.style.height || "", z: +sec.style.zIndex || 90 };
+    });
+    try { localStorage.setItem(FLOAT_KEY, JSON.stringify(out)); } catch { /* 無痕視窗等：不記位置 */ }
+  }, 150);
+}
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function placeWin(sec, x, y) {
+  const w = sec.offsetWidth || 440;
+  const top = clamp(y, 8, innerHeight - 120);
+  sec.style.left = `${clamp(x, 120 - w, innerWidth - 120)}px`;
+  sec.style.top = `${top}px`;
+  // 視窗底部不超出畫面、也不蓋住底下的儲存列；放不下就在視窗裡面捲。
+  sec.style.maxHeight = `${Math.max(110, innerHeight - top - 76)}px`;
+}
+function bringFront(sec) {
+  sec.style.zIndex = String(++zTop);
+  sec.classList.remove("flash"); void sec.offsetWidth; sec.classList.add("flash");
+  saveFloats();
+}
+const floatRO = typeof ResizeObserver === "function" ? new ResizeObserver(() => saveFloats()) : null;
+function floatGroup(gid, pos) {
+  const sec = $(`g-${gid}`), g = SCHEMA.find((x) => x.id === gid);
+  if (!sec || !g || sec.classList.contains("floating")) return;
+  const ph = h("section", "panel grp-ph"); ph.id = `ph-${gid}`;
+  ph.append(tx("span", "", `「${g.title}」已浮出成小視窗`));
+  const back = tx("button", "pill small", "⇲ 放回"); back.type = "button"; back.onclick = () => dockGroup(gid);
+  ph.append(back);
+  sec.before(ph);
+  document.body.append(sec);
+  sec.classList.add("floating");
+  const n = document.querySelectorAll(".grp.floating").length - 1;
+  if (pos?.w) sec.style.width = pos.w;
+  if (pos?.h) sec.style.height = pos.h;
+  placeWin(sec, pos ? pos.x : Math.max(8, innerWidth - sec.offsetWidth - 24 - n * 28), pos ? pos.y : 90 + n * 28);
+  sec.style.zIndex = String(pos?.z ? Math.max(pos.z, 90) : ++zTop);
+  zTop = Math.max(zTop, +sec.style.zIndex);
+  g._fl.textContent = "⇲ 放回"; g._fl.setAttribute("aria-pressed", "true");
+  floatRO?.observe(sec);
+  updateDockAll(); saveFloats();
+}
+function dockGroup(gid) {
+  const sec = $(`g-${gid}`), ph = $(`ph-${gid}`), g = SCHEMA.find((x) => x.id === gid);
+  if (!sec || !ph) return;
+  floatRO?.unobserve(sec);
+  sec.classList.remove("floating", "dragging");
+  ["left", "top", "width", "height", "zIndex", "maxHeight"].forEach((k) => { sec.style[k] = ""; });
+  ph.replaceWith(sec);
+  if (g) { g._fl.textContent = "⇱ 浮出"; g._fl.setAttribute("aria-pressed", "false"); }
+  updateDockAll(); saveFloats();
+}
+function toggleFloat(gid) { if ($(`g-${gid}`)?.classList.contains("floating")) dockGroup(gid); else floatGroup(gid); }
+function updateDockAll() { $("dockAllBtn").hidden = !document.querySelector(".grp.floating"); }
+function makeDraggable(sec) {
+  const handle = sec.querySelector(".grp-top");
+  sec.addEventListener("pointerdown", () => { if (sec.classList.contains("floating") && +sec.style.zIndex < zTop) { sec.style.zIndex = String(++zTop); saveFloats(); } });
+  handle.addEventListener("pointerdown", (e) => {
+    if (!sec.classList.contains("floating") || e.button !== 0 || e.target.closest("button")) return;
+    e.preventDefault();
+    const r = sec.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+    sec.classList.add("dragging");
+    try { handle.setPointerCapture(e.pointerId); } catch { /* 不支援就照樣拖 */ }
+    const move = (ev) => placeWin(sec, ev.clientX - ox, ev.clientY - oy);
+    const up = () => {
+      sec.classList.remove("dragging");
+      handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up);
+      saveFloats();
+    };
+    handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
+  });
+}
+function restoreFloats() {
+  const st = floatState();
+  Object.entries(st).sort((a, b) => (a[1].z || 0) - (b[1].z || 0)).forEach(([gid, pos]) => floatGroup(gid, pos));
+}
+$("dockAllBtn").onclick = () => document.querySelectorAll(".grp.floating").forEach((sec) => dockGroup(sec.id.slice(2)));
+window.addEventListener("resize", () => document.querySelectorAll(".grp.floating").forEach((sec) => placeWin(sec, parseFloat(sec.style.left) || 0, parseFloat(sec.style.top) || 0)));
 
 /* ============ 關鍵時間點 ============ */
 function renderMoments() {
@@ -1355,6 +1452,7 @@ window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault()
 
 SLOW = PLAY.slow;
 buildTune();
+restoreFloats();
 renderMoments();
 Player.load(); resetStage(Player.P); TL.render(Player.sch); updateBar();
 requestAnimationFrame(frame);
