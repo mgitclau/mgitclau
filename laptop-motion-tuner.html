@@ -1,0 +1,1363 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>動畫調整台</title>
+<style>
+/* 動畫調整台 Demo（2026-12-03）：重播「7 千–1 萬」那一輪。照 White A（apps/web/src/user/skins/whiteA.css）的色票畫；只用示範資料，不連系統。 */
+:root {
+  --ground: #C6CDDC; --ground2: #BAC3D5; --panel: #EDF0F5; --card: #fff; --group: #EBEEF4; --group2: #E2E7F0; --inner: #F2F4F8;
+  --edge: #2A2F3A; --bubble-edge: #C3CADB;
+  --ink: #12151C; --ink2: #454C5D; --ink3: #5A6174; --line: #D7DCE6;
+  --accent: #2340C4; --accent-soft: #DDE4F7; --signal: #F0602A; --signal-ink: #A8401A; --good: #1D7349; --good-soft: #DDF0E6;
+  --amber: #9A5B0B; --amber-soft: #F6E9D2; --bad: #AE3626; --bad-soft: #F7E1DC;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --sh-card: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16);
+  /* 由程式依設定改寫（進度行、打字點的 CSS 動畫） */
+  --pace-in: 220ms; --pace-y: 4px; --dots: 1.2s; --typing: 1s;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; font: 14px/1.6 var(--sans); color: var(--ink);
+  background: radial-gradient(1200px 700px at 80% -10%, #D3D9E6 0%, transparent 60%), linear-gradient(180deg, var(--ground), var(--ground2)) fixed;
+}
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.page { max-width: 1360px; margin: 0 auto; padding: 22px 16px 110px; }
+.eyebrow { display: flex; align-items: center; gap: 7px; font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--signal-ink); }
+.eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
+h1 { margin: 6px 0 4px; font: 600 26px/1.2 var(--display); letter-spacing: -.02em; }
+.lead { margin: 0; color: var(--ink2); font-size: 14px; max-width: 860px; }
+
+/* 控制列 */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 16px 0 10px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.seg-label { font: 500 11px/1.3 var(--mono); letter-spacing: .08em; color: var(--ink3); margin-right: 2px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  background: var(--card); border: 1.3px solid var(--edge); font-size: 13.5px; font-weight: 500; transition: background .15s, color .15s;
+}
+.pill:hover { background: var(--inner); }
+.pill:active { transform: scale(.97); }
+.pill[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.pill.small { min-height: 30px; padding: 0 11px; font-size: 12.5px; }
+.pill.primary { background: var(--ink); color: #fff; border-color: var(--ink); min-width: 104px; justify-content: center; font-weight: 600; }
+.pill.primary:hover { background: #2C3343; }
+.clock { font: 600 15px var(--mono); min-width: 120px; }
+.clock small { color: var(--ink3); font-weight: 500; }
+
+/* 關鍵時間點 */
+.moments { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.mo { background: var(--card); border-radius: 16px; padding: 10px 14px; box-shadow: var(--sh-card); }
+.mo span { display: block; font: 500 11px/1.3 var(--mono); letter-spacing: .06em; color: var(--ink3); }
+.mo b { font: 600 22px/1.2 var(--display); letter-spacing: -.02em; }
+.mo small { display: block; font-size: 12px; color: var(--ink3); min-height: 18px; }
+.mo small.up { color: var(--good); font-weight: 600; }
+.mo small.down { color: var(--bad); font-weight: 600; }
+
+/* 主畫面 */
+.stage { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 16px; align-items: stretch; height: 640px; }
+@media (max-width: 880px) { .stage { grid-template-columns: minmax(0, 1fr); height: auto; } .stage > * { height: 560px; } }
+
+/* 對話欄 */
+.chat { position: relative; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-radius: 30px; box-shadow: 0 30px 60px -30px rgba(30, 40, 70, .35); overflow: hidden; }
+.chat-head { padding: 18px 22px 6px; }
+.chat-head b { display: block; font: 600 18px/1.2 var(--display); letter-spacing: -.02em; }
+.chat-head small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink2); }
+.chat-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 8px 18px 20px; scrollbar-width: thin; scrollbar-color: #B9C0CE transparent; }
+.turn { display: flex; flex-direction: column; gap: 18px; }
+.composer { display: flex; align-items: center; gap: 10px; margin: 0 12px 12px; padding: 7px 7px 7px 16px; border-radius: 24px; background: var(--card); box-shadow: var(--sh-card); }
+.composer .ph { flex: 1; min-width: 0; color: var(--ink3); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.send { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; font-size: 14px; flex: none; }
+.composer.busy .send { opacity: .4; }
+
+/* 歡迎區（首頁） */
+.wel h2 { margin: 6px 0 4px; font: 600 19px/1.3 var(--display); letter-spacing: -.01em; }
+.wel > p { margin: 0 0 12px; color: var(--ink2); font-size: 13px; }
+.ex { display: grid; gap: 6px; margin-bottom: 14px; }
+.ex span { display: block; padding: 8px 12px; border-radius: 14px; background: var(--card); font-size: 12.5px; color: var(--ink2); }
+.bcard { background: var(--card); border-radius: 18px; padding: 12px 14px; margin-top: 10px; box-shadow: var(--sh-card); }
+.bcard h3 { margin: 0 0 8px; font: 600 14px/1.4 var(--display); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1.3px solid var(--edge); font-size: 13px; line-height: 1.35; }
+.chip.target { box-shadow: 0 0 0 3px rgba(240, 96, 42, .35); }
+
+/* 用戶泡泡 */
+.mu { position: relative; align-self: flex-end; max-width: 84%; margin-right: 8px; padding: 10px 15px; border-radius: 18px 18px 4px 18px; background: var(--accent); color: #fff; white-space: pre-wrap; box-shadow: 0 2px 4px rgba(35, 64, 196, .25), 0 14px 28px -12px rgba(35, 64, 196, .75); }
+.mu::after { content: ""; position: absolute; right: -7px; bottom: 10px; width: 14px; height: 14px; background: var(--accent); transform: rotate(45deg); border-radius: 0 3px 0 0; }
+.mu-ghost { position: fixed; z-index: 50; margin: 0; padding: 0; border-radius: 18px; background: var(--accent); pointer-events: none; transform-origin: 0 0; }
+
+/* 等待字與進度行（回覆節奏） */
+.status { margin: 0; color: var(--ink2); }
+.pace { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; color: var(--ink2); font-size: 13.5px; }
+.pace ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; flex: 1; min-width: 0; }
+.pace li { overflow-wrap: anywhere; animation: pace-in var(--pace-in) ease-out; }
+.pace li[data-inst] { animation: none; }
+.pace-done::before { content: "✓ "; color: var(--good); }
+.pace-now::after { content: "…"; display: inline-block; animation: pace-dots var(--dots) steps(4, end) infinite; overflow: hidden; vertical-align: bottom; width: 1.2em; }
+.pace .skip { flex: none; color: var(--accent); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes pace-in { from { opacity: 0; transform: translateY(var(--pace-y)); } to { opacity: 1; transform: none; } }
+@keyframes pace-dots { from { width: 0; } to { width: 1.2em; } }
+.live { display: flex; padding-left: 14px; }
+.typing { display: inline-flex; gap: 4px; align-items: center; height: 14px; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink2); opacity: .35; animation: typing var(--typing) ease-in-out infinite; }
+.typing i:nth-child(2) { animation-delay: calc(var(--typing) * .15); }
+.typing i:nth-child(3) { animation-delay: calc(var(--typing) * .3); }
+@keyframes typing { 0%, 100% { opacity: .25; transform: none; } 50% { opacity: .9; transform: translateY(-2px); } }
+
+/* 系統泡泡 */
+.msg-a { display: flex; flex-direction: column; padding-left: 10px; }
+.bubble { position: relative; align-self: flex-start; width: 96%; padding: 14px 14px 12px; background: var(--card); border: 1.5px solid var(--bubble-edge); border-radius: 22px 22px 22px 6px; box-shadow: 0 2px 4px rgba(22, 30, 52, .08), 0 22px 44px -16px rgba(22, 30, 52, .42); }
+.bubble::after { content: ""; position: absolute; left: -9px; bottom: 14px; width: 16px; height: 16px; background: var(--card); border-left: 1.5px solid var(--bubble-edge); border-bottom: 1.5px solid var(--bubble-edge); transform: rotate(45deg); border-radius: 0 0 0 3px; }
+.bwrap { overflow: hidden; }
+.blk + .blk { margin-top: 12px; }
+.mtext { margin: 0; font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msteps { list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--ink3); }
+.msteps li::before { content: "✓ "; color: var(--good); }
+.sent { animation: sentin var(--sent, 560ms) var(--ease) both; }
+.sent[data-inst] { animation: none; }
+@keyframes sentin { from { color: transparent; text-shadow: 0 0 10px rgba(18, 21, 28, .55); } to { color: var(--ink); text-shadow: 0 0 0 rgba(18, 21, 28, 0); } }
+
+/* 卡片：記下需求、選項 */
+.ccard { position: relative; background: var(--inner); border-radius: 16px; padding: 12px 14px; }
+.sub { margin: 0 0 8px; font: 600 12.5px/1.4 var(--sans); color: var(--ink2); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.pills li { display: inline-block; padding: 3px 10px; border-radius: 6px; background: var(--card); color: var(--ink); font-size: 12.5px; }
+.pill-ghost { position: fixed; z-index: 50; margin: 0; pointer-events: none; }
+.q { position: relative; isolation: isolate; margin: 0; font: 600 16px/1.4 var(--display); letter-spacing: -.01em; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.opt { display: flex; align-items: center; min-height: 46px; padding: 8px 12px; border-radius: 14px; background: var(--card); font-size: 13px; font-weight: 600; line-height: 1.35; }
+.mark { position: absolute; z-index: -1; pointer-events: none; border-radius: 2px; }
+
+/* 右欄：候選池（圖片方案） */
+.res { position: relative; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-radius: 30px; box-shadow: 0 30px 60px -30px rgba(30, 40, 70, .35); overflow: hidden; }
+.res-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 20px 6px; }
+.tool { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--card); font-size: 13px; box-shadow: 0 1px 2px rgba(22, 30, 52, .06); }
+.tool.search { width: 42px; padding: 0; justify-content: center; color: var(--ink3); }
+.req-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 20px; min-height: 42px; }
+.req-label { font: 500 11px/1.3 var(--mono); letter-spacing: .06em; color: var(--ink3); margin-right: 4px; }
+.req-empty { font-size: 12.5px; color: var(--ink3); }
+.rq { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--accent-soft); font-size: 13px; font-weight: 500; }
+.res-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 4px 20px 8px; }
+.res-head b { font: 600 16px/1.3 var(--display); }
+.res-head span { font-size: 13px; color: var(--ink2); }
+.res-head .cnt { font: 600 18px var(--display); color: var(--ink); }
+.res-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 20px 24px; scrollbar-width: thin; scrollbar-color: #B9C0CE transparent; }
+.res-body.docked { padding-bottom: calc(20% + 30px); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.gc { position: relative; background: var(--card); border-radius: 18px; padding: 8px 8px 4px; box-shadow: var(--sh-card); }
+.gc-photo { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 12px; background: var(--inner); }
+.gc-photo svg { width: 70%; height: auto; }
+.gc-rank { position: absolute; top: 8px; left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--ink); color: #fff; font: 600 11px/1.5 var(--mono); }
+.gc-score { position: absolute; top: 8px; right: 8px; padding: 1px 7px; border-radius: 8px; background: var(--card); font: 600 12px/1.5 var(--mono); box-shadow: 0 1px 2px rgba(22, 30, 52, .1); }
+.gc-body { padding: 8px 4px 6px; }
+.gc-name { font-weight: 600; font-size: 13px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
+.gc-price { margin-top: 4px; font: 600 15px/1.2 var(--display); }
+.gc-spec { margin-top: 3px; font-size: 11.5px; line-height: 1.4; color: var(--ink3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dock { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 20%; padding: 12px 16px; border-radius: 22px; background: var(--card); box-shadow: 0 -10px 30px -14px rgba(20, 30, 50, .45); overflow: hidden; }
+.dock b { font: 600 14px var(--display); }
+.dock p { margin: 2px 0 8px; font-size: 12px; color: var(--ink3); }
+.dock-row { display: flex; gap: 8px; }
+.dock-row i { flex: 1; height: 56px; border-radius: 12px; background: var(--inner); opacity: .55; }
+
+/* 時間軸 */
+.panel { background: var(--card); border-radius: 22px; padding: 16px 18px; box-shadow: var(--sh-card); min-width: 0; }
+.panel h3 { margin: 0; font: 600 16px/1.3 var(--display); }
+.tl-panel { margin-top: 16px; }
+.tl-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink3); }
+.legend i { display: inline-block; width: 22px; height: 11px; margin-right: 5px; vertical-align: -1px; border-radius: 3px; }
+.lg-rec { background: var(--ink2); }
+.lg-est { border: 1.5px dashed var(--ink2); background: rgba(69, 76, 93, .12); }
+.lg-calc { background: rgba(35, 64, 196, .8); }
+.lg-waste { background: repeating-linear-gradient(135deg, var(--bad) 0 4px, #D9867A 4px 8px); }
+.tl-wrap { overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; scrollbar-width: thin; }
+.tl { position: relative; user-select: none; }
+.lane { position: relative; display: flex; border-top: 1px solid var(--line); }
+.lane:first-of-type { border-top: 0; }
+.lane-name { position: sticky; left: 0; z-index: 3; flex: none; width: 104px; padding: 6px 8px 6px 0; background: var(--card); font-size: 12px; font-weight: 600; color: var(--ink2); line-height: 1.3; }
+.track { position: relative; flex: none; cursor: crosshair; }
+.tb { position: absolute; height: 20px; padding: 0 6px; border-radius: 5px; font-size: 11px; line-height: 20px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; min-width: 4px; }
+.tb.sel { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 2; }
+.tb.est { background: rgba(255, 255, 255, .6) !important; border: 1.5px dashed currentColor; line-height: 17px; }
+.tb.waste { background: repeating-linear-gradient(135deg, var(--bad) 0 6px, #C9584A 6px 12px) !important; color: #fff !important; border: 0; }
+.tb.rej { background: repeating-linear-gradient(135deg, rgba(35, 64, 196, .85) 0 6px, rgba(35, 64, 196, .6) 6px 12px) !important; color: #fff !important; border-color: var(--accent) !important; }
+.tb.mute { background: #C9CFDC !important; color: var(--ink2) !important; }
+.l-server .tb { background: var(--ink2); color: #fff; }
+.l-server .tb.est { color: var(--ink2); }
+.l-spec .tb { background: var(--amber); }
+.l-chat .tb { background: var(--accent); }
+.l-chat .tb.est { color: var(--accent); }
+.l-cards .tb { background: var(--signal); }
+.l-right .tb { background: var(--good); }
+.l-cards .tb.est { color: var(--signal-ink); }
+.l-right .tb.est { color: var(--good); }
+.l-spec .tb.est { color: var(--amber); }
+.ticks { position: relative; height: 18px; margin-left: 104px; }
+.tick { position: absolute; top: 0; font: 500 10.5px/18px var(--mono); color: var(--ink3); transform: translateX(-50%); }
+.grid-line { position: absolute; top: 18px; bottom: 0; width: 1px; background: var(--line); opacity: .6; pointer-events: none; }
+.tl-ph { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--signal); pointer-events: none; z-index: 4; }
+.tl-ph::before { content: ""; position: absolute; top: 0; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--signal); }
+.tl-zoom { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink3); }
+.tl-zoom input { width: 120px; accent-color: var(--accent); }
+.detail { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--inner); font-size: 13px; }
+.detail b { font: 600 14px var(--display); }
+.detail .meta { margin: 4px 0; color: var(--ink2); }
+.detail .meta span + span::before { content: "｜"; color: var(--ink3); }
+.detail p { margin: 4px 0 0; }
+.detail .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* 設定區 */
+.tune-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 22px 0 10px; }
+.tune-head h2 { margin: 0; font: 600 20px/1.25 var(--display); letter-spacing: -.02em; }
+.tune-head p { margin: 0; font-size: 13px; color: var(--ink2); }
+.tune { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; align-items: start; }
+.grp { scroll-margin-top: 16px; }
+.grp.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { 0%, 30% { box-shadow: 0 0 0 4px rgba(240, 96, 42, .5), var(--sh-card); } 100% { box-shadow: var(--sh-card); } }
+.grp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.grp-top h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.grp .who { margin: 2px 0 0; font: 500 11.5px/1.4 var(--mono); color: var(--ink3); }
+.grp .desc { margin: 8px 0 6px; font-size: 13px; color: var(--ink2); }
+.grp-btns { display: flex; gap: 6px; flex: none; }
+.tag { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; font: 500 11px/1.6 var(--sans); white-space: nowrap; }
+.t-admin { background: var(--good-soft); color: var(--good); }
+.t-code { background: var(--amber-soft); color: var(--amber); }
+.t-new { background: var(--accent-soft); color: var(--accent); }
+.t-count { background: var(--signal); color: #fff; }
+.fld { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.fld .lab { font-size: 13px; color: var(--ink); line-height: 1.35; }
+.fld.changed .lab::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--signal); vertical-align: 1px; }
+.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.ctl input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+.ctl select { min-height: 30px; padding: 0 8px; border-radius: 10px; border: 1.3px solid var(--edge); background: var(--card); font-size: 12.5px; }
+.val { font: 600 12.5px var(--mono); min-width: 84px; }
+.was { grid-column: 2; font-size: 11.5px; color: var(--signal-ink); }
+.was:empty { display: none; }
+.fnote { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--ink3); line-height: 1.5; }
+.sg { display: inline-flex; align-items: center; min-height: 30px; padding: 3px 11px; border-radius: 999px; border: 1.3px solid var(--edge); background: var(--card); font-size: 12.5px; cursor: pointer; text-align: left; }
+.sg:hover { background: var(--inner); }
+.sg[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.sg .now { margin-left: 5px; font: 500 10px var(--mono); opacity: .7; }
+.stepbox { margin-top: 10px; padding: 4px 12px 6px; border-radius: 14px; background: var(--inner); }
+.stepbox > b { display: block; padding-top: 6px; font: 600 13px var(--display); }
+.stepbox > small { display: block; font-size: 12px; color: var(--ink3); margin-bottom: 2px; }
+.stepbox .fld { border-top-color: #E1E5EE; }
+details.adv { margin-top: 2px; }
+details.adv > summary { cursor: pointer; padding: 6px 0; font-size: 12.5px; color: var(--accent); }
+@media (max-width: 560px) { .fld { grid-template-columns: minmax(0, 1fr); } .was { grid-column: 1; } }
+
+/* 儲存列 */
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(255, 255, 255, .94); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px -12px rgba(20, 30, 50, .3); }
+.savebar .sum { font-size: 13px; color: var(--ink2); }
+.savebar .sum b { color: var(--ink); }
+.savebar .ok { font-size: 12.5px; color: var(--good); }
+.copybox { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgba(18, 21, 28, .35); }
+.copybox .panel { width: min(640px, 100%); }
+.copybox textarea { width: 100%; height: 260px; margin: 10px 0; padding: 10px; border-radius: 12px; border: 1px solid var(--line); font: 12px/1.5 var(--mono); }
+.foot-note { margin-top: 18px; font-size: 12.5px; color: var(--ink3); max-width: 900px; }
+.foot-note p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="eyebrow">Demo · 2026-12-03</div>
+    <h1>動畫調整台：「7 千–1 萬」這一輪</h1>
+    <p class="lead">重播 12/3 凌晨那一輪：在首頁預算卡點「7 千–1 萬」，到右邊動畫全部停下。伺服器的時間照當時的紀錄，畫面照現在系統的做法。下面每一段動畫都能調，調完會自動從那一段重播。只用示範資料，不連系統。</p>
+  </header>
+
+  <div class="bar">
+    <button type="button" class="pill primary" id="playBtn">▶ 播放</button>
+    <button type="button" class="pill small" id="restartBtn">從頭播</button>
+    <span class="clock" id="clock">0.0 <small>／ 0.0 秒</small></span>
+    <div class="seg" role="group" aria-label="播放哪一套"><span class="seg-label">播放</span>
+      <button type="button" class="pill small" data-src="mine">我的設定</button>
+      <button type="button" class="pill small" data-src="now">現在的系統</button>
+    </div>
+    <div class="seg" role="group" aria-label="慢放"><span class="seg-label">慢放</span>
+      <button type="button" class="pill small" data-slow="1">1×</button>
+      <button type="button" class="pill small" data-slow="2">½×</button>
+      <button type="button" class="pill small" data-slow="4">¼×</button>
+    </div>
+    <div class="seg" role="group" aria-label="等模型的時間"><span class="seg-label">等模型</span>
+      <button type="button" class="pill small" data-wait="1">照實</button>
+      <button type="button" class="pill small" data-wait="0.25">縮成 ¼（只為了快點看到動畫）</button>
+    </div>
+    <div class="seg" role="group" aria-label="改完自動重播"><span class="seg-label">改完</span>
+      <button type="button" class="pill small" id="autoBtn">自動從那段重播</button>
+    </div>
+  </div>
+
+  <div class="moments" id="moments"></div>
+
+  <main class="stage">
+    <section class="chat" aria-label="對話區示範">
+      <div class="chat-head"><b>選購對話</b><small>直接說需求，說錯了隨時改</small></div>
+      <div class="chat-scroll" id="scroll"></div>
+      <div class="composer" id="composer"><span class="ph">例如：預算 5 萬，剪片，每天背去上課</span><span class="send">送出</span></div>
+    </section>
+    <section class="res" aria-label="候選池示範">
+      <div class="res-tools"><span class="tool search">⌕</span><span class="tool">按合適程度 ▾</span><span class="tool">篩選</span><span class="tool">權重</span></div>
+      <div class="req-row"><span class="req-label">你的需求</span><span class="req-empty" id="reqEmpty">還沒有，跟左邊說說看</span><span class="rq" id="reqPill" hidden>預算 7 千–1 萬</span></div>
+      <div class="res-head"><b>符合你需求的筆電</b><span>共 <span class="cnt" id="cnt">720</span> 台</span></div>
+      <div class="res-body" id="resBody"><div class="grid" id="grid"></div></div>
+      <div class="dock" id="dock" hidden><b>不符合需求 · 468 台</b><p>超出「預算 7 千–1 萬」；展開可以看全部</p><div class="dock-row"><i></i><i></i><i></i><i></i></div></div>
+    </section>
+  </main>
+
+  <section class="panel tl-panel">
+    <div class="tl-top">
+      <h3>時間軸（點色塊看是誰控制、點空白處從那裡播）</h3>
+      <div class="tl-zoom"><span>放大</span><input type="range" id="zoom" min="1" max="6" step="0.5" value="1" aria-label="時間軸放大"></div>
+    </div>
+    <div class="legend"><span><i class="lg-rec"></i>當時的紀錄</span><span><i class="lg-est"></i>估計（紀錄沒有確切時間）</span><span><i class="lg-calc"></i>照設定算的畫面動畫</span><span><i class="lg-waste"></i>空等</span></div>
+    <div class="tl-wrap" id="tlWrap"><div class="tl" id="tl"></div></div>
+    <div class="detail" id="detail">點時間軸上的色塊，這裡會說明那一段是什麼、誰控制、多長。</div>
+  </section>
+
+  <div class="tune-head">
+    <h2>調整每一段動畫</h2>
+    <p>綠色標籤＝後台就能調；橘色＝要改程式；藍色＝新做法。橘點＝和現在的系統不一樣。</p>
+  </div>
+  <div class="tune" id="tune"></div>
+
+  <div class="foot-note">
+    <p>資料來源：伺服器每一回合的起止、第 2 回合被退回、卡片規格 AI 逾時 20 秒，都是那一輪的紀錄（runs、llm_calls）。回覆文字什麼時候開始出現沒有記錄，是照模型的輸出量估的（時間軸上的虛線框）。畫面上的動畫照現在程式的寫法與開發庫的設定計算（動效方案 slowGSAP、速度 3 倍；卡片動畫跟著 3 倍）。</p>
+    <p>右欄這輪沒有「換位」動畫：留下的 252 台彼此的順序沒變，系統判斷成「不用換位」，結果直接整批換上。「換上結果」可以選滑動，看看加了會怎樣。</p>
+  </div>
+</div>
+
+<div class="savebar">
+  <span class="sum" id="sumText">和現在的系統一樣</span>
+  <button type="button" class="pill small primary" id="saveBtn">儲存</button>
+  <button type="button" class="pill small" id="copyBtn">複製給 Lumi</button>
+  <button type="button" class="pill small" id="resetAllBtn">全部還原成現在的系統</button>
+  <span class="ok" id="saveMsg"></span>
+</div>
+<div id="fx"></div>
+
+<script>
+"use strict";
+/* ============ 那一輪的資料 ============ */
+const DATA = {"before":["100353305742","100315463712","100212037615","100255989753","100292482979","100402997642","100318628635","100430108282","100309928901","100334084096","100315463782","100154665479","100314396904","100430410102","100250835337","100238261849","100314396902","100309924247","100342579090","100287952803","100236684075","100281370227","100422205744","100225964352"],"after":["100255989753","100318628635","100309928901","100154665479","100314396904","100309924247","100225964352","100225964318","100334706600","100418377608","100300922633","100307233357","100320078149","100359706970","100167040193","100359725792","100359723192","100296873287","100349454420","100243979691","100314215383","100320089505","100271283211","100314214451"],"laptops":{"100296873287":["ThinkPad ThinkBook Plus 酷睿版",7700,57.7,"酷睿 Ultra X7 358H","內顯 Arc B390(12Xe3)",1.48,32],"100314396904":["华硕 天选Air 2026 款 · 锐龙版",7600,61.9,"锐龙 AI Max+ 392","內顯 Radeon 8060S",1.48,64],"100271283211":["惠普 战99 Air 14 英寸 2026 款 · 锐龙版",8700,56.5,"锐龙 AI 7 450","內顯 Radeon 860M",1.48,64],"100167040193":["ThinkPad T14p 酷睿版",8600,58.4,"酷睿 Ultra 9 285H","內顯 Arc 140T(8Xe)",1.56,64],"100314214451":["惠普 战99 16 英寸 锐龙版",8800,56.5,"锐龙 9 9955HX","RTX PRO 2000",2.01,32],"100212037615":["惠普 战99 Ultra 14 英寸 锐龙版",10400,70,"锐龙 AI Max+ 395","內顯 Radeon 8060S",1.48,128],"100236684075":["华硕 a豆14 Air 2026 款 · 锐龙版",6799,61.3,"锐龙 AI 9 H 465","內顯 Radeon 880M",0.99,32],"100334084096":["荣耀 MagicBook Pro 14 焕新版 · 酷睿版",6700,63.1,"酷睿 Ultra 9 285H","內顯 Arc 140T(8Xe)",1.37,32],"100238261849":["华硕 破晓Ultra 酷睿版",16999,61.7,"酷睿 Ultra X7 358H","內顯 Arc B390(12Xe3)",1.1,64],"100307233357":["ThinkPad T14p 酷睿版",7600,59.1,"酷睿 Ultra 9 285H","內顯 Arc 140T(8Xe)",1.56,32],"100342579090":["华硕 破晓Ultra 酷睿版",14999,61.5,"酷睿 Ultra X7 358H","內顯 Arc B390(12Xe3)",1.1,32],"100359723192":["惠普 战99 Air 14 英寸 酷睿版",8300,57.8,"酷睿 Ultra X9 388H","內顯 Arc B390(12Xe3)",1.48,32],"100315463782":["华硕 灵耀14 双屏 2026 款 · 酷睿版",19999,62.9,"酷睿 Ultra X9 388H","內顯 Arc B390(12Xe3)",1.35,32],"100300922633":["惠普 战X Pro 14 英寸 2026 款 · 锐龙版",8600,59.2,"锐龙 AI 9 HX 470","內顯 Radeon 890M",1.31,64],"100334706600":["惠普 星Book Pro 14 锐龙版",9998,59.9,"锐龙 AI 7 H 450","內顯 Radeon 860M",1.55,32],"100225964318":["惠普 战X 14 英寸 酷睿版",7800,60.9,"酷睿 Ultra 9 285H","內顯 Arc 140T(8Xe)",1.31,32],"100250835337":["惠普 星Book Pro 14 锐龙版",11800,61.8,"锐龙 AI 9 HX 475","內顯 Radeon 890M",1.55,32],"100225964352":["惠普 战X 14 英寸 高性能版 · 酷睿版",7800,61.2,"酷睿 Ultra 9 285H","內顯 Arc 140T(8Xe)",1.31,32],"100430410102":["ThinkPad X9-15p Aura · 酷睿版",10700,61.8,"酷睿 Ultra X9 388H","內顯 Arc B390(12Xe3)",1.5,32],"100349454420":["联想 拯救者Y9000P 2026 款 · 酷睿版",9900,57.2,"酷睿 Ultra 9 290HX Plus","RTX 5060",2.46,16],"100320078149":["荣耀 MagicBook Pro 14 2026 款 · 焕新版 · 酷睿版",8700,59.1,"酷睿 Ultra X7 358H","內顯 Arc B390(12Xe3)",1.37,32],"100315463712":["华硕 ProArt创13 2026 款 · 锐龙版",14999,70.6,"锐龙 AI Max+ 395","內顯 Radeon 8060S",1.39,64],"100320089505":["荣耀 MagicBook Pro 14 2026 款 · 焕新版 · 酷睿版",8600,56.5,"酷睿 Ultra 5 338H","內顯 Arc B370(10Xe3)",1.37,32],"100287952803":["华硕 灵耀14 双屏 2026 款 · 酷睿版",18700,61.5,"酷睿 Ultra X9 378H","內顯 Arc B390(12Xe3)",1.35,32],"100292482979":["COLORFIRE 灵创K16 锐龙版",11100,65.4,"锐龙 AI Max+ 395","內顯 Radeon 8060S",1.66,64],"100154665479":["ThinkPad ThinkBook X 酷睿版",8800,62.1,"酷睿 Ultra 9 285H","內顯 Arc 140T(8Xe)",1.14,32],"100318628635":["惠普 星Book Pro Air 14 酷睿版",9500,65.1,"酷睿 Ultra 7 255H","內顯 Arc 140T(8Xe)",1.09,16],"100314215383":["惠普 战99 16 英寸 锐龙版",8800,56.7,"锐龙 9 9955HX3D","RTX PRO 2000",2.01,32],"100314396902":["华硕 天选Air 2026 款 · 锐龙版",6600,61.6,"锐龙 AI Max+ 392","內顯 Radeon 8060S",1.48,32],"100359725792":["惠普 战99 Air 14 英寸 2026 款 · 酷睿版",9300,58.2,"酷睿 Ultra X9 388H","內顯 Arc B390(12Xe3)",1.48,64],"100309928901":["惠普 星Book Pro Air 14 酷睿版",9999,63.9,"酷睿 Ultra 7 255H","內顯 Arc 140T(8Xe)",1.09,16],"100430108282":["华硕 破晓Ultra 酷睿版",15700,64.4,"酷睿 Ultra X9 388H","內顯 Arc B390(12Xe3)",1.1,64],"100255989753":["惠普 战99 Ultra 14 英寸 锐龙版",9500,69.4,"锐龙 AI Max+ 395","內顯 Radeon 8060S",1.48,64],"100418377608":["雷神 AI Master M7000 锐龙版",7200,59.3,"锐龙 AI Max+ 395","內顯 Radeon 8060S",1.83,64],"100353305742":["华硕 ProArt创13 2026 款 · 锐龙版",23999,70.8,"锐龙 AI Max+ 395","內顯 Radeon 8060S",1.39,128],"100359706970":["惠普 战99 Air 14 英寸 2026 款 · 锐龙版",7400,58.6,"锐龙 AI 9 HX 470","內顯 Radeon 890M",1.48,32],"100422205744":["华硕 a豆14 Air 2026 款 · 锐龙版",6799,61.2,"锐龙 AI 9 H 465","內顯 Radeon 880M",0.99,16],"100243979691":["ThinkPad ThinkBook 14+ 2026 款 · 酷睿版",8799,56.8,"酷睿 Ultra X7 358H","內顯 Arc B390(12Xe3)",1.55,32],"100281370227":["ThinkPad ThinkBook 16p 酷睿版",14700,61.3,"酷睿 Ultra 9 290HX Plus","RTX 5070",2.01,32],"100402997642":["COLORFIRE 灵创K16 锐龙版",12300,65.3,"锐龙 AI Max+ 395","內顯 Radeon 8060S",1.66,128],"100309924247":["惠普 星Book Pro Air 14 酷睿版",7999,61.6,"酷睿 Ultra 5 225H","內顯 Arc 130T(7Xe)",1.09,16]}};
+const AFTER_SET = new Set(DATA.after), BEFORE_SET = new Set(DATA.before);
+/** 右欄畫面上被預算刷掉的卡（系統只讓畫面上有的變灰，最多 20 張）。 */
+const GONE = DATA.before.filter((id) => !AFTER_SET.has(id)).slice(0, 20);
+
+/** 伺服器紀錄（秒，從伺服器收到請求算起）。d1／d2 的文字與卡片時間是估計。 */
+const REC = {
+  ranked: 0.04, prep: [0, 0.05], r1: [0.05, 3.878], r2: [3.88, 9.441], r3: [9.442, 11.114], r4: [11.114, 14.633],
+  tidy: [14.633, 14.70], wait: [14.70, 20.035], save: [20.035, 20.053], specAi: [0.04, 20.042],
+  d1: { start: 6.59, t: [[6.59, 6.80], [6.80, 7.22]], card: 8.45, reset: 9.441 },
+  d2: { start: 12.35, t: [[12.35, 12.52], [12.52, 12.90]], card: 13.90 },
+};
+const TXT = {
+  d1: ["好，預算抓在 7 千到 1 萬，這個區間帶我已經幫你顧好了，符合的機型大概有兩百多台，選擇滿多的。", "不過接下來要問的這題最關鍵：你主要拿它來做什麼？因為這會直接決定記憶體要多大、要不要挑有獨顯的。8 千多的預算裡，輕薄文書機和能跑一點遊戲／剪輯的機型是兩條完全不同的路。"],
+  d2: ["好，預算 7 千到 1 萬我記下了，這區間裡符合的機型有 252 台，選擇算多。", "接下來最關鍵的一題：你主要拿它來做什麼？這會直接決定記憶體要多大、要不要挑有獨顯的。同樣 8 千多，純文書的輕薄機和能跑遊戲、剪輯的機型是兩條完全不同的路。"],
+  q: "你平常最主要會拿這台筆電來做什麼？",
+  opts: ["上網、文書、看影片，偶爾做報告", "寫程式、跑資料或虛擬機", "修圖、剪影片", "玩遊戲"],
+};
+const COPY = { start: "正在理解你的話", writing: "瘋狂整理所有數據，準備回覆用戶！請稍等", line1: "提取關鍵信息：預算 7 千–1 萬", line2: "檢索到符合條件數量： 252 台", busy: "瘋狂分析中！稍等！！！", skip: "停止回覆" };
+/** 手指按下到放開（點擊成立）、建立對話（POST /conversations）、換結果前等一格畫面。秒。 */
+const CLICK = 0.10, NET = 0.06, NEXT_PAINT = 0.033;
+/** 卡片動畫：出現後先停一下再動（毫秒，未除速度），和系統 cardAnim/index.tsx 一樣。 */
+const START_DELAY = 220;
+/** 系統預設動效方案的時長（D）：方案值 ÷ 這個＝放大倍數。 */
+const D_BASE = { req_fly: 0.7, count: 1, cards_dim: 0.5, reorder: 0.55, cards_enter: 0.35, highlight_top: 0.6 };
+const EASE = "cubic-bezier(.2,.7,.2,1)", SWEEP = "cubic-bezier(.6,.1,.3,1)";
+const EASES = {
+  "none": ["linear", "等速"], "power1.in": ["cubic-bezier(.55,.085,.68,.53)", "慢起（輕）"], "power1.out": ["cubic-bezier(.25,.46,.45,.94)", "慢停（輕）"],
+  "power1.inOut": ["cubic-bezier(.455,.03,.515,.955)", "慢起慢停（輕）"], "power2.in": ["cubic-bezier(.55,.055,.675,.19)", "慢起"],
+  "power2.out": ["cubic-bezier(.215,.61,.355,1)", "快起慢停"], "power2.inOut": ["cubic-bezier(.645,.045,.355,1)", "慢起慢停"],
+  "power3.out": ["cubic-bezier(.165,.84,.44,1)", "很快起、很慢停"], "power3.inOut": ["cubic-bezier(.77,0,.175,1)", "慢起慢停（重）"],
+  "back.out": ["cubic-bezier(.34,1.56,.64,1)", "衝過頭再彈回"],
+};
+
+/* ============ 預設值＝現在的系統 ============ */
+const DEFAULTS = {
+  press: { scale: 0.96, ms: 120 },
+  send: { welcomeOut: "none", welcomeMs: 220, userIn: "none", userMs: 320, busyFlash: true },
+  pace: { stepMin: 700, inMs: 220, inY: 4, dotsS: 1.2, exit: "cut", exitMs: 200 },
+  text: { mode: "raw", cps: 45, sentMs: 560 },
+  bubble: { grow: "jump", growMs: 320, scroll: "jump" },
+  typing: { on: true, cycle: 1 },
+  cards: { on: true, speed: 3, req: "B", choice: "C" },
+  settle: { beforeResults: 300 },
+  right: {
+    speed: 3, order: "seq", commit: "cut", dock: "none", dockMs: 320,
+    steps: {
+      req_fly: { on: true, duration: 3, delay: 0, stagger: 0.13, ease: "power2.out" },
+      count: { on: true, duration: 2, delay: 0, stagger: 0, ease: "power1.inOut" },
+      cards_dim: { on: true, duration: 2, delay: 0, stagger: 0.03, ease: "power1.out" },
+      reorder: { on: true, duration: 3, delay: 0, stagger: 0.02, ease: "power2.inOut" },
+      cards_enter: { on: true, duration: 2, delay: 0, stagger: 0.02, ease: "power2.out" },
+      highlight_top: { on: true, duration: 2, delay: 0, stagger: 0, ease: "power1.out" },
+    },
+  },
+  fix: { noRejectedDraft: false, replayChoice: false, noWaitSpecs: false },
+};
+
+/* ============ 小工具 ============ */
+const $ = (id) => document.getElementById(id);
+function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function tx(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const getK = (o, k) => k.split(".").reduce((a, x) => (a == null ? a : a[x]), o);
+function setK(o, k, v) { const ks = k.split("."); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]]; a[ks[ks.length - 1]] = v; }
+function merge(base, over) {
+  const out = clone(base);
+  (function walk(dst, src) {
+    if (!src || typeof src !== "object") return;
+    for (const k of Object.keys(dst)) {
+      if (!(k in src)) continue;
+      if (dst[k] && typeof dst[k] === "object") walk(dst[k], src[k]);
+      else if (typeof src[k] === typeof dst[k]) dst[k] = src[k];
+    }
+  })(out, over);
+  return out;
+}
+const same = (a, b) => (typeof a === "number" && typeof b === "number" ? Math.abs(a - b) < 1e-9 : a === b);
+const fmtS = (v) => `${(+v).toFixed(2)} 秒`;
+const fmtMs = (v) => `${Math.round(v)} 毫秒`;
+const sec1 = (v) => `${v.toFixed(1)}`;
+const twd = (n) => `NT$ ${n.toLocaleString("en-US")}`;
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t, sy = (t) => ((ay * t + by) * t + cy) * t, dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x; if (Math.abs(e) < 1e-5) return sy(t); const d = dx(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+    let lo = 0, hi = 1; t = x;
+    for (let i = 0; i < 30; i++) { const v = sx(t); if (Math.abs(v - x) < 1e-5) break; if (x > v) lo = t; else hi = t; t = (lo + hi) / 2; }
+    return sy(t);
+  };
+}
+const cssEase = (name) => (EASES[name] || EASES["power1.out"])[0];
+function easeFn(name) { const c = cssEase(name); if (c === "linear") return (x) => x; return bezier(...c.match(/[-\d.]+/g).map(Number)); }
+/** 文字切成模型一包一包送來的樣子（固定種子，每次一樣）。f＝在這段時間裡的位置（0～1）。 */
+function chunkify(text, seed) {
+  const r = rng(seed), chars = [...text], out = [];
+  for (let k = 0; k < chars.length;) { const n = Math.max(1, Math.min(6, Math.round(1 + r() * r() * 7))); out.push(chars.slice(k, k + n).join("")); k += n; }
+  let acc = 0, prev = 0;
+  return out.map((s, i) => {
+    acc += [...s].length;
+    let f = acc / chars.length + (i === out.length - 1 ? 0 : (r() - 0.5) * 0.04);
+    f = Math.min(1, Math.max(prev, f)); prev = f;
+    return { s, f };
+  });
+}
+
+/* ============ 設定的存取 ============ */
+const KEY = "la-motion-tuner:v1";
+function loadStore() { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch { return null; } }
+function saveStore(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch { return false; } }
+const stored = loadStore();
+let MINE = merge(DEFAULTS, stored?.mine);
+const PLAY = { slow: 1, wait: 1, auto: true, src: "mine", zoom: 1, ...(stored?.play || {}) };
+let dirty = false;
+const cur = () => (PLAY.src === "now" ? DEFAULTS : MINE);
+
+/* ============ 排程：由設定算出每件事發生的時間 ============ */
+/**
+ * 回傳 acts（照時間要做的畫面變化）、segs（時間軸色塊）、moments（關鍵時間點）、end（全部停下）。
+ * 純計算，不碰畫面；acts 裡的函式播放時才執行。
+ */
+function build(P, W) {
+  const acts = [], segs = []; let n = 0;
+  const act = (t, fn) => acts.push({ t, fn, n: n++ });
+  const seg = (o) => segs.push({ src: "calc", ...o, t1: Math.max(o.t1, o.t0) });
+  const S = (x) => CLICK + NET + x * W;
+  const ms = (x) => x / 1000;
+  const F = P.fix;
+
+  /* 伺服器 */
+  const srv = (id, r, label, note, extra = {}) => seg({ id, lane: "server", t0: S(r[0]), t1: S(r[1]), label, src: "rec", who: "代理 2.0（模型）", note, ...extra });
+  srv("prep", REC.prep, "準備", "讀設定、讀對話；程式先把「預算 7 千–1 萬」記成需求、算出 252 台。");
+  srv("r1", REC.r1, "第 1 回合：讀手冊", "模型讀了三本手冊、回報這句話的意圖。");
+  srv("r2", REC.r2, "第 2 回合：寫回覆 → 被退回", "模型想了一下開始寫回覆，文字邊寫邊送到畫面上；回合結束時被三道檢查退回（「有新資訊，要先用 update_profile 記下來」）。", { g: "fix" });
+  srv("r3", REC.r3, "第 3 回合：補記需求", "模型照提醒呼叫 update_profile，把同一條預算再記一次。");
+  srv("r4", REC.r4, "第 4 回合：重寫回覆", "重寫一次回覆，這次通過。");
+  const tidyEnd = REC.tidy[1];
+  srv("tidy", REC.tidy, "整理卡片", "把模型交的卡片整理成畫面要的格式。");
+  let doneSrv;
+  if (!F.noWaitSpecs) {
+    srv("wait", REC.wait, "空等卡片規格", "回覆已經寫完，但伺服器要等「卡片規格」那次 AI 呼叫結束才送出最後結果。那次呼叫從一開始就在跑，20 秒逾時才放行。", { tone: "waste", g: "fix" });
+    srv("save", REC.save, "存檔", "存檔後送出最後結果（done）。");
+    doneSrv = REC.save[1];
+  } else {
+    srv("save", [tidyEnd, tidyEnd + 0.018], "存檔", "修好後：回覆寫完就存檔送出，不等卡片規格。");
+    doneSrv = tidyEnd + 0.018;
+  }
+  seg({ id: "specAi", lane: "spec", t0: S(REC.specAi[0]), t1: S(REC.specAi[1]), label: F.noWaitSpecs ? "卡片規格 AI（逾時；不擋回覆了）" : "卡片規格 AI（20 秒逾時）", src: "rec", who: "卡片規格（cardspec.ai／early_start）", note: F.noWaitSpecs ? "修好後：它照樣在背景跑，逾時後右邊卡片的規格那一行用預設欄位（這輪本來就逾時）。不再擋住回覆。" : "排好名次就開始幫右邊卡片挑規格欄位（和模型同時跑）。這輪 20 秒逾時，最後用預設欄位；伺服器一直等它，回覆因此晚了 5.3 秒才算完成。", g: "fix" });
+
+  /* 1. 按下 */
+  act(0, () => fxPress(P));
+  seg({ id: "press", lane: "chat", t0: 0, t1: Math.max(CLICK, ms(P.press.ms)), label: "按下", g: "press", who: "介面風格 White A（按鈕按壓）", note: `按鈕縮到 ${Math.round(P.press.scale * 100)}%，${P.press.ms} 毫秒。放開就成立點擊，整個歡迎區馬上換掉。` });
+
+  /* 2. 送出 */
+  const tUser = CLICK + (P.send.welcomeOut === "fade" ? ms(P.send.welcomeMs) : 0);
+  act(CLICK, () => fxWelcomeOut(P));
+  act(tUser, () => fxUser(P));
+  const tUserEnd = tUser + (P.send.userIn === "none" ? 0 : ms(P.send.userMs));
+  seg({ id: "send", lane: "chat", t0: CLICK, t1: Math.max(tUserEnd, CLICK + 0.03), label: "換成你的泡泡", g: "send", who: "對話區（ChatPane）", note: P.send.userIn === "none" && P.send.welcomeOut === "none" ? "同一格畫面直接換：歡迎區消失、你的泡泡出現，沒有動畫。" : "照設定：歡迎區與你的泡泡有動畫。" });
+  const tP = Math.max(CLICK + NET, tUser);
+  if (P.send.busyFlash && tUser < tP) {
+    act(tUser + 1e-6, () => fxBusy());
+    seg({ id: "busy", lane: "chat", t0: tUser, t1: tP, label: "等待字", g: "send", who: "對話區（busy_plain 文案）", note: "建立對話的那一瞬間顯示「瘋狂分析中！稍等！！！」，約 0.06 秒就被進度行換掉。" });
+  }
+
+  /* 3. 進度行 */
+  const drafts = [];
+  if (!F.noRejectedDraft) drafts.push({ key: "d1", seed: 10, ...REC.d1, texts: TXT.d1 });
+  drafts.push({ key: "d2", seed: 20, ...REC.d2, texts: TXT.d2 });
+  const dStart = S(drafts[0].start);
+  act(tP, () => fxPaceShow(P));
+  const aU = S(REC.ranked);
+  const l1 = Math.min(Math.max(aU, tP + ms(P.pace.stepMin)), dStart);
+  const l2 = Math.min(Math.max(aU, l1 + ms(P.pace.stepMin)), dStart);
+  act(l1, () => fxPaceLine(P, COPY.line1, COPY.writing));
+  act(l2, () => fxPaceLine(P, COPY.line2));
+  seg({ id: "pace", lane: "chat", t0: tP, t1: dStart, label: "進度行：正在理解你的話 → 瘋狂整理…", g: "pace", who: "回覆節奏（pace.*）＋進度文案", note: `進度塊出現，「…」一直跑。每一行至少停 ${P.pace.stepMin} 毫秒才換下一行。這一塊一直留到回覆開始出現（第 ${sec1(dStart)} 秒）。` });
+  seg({ id: "pace1", lane: "chat", t0: l1, t1: l1 + ms(P.pace.inMs), label: "✓ 提取關鍵信息", g: "pace", who: "回覆節奏＋進度文案", note: `伺服器 0.04 秒就算好了，但要等上一行停滿 ${P.pace.stepMin} 毫秒才出現；淡入 ${P.pace.inMs} 毫秒。` });
+  seg({ id: "pace2", lane: "chat", t0: l2, t1: l2 + ms(P.pace.inMs), label: "✓ 檢索到 252 台", g: "pace", who: "回覆節奏＋進度文案", note: `再等 ${P.pace.stepMin} 毫秒才出現。` });
+
+  /* 4. 回覆（一版或兩版） */
+  const S_ = P.cards.speed;
+  const reqEnd = { A: 600, B: 1080, C: 0, none: 0 }[P.cards.req];
+  const choiceEnd = { A: 780, B: 0, C: 2660, none: 0 }[P.cards.choice];
+  let playedChoice = false, firstText = null, lastShown = dStart, typingFrom = dStart;
+  act(dStart, () => fxDraftStart(P, P.cards.on && P.cards.req !== "none"));
+  if (P.pace.exit === "fade") { act(dStart + ms(P.pace.exitMs), () => fxPaceRemove()); seg({ id: "paceExit", lane: "chat", t0: dStart, t1: dStart + ms(P.pace.exitMs), label: "進度塊淡出", g: "pace", who: "回覆節奏" }); }
+  if (P.cards.on && reqEnd) seg({ id: "animReq", lane: "cards", t0: dStart, t1: dStart + reqEnd / S_ / 1000, label: `記下需求卡 ${P.cards.req}`, g: "cards", who: "卡片動畫（card.anim）", note: P.cards.req === "B" ? "標題淡入、「預算 7 千–1 萬」標籤彈出。B 原本還會在你的話上劃一道底色，但這輪記錄的原文是「選了「7 千–1 萬」」，跟你泡泡裡的「7 千–1 萬」對不上，所以那一步沒播。" : "照設定的動法播。" });
+  else seg({ id: "animReq", lane: "cards", t0: dStart, t1: dStart + 0.02, label: "記下需求卡（不動）", g: "cards", tone: "mute", who: "卡片動畫" });
+
+  for (const d of drafts) {
+    const R = d.reset != null ? S(d.reset) : Infinity;
+    const arr = [];
+    d.texts.forEach((t, b) => chunkify(t, d.seed + b).forEach((c) => arr.push({ t: S(d.t[b][0] + c.f * (d.t[b][1] - d.t[b][0])), b, s: c.s })));
+    const disp = displayTimes(arr, P);
+    let shown = 0, tEnd = S(d.start);
+    for (const x of disp) {
+      if (x.t >= R) continue;
+      act(x.t, () => fxText(P, x));
+      if (firstText === null) firstText = x.t;
+      tEnd = Math.max(tEnd, x.t); shown++;
+    }
+    const textEnd = disp.length ? disp[disp.length - 1].t : S(d.start);
+    const tCard = Math.max(S(d.card), Math.min(textEnd, R));
+    const rej = R < Infinity;
+    seg({ id: d.key + "text", lane: "chat", t0: S(d.start), t1: Math.min(Math.max(textEnd, S(d.t[1][1])), R), label: rej ? "第一版文字（之後被清掉）" : (drafts.length > 1 ? "第二版文字" : "回覆文字"), src: "est", tone: rej ? "rej" : "", g: "text", who: "回覆串流（pace.live_reply）＋回覆動畫方案 0", note: P.text.mode === "raw" ? "模型寫一點、伺服器送一點，畫面收到就直接貼上，所以忽快忽停。開始時間是估計的。" : "照設定把收到的字重新排節奏。開始時間是估計的。" });
+    if (tCard < R) {
+      const play = P.cards.on && P.cards.choice !== "none" && !!choiceEnd && !playedChoice;
+      act(tCard, () => fxChoice(P, play));
+      lastShown = Math.max(lastShown, tCard, tEnd);
+      if (play) {
+        seg({ id: d.key + "choice", lane: "cards", t0: tCard, t1: tCard + choiceEnd / S_ / 1000, label: `選項卡 ${P.cards.choice}`, g: "cards", src: rej ? "est" : "calc", who: "卡片動畫（card.anim）", note: P.cards.choice === "C" ? "問題句劃一道螢光再收掉，4 個選項依序上浮。" : "照設定的動法播。" });
+        playedChoice = true;
+        if (rej && (F.replayChoice || tCard + choiceEnd / S_ / 1000 > R)) playedChoice = false;
+      } else {
+        seg({ id: d.key + "choice", lane: "cards", t0: tCard, t1: tCard + 0.05, label: "選項卡（沒有動畫）", tone: "mute", g: "fix", src: "est", who: "卡片動畫（同一個位置只播一次）", note: playedChoice ? "第二版的選項卡和第一版在同一個位置（第 4 張），系統記得「這個位置播過了」，所以直接出現、不播。打開「重寫後的選項卡也播動畫」可以修。" : !P.cards.on || P.cards.choice === "none" ? "卡片動畫關著（或設成不動），直接出現。" : "這個動法對這張卡不起作用（B 只動「剩 N 台」，這張卡沒有台數），直接出現。" });
+      }
+    }
+    if (rej) {
+      act(R, () => fxReset(P));
+      seg({ id: "reset", lane: "chat", t0: R, t1: R + 0.05, label: "清掉第一版", tone: "waste", g: "fix", who: "回覆串流（reply_reset）", note: "第一版被退回：文字和選項卡瞬間消失，只剩上面的需求卡和打字點，等模型重寫。" });
+    } else {
+      lastShown = Math.max(lastShown, tEnd);
+    }
+  }
+  const modelDone = S(REC.r4[1]);
+  const done = S(doneSrv);
+  if (P.typing.on) typingFrom = dStart;
+  const settleFrom = Math.max(done, lastShown);
+  const settle = settleFrom + ms(P.settle.beforeResults);
+  act(done, () => {});
+  act(settle, () => fxSettle(P));
+  if (P.typing.on) seg({ id: "typing", lane: "chat", t0: typingFrom, t1: settle, label: "打字點", g: "typing", who: "對話區（回覆邊寫邊出時的打字動畫）", note: "回覆開始出現後，泡泡下面三個點一直跳，直到右邊開始換才消失。" });
+  seg({ id: "settle", lane: "chat", t0: settleFrom, t1: settle, label: "停一下", g: "settle", who: "回覆節奏（門檻 paceBeforeResultsMs）", note: `最後結果到了，停 ${P.settle.beforeResults} 毫秒才開始換右邊。` });
+
+  /* 5. 右欄（動效方案） */
+  const Rt = P.right, spd = Rt.speed;
+  const st = (k) => Rt.steps[k];
+  const sd = (k, base) => base * (st(k).duration / D_BASE[k]) / spd;
+  const dl = (k) => st(k).delay / spd;
+  const r0 = settle + NEXT_PAINT;
+  const flyOn = st("req_fly").on, cntOn = st("count").on, dimOn = st("cards_dim").on;
+  const flyD = sd("req_fly", 0.7), flyFade = sd("req_fly", 0.15), flyPulse = sd("req_fly", 0.18);
+  const flyDur = flyD + 2 * flyPulse;
+  const cntDur = Math.min(sd("count", 1), (468 * 0.15) / spd);
+  const dimOne = sd("cards_dim", 0.5), dimSt = st("cards_dim").stagger, dimDur = dimOne + (GONE.length - 1) * dimSt;
+  let t = r0, tFly = r0, tCnt = r0, tDim = r0, tCommit;
+  if (Rt.order === "seq") {
+    if (flyOn) { tFly = t + dl("req_fly"); t = tFly + flyDur; }
+    if (cntOn) { tCnt = t + dl("count"); t = tCnt + cntDur; }
+    if (dimOn) { tDim = t + dl("cards_dim"); t = tDim + dimDur; }
+    tCommit = t;
+  } else {
+    tFly = r0 + dl("req_fly"); tCnt = r0 + dl("count"); tDim = r0 + dl("cards_dim");
+    tCommit = Math.max(r0, flyOn ? tFly + flyDur : r0, cntOn ? tCnt + cntDur : r0, dimOn ? tDim + dimDur : r0);
+  }
+  const RW = "動效方案 slowGSAP（後台「動效」頁）";
+  if (flyOn) {
+    act(tFly, () => fxFly(P, flyD, flyFade, flyPulse));
+    act(tFly + flyD + 2 * flyPulse + 0.01, () => fxFlyEnd());
+    seg({ id: "fly", lane: "right", t0: tFly, t1: tFly + flyDur, label: "① 需求飛到右上", g: "right", who: RW, note: `需求卡裡的「預算 7 千–1 萬」複製一份飛到右上的需求區，飛 ${flyD.toFixed(2)} 秒，落地閃一圈光 ${(2 * flyPulse).toFixed(2)} 秒。` });
+  }
+  if (cntOn) { act(tCnt, () => fxCount(P, cntDur)); seg({ id: "count", lane: "right", t0: tCnt, t1: tCnt + cntDur, label: "② 台數 720→252", g: "right", who: RW, note: `數字滾 ${cntDur.toFixed(2)} 秒。` }); }
+  if (dimOn) { act(tDim, () => fxDim(P, dimOne, dimSt)); seg({ id: "dim", lane: "right", t0: tDim, t1: tDim + dimDur, label: "③ 刷掉的卡變灰", g: "right", who: RW, note: `畫面上 ${GONE.length} 張被預算刷掉的卡依序變灰：每張 ${dimOne.toFixed(2)} 秒，一張接一張錯開 ${dimSt} 秒（錯開不會被速度除，累積 ${((GONE.length - 1) * dimSt).toFixed(2)} 秒）。` }); }
+  // 換上結果
+  let commitDur = 0;
+  const flip = Rt.commit === "flip";
+  if (flip) {
+    const rD = sd("reorder", 0.55), rSt = st("reorder").stagger, eD = sd("cards_enter", 0.35), eSt = st("cards_enter").stagger, eDl = dl("cards_enter");
+    DATA.after.forEach((id, i) => {
+      const end = BEFORE_SET.has(id) ? (st("reorder").on ? i * rSt + rD : 0) : (st("cards_enter").on ? eDl + i * eSt + eD : 0);
+      commitDur = Math.max(commitDur, end);
+    });
+  }
+  act(tCommit, () => fxCommit(P));
+  seg({ id: "commit", lane: "right", t0: tCommit, t1: tCommit + Math.max(commitDur, 0.04), label: flip ? "④ 換位＋新卡淡入" : "④ 換上結果", g: "right", who: flip ? "新做法（用換位、新卡淡入的參數）" : RW, note: flip ? "留下的 7 台從舊位置滑到新位置，新出現的 17 張淡入。" : "留下的 252 台彼此順序沒變，系統判斷「不用換位」，結果整批瞬間換上（新卡也不淡入）。" });
+  const dockEnd = tCommit + (Rt.dock === "slide" ? ms(Rt.dockMs) : 0.03);
+  seg({ id: "dock", lane: "right", t0: tCommit, t1: dockEnd, label: "次候選池泡泡", g: "right", who: Rt.dock === "slide" ? "新做法" : "次候選池泡泡（show.secondary_dock）", note: "底部出現「不符合需求 · 468 台」泡泡。" + (Rt.dock === "slide" ? "照設定由下滑入。" : "現在是直接出現。") });
+  let end = Math.max(tCommit + commitDur, dockEnd);
+  if (st("highlight_top").on) {
+    const tTop = tCommit + commitDur + dl("highlight_top"), ring = sd("highlight_top", 0.6), badge = sd("highlight_top", 0.4);
+    act(tTop, () => fxTop(P, ring, badge));
+    seg({ id: "top", lane: "right", t0: tTop, t1: tTop + ring, label: "⑤ 第一名閃光", g: "right", who: RW, note: `新的第一名（惠普 战99 Ultra 14）外框綠光收縮 ${ring.toFixed(2)} 秒，名次徽章彈一下。` });
+    end = Math.max(end, tTop + ring);
+  }
+  acts.sort((a, b) => a.t - b.t || a.n - b.n);
+  return { acts, segs, end, moments: { firstText: firstText ?? dStart, shown: lastShown, rightStart: settle, end, modelDone, done } };
+}
+
+/** 收到的字 → 畫面上什麼時候出現（三種做法）。 */
+function displayTimes(arr, P) {
+  const T = P.text;
+  if (T.mode === "raw") return arr.map((a) => ({ ...a, kind: "chunk" }));
+  const out = [];
+  if (T.mode === "type") {
+    let last = -Infinity; const step = 1 / T.cps;
+    for (const a of arr) for (const ch of [...a.s]) { const t = Math.max(a.t, last + step); out.push({ t, b: a.b, s: ch, kind: "char" }); last = t; }
+    return out;
+  }
+  let last = -Infinity; const gap = (T.sentMs / 1000) * 0.5;
+  const by = new Map();
+  for (const a of arr) { if (!by.has(a.b)) by.set(a.b, []); for (const ch of [...a.s]) by.get(a.b).push({ ch, t: a.t }); }
+  for (const [b, chars] of [...by.entries()].sort((x, y) => x[0] - y[0])) {
+    let buf = "", tm = 0;
+    chars.forEach((c, i) => {
+      buf += c.ch; tm = Math.max(tm, c.t);
+      const nx = chars[i + 1]?.ch || "";
+      if ((/[。！？；：]/.test(c.ch) && !/[。！？；：」』）)]/.test(nx)) || i === chars.length - 1) {
+        const t = Math.max(tm, last + gap); out.push({ t, b, s: buf, kind: "sent" }); last = t; buf = ""; tm = 0;
+      }
+    });
+  }
+  return out;
+}
+
+/* ============ 播放器 ============ */
+let SLOW = 1, INST = false;
+const UI = {};
+const Player = {
+  acts: [], segs: [], i: 0, t: 0, playing: false, paused: false, end: 0, P: null, tweens: [], sch: null,
+  load() { const P = cur(); this.P = P; this.sch = build(P, PLAY.wait); this.acts = this.sch.acts; this.segs = this.sch.segs; this.end = this.sch.end; },
+  start(from = 0) {
+    this.halt();
+    SLOW = PLAY.slow;
+    this.load();
+    resetStage(this.P);
+    this.i = 0; this.tweens = [];
+    INST = true;
+    while (this.i < this.acts.length && this.acts[this.i].t < from) runAct(this.acts[this.i++]);
+    INST = false;
+    UI.scroll.scrollTop = UI.scroll.scrollHeight; chatDirty = false;
+    this.t = from; this.playing = true; this.paused = false;
+    TL.render(this.sch); updateBar();
+  },
+  halt() {
+    this.playing = false; this.paused = false;
+    for (const root of [$("scroll"), $("fx"), document.querySelector(".res")]) root?.getAnimations?.({ subtree: true }).forEach((a) => { try { a.cancel(); } catch { /* 已經沒了 */ } });
+    $("fx").innerHTML = "";
+  },
+  pause() {
+    if (!this.playing) return;
+    this.playing = false; this.paused = true;
+    this.anims = document.getAnimations().filter((a) => a.playState === "running" && !a.effect?.target?.closest?.(".tune, .tl-panel"));
+    this.anims.forEach((a) => a.pause());
+    updateBar();
+  },
+  resume() {
+    if (!this.paused) return;
+    this.anims?.forEach((a) => { try { a.play(); } catch { /* 已經沒了 */ } });
+    this.anims = null; this.paused = false; this.playing = true; updateBar();
+  },
+  toggle() {
+    if (this.playing) this.pause();
+    else if (this.paused) this.resume();
+    else this.start(0);
+  },
+};
+function runAct(a) { try { a.fn(); } catch (e) { console.error("動作出錯", e); } }
+/** 播一段 Web Animation；跳轉（INST）時不播。時間會乘上慢放倍數。 */
+function an(el, frames, durMs, delayMs = 0, o = {}) {
+  if (!el || INST || typeof el.animate !== "function") return null;
+  try {
+    const a = el.animate(frames, { duration: Math.max(1, durMs * SLOW), delay: Math.max(0, delayMs * SLOW), easing: o.easing || EASE, fill: o.fill || "both", iterations: o.iter || 1 });
+    return a;
+  } catch (e) { console.warn(e); return null; }
+}
+/** 跟著播放時鐘走的補間（台數滾動用；暫停時一起停）。 */
+function tween(dur, fn, ease) {
+  if (INST) { fn(1); return; }
+  Player.tweens.push({ t0: Player.t, dur: Math.max(1e-3, dur), fn, ease });
+}
+let chatDirty = false, userUp = false, lastNow = performance.now();
+function markDirty() { chatDirty = true; }
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
+  if (Player.playing) {
+    Player.t += dt / SLOW;
+    while (Player.i < Player.acts.length && Player.acts[Player.i].t <= Player.t) runAct(Player.acts[Player.i++]);
+    if (Player.i >= Player.acts.length && Player.t > Player.end + 0.4) { Player.playing = false; Player.t = Math.min(Player.t, Player.end + 0.4); updateBar(); }
+  }
+  if (Player.tweens.length && !Player.paused) {
+    Player.tweens = Player.tweens.filter((tw) => { const k = Math.min(1, (Player.t - tw.t0) / tw.dur); tw.fn(tw.ease ? tw.ease(k) : k); return k < 1; });
+  }
+  follow(dt);
+  TL.head(Player.t);
+  $("clock").innerHTML = `${sec1(Math.max(0, Player.t))} <small>／ ${sec1(Player.end)} 秒</small>`;
+  requestAnimationFrame(frame);
+}
+function follow(dt) {
+  const box = UI.scroll, P = Player.P;
+  if (!box || !P) return;
+  const max = box.scrollHeight - box.clientHeight;
+  if (P.bubble.scroll === "jump") { if (chatDirty) { box.scrollTop = max; chatDirty = false; } return; }
+  chatDirty = false;
+  if (userUp || Player.paused) return;
+  const d = max - box.scrollTop;
+  if (Math.abs(d) < 1) return;
+  box.scrollTop += d * (1 - Math.exp((-dt * 9) / SLOW));
+}
+
+/* ============ 畫面：重設 ============ */
+const LAPTOP_SVG = '<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="22" y="8" width="76" height="52" rx="5" fill="#D3D9E4"/><rect x="27" y="13" width="66" height="42" rx="2" fill="#BCC4D4"/><path d="M10 63h100l-7 7H17z" fill="#C6CDDA"/></svg>';
+function cardEl(id, rank) {
+  const [name, price, power, cpu, gpu, kg] = DATA.laptops[id];
+  const c = h("article", "gc"); c.dataset.id = id;
+  const ph = h("div", "gc-photo", LAPTOP_SVG);
+  ph.append(tx("span", "gc-rank", `#${rank}`), tx("span", "gc-score", power.toFixed(1)));
+  const body = h("div", "gc-body");
+  body.append(tx("div", "gc-name", name), tx("div", "gc-price", twd(price)), tx("div", "gc-spec", `${cpu} · ${gpu} · ${kg} kg`));
+  c.append(ph, body);
+  return c;
+}
+function renderGrid(ids) { UI.grid.innerHTML = ""; ids.forEach((id, i) => UI.grid.append(cardEl(id, i + 1))); }
+function resetStage(P) {
+  const root = document.documentElement.style;
+  root.setProperty("--pace-in", `${P.pace.inMs * SLOW}ms`);
+  root.setProperty("--pace-y", `${P.pace.inY}px`);
+  root.setProperty("--dots", `${P.pace.dotsS * SLOW}s`);
+  root.setProperty("--typing", `${P.typing.cycle * SLOW}s`);
+  root.setProperty("--sent", `${P.text.sentMs * SLOW}ms`);
+  UI.scroll = $("scroll"); UI.scroll.innerHTML = ""; userUp = false;
+  const wel = h("div", "wel");
+  wel.append(tx("h2", "", "你想買什麼樣的筆電呢？買來玩遊戲or辦公呢？"), tx("p", "", "可以告訴我你的需求，我會給你推薦最適合你的筆電。有其他問題也可以和我說～"));
+  const ex = h("div", "ex"); ["預算 4 萬，平常上課寫報告，每天要背去學校", "我要剪 4K 影片，常用 Premiere Pro，預算 7 萬以內", "想買一台打遊戲的筆電，3 萬 5 左右"].forEach((s) => ex.append(tx("span", "", s)));
+  wel.append(ex);
+  const cards = [["預算大概多少？", ["7 千以下", "7 千–1 萬", "1–1.5 萬", "1.5 萬以上"]], ["這台筆電主要拿來做什麼？", ["辦公學習", "設計", "剪輯", "遊戲", "程式開發"]], ["你多常帶著它出門？", ["每天背著走", "偶爾帶出門", "幾乎都放桌上"]]];
+  cards.forEach(([q, opts]) => {
+    const c = h("div", "bcard"); c.append(tx("h3", "", q));
+    const row = h("div", "chips");
+    opts.forEach((o) => { const b = tx("span", "chip", o); if (o === "7 千–1 萬") { b.classList.add("target"); UI.chip = b; } row.append(b); });
+    c.append(row); wel.append(c);
+  });
+  UI.welcome = wel; UI.scroll.append(wel);
+  Object.assign(UI, { turn: null, mu: null, busy: null, pace: null, paceUl: null, paceNow: null, paceLines: [], msg: null, bubble: null, bwrap: null, binner: null, reqCard: null, reqLi: null, p: [], choice: null, live: null });
+  $("composer").classList.remove("busy");
+  UI.grid = $("grid"); renderGrid(DATA.before);
+  $("resBody").scrollTop = 0; $("resBody").classList.remove("docked");
+  $("cnt").textContent = "720";
+  $("reqEmpty").hidden = false; const rp = $("reqPill"); rp.hidden = true; rp.style.opacity = "";
+  $("dock").hidden = true;
+  $("fx").innerHTML = "";
+}
+
+/* ============ 畫面：每一段 ============ */
+function fxPress(P) {
+  an(UI.chip, [{ transform: "scale(1)", background: "#fff" }, { transform: `scale(${P.press.scale})`, background: "#E2E7F0" }], P.press.ms, 0, { easing: "ease-out", fill: "forwards" });
+}
+function fxWelcomeOut(P) {
+  $("composer").classList.add("busy");
+  if (P.send.welcomeOut === "fade") an(UI.welcome, [{ opacity: 1 }, { opacity: 0 }], P.send.welcomeMs, 0, { easing: "ease", fill: "forwards" });
+}
+function fxUser(P) {
+  const from = UI.chip?.getBoundingClientRect();
+  UI.welcome?.remove(); UI.welcome = null;
+  UI.turn = h("div", "turn"); UI.scroll.append(UI.turn);
+  UI.mu = tx("div", "mu", "7 千–1 萬"); UI.turn.append(UI.mu);
+  UI.scroll.scrollTop = UI.scroll.scrollHeight;
+  markDirty();
+  if (P.send.userIn === "fade") an(UI.mu, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], P.send.userMs);
+  if (P.send.userIn === "fly" && from && !INST) {
+    const to = UI.mu.getBoundingClientRect();
+    const g = h("div", "mu-ghost");
+    Object.assign(g.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+    $("fx").append(g);
+    const sx = to.width / from.width, sy = to.height / from.height;
+    const a = an(g, [{ transform: "none", borderRadius: "999px", opacity: 0.9 }, { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${sx}, ${sy})`, borderRadius: "18px", opacity: 1 }], P.send.userMs, 0, { easing: EASE, fill: "forwards" });
+    an(UI.mu, [{ opacity: 0 }, { opacity: 1 }], 60, P.send.userMs * 0.9, { fill: "both" });
+    a?.finished.then(() => g.remove(), () => g.remove());
+  }
+}
+function fxBusy() { UI.busy = tx("p", "status", COPY.busy); UI.turn?.append(UI.busy); markDirty(); }
+function fxPaceShow(P) {
+  UI.busy?.remove(); UI.busy = null;
+  const pace = h("div", "pace"); const ul = h("ul"); const now = tx("li", "pace-now", COPY.start);
+  if (INST) now.dataset.inst = "";
+  ul.append(now); pace.append(ul, tx("span", "skip", COPY.skip));
+  UI.pace = pace; UI.paceUl = ul; UI.paceNow = now; UI.paceLines = [];
+  UI.turn.append(pace); markDirty();
+}
+function fxPaceLine(P, line, status) {
+  if (!UI.paceUl) return;
+  const li = tx("li", "pace-done", line); if (INST) li.dataset.inst = "";
+  UI.paceUl.insertBefore(li, UI.paceNow); UI.paceLines.push(line);
+  if (status) UI.paceNow.textContent = status;
+  markDirty();
+}
+function fxPaceRemove() { UI.pace?.remove(); UI.pace = null; markDirty(); }
+function fxDraftStart(P, playReq) {
+  const mode = P.pace.exit;
+  if (UI.pace) {
+    if (mode === "fade" && !INST) { an(UI.pace, [{ opacity: 1 }, { opacity: 0 }], P.pace.exitMs, 0, { easing: "ease", fill: "forwards" }); UI.pace.style.pointerEvents = "none"; }
+    else { UI.pace.remove(); UI.pace = null; }
+  }
+  const msg = h("div", "msg-a"), bub = h("div", "bubble"), wrap = h("div", "bwrap"), inner = h("div", "binner");
+  wrap.append(inner); bub.append(wrap); msg.append(bub);
+  if (UI.pace) UI.turn.insertBefore(msg, UI.pace); else UI.turn.append(msg);
+  Object.assign(UI, { msg, bubble: bub, bwrap: wrap, binner: inner });
+  if (mode === "keep" && UI.paceLines.length) { const ul = h("ul", "blk msteps"); UI.paceLines.forEach((l) => ul.append(tx("li", "", l))); inner.append(ul); }
+  const card = h("div", "blk ccard"); card.append(tx("h4", "sub", "從你的消息中，我理解到了這些："));
+  const ul = h("ul", "pills"); const li = tx("li", "", "預算 7 千–1 萬"); ul.append(li); card.append(ul);
+  inner.append(card); UI.reqCard = card; UI.reqLi = li;
+  if (playReq) animReq(P, card);
+  if (P.typing.on) { UI.live = h("div", "live", '<span class="typing"><i></i><i></i><i></i></span>'); UI.turn.append(UI.live); }
+  fitBubble(); markDirty();
+}
+function textBlock(b) {
+  let p = UI.p[b];
+  if (!p) { p = tx("p", "blk mtext", ""); UI.p[b] = p; if (UI.choice) UI.binner.insertBefore(p, UI.choice); else UI.binner.append(p); }
+  return p;
+}
+function fxText(P, x) {
+  if (!UI.binner) return;
+  const p = textBlock(x.b);
+  if (x.kind === "sent") { const s = tx("span", "sent", x.s); if (INST) s.dataset.inst = ""; p.append(s); }
+  else p.append(document.createTextNode(x.s));
+  fitBubble(); markDirty();
+}
+function fxChoice(P, play) {
+  if (!UI.binner) return;
+  const card = h("div", "blk ccard");
+  const q = tx("h4", "q", TXT.q); const opts = h("div", "opts");
+  TXT.opts.forEach((o) => opts.append(tx("div", "opt", o)));
+  card.append(q, opts); UI.binner.append(card); UI.choice = card;
+  if (play) animChoice(P, card);
+  fitBubble(); markDirty();
+}
+function fxReset() {
+  UI.p.forEach((p) => p?.remove()); UI.p = [];
+  UI.choice?.remove(); UI.choice = null;
+  fitBubble(); markDirty();
+}
+function fxSettle(P) {
+  UI.live?.remove(); UI.live = null; UI.pace?.remove(); UI.pace = null;
+  $("composer").classList.remove("busy");
+  $("reqEmpty").hidden = true;
+  const rp = $("reqPill"); rp.hidden = false;
+  if (P.right.steps.req_fly.on && !INST) rp.style.opacity = "0";
+  markDirty();
+}
+/** 泡泡外框平滑變高（設定「平滑」時）。 */
+function fitBubble() {
+  const P = Player.P; const outer = UI.bwrap, inner = UI.binner;
+  if (!outer) return;
+  if (P.bubble.grow !== "smooth" || INST) { outer.getAnimations().forEach((a) => a.cancel()); outer.style.height = ""; return; }
+  const to = inner.offsetHeight, from = outer.getBoundingClientRect().height;
+  outer.getAnimations().forEach((a) => a.cancel());
+  outer.style.height = `${to}px`;
+  if (Math.abs(to - from) < 0.5) return;
+  an(outer, [{ height: `${from}px` }, { height: `${to}px` }], P.bubble.growMs, 0, { easing: "cubic-bezier(.4,0,.2,1)", fill: "none" });
+}
+
+/* ---------- 卡片動畫（照系統 cardAnim/anims.ts） ---------- */
+function cardRun(speed) {
+  return { an: (el, kf, d, delay = 0, o = {}) => an(el, kf, d / speed, (delay + START_DELAY) / speed, o), speed };
+}
+const cFadeIn = (r, el, delay, d) => r.an(el, [{ opacity: 0 }, { opacity: 1 }], d, delay, { easing: "ease" });
+const cFadeUp = (r, el, delay, d, y) => r.an(el, [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: "none" }], d, delay);
+const cPop = (r, el, delay, d) => r.an(el, [{ opacity: 0, transform: "scale(.55)" }, { opacity: 1, transform: "scale(1.12)", offset: 0.6 }, { opacity: 1, transform: "scale(1)" }], d, delay);
+function cMarker(r, target, delay, d, color, hp = 0.45, hold = 1400) {
+  if (!target || INST) return;
+  const range = document.createRange(); range.selectNodeContents(target);
+  const rects = [...range.getClientRects()].filter((x) => x.width > 1 && x.height > 1);
+  const box = target.getBoundingClientRect();
+  const total = d * 2 + hold, a = d / total, b = (d + hold) / total;
+  for (const rc of rects) {
+    const bar = h("span", "mark"); const hh = rc.height * hp;
+    Object.assign(bar.style, { left: `${rc.left - box.left}px`, top: `${rc.bottom - box.top - hh}px`, width: `${rc.width}px`, height: `${hh}px`, background: color });
+    target.append(bar);
+    const an1 = r.an(bar, [
+      { transform: "scaleX(0)", transformOrigin: "0 50%", easing: SWEEP }, { transform: "scaleX(1)", transformOrigin: "0 50%", offset: a },
+      { transform: "scaleX(1)", transformOrigin: "100% 50%", offset: b, easing: SWEEP }, { transform: "scaleX(0)", transformOrigin: "100% 50%" },
+    ], total, delay, { easing: "linear" });
+    an1?.finished.then(() => bar.remove(), () => bar.remove());
+  }
+}
+function animReq(P, card) {
+  const r = cardRun(P.cards.speed), sub = card.querySelector(".sub"), pills = [...card.querySelectorAll(".pills li")];
+  if (P.cards.req === "A") { cFadeIn(r, sub, 0, 240); pills.forEach((p, i) => cFadeUp(r, p, 80 + i * 70, 300, 6)); }
+  if (P.cards.req === "B") { cFadeIn(r, sub, 0, 240); pills.forEach((p, i) => cPop(r, p, 200 + i * 560 + 300, 360)); /* 這輪原文對不上，劃底色那一步不播 */ }
+  /* C：只對「我還不認識」的標籤做事，這張卡沒有 */
+}
+function animChoice(P, card) {
+  const r = cardRun(P.cards.speed), q = card.querySelector(".q"), opts = [...card.querySelectorAll(".opt")];
+  if (P.cards.choice === "A") { cFadeIn(r, q, 0, 240); opts.forEach((o, i) => cFadeUp(r, o, 80 + i * 60, 300, 8)); }
+  if (P.cards.choice === "C") { cMarker(r, q, 0, 520, "rgba(240,96,42,.28)"); opts.forEach((o, i) => cFadeUp(r, o, 560 + i * 110, 360, 14)); }
+  /* B：只動「剩 N 台」的數字，這張卡沒有台數 */
+}
+
+/* ---------- 右欄（照系統 motion/director.ts） ---------- */
+function fxFly(P, d, fade, pulse) {
+  const to = $("reqPill"), from = UI.reqLi;
+  if (INST || !to) return;
+  const st = P.right.steps.req_fly;
+  const fr = from?.getBoundingClientRect(), box = UI.scroll.getBoundingClientRect();
+  if (!fr || fr.width === 0) { an(to, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], fade * 1000 * 2, 0, { easing: cssEase(st.ease) }); return; }
+  const start = { left: fr.left, top: Math.max(box.top + 8, Math.min(fr.top, box.bottom - fr.height - 8)) };
+  const end = to.getBoundingClientRect();
+  const g = h("ul", "pills pill-ghost"); g.append(from.cloneNode(true));
+  Object.assign(g.style, { left: `${start.left}px`, top: `${start.top}px` });
+  $("fx").append(g); UI.ghost = g;
+  an(g, [{ transform: "translate(0,0)" }, { transform: `translate(${end.left - start.left}px, ${end.top - start.top}px)` }], d * 1000, 0, { easing: cssEase(st.ease), fill: "forwards" });
+  an(to, [{ opacity: 0 }, { opacity: 1 }], fade * 1000, d * 850, { easing: "ease" });
+  an(to, [{ boxShadow: "0 0 0 0 rgba(25,124,100,0)" }, { boxShadow: "0 0 0 4px rgba(25,124,100,.35)" }, { boxShadow: "0 0 0 0 rgba(25,124,100,0)" }], pulse * 2000, d * 1000, { easing: cssEase("power1.out"), fill: "none" });
+}
+function fxFlyEnd() { UI.ghost?.remove(); UI.ghost = null; const rp = $("reqPill"); rp.style.opacity = ""; }
+function fxCount(P, dur) {
+  const el = $("cnt"), e = easeFn(P.right.steps.count.ease);
+  tween(dur, (k) => { el.textContent = String(Math.round(720 + (252 - 720) * k)); }, e);
+}
+function fxDim(P, one, stagger) {
+  const st = P.right.steps.cards_dim;
+  GONE.forEach((id, i) => {
+    const el = UI.grid.querySelector(`[data-id="${id}"]`);
+    if (!el) return;
+    if (INST) { el.style.opacity = ".45"; el.style.filter = "saturate(.2)"; return; }
+    an(el, [{ opacity: 1, filter: "saturate(1)" }, { opacity: 0.45, filter: "saturate(.2)" }], one * 1000, i * stagger * 1000, { easing: cssEase(st.ease), fill: "forwards" });
+  });
+}
+function fxCommit(P) {
+  const R = P.right, flip = R.commit === "flip" && !INST;
+  const body = $("resBody"), old = new Map();
+  if (flip) UI.grid.querySelectorAll(".gc").forEach((el) => old.set(el.dataset.id, el.getBoundingClientRect()));
+  UI.grid.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  renderGrid(DATA.after);
+  $("cnt").textContent = "252";
+  const dock = $("dock"); dock.hidden = false; body.classList.add("docked");
+  if (R.dock === "slide") an(dock, [{ transform: "translateY(110%)", opacity: 0 }, { transform: "none", opacity: 1 }], R.dockMs, 0, { easing: EASE });
+  if (!flip) return;
+  const s = R.steps, spd = R.speed;
+  const sd = (k, base) => base * (s[k].duration / D_BASE[k]) / spd;
+  const reach = Math.min(body.clientHeight, 320);
+  [...UI.grid.children].forEach((el, i) => {
+    const was = old.get(el.dataset.id), now = el.getBoundingClientRect();
+    if (was) {
+      if (!s.reorder.on) return;
+      const dx = was.left - now.left, dy = Math.max(-reach, Math.min(reach, was.top - now.top));
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      an(el, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], sd("reorder", 0.55) * 1000, i * s.reorder.stagger * 1000, { easing: cssEase(s.reorder.ease) });
+    } else if (s.cards_enter.on) {
+      an(el, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], sd("cards_enter", 0.35) * 1000, (s.cards_enter.delay / spd + i * s.cards_enter.stagger) * 1000, { easing: cssEase(s.cards_enter.ease) });
+    }
+  });
+}
+function fxTop(P, ring, badge) {
+  const card = UI.grid.firstElementChild; if (!card) return;
+  const st = P.right.steps.highlight_top;
+  const base = "0 1px 2px rgba(22,30,52,.05), 0 12px 32px -10px rgba(22,30,52,.16)";
+  an(card, [{ boxShadow: `0 0 0 6px rgba(25,124,100,.35), ${base}` }, { boxShadow: `0 0 0 0 rgba(25,124,100,0), ${base}` }], ring * 1000, 0, { easing: cssEase(st.ease), fill: "none" });
+  an(card.querySelector(".gc-rank"), [{ transform: "scale(1.35)" }, { transform: "scale(1)" }], badge * 1000, 0, { easing: cssEase("back.out"), fill: "none" });
+}
+
+/* ============ 時間軸 ============ */
+const LANES = [["server", "伺服器（模型）"], ["spec", "卡片規格 AI"], ["chat", "對話區"], ["cards", "卡片動畫"], ["right", "右欄"]];
+const SRC_TEXT = { rec: "當時的紀錄", est: "估計（紀錄沒有確切時間）", calc: "照設定算的畫面動畫" };
+const TL = {
+  pps: 40, sel: null, sch: null, ph: null,
+  render(sch) {
+    this.sch = sch;
+    const wrap = $("tlWrap"), tl = $("tl");
+    const span = Math.max(sch.end + 0.8, 10);
+    const avail = Math.max(300, wrap.clientWidth - 110);
+    this.pps = (avail / span) * PLAY.zoom;
+    const W = span * this.pps;
+    tl.innerHTML = "";
+    tl.style.width = `${W + 104}px`;
+    const ticks = h("div", "ticks"); ticks.style.width = `${W}px`;
+    const stepT = this.pps < 22 ? 2 : this.pps < 60 ? 1 : 0.5;
+    for (let t = 0; t <= span; t += stepT) { const k = tx("span", "tick", `${t % 1 ? t.toFixed(1) : t}s`); k.style.left = `${t * this.pps}px`; ticks.append(k); }
+    tl.append(ticks);
+    for (const [lane, name] of LANES) {
+      const segs = sch.segs.filter((s) => s.lane === lane).sort((a, b) => a.t0 - b.t0);
+      const rows = []; // 不重疊排成幾列
+      for (const s of segs) {
+        const x0 = s.t0 * this.pps, x1 = Math.max(x0 + 4, s.t1 * this.pps);
+        let r = rows.findIndex((end) => end <= x0 - 2);
+        if (r < 0) { r = rows.length; rows.push(0); }
+        rows[r] = x1; s._row = r; s._x0 = x0; s._x1 = x1;
+      }
+      const row = h("div", `lane l-${lane}`);
+      row.append(tx("div", "lane-name", name));
+      const track = h("div", "track"); track.style.width = `${W}px`; track.style.height = `${Math.max(1, rows.length) * 24 + 8}px`;
+      for (const s of segs) {
+        const b = tx("div", `tb${s.src === "est" ? " est" : ""}${s.tone ? " " + s.tone : ""}`, s.label);
+        Object.assign(b.style, { left: `${s._x0}px`, width: `${s._x1 - s._x0}px`, top: `${4 + s._row * 24}px` });
+        b.title = `${s.label}｜${sec1(s.t0)}～${sec1(s.t1)} 秒`;
+        b.addEventListener("click", (e) => { e.stopPropagation(); this.select(s, b); });
+        if (this.sel && this.sel.id === s.id) b.classList.add("sel");
+        track.append(b);
+      }
+      track.addEventListener("click", (e) => { const r = track.getBoundingClientRect(); Player.start(Math.max(0, (e.clientX - r.left) / this.pps - 0.2)); });
+      row.append(track); tl.append(row);
+    }
+    const ph = h("div", "tl-ph"); tl.append(ph); this.ph = ph;
+    for (let t = 0; t <= span; t += stepT) { const g = h("div", "grid-line"); g.style.left = `${104 + t * this.pps}px`; tl.append(g); }
+    if (this.sel) { const s = sch.segs.find((x) => x.id === this.sel.id); if (s) this.detail(s); }
+  },
+  head(t) { if (this.ph) this.ph.style.left = `${104 + Math.max(0, t) * this.pps}px`; },
+  select(s, el) {
+    document.querySelectorAll(".tb.sel").forEach((x) => x.classList.remove("sel"));
+    el?.classList.add("sel"); this.sel = s; this.detail(s);
+  },
+  detail(s) {
+    const d = $("detail"); d.innerHTML = "";
+    d.append(tx("b", "", s.label));
+    const meta = h("div", "meta");
+    meta.append(tx("span", "", `第 ${s.t0.toFixed(2)} 秒開始，長 ${(s.t1 - s.t0).toFixed(2)} 秒`), tx("span", "", `誰控制：${s.who || "—"}`), tx("span", "", SRC_TEXT[s.src] || ""));
+    d.append(meta);
+    if (s.note) d.append(tx("p", "", s.note));
+    const row = h("div", "row-actions");
+    const play = tx("button", "pill small", "從這裡播"); play.type = "button"; play.onclick = () => Player.start(Math.max(0, s.t0 - 0.4));
+    row.append(play);
+    if (s.g) { const go = tx("button", "pill small", "調這段 ↓"); go.type = "button"; go.onclick = () => jumpGroup(s.g); row.append(go); }
+    d.append(row);
+  },
+};
+
+/* ============ 設定區 ============ */
+const COST = { admin: ["後台就能調", "t-admin"], code: ["要改程式", "t-code"], new: ["新做法・要改程式", "t-new"] };
+const STEP_INFO = {
+  req_fly: ["① 需求標籤飛到右上", "對話裡需求卡的標籤複製一份，飛到右上的需求區，落地閃一圈光。"],
+  count: ["② 台數 720 → 252", "右上的台數一路滾下來。"],
+  cards_dim: ["③ 被刷掉的卡片變灰", `畫面上 ${GONE.length} 張超出預算的卡一張接一張變灰。`],
+  reorder: ["④a 留下的卡片滑到新位置", "只在「換上結果」選「滑動」時用到。"],
+  cards_enter: ["④b 新卡片淡入", "只在「換上結果」選「滑動」時用到。"],
+  highlight_top: ["⑤ 新的第一名閃一圈光", "外框綠光收縮、名次徽章彈一下。"],
+};
+function stepFields(k) {
+  const p = `right.steps.${k}`;
+  const real = (base) => (v, P) => `方案 ${(+v).toFixed(2)} 秒 → 實際 ${(base * (v / D_BASE[k]) / P.right.speed).toFixed(2)} 秒`;
+  const base = { req_fly: 0.7, count: 1, cards_dim: 0.5, reorder: 0.55, cards_enter: 0.35, highlight_top: 0.6 }[k];
+  return [
+    { k: `${p}.on`, label: "播不播", type: "seg", opts: [[true, "播"], [false, "不播"]] },
+    { k: `${p}.duration`, label: "時長", type: "range", min: 0.1, max: 4, step: 0.05, fmt: real(base), when: (P) => getK(P, `${p}.on`) },
+    { k: `${p}.ease`, label: "速度曲線", type: "ease", when: (P) => getK(P, `${p}.on`) },
+    { k: `${p}.delay`, label: "開始前先等", type: "range", min: 0, max: 2, step: 0.05, adv: true, fmt: (v, P) => `方案 ${(+v).toFixed(2)} 秒 → 實際 ${(v / P.right.speed).toFixed(2)} 秒`, when: (P) => getK(P, `${p}.on`) },
+    { k: `${p}.stagger`, label: "一個接一個錯開", type: "range", min: 0, max: 0.3, step: 0.01, adv: true, fmt: (v) => `${(+v).toFixed(2)} 秒（不會被速度除）`, when: (P) => getK(P, `${p}.on`) && k !== "count" && k !== "highlight_top", note: k === "req_fly" ? "這輪只有 1 個需求標籤，用不到。" : "" },
+  ];
+}
+const SCHEMA = [
+  { id: "fix", title: "三個問題：修好後的樣子", who: "代理 2.0 回覆串流／卡片動畫／卡片規格", cost: "new",
+    desc: "每個開關打開＝修好後的樣子。可以和「現在的系統」對照播放。",
+    fields: [
+      { k: "fix.noRejectedDraft", label: "第一版回覆被退回前不給用戶看", type: "seg", opts: [[false, "現在：顯示後又清掉"], [true, "修好：不顯示"]], note: "第 2 回合寫的回覆會被三道檢查退回（還沒先記需求）。這件事在模型開始寫回覆前就判斷得出來，修好後就不把注定被退回的那版送到畫面，進度行留到第二版開始。" },
+      { k: "fix.replayChoice", label: "重寫後的選項卡也播動畫", type: "seg", opts: [[false, "現在：不播"], [true, "修好：播"]], note: "第一版清掉時，把「這個位置播過了」的記錄一起清掉。只在第一版會顯示時有差別。" },
+      { k: "fix.noWaitSpecs", label: "不等卡片規格，回覆寫完就換右邊", type: "seg", opts: [[false, "現在：空等 5.3 秒"], [true, "修好：不等"]], note: "卡片規格 AI 這輪逾時（20 秒）。修好後伺服器寫完回覆就送出結果，卡片規格之後再補（這輪本來就用預設欄位）。" },
+    ] },
+  { id: "press", title: "按下按鈕", who: "介面風格 White A（按鈕按壓樣式）", cost: "code",
+    desc: "手指按下「7 千–1 萬」那一下按鈕縮小；放開就成立點擊，歡迎區馬上換掉，所以放開時的回彈看不到。",
+    fields: [
+      { k: "press.scale", label: "按下縮小到", type: "range", min: 0.85, max: 1, step: 0.01, fmt: (v) => `${Math.round(v * 100)}%` },
+      { k: "press.ms", label: "縮小花的時間", type: "range", min: 0, max: 400, step: 10, fmt: fmtMs },
+    ] },
+  { id: "send", title: "送出後：歡迎區換成你的泡泡", who: "對話區（ChatPane）", cost: "new",
+    desc: "現在是同一格畫面直接換：歡迎區消失、右邊出現你的藍色泡泡，沒有動畫。",
+    fields: [
+      { k: "send.welcomeOut", label: "歡迎區", type: "seg", opts: [["none", "直接消失"], ["fade", "先淡出"]] },
+      { k: "send.welcomeMs", label: "淡出時間", type: "range", min: 80, max: 800, step: 20, fmt: fmtMs, when: (P) => P.send.welcomeOut === "fade" },
+      { k: "send.userIn", label: "你的泡泡", type: "seg", opts: [["none", "直接出現"], ["fade", "淡入上浮"], ["fly", "從按鈕飛過去"]] },
+      { k: "send.userMs", label: "泡泡動畫時間", type: "range", min: 100, max: 1200, step: 20, fmt: fmtMs, when: (P) => P.send.userIn !== "none" },
+      { k: "send.busyFlash", label: "等待字閃一下", type: "seg", opts: [[true, "會閃"], [false, "不閃"]], cost: "code", note: "建立對話那一瞬間出現「瘋狂分析中！稍等！！！」，約 0.06 秒就被進度行換掉。" },
+    ] },
+  { id: "pace", title: "進度行", who: "回覆節奏（pace.*）＋進度文案", cost: "code",
+    desc: "等模型時一行一行出現：正在理解你的話 → ✓ 提取關鍵信息 → ✓ 檢索到 252 台。回覆一開始出現，這整塊就收起來。",
+    fields: [
+      { k: "pace.stepMin", label: "每行至少停留", type: "range", min: 0, max: 2000, step: 50, fmt: fmtMs, cost: "admin", note: "門檻值 paceStepMinMs。伺服器 0.04 秒就算好了，兩行字是被這個數字拖到 0.8、1.5 秒才出現。" },
+      { k: "pace.inMs", label: "新的一行淡入", type: "range", min: 0, max: 800, step: 20, fmt: fmtMs },
+      { k: "pace.inY", label: "淡入時往上移", type: "range", min: 0, max: 16, step: 1, fmt: (v) => `${v} px` },
+      { k: "pace.dotsS", label: "「…」跑一輪", type: "range", min: 0.4, max: 3, step: 0.1, fmt: fmtS },
+      { k: "pace.exit", label: "回覆開始時這塊", type: "seg", opts: [["cut", "瞬間消失"], ["fade", "淡出"], ["keep", "收成灰字留在回覆上方", "admin"]], note: "「收成灰字」後台已有開關 pace.keep_steps；「淡出」要改程式。" },
+      { k: "pace.exitMs", label: "淡出時間", type: "range", min: 80, max: 800, step: 20, fmt: fmtMs, when: (P) => P.pace.exit === "fade" },
+    ] },
+  { id: "text", title: "回覆文字怎麼出現", who: "回覆串流（pace.live_reply）＋回覆動畫方案 0", cost: "code",
+    desc: "模型一邊寫、伺服器一邊送。現在是送來多少就貼多少，所以忽快忽停。這輪寫了兩版：第一版寫完被退回、整段清掉，再寫第二版。",
+    fields: [
+      { k: "text.mode", label: "出現方式", type: "seg", opts: [["raw", "送多少貼多少"], ["type", "平滑打字"], ["sentence", "逐句浮現"]], note: "後台「回覆動畫」頁的方案 3（逐句浮現）、方案 4（打字機）有類似做法，但會連泡泡、進度一起換。" },
+      { k: "text.cps", label: "打字速度", type: "range", min: 10, max: 150, step: 5, fmt: (v) => `${v} 字／秒`, when: (P) => P.text.mode === "type" },
+      { k: "text.sentMs", label: "每句由模糊變清楚", type: "range", min: 150, max: 1200, step: 10, fmt: fmtMs, when: (P) => P.text.mode === "sentence" },
+    ] },
+  { id: "bubble", title: "泡泡與捲動", who: "對話區（ChatPane）", cost: "code",
+    desc: "文字每長一點、卡片出現或被清掉，泡泡就瞬間變高，對話也瞬間跳到最底。",
+    fields: [
+      { k: "bubble.grow", label: "泡泡變高", type: "seg", opts: [["jump", "瞬間"], ["smooth", "平滑"]] },
+      { k: "bubble.growMs", label: "變高時間", type: "range", min: 100, max: 800, step: 20, fmt: fmtMs, when: (P) => P.bubble.grow === "smooth" },
+      { k: "bubble.scroll", label: "對話捲動", type: "seg", opts: [["jump", "瞬間跳到最底"], ["smooth", "平滑跟著捲"]] },
+    ] },
+  { id: "typing", title: "打字點", who: "對話區（回覆邊寫邊出時的打字動畫）", cost: "code",
+    desc: "回覆開始出現後，泡泡下面三個點一直跳；這輪從第 6.8 秒跳到第 20.4 秒（中間 5 秒多其實在空等）。",
+    fields: [
+      { k: "typing.on", label: "顯示", type: "seg", opts: [[true, "顯示"], [false, "不顯示"]] },
+      { k: "typing.cycle", label: "跳一輪", type: "range", min: 0.4, max: 2, step: 0.1, fmt: fmtS, when: (P) => P.typing.on },
+    ] },
+  { id: "cards", title: "卡片動畫", who: "卡片動畫（card.anim，後台「回覆卡片」頁）", cost: "admin",
+    desc: "只播剛送到的卡；同一個位置的卡只播一次。這輪兩張卡：記下需求卡、選項卡。",
+    fields: [
+      { k: "cards.on", label: "總開關", type: "seg", opts: [[true, "開"], [false, "關"]] },
+      { k: "cards.req", label: "記下需求卡", type: "seg", opts: [["none", "不動"], ["A", "A 輕巧"], ["B", "B 重演過程"], ["C", "C 先講重點"]], when: (P) => P.cards.on, note: "A：標題淡入、標籤上浮。B：標題淡入、標籤彈出（原本還會在你的話上劃底色，這輪原文對不上所以沒劃）。C：只對「我還不認識」的標籤做事，這張卡沒有，等於不動。" },
+      { k: "cards.choice", label: "選項卡", type: "seg", opts: [["none", "不動"], ["A", "A 輕巧"], ["B", "B 重演過程"], ["C", "C 先講重點"]], when: (P) => P.cards.on, note: "A：問題淡入、選項依序上浮。B：只動「剩 N 台」的數字，這張卡沒有台數，等於不動。C：問題句劃一道螢光再收掉，選項依序上浮。" },
+      { k: "cards.speed", label: "速度倍數", type: "range", min: 0.5, max: 6, step: 0.5, fmt: (v) => `${v} 倍`, when: (P) => P.cards.on, cost: "code", note: "現在系統裡這個數字＝動效方案速度（3 倍）× 用戶自己的速度；要和右欄分開調得改程式。" },
+    ] },
+  { id: "settle", title: "回覆寫完 → 右邊開始", who: "回覆節奏（門檻 paceBeforeResultsMs）", cost: "admin",
+    desc: "最後結果到了，先停一下才開始換右邊，讓眼睛從左邊移到右邊。",
+    fields: [
+      { k: "settle.beforeResults", label: "停多久", type: "range", min: 0, max: 1500, step: 50, fmt: fmtMs },
+    ] },
+  { id: "right", title: "右欄動畫", who: "動效方案 slowGSAP（後台「動效」頁）", cost: "admin",
+    desc: "現在是一段接一段：① 飛入 → ② 台數 → ③ 變灰 → ④ 換上 → ⑤ 第一名閃光。方案裡每段都設 2～3 秒，再除以速度 3。",
+    fields: [
+      { k: "right.speed", label: "方案速度", type: "range", min: 0.5, max: 6, step: 0.1, fmt: (v) => `${(+v).toFixed(1)} 倍（時長 ÷ 這個）` },
+      { k: "right.order", label: "①②③ 怎麼排", type: "seg", opts: [["seq", "一段接一段"], ["overlap", "同時開始"]], cost: "new" },
+      { k: "right.commit", label: "④ 換上結果", type: "seg", opts: [["cut", "瞬間換"], ["flip", "滑動＋新卡淡入"]], cost: "new", note: "這輪留下的卡彼此順序沒變，系統就判斷「不用換位」，整批瞬間換上。選「滑動」看看留下的 7 台滑到新位置、新卡淡入的樣子。" },
+      { k: "right.dock", label: "次候選池泡泡", type: "seg", opts: [["none", "直接出現"], ["slide", "由下滑入"]], cost: "new" },
+      { k: "right.dockMs", label: "滑入時間", type: "range", min: 100, max: 1000, step: 20, fmt: fmtMs, when: (P) => P.right.dock === "slide", cost: "new" },
+    ],
+    steps: ["req_fly", "count", "cards_dim", "reorder", "cards_enter", "highlight_top"] },
+];
+const ROWS = [];
+const fmtVal = (f, v, P) => {
+  if (f.type === "seg") { const o = f.opts.find((x) => x[0] === v); return o ? o[1] : String(v); }
+  if (f.type === "ease") return `${v}（${(EASES[v] || ["", "?"])[1]}）`;
+  return f.fmt ? f.fmt(v, P) : String(v);
+};
+function fieldRow(f, g, prefix) {
+  const row = h("div", "fld");
+  const lab = h("div", "lab"); lab.textContent = f.label;
+  const cost = f.cost && f.cost !== g.cost ? COST[f.cost] : null;
+  if (cost) { lab.append(" "); lab.append(tx("span", `tag ${cost[1]}`, cost[0])); }
+  const ctl = h("div", "ctl"); const r = { f, g, row, full: prefix ? `${prefix}・${f.label}` : f.label };
+  if (f.type === "range") {
+    const inp = document.createElement("input"); inp.type = "range"; inp.min = f.min; inp.max = f.max; inp.step = f.step; inp.setAttribute("aria-label", r.full);
+    const val = tx("span", "val", "");
+    inp.addEventListener("input", () => { setK(MINE, f.k, Number(inp.value)); onEdit(g, false); });
+    inp.addEventListener("change", () => onEdit(g, true));
+    ctl.append(inp, val); r.input = inp; r.val = val;
+  } else if (f.type === "seg") {
+    r.btns = f.opts.map(([v, label]) => {
+      const b = tx("button", "sg", label); b.type = "button"; b._v = v;
+      if (same(v, getK(DEFAULTS, f.k))) b.append(tx("span", "now", "現在"));
+      b.addEventListener("click", () => { setK(MINE, f.k, v); onEdit(g, true); });
+      ctl.append(b); return b;
+    });
+  } else if (f.type === "ease") {
+    const sel = document.createElement("select"); sel.setAttribute("aria-label", r.full);
+    for (const [k, [, name]] of Object.entries(EASES)) { const o = document.createElement("option"); o.value = k; o.textContent = `${name}（${k}）`; sel.append(o); }
+    sel.addEventListener("change", () => { setK(MINE, f.k, sel.value); onEdit(g, true); });
+    ctl.append(sel); r.sel = sel;
+  }
+  const was = tx("div", "was", "");
+  row.append(lab, ctl, was); r.was = was;
+  if (f.note) row.append(tx("p", "fnote", f.note));
+  ROWS.push(r);
+  return row;
+}
+function buildTune() {
+  const root = $("tune"); root.innerHTML = ""; ROWS.length = 0;
+  for (const g of SCHEMA) {
+    const sec = h("section", "panel grp"); sec.id = `g-${g.id}`;
+    const top = h("div", "grp-top");
+    const left = h("div");
+    const h3 = h("h3"); h3.append(tx("span", "", g.title), tx("span", `tag ${COST[g.cost][1]}`, COST[g.cost][0]));
+    const cnt = tx("span", "tag t-count", ""); cnt.hidden = true; h3.append(cnt); g._cnt = cnt;
+    left.append(h3, tx("p", "who", g.who));
+    const btns = h("div", "grp-btns");
+    const play = tx("button", "pill small", "▶ 從這段播"); play.type = "button"; play.onclick = () => { PLAY.src = "mine"; Player.start(groupStart(g.id)); };
+    const rs = tx("button", "pill small", "還原"); rs.type = "button"; rs.title = "這一組還原成現在的系統";
+    rs.onclick = () => { ROWS.filter((r) => r.g === g).forEach((r) => setK(MINE, r.f.k, clone(getK(DEFAULTS, r.f.k)))); onEdit(g, true); };
+    btns.append(play, rs);
+    top.append(left, btns); sec.append(top, tx("p", "desc", g.desc));
+    const main = g.fields.filter((f) => !f.adv), adv = g.fields.filter((f) => f.adv);
+    main.forEach((f) => sec.append(fieldRow(f, g)));
+    if (adv.length) { const d = h("details", "adv"); d.append(tx("summary", "", "進階")); adv.forEach((f) => d.append(fieldRow(f, g))); sec.append(d); }
+    for (const k of g.steps || []) {
+      const box = h("div", "stepbox"); const [name, info] = STEP_INFO[k];
+      box.append(tx("b", "", name), tx("small", "", info));
+      const fs = stepFields(k);
+      fs.filter((f) => !f.adv).forEach((f) => box.append(fieldRow(f, g, name)));
+      const d = h("details", "adv"); d.append(tx("summary", "", "進階")); fs.filter((f) => f.adv).forEach((f) => d.append(fieldRow(f, g, name)));
+      box.append(d);
+      if (k === "reorder" || k === "cards_enter") box.dataset.flipOnly = "1";
+      sec.append(box);
+    }
+    root.append(sec);
+  }
+  refreshTune();
+}
+function refreshTune() {
+  let total = 0; const per = new Map();
+  for (const r of ROWS) {
+    const v = getK(MINE, r.f.k), d = getK(DEFAULTS, r.f.k), ch = !same(v, d);
+    r.row.classList.toggle("changed", ch);
+    r.was.textContent = ch ? `現在的系統：${fmtVal(r.f, d, DEFAULTS)}` : "";
+    if (r.input) { if (document.activeElement !== r.input) r.input.value = v; r.val.textContent = fmtVal(r.f, v, MINE); }
+    if (r.sel) r.sel.value = v;
+    if (r.btns) r.btns.forEach((b) => b.setAttribute("aria-pressed", String(same(b._v, v))));
+    r.row.hidden = r.f.when ? !r.f.when(MINE) : false;
+    if (ch) { total++; per.set(r.g, (per.get(r.g) || 0) + 1); }
+  }
+  for (const g of SCHEMA) { const n = per.get(g) || 0; g._cnt.hidden = !n; g._cnt.textContent = `改了 ${n} 項`; }
+  document.querySelectorAll("[data-flip-only]").forEach((b) => { b.hidden = MINE.right.commit !== "flip"; });
+  $("sumText").innerHTML = total ? `和現在的系統有 <b>${total}</b> 項不一樣${dirty ? "（還沒儲存）" : ""}` : `和現在的系統一樣${dirty ? "（還沒儲存）" : ""}`;
+}
+function groupStart(gid) {
+  const sch = build(MINE, PLAY.wait);
+  const ts = sch.segs.filter((s) => s.g === gid).map((s) => s.t0);
+  if (gid === "fix") return 0;
+  return ts.length ? Math.max(0, Math.min(...ts) - 0.4) : 0;
+}
+function jumpGroup(gid) {
+  const el = $(`g-${gid}`); if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+function onEdit(g, commit) {
+  dirty = true; $("saveMsg").textContent = "";
+  refreshTune();
+  if (!commit) return;
+  const wasNow = PLAY.src === "now";
+  PLAY.src = "mine"; updateBar();
+  renderMoments();
+  if (PLAY.auto) Player.start(groupStart(g.id));
+  else { Player.load(); TL.render(Player.sch); if (wasNow) updateBar(); }
+}
+
+/* ============ 關鍵時間點 ============ */
+function renderMoments() {
+  const a = build(MINE, PLAY.wait).moments, b = build(DEFAULTS, PLAY.wait).moments;
+  const items = [["看到第一個字", "firstText"], ["回覆完整出現", "shown"], ["右邊開始動", "rightStart"], ["全部停下", "end"]];
+  const box = $("moments"); box.innerHTML = "";
+  for (const [label, k] of items) {
+    const m = h("div", "mo"); m.append(tx("span", "", label), tx("b", "", `${a[k].toFixed(1)} 秒`));
+    const diff = a[k] - b[k];
+    const s = tx("small", Math.abs(diff) < 0.05 ? "" : diff < 0 ? "up" : "down", Math.abs(diff) < 0.05 ? "和現在一樣" : `${diff < 0 ? "快" : "慢"} ${Math.abs(diff).toFixed(1)} 秒（現在 ${b[k].toFixed(1)}）`);
+    m.append(s); box.append(m);
+  }
+}
+
+/* ============ 控制列、儲存 ============ */
+function updateBar() {
+  $("playBtn").textContent = Player.playing ? "⏸ 暫停" : Player.paused ? "▶ 繼續" : "▶ 播放";
+  document.querySelectorAll("[data-src]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.src === PLAY.src)));
+  document.querySelectorAll("[data-slow]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.slow === PLAY.slow)));
+  document.querySelectorAll("[data-wait]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.wait === PLAY.wait)));
+  $("autoBtn").setAttribute("aria-pressed", String(PLAY.auto));
+}
+function changesText() {
+  const lines = [];
+  for (const r of ROWS) {
+    const v = getK(MINE, r.f.k), d = getK(DEFAULTS, r.f.k);
+    if (same(v, d)) continue;
+    const optCost = r.f.type === "seg" ? r.f.opts.find((o) => same(o[0], v))?.[2] : null;
+    const cost = COST[optCost || r.f.cost || r.g.cost][0];
+    lines.push(`- ${r.g.title}・${r.full}：${fmtVal(r.f, d, DEFAULTS)} → ${fmtVal(r.f, v, MINE)}（${cost}）`);
+  }
+  const m = build(MINE, 1).moments, n = build(DEFAULTS, 1).moments;
+  const head = `動畫調整台（「7 千–1 萬」那一輪）設定，${new Date().toLocaleString("zh-TW", { hour12: false })}`;
+  const sum = `全部停下：現在 ${n.end.toFixed(1)} 秒 → 我的設定 ${m.end.toFixed(1)} 秒；右邊開始動：${n.rightStart.toFixed(1)} → ${m.rightStart.toFixed(1)} 秒`;
+  return `${head}\n${lines.length ? `改了 ${lines.length} 項：\n${lines.join("\n")}` : "沒有改動（和現在的系統一樣）"}\n${sum}\n\nJSON：\n${JSON.stringify(MINE)}`;
+}
+function showCopyBox(text, copied) {
+  const box = h("div", "copybox"); const p = h("div", "panel");
+  p.append(tx("h3", "", copied ? "已複製，貼給 Lumi 就好" : "瀏覽器不讓自動複製，請全選後複製"));
+  const ta = document.createElement("textarea"); ta.value = text; ta.readOnly = true;
+  const close = tx("button", "pill small", "關閉"); close.type = "button"; close.onclick = () => box.remove();
+  p.append(ta, close); box.append(p); document.body.append(box);
+  box.addEventListener("click", (e) => { if (e.target === box) box.remove(); });
+  ta.focus(); ta.select();
+}
+
+$("playBtn").onclick = () => Player.toggle();
+$("restartBtn").onclick = () => Player.start(0);
+document.querySelectorAll("[data-src]").forEach((b) => (b.onclick = () => { PLAY.src = b.dataset.src; Player.start(0); }));
+document.querySelectorAll("[data-slow]").forEach((b) => (b.onclick = () => { PLAY.slow = +b.dataset.slow; Player.start(Math.max(0, Player.t - 0.3)); }));
+document.querySelectorAll("[data-wait]").forEach((b) => (b.onclick = () => { PLAY.wait = +b.dataset.wait; renderMoments(); Player.start(0); }));
+$("autoBtn").onclick = () => { PLAY.auto = !PLAY.auto; updateBar(); };
+$("zoom").value = PLAY.zoom;
+$("zoom").addEventListener("input", () => { PLAY.zoom = +$("zoom").value; TL.render(Player.sch); });
+$("saveBtn").onclick = () => {
+  const ok = saveStore({ mine: MINE, play: PLAY, savedAt: new Date().toISOString() });
+  dirty = !ok; refreshTune();
+  $("saveMsg").textContent = ok ? `已儲存 ${new Date().toLocaleTimeString("zh-TW", { hour12: false })}（存在這台電腦的瀏覽器）` : "這個瀏覽器不讓儲存（例如無痕視窗），請用「複製給 Lumi」";
+};
+$("copyBtn").onclick = async () => {
+  const text = changesText();
+  try { await navigator.clipboard.writeText(text); showCopyBox(text, true); } catch { showCopyBox(text, false); }
+};
+$("resetAllBtn").onclick = () => { MINE = clone(DEFAULTS); onEdit({ id: "fix" }, false); renderMoments(); Player.start(0); };
+UI_scrollWatch();
+function UI_scrollWatch() {
+  const box = $("scroll");
+  const mark = () => { const left = box.scrollHeight - box.clientHeight - box.scrollTop; userUp = left > 48; };
+  box.addEventListener("wheel", () => setTimeout(mark, 50), { passive: true });
+  box.addEventListener("touchmove", () => setTimeout(mark, 50), { passive: true });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest?.("input, select, textarea, button")) return;
+  if (e.code === "Space") { e.preventDefault(); Player.toggle(); }
+  if (e.key === "r" || e.key === "R") Player.start(0);
+  if (e.key === "ArrowRight") Player.start(Math.min(Player.end, Player.t + 1));
+  if (e.key === "ArrowLeft") Player.start(Math.max(0, Player.t - 1));
+});
+window.addEventListener("resize", () => { if (Player.sch) TL.render(Player.sch); });
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+SLOW = PLAY.slow;
+buildTune();
+renderMoments();
+Player.load(); resetStage(Player.P); TL.render(Player.sch); updateBar();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
