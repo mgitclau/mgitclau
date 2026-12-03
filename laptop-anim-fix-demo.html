@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 筆電選購助手 · 動畫修正 Demo（現在 vs 改後）</title>
+<style>
+/* 外觀照 White A（whiteA.css 的顏色、圓角、陰影）。這一頁是 Demo：不連系統、不真的聊天，內容寫死。 */
+:root {
+  --ground: #C6CDDC; --panel: #EDF0F5; --chatbg: #E1E5EE; --card: #fff; --group: #EBEEF4; --inner: #F2F4F8;
+  --edge: #2A2F3A; --bedge: #C3CADB; --ink: #12151C; --ink2: #454C5D; --ink3: #5A6174;
+  --accent: #2340C4; --signal: #F0602A; --good: #1D7349; --bad: #AE3626; --line: #D7DCE6;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--panel); color: var(--ink); font: 14px/1.6 var(--sans); }
+.wrap { max-width: 1560px; margin: 0 auto; padding: 20px 20px 80px; }
+h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .01em; }
+.lead { color: var(--ink2); margin: 0 0 12px; max-width: 78ch; }
+
+/* 控制列 */
+.bar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding: 10px 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.group > span { font-size: 12px; color: var(--ink3); margin-right: 2px; }
+.btn { appearance: none; min-height: 34px; padding: 0 14px; border: 1.3px solid var(--edge); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
+.btn:hover { background: var(--group); }
+.btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn .mk { margin-left: 6px; font-weight: 700; }
+.btn .mk.ok { color: #3DBE84; } .btn .mk.no { color: #F0602A; }
+label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+
+/* 兩個舞台 */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+@media (max-width: 1040px) { .grid { grid-template-columns: 1fr; } }
+.col h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px 4px; font-size: 14px; }
+.col h2::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); }
+.col.neu h2::before { background: var(--good); }
+.col h2 small { font-weight: 400; color: var(--ink3); }
+.cap { margin: 10px 4px 0; color: var(--ink2); font-size: 13.5px; min-height: 4.8em; }
+.cap b { color: var(--ink); }
+
+/* 小系統（White A） */
+.app { position: relative; display: flex; gap: 10px; height: 560px; padding: 10px; background: var(--ground); border-radius: 26px; overflow: hidden; font-size: 14px; }
+.chat { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--chatbg); border-radius: 20px; overflow: hidden; }
+.app.has-pool .chat { flex: 0 0 45%; }
+.log { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 16px 14px 12px; display: flex; flex-direction: column; gap: 12px; }
+.log::-webkit-scrollbar { display: none; }
+.log > * { flex: none; }
+.composer { margin: 0 10px 10px; min-height: 58px; padding: 10px 10px 10px 16px; display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16); }
+.composer .tx { flex: 1; min-height: 38px; display: flex; align-items: center; }
+.composer .tx.ph { color: var(--ink3); }
+.send { flex: none; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: 600 13px var(--sans); opacity: .5; }
+.send.on { opacity: 1; } .send.down { transform: scale(.94); }
+
+.ub { align-self: flex-end; position: relative; max-width: 84%; margin-right: 8px; padding: 10px 15px; border-radius: 18px 18px 4px 18px; background: var(--accent); color: #fff; box-shadow: 0 2px 4px rgba(35, 64, 196, .25), 0 14px 28px -12px rgba(35, 64, 196, .75); }
+.ub.ghost { position: absolute; margin: 0; max-width: none; white-space: nowrap; overflow: hidden; z-index: 8; pointer-events: none; }
+.ab { align-self: flex-start; position: relative; width: 94%; margin-left: 8px; display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #fff; border: 1.5px solid var(--bedge); border-radius: 22px 22px 22px 6px; box-shadow: 0 2px 4px rgba(22, 30, 52, .08), 0 22px 44px -16px rgba(22, 30, 52, .42); }
+.ab > * { flex: none; }
+.ab p { margin: 0; line-height: 1.75; }
+.card { background: var(--inner); border-radius: 16px; padding: 12px 14px; }
+.subhead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; color: var(--ink2); letter-spacing: .04em; }
+.subhead::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); flex: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px 8px; min-height: 26px; }
+.chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; background: #fff; border-radius: 8px; font-size: 12.5px; white-space: nowrap; }
+.chip.ghost { position: absolute; z-index: 8; pointer-events: none; }
+
+/* 進度行 */
+.pace { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 8px; color: var(--ink2); }
+.pace ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; flex: 1; min-width: 0; }
+.pace.old li.done::before { content: "✓ "; color: var(--good); }
+.pace.old li.now::after, .pace .el { content: "…"; display: inline-block; overflow: hidden; vertical-align: bottom; width: 1.2em; animation: dots 1.2s steps(4, end) infinite; }
+@keyframes dots { from { width: 0; } to { width: 1.2em; } }
+.link { flex: none; color: var(--accent); text-decoration: underline; font-size: 13px; }
+.pace.new li { display: flex; gap: 6px; align-items: flex-start; }
+.slot { position: relative; flex: none; width: 14px; height: 22px; }
+.slot .dot { position: absolute; left: 3px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+.slot .ck { position: absolute; left: 0; top: 0; color: var(--good); font-weight: 400; opacity: 0; }
+@keyframes pulse { 0%, 100% { transform: scale(.7); } 50% { transform: scale(1.15); } }
+.typing { display: flex; gap: 10px; align-items: center; padding-left: 16px; height: 22px; }
+.dots3 { display: inline-flex; gap: 4px; }
+.dots3 i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: .35; animation: ty 1s ease-in-out infinite; }
+.dots3 i:nth-child(2) { animation-delay: .15s; } .dots3 i:nth-child(3) { animation-delay: .3s; }
+@keyframes ty { 0%, 100% { opacity: .25; transform: none; } 50% { opacity: .9; transform: translateY(-2px); } }
+
+/* 機型膠囊 */
+.mark { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px 0 6px; margin: 0 2px; border: 1.3px solid var(--edge); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; vertical-align: -5px; white-space: nowrap; }
+.mark small { font-weight: 500; font-size: 11.5px; color: var(--ink3); }
+.mark svg { width: 20px; height: 14px; color: var(--ink2); flex: none; }
+
+/* 右邊候選池 */
+.pool { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px 14px; background: var(--panel); border-radius: 20px; overflow: hidden; }
+.pool > * { flex: none; }
+.phead { font: 700 18px var(--sans); }
+.psub { margin-top: -8px; font-size: 12px; color: var(--ink2); }
+.reqbox { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px; background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16); }
+.reqbox .lab { font-size: 12px; color: var(--ink3); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: var(--group); border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.pill i { flex: none; width: 10px; height: 10px; opacity: .55; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312151C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / 10px; }
+.pill.ghost { position: absolute; z-index: 8; overflow: hidden; pointer-events: none; }
+.plabel { font: 11px var(--mono); letter-spacing: .12em; color: var(--ink3); }
+.pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pcard { min-width: 0; padding: 8px 8px 10px; background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16); }
+.pimg { position: relative; height: 62px; border-radius: 12px; background: linear-gradient(160deg, #E9ECF3, #DCE1EB); }
+.pimg::after { content: ""; position: absolute; left: 50%; top: 54%; width: 44px; height: 26px; transform: translate(-50%, -50%); border: 2px solid #9AA3B5; border-bottom-width: 5px; border-radius: 4px; }
+.score { position: absolute; left: 6px; top: 6px; padding: 1px 7px; border-radius: 999px; background: var(--ink); color: #fff; font: 600 11px var(--mono); }
+.pname { margin-top: 6px; font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pprice { font-weight: 700; font-size: 13px; }
+
+/* 權重變化卡 */
+.wrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.wl { flex: none; width: 30px; font-size: 12px; color: var(--ink2); }
+.wbar { flex: 1; min-width: 0; display: flex; gap: 3px; height: 40px; }
+.wseg { min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; background: #DDE1EA; color: var(--ink2); font-size: 10px; line-height: 1.2; white-space: nowrap; }
+.wseg b { font: 600 12px var(--mono); color: var(--ink); }
+.wseg.up { background: var(--accent); color: #fff; } .wseg.up b { color: #fff; }
+.wseg.dn { outline: 2px solid var(--accent); outline-offset: -2px; }
+.wd { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.wd em { margin-left: auto; font: 12px var(--mono); font-style: normal; }
+.tagup, .tagdn { padding: 0 8px; border-radius: 999px; font: 600 11px/18px var(--mono); }
+.tagup { background: var(--accent); color: #fff; } .tagdn { border: 1.3px dashed var(--accent); color: var(--accent); }
+.note { margin: 8px 0 !important; font-size: 12px; color: var(--ink2); line-height: 1.6 !important; }
+.btn-s { height: 30px; padding: 0 14px; border: 1.3px solid var(--edge); border-radius: 999px; background: #fff; font: 600 12.5px var(--sans); }
+
+/* 回饋 */
+.fb { margin-top: 22px; padding: 16px; background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16); }
+.fb h3 { margin: 0 0 10px; font-size: 15px; }
+.fb .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.fb textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1.3px solid var(--bedge); border-radius: 12px; font: 14px/1.6 var(--sans); resize: vertical; }
+.fb .hint { font-size: 12.5px; color: var(--ink3); }
+.status { font: 12px var(--mono); color: var(--ink3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>動畫修正 Demo：現在 vs 改後</h1>
+  <p class="lead">左邊照 v2.1.16 逐格錄到的樣子重演（秒數、距離是實測的，等模型的時間有縮短），右邊是我打算改成的樣子，兩邊同步播。看不清楚就把速度調慢。這一頁不連系統，內容是寫死的。</p>
+
+  <div class="bar">
+    <div class="group" id="tabs"><span>場景</span></div>
+    <div class="group" id="speeds"><span>速度</span></div>
+    <div class="group">
+      <button class="btn primary" id="replay">重播</button>
+      <label class="chk"><input type="checkbox" id="loop" checked> 自動重播</label>
+      <span class="status" id="status"></span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="col old"><h2>現在 <small>v2.1.16</small></h2><div id="left"></div><p class="cap" id="capOld"></p></div>
+    <div class="col neu"><h2>改後 <small>我打算這樣改</small></h2><div id="right"></div><p class="cap" id="capNew"></p></div>
+  </div>
+
+  <div class="fb">
+    <h3 id="fbTitle">這一個場景你覺得？</h3>
+    <div class="row">
+      <button class="btn" id="fbOk">這樣改可以</button>
+      <button class="btn" id="fbNo">還要改</button>
+      <span class="hint">選了會自動儲存在這台電腦的瀏覽器裡。</span>
+    </div>
+    <textarea id="fbNote" placeholder="想怎麼調？（例如：膠囊彈出來太快、白框展開慢一點…）"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" id="copy">複製全部回饋給 Lumi</button>
+      <span class="hint" id="copied"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 小引擎：所有時間都除以速度；換場景／重播時舊的一律停手 ============ */
+const CANCEL = Symbol("cancel");
+const EASE = "cubic-bezier(.2,.7,.2,1)";
+const noop = () => {};
+let runId = 0, speed = 1, loop = true, sceneId = "fly", ctxs = [];
+const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+
+class Ctx {
+  constructor(id) { this.id = id; this.anims = []; this.t0 = performance.now(); }
+  ok() { return this.id === runId; }
+  check() { if (!this.ok()) throw CANCEL; }
+  sleep(ms) { return new Promise((res, rej) => setTimeout(() => (this.ok() ? res() : rej(CANCEL)), Math.max(0, ms / speed))); }
+  /** 等到這一輪開始後第 ms 毫秒（兩邊用同一個時間表才對得齊）。 */
+  at(ms) { return this.sleep(ms - (performance.now() - this.t0) * speed); }
+  anim(el, kf, o = {}) {
+    const { release, ...rest } = o;
+    const a = el.animate(kf, { fill: "both", easing: "ease", ...rest, duration: (rest.duration ?? 300) / speed, delay: (rest.delay ?? 0) / speed });
+    this.anims.push(a);
+    return a.finished.then(() => { this.check(); if (release) a.cancel(); }, () => { throw CANCEL; });
+  }
+  /** 不等它播完的動畫。 */
+  go(el, kf, o) { this.anim(el, kf, o).catch(noop); }
+  tween(ms, fn, ease = easeOut) {
+    return new Promise((res, rej) => {
+      const t0 = performance.now(), d = Math.max(1, ms / speed);
+      const step = (t) => { if (!this.ok()) { rej(CANCEL); return; } const p = Math.min(1, (t - t0) / d); fn(ease(p)); if (p < 1) requestAnimationFrame(step); else res(); };
+      requestAnimationFrame(step);
+    });
+  }
+  /** 改後的捲動：內容變高就每一格跟到底。回傳「停止跟」。 */
+  pin(log) { let on = true; const step = () => { if (!on || !this.ok()) return; log.scrollTop = log.scrollHeight; requestAnimationFrame(step); }; requestAnimationFrame(step); return () => { on = false; }; }
+  stop() { this.anims.forEach((a) => { try { a.cancel(); } catch { /* 已經結束 */ } }); }
+}
+
+const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const toEnd = (log) => { log.scrollTop = log.scrollHeight; };
+const rel = (el, app) => { const r = el.getBoundingClientRect(), a = app.getBoundingClientRect(); return { left: r.left - a.left, top: r.top - a.top, width: r.width, height: r.height }; };
+const px = (r) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+
+function makeStage(root, withPool) {
+  root.innerHTML = "";
+  const app = h(`<div class="app${withPool ? " has-pool" : ""}"><div class="chat"><div class="log"></div><div class="composer"><div class="tx ph">例如：預算 5 萬，剪片，每天背去上課</div><button class="send">送出</button></div></div>${withPool ? '<div class="pool"></div>' : ""}</div>`);
+  root.append(app);
+  return { app, log: app.querySelector(".log"), comp: app.querySelector(".composer"), pool: app.querySelector(".pool") };
+}
+
+/** 改後共用：新出現的一塊從高度 0 長出來（連同和上一塊的間距），不會把別人瞬間擠開。 */
+async function growIn(c, el, ms = 260, rise = 6) {
+  const hh = el.offsetHeight, gap = parseFloat(getComputedStyle(el.parentElement).rowGap) || 0;
+  el.style.overflow = "hidden";
+  await c.anim(el, [{ height: "0px", marginTop: `${-gap}px`, opacity: 0, transform: `translateY(${rise}px)` }, { height: `${hh}px`, marginTop: "0px", opacity: 1, transform: "none" }], { duration: ms, easing: EASE, release: true });
+  el.style.overflow = "";
+}
+
+/* ============ 共用內容 ============ */
+const REQ_CHIPS = ["預算 1 萬以內", "主要拿來打遊戲", "每天背去學校", "特別在意便攜"];
+const reqCard = (hidden) => `<div class="card"><div class="subhead"${hidden ? ' style="opacity:0"' : ""}>從你的消息中，我理解到了這些：</div><div class="chips">${REQ_CHIPS.map((x) => `<span class="chip"${hidden ? ' style="opacity:0"' : ""}>${x}</span>`).join("")}</div></div>`;
+const userBubble = (t) => h(`<div class="ub">${t}</div>`);
+function filler(log) {
+  // 前面已經聊過兩輪：對話比畫面高，才看得出捲動的問題。
+  log.append(userBubble("想買一台筆電，可以幫我挑嗎？"));
+  log.append(h(`<div class="ab"><p>可以。先跟我說三件事就好：大概的預算、主要拿來做什麼、會不會常常帶出門。說得越白話越好，我會幫你換成挑機型用的條件。</p></div>`));
+  log.append(userBubble("我主要打遊戲，預算 1 萬以內，每天要背去學校"));
+  log.append(h(`<div class="ab">${reqCard(false)}<p>了解，你主要打遊戲、預算 1 萬以內，而且每天要背去學校。既然是打遊戲，我把性能拉到最重、螢幕跟著提高；但你每天要背，所以便攜我也往上調了一些。</p><p>目前符合的有 409 台。重量和畫面，你比較在意哪一邊？</p></div>`));
+  // 最前面再補一輪：畫面比較寬時字會少幾行，補了才確定對話比畫面高出一截（兩邊補的一樣）。
+  log.prepend(userBubble("你們的資料是哪來的？"), h(`<div class="ab"><p>每一台都有實測數據：跑分、續航、噪音、螢幕亮度與色域。我會照你的需求去比，不是只看規格表。</p></div>`));
+}
+const typingRow = () => h(`<div class="typing"><span class="dots3"><i></i><i></i><i></i></span><a class="link">停止回覆</a></div>`);
+const IN = (rise) => [{ opacity: 0, transform: `translateY(${rise}px)` }, { opacity: 1, transform: "none" }];
+async function type(c, node, text, onChar) { for (const ch of text) { node.textContent += ch; if (onChar) onChar(); await c.sleep(40); } }
+const LAPTOP = '<svg viewBox="0 0 24 16" aria-hidden="true"><rect x="4" y="1.5" width="16" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 13.5h22l-1 1.5H2z" fill="currentColor"/></svg>';
+const markEl = (phrase, price) => h(`<span class="mark">${LAPTOP}<span>${phrase}</span><small>${price}</small></span>`);
+/* 進度行：現在的畫法（✓ 是前綴、… 是後綴）與改後的畫法（每行前面留一格）。 */
+const oldLine = (state, text) => h(`<li class="${state}">${text}</li>`);
+const newLine = (state, text) => { const li = h(`<li><span class="slot"><i class="dot"></i><b class="ck">✓</b></span><span><span class="t">${text}</span><span class="el">…</span></span></li>`); if (state === "done") setDone(li); return li; };
+const setDone = (li) => { li.querySelector(".dot").style.opacity = 0; li.querySelector(".ck").style.opacity = 1; li.querySelector(".el").style.display = "none"; };
+function markDone(c, li) {
+  c.go(li.querySelector(".dot"), [{ opacity: 1 }, { opacity: 0 }], { duration: 180 });
+  c.go(li.querySelector(".ck"), [{ opacity: 0, transform: "scale(.5)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: EASE });
+  c.go(li.querySelector(".el"), [{ opacity: 1 }, { opacity: 0 }], { duration: 150 });
+}
+
+/* ============ ① 你的泡泡（第二句起） ============ */
+const FLY_TEXT = "推薦兩台給我，說說它們的顯卡差在哪";
+async function flySetup(c, s) {
+  filler(s.log); toEnd(s.log);
+  const tx = s.comp.querySelector(".tx"), send = s.comp.querySelector(".send");
+  tx.classList.remove("ph"); tx.textContent = FLY_TEXT; send.classList.add("on");
+  await c.at(900);
+  send.classList.add("down"); await c.sleep(110); send.classList.remove("down");
+  const from = rel(tx, s.app);
+  tx.classList.add("ph"); tx.textContent = "例如：預算 5 萬，剪片，每天背去上課"; send.classList.remove("on");
+  const ub = userBubble(FLY_TEXT); ub.style.visibility = "hidden"; s.log.append(ub);
+  const g = h(`<div class="ub ghost">${FLY_TEXT}</div>`); s.app.append(g);
+  return { from, ub, g };
+}
+async function flyOld(c, s) {
+  const { from, ub, g } = await flySetup(c, s);
+  // 終點量的是「還沒捲動」的位置：泡泡在看得到的範圍外（輸入框那裡）。
+  const to = rel(ub, s.app);
+  await c.anim(g, [{ ...px(from), opacity: .85 }, { ...px(to), opacity: 1 }], { duration: 480, easing: EASE });
+  g.remove();
+  // 飛完才捲到底：真的泡泡在上面另一個地方直接出現。
+  toEnd(s.log); ub.style.visibility = "";
+  const pace = h(`<div class="pace old"><ul></ul><a class="link">停止回覆</a></div>`);
+  const li = oldLine("now", "正在理解你的話"); pace.querySelector("ul").append(li); s.log.append(pace); toEnd(s.log);
+  c.go(li, IN(12), { duration: 650, easing: "ease-out" }); c.go(pace.querySelector(".link"), IN(12), { duration: 650, easing: "ease-out" });
+  await c.at(3600);
+}
+async function flyNew(c, s) {
+  const { from, ub, g } = await flySetup(c, s);
+  // 先算好「捲到底之後」泡泡在哪，邊捲邊飛。
+  const delta = s.log.scrollHeight - s.log.clientHeight - s.log.scrollTop, st0 = s.log.scrollTop;
+  const r = rel(ub, s.app), to = { ...r, top: r.top - delta };
+  await Promise.all([
+    c.tween(480, (p) => { s.log.scrollTop = st0 + delta * p; }),
+    c.anim(g, [{ ...px(from), opacity: .85 }, { ...px(to), opacity: 1 }], { duration: 480, easing: EASE }),
+  ]);
+  toEnd(s.log); g.remove(); ub.style.visibility = "";
+  const pace = h(`<div class="pace new"><ul></ul><a class="link">停止回覆</a></div>`);
+  pace.querySelector("ul").append(newLine("now", "正在理解你的話")); s.log.append(pace);
+  const stop = c.pin(s.log);
+  await growIn(c, pace, 280, 6);
+  stop();
+  await c.at(3600);
+}
+
+/* ============ ① 系統泡泡（回覆開始那一刻） ============ */
+const REPLY_LINES = [["done", "正在理解你的話"], ["done", "提取關鍵信息：預算 1 萬以內、每天帶去學校、特別在意便攜"], ["done", "檢索到符合條件數量：409 台"], ["now", "瘋狂整理所有數據，準備回覆用戶！請稍等"]];
+function replySetup(s, kind) {
+  filler(s.log);
+  s.log.append(userBubble("那如果我想要輕一點的呢？"));
+  const pace = h(`<div class="pace ${kind}"><ul></ul><a class="link">停止回覆</a></div>`);
+  pace.querySelector("ul").append(...REPLY_LINES.map(([st, t]) => (kind === "old" ? oldLine(st, t) : newLine(st, t))));
+  s.log.append(pace); toEnd(s.log);
+  return pace;
+}
+async function chipsOneByOne(c, ab) {
+  for (const chip of ab.querySelectorAll(".chip")) { await c.sleep(380); c.go(chip, [{ opacity: 0 }, { opacity: 1 }], { duration: 90 }); }
+}
+async function replyOld(c, s) {
+  const pace = replySetup(s, "old");
+  await c.at(1400);
+  // 回覆開始那一格：空的白泡泡直接出現在進度行下面（沒有入場動畫），畫面捲到底。
+  pace.querySelector(".link").remove();
+  const ab = h(`<div class="ab">${reqCard(true)}</div>`), ty = typingRow();
+  s.log.append(ab, ty); toEnd(s.log);
+  const lis = [...pace.querySelectorAll("li")];
+  c.go(ab.querySelector(".subhead"), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 200 });
+  await Promise.all(lis.map((li, k) => c.anim(li, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-4px)" }], { duration: 200, delay: k * 80, easing: "ease-in" })));
+  // 進度行整塊收起：下面的泡泡往上滑；畫面已經在最底，所以上面的對話會「回落」。
+  const gap = parseFloat(getComputedStyle(s.log).rowGap) || 0;
+  pace.style.overflow = "hidden";
+  await c.anim(pace, [{ height: `${pace.offsetHeight}px`, marginBottom: "0px" }, { height: "0px", marginBottom: `${-gap}px` }], { duration: 200 });
+  pace.remove();
+  await chipsOneByOne(c, ab);
+  await c.at(5200);
+}
+async function replyNew(c, s) {
+  const pace = replySetup(s, "new");
+  await c.at(1400);
+  const stop = c.pin(s.log);
+  // 進度行先退場。
+  await c.anim(pace, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-4px)" }], { duration: 200, easing: "ease-in" });
+  // 泡泡在進度行原本的位置長出來（高度從進度行的高度變到泡泡的高度），上面的對話不動。
+  const h0 = pace.offsetHeight;
+  const ab = h(`<div class="ab">${reqCard(true)}</div>`);
+  ab.querySelector(".subhead").style.opacity = 1;
+  pace.replaceWith(ab);
+  const h1 = ab.offsetHeight;
+  ab.style.overflow = "hidden";
+  await c.anim(ab, [{ height: `${h0}px`, opacity: 0, transform: "translateY(8px)" }, { height: `${h1}px`, opacity: 1, transform: "none" }], { duration: 300, easing: EASE, release: true });
+  ab.style.overflow = "";
+  const ty = typingRow(); s.log.append(ty);
+  await growIn(c, ty, 200, 4);
+  stop();
+  await chipsOneByOne(c, ab);
+  await c.at(5200);
+}
+
+/* ============ ② 機型膠囊 ============ */
+const SEG = [["t", "差最多的是顯卡。"], ["m", "NT$7,300 的那台", "NT$ 7,300"], ["t", "是 Ryzen 9 9955HX 加 RTX PRO 500，"], ["m", "NT$8,800 的那台", "NT$ 8,800"], ["t", "升級到 RTX 5070，跑分高了大約兩成，玩 3A 大作會順很多。"]];
+function markSetup(s) {
+  s.log.append(userBubble("這兩台差在哪？"));
+  const ab = h(`<div class="ab"><p></p></div>`), ty = typingRow();
+  s.log.append(ab, ty);
+  return ab.querySelector("p");
+}
+async function markOld(c, s) {
+  const p = markSetup(s);
+  await c.at(700);
+  // 打到一半的段落沒有標記：先全部當普通字打。
+  const node = document.createTextNode(""); p.append(node);
+  await type(c, node, SEG.map((x) => x[1]).join(""));
+  // 整段打完那一格，才一起變成膠囊（文字跟著重排）。
+  p.textContent = "";
+  for (const x of SEG) p.append(x[0] === "t" ? document.createTextNode(x[1]) : markEl(x[1], x[2]));
+  await c.sleep(2600);
+}
+async function markNew(c, s) {
+  const p = markSetup(s);
+  // 這一段等模型寫完（標記到了）才開打：這裡多等的就是那一下。
+  await c.at(1700);
+  for (const x of SEG) {
+    if (x[0] === "t") { const node = document.createTextNode(""); p.append(node); await type(c, node, x[1]); continue; }
+    // 打到這幾個字：膠囊整顆彈出來，停一下（＝原本打這幾個字的時間）再接著打。
+    const m = markEl(x[1], x[2]); p.append(m);
+    c.go(m, [{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(1.04)", offset: .7 }, { opacity: 1, transform: "none" }], { duration: 240, easing: EASE });
+    await c.sleep([...x[1]].length * 40);
+  }
+  await c.sleep(1600);
+}
+
+/* ============ ③ 需求飛入 ============ */
+const LAPS = [["69", "战99 Ultra 14", "NT$ 9,500"], ["65", "星Book Pro Air 14", "NT$ 9,500"], ["64", "星Book Pro Air 14 酷睿", "NT$ 9,999"], ["63", "天选Air 2026", "NT$ 7,600"], ["62", "灵耀 14 2026", "NT$ 8,999"], ["62", "小新 Pro 14", "NT$ 6,899"]];
+function reqSetup(s) {
+  s.log.append(userBubble("我主要打遊戲，預算 1 萬以內，每天要背去學校"));
+  const ab = h(`<div class="ab">${reqCard(false)}</div>`), ty = typingRow();
+  s.log.append(ab, ty);
+  s.pool.innerHTML = `<div class="phead">機型總數：720台</div><div class="plabel">MAIN POOL · 主候選池</div><div class="pgrid">${LAPS.map(([sc, n, p]) => `<div class="pcard"><div class="pimg"><span class="score">${sc}</span></div><div class="pname">${n}</div><div class="pprice">${p}</div></div>`).join("")}</div>`;
+  return { chips: [...ab.querySelectorAll(".chip")], head: s.pool.querySelector(".phead") };
+}
+const reqBox = () => h(`<div class="reqbox"><span class="lab">需求匯總</span>${REQ_CHIPS.map((x) => `<span class="pill" style="opacity:0"><span>${x}</span><i></i></span>`).join("")}</div>`);
+const pulse = (c, el) => c.go(el, [{ boxShadow: "0 0 0 0 rgba(29,115,73,0)" }, { boxShadow: "0 0 0 3px rgba(29,115,73,.5)" }, { boxShadow: "0 0 0 0 rgba(29,115,73,0)" }], { duration: 520 });
+const tick = (c, head) => c.tween(520, (p) => { head.textContent = `符合你的需求：${Math.round(720 - (720 - 409) * p)} 台`; });
+async function reqOld(c, s) {
+  const { chips, head } = reqSetup(s);
+  await c.at(1200);
+  // 同一格：標題換字、空的白框出現、候選池被往下推。
+  head.textContent = "符合你的需求：720 台";
+  const sub = h(`<div class="psub">不符合需求：0 台</div>`), box = reqBox();
+  head.after(sub, box);
+  const pills = [...box.querySelectorAll(".pill")];
+  await c.sleep(25);
+  // 飛的是卡片裡白底小字的複製品；目的地的灰色標籤在它飛到 85% 時從底下淡入。
+  const D = 650, ST = 130, ghosts = [];
+  await Promise.all(chips.map((chip, i) => {
+    const a = rel(chip, s.app), b = rel(pills[i], s.app);
+    const g = chip.cloneNode(true); g.classList.add("ghost"); Object.assign(g.style, { left: `${a.left}px`, top: `${a.top}px` });
+    s.app.append(g); ghosts.push(g);
+    c.go(pills[i], [{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: i * ST + D * .85 });
+    return c.anim(g, [{ transform: "none" }, { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px)` }], { duration: D, delay: i * ST, easing: "cubic-bezier(.45,0,.55,1)" }).then(() => pulse(c, pills[i]));
+  }));
+  // 全部飛完再等一下，複製品才一起拿掉：這時才看到灰底粗字（「啪」一下換樣子）。
+  await c.sleep(370);
+  ghosts.forEach((g) => g.remove());
+  await tick(c, head);
+  await c.at(5600);
+}
+async function reqNew(c, s) {
+  const { chips, head } = reqSetup(s);
+  await c.at(1200);
+  // 先把最後的樣子排好、量好每個標籤的位置，再從「還沒展開」開始播（同一格做完，畫面不會閃）。
+  const sub = h(`<div class="psub">不符合需求：0 台</div>`), box = reqBox();
+  head.after(sub, box);
+  const pills = [...box.querySelectorAll(".pill")];
+  const ends = pills.map((p) => ({ r: rel(p, s.app), cs: getComputedStyle(p) }));
+  c.go(head, [{ opacity: 1 }, { opacity: 0, offset: .45 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: 320 });
+  c.sleep(150).then(() => { head.textContent = "符合你的需求：720 台"; }).catch(noop);
+  // 白框平滑展開，候選池跟著滑下去。
+  const grow = Promise.all([growIn(c, sub, 340, 0), growIn(c, box, 340, 0)]);
+  await c.sleep(140);
+  // 標籤邊飛邊變成目的地的樣子（底色、圓角、字重、箭頭），落地那一格就交棒給真的標籤。
+  const D = 650, ST = 110;
+  await Promise.all([grow, ...chips.map((chip, i) => {
+    const a = rel(chip, s.app), { r: b } = ends[i];
+    const g = h(`<span class="pill ghost"><span>${REQ_CHIPS[i]}</span><i></i></span>`);
+    s.app.append(g);
+    c.go(g.querySelector("i"), [{ opacity: 0, width: "0px", marginLeft: "-6px" }, { opacity: .55, width: "10px", marginLeft: "0px" }], { duration: D * .6, delay: i * ST + D * .4, easing: EASE });
+    return c.anim(g, [
+      { ...px(a), backgroundColor: "#fff", borderRadius: "8px", fontSize: "12.5px", fontWeight: 400, paddingLeft: "10px", paddingRight: "10px", boxShadow: "0 8px 16px -8px rgba(22,30,52,.45)" },
+      { ...px(b), backgroundColor: "#EBEEF4", borderRadius: "999px", fontSize: "13px", fontWeight: 600, paddingLeft: "12px", paddingRight: "12px", boxShadow: "0 0 0 0 rgba(22,30,52,0)" },
+    ], { duration: D, delay: i * ST, easing: "cubic-bezier(.45,0,.55,1)" }).then(() => { pills[i].style.opacity = 1; g.remove(); pulse(c, pills[i]); });
+  })]);
+  await c.sleep(250);
+  await tick(c, head);
+  await c.at(5600);
+}
+
+/* ============ ④ 進度行 ============ */
+const P_UNDERSTOOD = "提取關鍵信息：預算 1 萬以內、每天帶去學校、特別在意便攜";
+const P_COUNT = "檢索到符合條件數量：409 台";
+const P_WRITE = "瘋狂整理所有數據，準備回覆用戶！請稍等";
+async function paceOld(c, s) {
+  s.log.append(userBubble("我主要打遊戲，預算 1 萬以內，每天要背去學校"));
+  await c.at(500);
+  const pace = h(`<div class="pace old"><ul></ul><a class="link">停止回覆</a></div>`), ul = pace.querySelector("ul");
+  const fade = (el) => c.go(el, IN(12), { duration: 650, easing: "ease-out" });
+  const l1 = oldLine("now", "正在理解你的話"); ul.append(l1); s.log.append(pace); fade(l1); fade(pace.querySelector(".link"));
+  await c.at(2800);
+  // 「聽懂了」那一格：✓ 瞬間出現、「停止回覆」瞬間跳到下面、兩行同時淡入（程式直接跳到最後一句）。
+  l1.className = "done";
+  const l2 = oldLine("done", P_UNDERSTOOD), l3 = oldLine("now", P_WRITE); ul.append(l2, l3); fade(l2); fade(l3);
+  await c.at(5000);
+  // 台數那一行插在中間：最後一句瞬間被擠下去，新行淡入時疊在它上面。
+  const l4 = oldLine("done", P_COUNT); ul.insertBefore(l4, l3); fade(l4);
+  await c.at(8000);
+}
+async function paceNew(c, s) {
+  s.log.append(userBubble("我主要打遊戲，預算 1 萬以內，每天要背去學校"));
+  await c.at(500);
+  const pace = h(`<div class="pace new"><ul></ul><a class="link">停止回覆</a></div>`), ul = pace.querySelector("ul");
+  const add = async (state, text) => { const li = newLine(state, text); ul.append(li); await growIn(c, li, 280, 6); return li; };
+  const l1 = newLine("now", "正在理解你的話"); ul.append(l1); s.log.append(pace);
+  c.go(pace.querySelector(".link"), IN(6), { duration: 280, easing: EASE });
+  await growIn(c, pace, 280, 6);
+  await c.at(2800);
+  // 圓點換成 ✓（位置本來就留著，字不會動）；新的一行只從最下面長出來。
+  markDone(c, l1);
+  await add("done", P_UNDERSTOOD);
+  const l3 = await add("now", "正在比對機型");
+  await c.at(5000);
+  // 台數出來：「正在比對機型」那一行原地換成結果、打勾；這時才出現「瘋狂整理」。
+  const t = l3.querySelector(".t");
+  await c.anim(t, [{ opacity: 1 }, { opacity: 0 }], { duration: 140 });
+  t.textContent = P_COUNT; markDone(c, l3);
+  await c.anim(t, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
+  await add("now", P_WRITE);
+  await c.at(8000);
+}
+
+/* ============ ⑤ 卡片看不全 ============ */
+const W = [["性能", 33, 40], ["螢幕", 21, 21], ["便攜", 14, 14], ["續航", 12, 8], ["散熱", 10, 10], ["安靜", 6, 4], ["擴充", 4, 3]];
+const wCard = () => h(`<div class="card wcard"><div class="subhead">我調了權重</div>
+  <div class="wrow"><span class="wl">之前</span><div class="wbar">${W.map(([d, a]) => `<div class="wseg" style="flex:${a} 1 0"><span>${d}</span><b>${a}</b></div>`).join("")}</div></div>
+  <div class="wrow"><span class="wl">現在</span><div class="wbar now">${W.map(([d, a]) => `<div class="wseg" style="flex:${a} 1 0"><span>${d}</span><b>${a}</b></div>`).join("")}</div></div>
+  <div class="wd" style="opacity:0"><b>性能</b><span class="tagup">▲ +7</span><em>33% → 40%</em></div>
+  <div class="wd" style="opacity:0"><b>續航</b><span class="tagdn">▼ −4</span><em>12% → 8%</em></div>
+  <p class="note">主要打遊戲所以性能最重；每天背去學校，便攜維持不動，續航讓出一些。</p>
+  <button class="btn-s">自己調整比重</button></div>`);
+async function wAnim(c, card) {
+  const segs = [...card.querySelectorAll(".wbar.now .wseg")];
+  await c.sleep(350);
+  segs.forEach((el, i) => { if (W[i][2] > W[i][1]) el.classList.add("up"); else if (W[i][2] < W[i][1]) el.classList.add("dn"); });
+  await c.tween(900, (p) => segs.forEach((el, i) => { const v = W[i][1] + (W[i][2] - W[i][1]) * p; el.style.flex = `${v} 1 0`; el.querySelector("b").textContent = Math.round(v); }));
+  for (const row of card.querySelectorAll(".wd")) { await c.sleep(300); await c.anim(row, IN(6), { duration: 260, easing: EASE }); }
+  await c.sleep(500);
+}
+const C_T1 = "好，你想要更強的性能。我把性能的比重拉高、續航往下讓一些，", C_T2 = "調整前後的差別在這：", C_T3 = "接下來右邊的排序會照新的比重重算，前幾名會換人。";
+function cardSetup(s) {
+  filler(s.log);
+  s.log.append(userBubble("幫我把性能調高一點"));
+  const ab = h(`<div class="ab"><p>${C_T1}</p></div>`), ty = typingRow();
+  s.log.append(ab, ty); toEnd(s.log);
+  return ab;
+}
+async function cardOld(c, s) {
+  const ab = cardSetup(s), p = ab.querySelector("p");
+  await c.at(700);
+  await type(c, p.lastChild, C_T2, () => toEnd(s.log));
+  // 卡片到了：只在這一格捲一次，這時泡泡外框還沒長高（之後 0.1 秒才長），所以等於沒捲。
+  const h0 = ab.offsetHeight; ab.style.height = `${h0}px`; ab.style.overflow = "hidden";
+  const card = wCard(); ab.append(card); toEnd(s.log);
+  const h1 = ab.scrollHeight + 3;
+  await c.anim(ab, [{ height: `${h0}px` }, { height: `${h1}px` }], { duration: 100, release: true });
+  ab.style.height = ""; ab.style.overflow = "";
+  // 打字停在這裡等卡片動畫，沒有人再捲：卡片大半在畫面外自己播完。
+  await wAnim(c, card);
+  await c.sleep(700);
+  const p2 = h("<p></p>"); ab.append(p2);
+  await type(c, p2, C_T3, () => toEnd(s.log));
+  await c.sleep(1500);
+}
+async function cardNew(c, s) {
+  const ab = cardSetup(s), p = ab.querySelector("p");
+  await c.at(700);
+  const stop = c.pin(s.log);
+  await type(c, p.lastChild, C_T2);
+  // 卡片到了：泡泡長高的每一格都跟到底，整張卡在畫面裡了才開始播。
+  const h0 = ab.offsetHeight; ab.style.overflow = "hidden";
+  const card = wCard(); ab.append(card);
+  const h1 = ab.offsetHeight;
+  await c.anim(ab, [{ height: `${h0}px` }, { height: `${h1}px` }], { duration: 260, easing: EASE, release: true });
+  ab.style.overflow = "";
+  await wAnim(c, card);
+  await c.sleep(700);
+  const p2 = h("<p></p>"); ab.append(p2);
+  await type(c, p2, C_T3);
+  stop();
+  await c.sleep(1500);
+}
+
+/* ============ 場景表 ============ */
+const SCENES = [
+  { id: "fly", tab: "① 你的泡泡", name: "你的泡泡飛過去（第二句起）", pool: false, old: flyOld, neu: flyNew,
+    capOld: "飛的終點量的是<b>捲動前</b>的位置：影子只挪了一點、落在輸入框上，真的泡泡再從上面另一個地方直接冒出來（實測差 110px）。",
+    capNew: "先算好捲到底之後泡泡在哪，<b>邊捲邊飛</b>；影子落在哪，泡泡就在哪。進度行也是長出來的，不會把上面瞬間頂上去。" },
+  { id: "reply", tab: "① 系統泡泡", name: "系統泡泡出現（回覆開始那一刻）", pool: false, old: replyOld, neu: replyNew,
+    capOld: "一個<b>空的白泡泡</b>沒有入場動畫，直接出現在進度行下面；進度行淡完它才往上滑。整段對話先被頂上去、又落回來（實測上移 69px、回落 44px）。",
+    capNew: "進度行先退場，泡泡在<b>原來的位置</b>淡入長出來；上面的對話從頭到尾不動。" },
+  { id: "mark", tab: "② 機型膠囊", name: "機型膠囊跟著打字出現", pool: false, old: markOld, neu: markNew,
+    capOld: "打字時先當普通字打；<b>整段打完那一格</b>才一起變成膠囊，後面的字跟著重排（實測離這段開始打約 7.7 秒）。",
+    capNew: "打到那幾個字時，膠囊<b>整顆彈出來</b>，再接著打。代價：這一段要等模型寫完才開打，所以開頭會多等一下（這裡示範 1 秒）。" },
+  { id: "req", tab: "③ 需求飛入", name: "需求飛進右邊的需求匯總", pool: true, old: reqOld, neu: reqNew,
+    capOld: "空的白框<b>瞬間出現</b>、候選池同一格被推下去（實測 131px）。飛的是白底小字的複製品，落地後蓋在灰色標籤上，全部飛完才一起拿掉，最後「啪」一下換樣子。",
+    capNew: "白框<b>平滑展開</b>、候選池跟著滑下去；標籤<b>邊飛邊變成</b>目的地的樣子，落地那一格就是它，不會換樣子。" },
+  { id: "pace", tab: "④ 進度行", name: "「正在理解你的話」這幾行", pool: false, old: paceOld, neu: paceNew,
+    capOld: "下一行到的那一格：✓ 和「停止回覆」<b>瞬間跳</b>；「提取關鍵信息」和「瘋狂整理」<b>同時出現</b>。2 秒後台數那行<b>插在中間</b>，把最後一句瞬間擠下去，淡入時還疊字。",
+    capNew: "每行前面留一格：做的時候是圓點，做完換成 ✓，字不會動。新的一行<b>只從最下面長出來</b>；「瘋狂整理」等台數出來才出現。" },
+  { id: "card", tab: "⑤ 卡片看不全", name: "卡片出現時要看得到整張", pool: false, old: cardOld, neu: cardNew,
+    capOld: "卡片到的那一格只捲一次，那時泡泡外框<b>還沒長高</b>；接著打字停下來等動畫，沒人再捲。卡片大半在畫面外自己播完，下一個字出來才跳到底。",
+    capNew: "你本來在最底：內容變高就<b>一路跟到底</b>，整張卡在畫面裡了才開始播。（你自己往上捲的時候就不跟。）" },
+];
+
+/* ============ 播放 ============ */
+const $ = (id) => document.getElementById(id);
+const sceneOf = () => SCENES.find((x) => x.id === sceneId);
+async function play() {
+  ctxs.forEach((c) => c.stop());
+  const id = ++runId, sc = sceneOf();
+  const L = makeStage($("left"), sc.pool), R = makeStage($("right"), sc.pool);
+  const cL = new Ctx(id), cR = new Ctx(id);
+  ctxs = [cL, cR];
+  $("status").textContent = "播放中…";
+  try {
+    await Promise.all([sc.old(cL, L), sc.neu(cR, R)]);
+    $("status").textContent = "播完了";
+    if (loop) { await new Promise((r) => setTimeout(r, 1400)); if (id === runId && loop) play(); }
+  } catch (e) { if (e !== CANCEL) { console.error(e); $("status").textContent = "出錯了，請按重播"; } }
+}
+
+/* ============ 控制列、回饋 ============ */
+const KEY = "anim-fix-demo-v1";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { saved = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* 存不了就只留在這一頁 */ } };
+function renderTabs() {
+  const box = $("tabs");
+  [...box.querySelectorAll("button")].forEach((b) => b.remove());
+  for (const sc of SCENES) {
+    const v = saved[sc.id]?.v;
+    const b = h(`<button class="btn" aria-pressed="${sc.id === sceneId}">${sc.tab}${v ? `<span class="mk ${v === "ok" ? "ok" : "no"}">${v === "ok" ? "✓" : "✎"}</span>` : ""}</button>`);
+    b.onclick = () => { sceneId = sc.id; renderAll(); play(); };
+    box.append(b);
+  }
+}
+function renderSpeeds() {
+  const box = $("speeds");
+  [...box.querySelectorAll("button")].forEach((b) => b.remove());
+  for (const [v, t] of [[1, "原速"], [.5, "0.5×"], [.25, "0.25×"], [.1, "0.1×"]]) {
+    const b = h(`<button class="btn" aria-pressed="${v === speed}">${t}</button>`);
+    b.onclick = () => { speed = v; renderSpeeds(); play(); };
+    box.append(b);
+  }
+}
+function renderFb() {
+  const sc = sceneOf(), cur = saved[sc.id] || {};
+  $("fbTitle").textContent = `「${sc.name}」你覺得？`;
+  $("fbOk").setAttribute("aria-pressed", cur.v === "ok"); $("fbNo").setAttribute("aria-pressed", cur.v === "no");
+  $("fbNote").value = cur.note || "";
+}
+function renderAll() { const sc = sceneOf(); renderTabs(); $("capOld").innerHTML = sc.capOld; $("capNew").innerHTML = sc.capNew; renderFb(); }
+const setV = (v) => { const cur = saved[sceneId] || {}; saved[sceneId] = { ...cur, v: cur.v === v ? "" : v }; save(); renderTabs(); renderFb(); };
+$("fbOk").onclick = () => setV("ok");
+$("fbNo").onclick = () => setV("no");
+$("fbNote").oninput = (e) => { saved[sceneId] = { ...(saved[sceneId] || {}), note: e.target.value }; save(); };
+$("replay").onclick = () => play();
+$("loop").onchange = (e) => { loop = e.target.checked; };
+$("copy").onclick = async () => {
+  const lines = ["動畫修正 Demo 的回饋：", ...SCENES.map((sc) => { const x = saved[sc.id] || {}; return `${sc.tab}（${sc.name}）：${x.v === "ok" ? "這樣改可以" : x.v === "no" ? "還要改" : "還沒看"}${x.note ? `｜${x.note.trim()}` : ""}`; })];
+  const text = lines.join("\n");
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch { /* 改用下面的方法 */ }
+  if (!ok) { const ta = document.createElement("textarea"); ta.value = text; document.body.append(ta); ta.select(); try { ok = document.execCommand("copy"); } catch { ok = false; } ta.remove(); }
+  $("copied").textContent = ok ? "已複製，貼給 Lumi 就可以。" : "複製不了，請手動選取：" + text;
+};
+renderSpeeds(); renderAll(); play();
+</script>
+</body>
+</html>
