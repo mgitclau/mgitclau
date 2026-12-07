@@ -283,6 +283,28 @@ details.tv summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink)}
 .chipset button{border:1px solid var(--line-2);background:var(--panel);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:12.5px;color:var(--ink-2)}
 .chipset button.on{background:var(--ink);border-color:var(--ink);color:var(--panel)}
 
+/* role / accounts */
+.top-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.role{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.role select{width:auto;padding:5px 8px;font-size:13px;font-weight:600;border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+code.key{font:600 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--idle-bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
+.ops{display:flex;gap:6px;flex-wrap:wrap}
+.btn.danger{background:var(--crit);border-color:var(--crit);color:#fff}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;margin-bottom:12px}
+.form input,.form select{font-weight:400;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel)}
+.warn-box{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px}
+.appwin{border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:var(--panel-2)}
+.appbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--idle-bg);border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+.dots{display:inline-flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line-2);display:block}
+.appbody{padding:12px 14px;font-size:13px}
+.apptabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.apptabs span{padding:4px 10px;border-radius:6px;color:var(--muted);font-size:12px}
+.apptabs span.on{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-weight:600}
+.appinput{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line-2);background:var(--panel);border-radius:7px;padding:7px 10px;margin:4px 0 10px;word-break:break-all}
+.appok{display:flex;gap:8px;align-items:flex-start;color:var(--good-ink);font-weight:600}
+.who a{text-decoration:none}
+
 /* overlays */
 .tip{position:fixed;z-index:60;max-width:320px;background:var(--ink);color:var(--panel);font-size:12.5px;line-height:1.55;padding:8px 11px;border-radius:8px;pointer-events:none;white-space:pre-line;box-shadow:0 6px 20px rgba(0,0,0,.22)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;font-size:13.5px;box-shadow:0 8px 28px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
@@ -290,10 +312,10 @@ details.tv summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink)}
 .dialog{background:var(--panel);border-radius:14px;max-width:520px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:calc(100vh - 32px);overflow:auto}
 .dialog ol{padding-left:20px;margin:8px 0 16px;color:var(--ink-2);line-height:1.8}
 .code{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap}
-.code kbd{font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em}
+.code kbd{font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;word-break:break-all;flex:1;min-width:0}
 
 @media (max-width:900px){
-  .app{grid-template-columns:minmax(0,1fr)}
+  .app{grid-template-columns:minmax(0,1fr);align-content:start}
   .side{min-width:0}
   .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
   .side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;gap:12px;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top, 0px));border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
@@ -301,19 +323,21 @@ details.tv summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink)}
   .nav{flex-direction:row}
   main{padding:16px 16px 80px}
   .tree,.pv{position:static}
+  .top-r{align-items:flex-start}
 }
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><span class="logo">F</span><div><b>FDE Recorder</b><small>管理後台 · Demo</small></div></div>
+    <div class="brand"><span class="logo">F</span><div><b>FDE Recorder</b><small id="brandSub">平台管理 · Demo</small></div></div>
     <nav class="nav">
       <a href="#overview" data-p="overview"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>裝置總覽</span></a>
       <a href="#alerts" data-p="alerts"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>告警</span><em class="badge" id="navBadge">6</em></a>
       <a href="#uploads" data-p="uploads"><svg viewBox="0 0 24 24"><path d="M7 18.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 10 4.25 4.25 0 0 0 7 18.5z"/><path d="M12 15.5v-5m-2.5 2.5L12 10.5l2.5 2.5"/></svg><span>上傳量</span></a>
       <a href="#settings" data-p="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>遠端設定</span></a>
       <a href="#events" data-p="events"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>事件紀錄</span></a>
+      <a href="#accounts" data-p="accounts"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16.5 7l2.5 2.5M14 9.5l2 2"/></svg><span>帳號與金鑰</span></a>
     </nav>
     <div class="side-foot">全部是示範用的假資料。<br>時間一律為台北時間（日本當地時間要再加 1 小時）。</div>
   </aside>
@@ -321,7 +345,10 @@ details.tv summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink)}
   <main>
     <header class="top">
       <div><h1 id="pageTitle">裝置總覽</h1><p class="sub" id="pageSub"></p></div>
-      <div class="clock"><span class="live"></span>資料更新於 2026-12-07（一）15:42 · 台北時間</div>
+      <div class="top-r">
+        <label class="role"><span>目前身份（Demo 可切換）</span><select id="roleSel"><option value="admin">M · 平台管理員</option><option value="A">王經理 · A 公司管理員</option><option value="B">山本 · B 社管理員</option></select></label>
+        <div class="clock"><span class="live"></span>資料更新於 2026-12-07（一）15:42 · 台北時間</div>
+      </div>
     </header>
 
     <section id="page-overview">
@@ -331,7 +358,7 @@ details.tv summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink)}
         <div class="seg" id="ovCust"></div>
         <input class="search" id="ovSearch" type="search" placeholder="搜尋電腦、使用者或部門" aria-label="搜尋">
         <span class="grow"></span>
-        <button class="btn" data-act="enroll">＋ 加入新電腦</button>
+        <button class="btn" data-act="go-newkey">＋ 新增使用者／金鑰</button>
       </div>
       <div class="card flush">
         <div class="tbl-wrap"><table class="tbl wide" id="ovTable"></table></div>
@@ -347,25 +374,11 @@ details.tv summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink)}
     <section id="page-uploads" hidden></section>
     <section id="page-settings" hidden></section>
     <section id="page-events" hidden></section>
+    <section id="page-accounts" hidden></section>
   </main>
 </div>
 
-<div class="modal" id="modal" hidden>
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
-    <h2 id="mdTitle">加入新電腦</h2>
-    <ol>
-      <li>在客戶的電腦安裝 FDE Recorder（Windows／macOS）。</li>
-      <li>第一次開啟時，輸入這家客戶的<b>註冊碼</b>。</li>
-      <li>幾秒內就會出現在「裝置總覽」，並自動套用這家客戶的設定。</li>
-    </ol>
-    <div id="codes"></div>
-    <p class="muted" style="font-size:12.5px;margin:12px 0 18px">註冊碼可以隨時停用：停用後新電腦無法加入，已加入的不受影響。</p>
-    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <button class="btn" data-act="toast" data-v="Demo 版不能新增客戶">＋ 新增客戶</button>
-      <button class="btn primary" data-act="close-modal">完成</button>
-    </div>
-  </div>
-</div>
+<div class="modal" id="modal" hidden><div class="dialog" id="dlg" role="dialog" aria-modal="true"></div></div>
 <div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -378,15 +391,27 @@ const nf = x => Number(x).toLocaleString('en-US');
 const NOWH = 15.7;           // 15:42
 const NOWM = 15 * 60 + 42;
 const LATEST = '0.0.5';
+const SERVER = 'fde.example.com';
 const fmtH = h => { const m = Math.round(h * 60); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 const fmtM = m => fmtH(((m % 1440) + 1440) % 1440 / 60);
-const gb = mb => (mb / 1000).toFixed(2) + ' GB';
+const pad2 = h => String(h).padStart(2, '0');
+const rnd4 = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
 
-/* ---------- data ---------- */
+/* ---------- companies & roles ---------- */
 const CUST = {
-  A: { name: 'A 公司', short: 'A 公司（台灣）', code: 'TW-7K3Q-82LD', offset: 0 },
-  B: { name: 'B 社', short: 'B 社（日本）', code: 'JP-M4XC-19PA', offset: 60 },
+  A: { name: 'A 公司', short: 'A 公司（台灣）', region: '台灣', prefix: 'TW', offset: 0, admin: '王經理', email: 'it@a-company.example', created: '2026-11-20', active: true },
+  B: { name: 'B 社', short: 'B 社（日本）', region: '日本', prefix: 'JP', offset: 60, admin: '山本 部長', email: 'soumu@b-sha.example', created: '2026-11-22', active: true },
 };
+const ROLES = {
+  admin: { who: 'M', brand: '平台管理 · Demo' },
+  A: { who: '王經理', brand: 'A 公司（台灣）· Demo' },
+  B: { who: '山本', brand: 'B 社（日本）· Demo' },
+};
+let role = 'admin';
+const canSee = cust => role === 'admin' || cust === role;
+const actor = () => role === 'admin' ? 'M' : `${ROLES[role].who}（${CUST[role].name}）`;
+
+/* ---------- devices ---------- */
 const CHECKS = [['perm', '權限'], ['input', '鍵鼠'], ['shot', '截圖'], ['app', '應用識別'], ['url', '網址']];
 const ST = { good: ['✓', '正常'], warn: ['!', '注意'], crit: ['✕', '異常'], idle: ['–', '閒置'] };
 const SEGN = { active: '使用中', idle: '閒置', off: '關機／軟體未執行', lost: '失聯' };
@@ -445,7 +470,22 @@ const DEV = [
     checks: dead('今天還沒開機，沒有資料。') },
 ];
 const devById = id => DEV.find(d => d.id === id);
+const visDev = () => DEV.filter(d => canSee(d.cust));
 
+/* ---------- keys: one key per computer ---------- */
+const HOST = { 'TW-01': 'ACC-PC01', 'TW-02': 'SALES-NB02', 'TW-03': 'CS-PC03', 'TW-04': 'WH-PC04', 'TW-05': 'ADM-MBP05', 'TW-06': 'SALES-NB06', 'TW-07': 'ACC-PC07', 'JP-01': 'DSN-WS01', 'JP-02': 'DSN-WS02', 'JP-03': 'EIG-NB03', 'JP-04': 'SOM-MBA04', 'JP-05': 'EIG-NB05' };
+const TAILS = ['7Q2K', '9MXA', 'R4TD', '2WPN', 'HB8E', 'K3ZS', 'V6GQ', 'N8CJ', 'P2LY', 'X5FM', 'D7RU', 'G4HT'];
+let KEYS = DEV.map((d, i) => ({ id: 'k' + (i + 1), cust: d.cust, user: d.user, dept: d.dept, tail: TAILS[i], status: 'bound', dev: d.id, host: HOST[d.id], created: d.cust === 'A' ? '11/20' : '11/22' }));
+KEYS.push(
+  { id: 'k13', cust: 'A', user: '周美玲', dept: '業務', tail: 'M8XD', status: 'unused', dev: null, created: '12/04', note: '已發給員工，還沒安裝' },
+  { id: 'k14', cust: 'A', user: '劉建志', dept: '倉管', tail: '2HQT', status: 'revoked', dev: null, created: '11/20', note: '11/28 離職，已停用' },
+  { id: 'k15', cust: 'B', user: '小林 葵', dept: '設計', tail: 'Z5RN', status: 'unused', dev: null, created: '12/04', note: '已發給員工，還沒安裝' },
+);
+let keySeq = 16;
+const keyById = id => KEYS.find(k => k.id === id);
+const keyOfDev = id => KEYS.find(k => k.dev === id);
+
+/* ---------- alerts / rules / events ---------- */
 let ALERTS = [
   { id: 1, sev: 'crit', dev: 'TW-07', title: '失聯 4 小時 54 分', body: '10:48 之後沒有心跳，也沒有收到「我要關機了」的通知。可能是當機、被強制結束或網路中斷，建議請現場人員看一下這台電腦。', since: '10:48', rule: '失聯超過 30 分鐘', notice: '11:18 已通知 Email、LINE', open: true },
   { id: 2, sev: 'crit', dev: 'TW-05', title: '「螢幕錄製」權限被關閉', body: '09:15 起沒有螢幕錄製權限，之後都截不到圖。請使用者到「系統設定 → 隱私權與安全性 → 螢幕錄製」重新開啟。', since: '09:15', rule: '權限被關閉', notice: '09:15 已通知 Email、LINE', open: true },
@@ -456,6 +496,7 @@ let ALERTS = [
   { id: 7, sev: 'crit', dev: 'JP-04', title: '失聯 41 分鐘', body: '09:31–10:12 沒有心跳；恢復後回報原因：網路中斷。', since: '09:31', rule: '失聯超過 30 分鐘', notice: '10:01 已通知 Email、LINE', open: false, done: '10:12 自動恢復' },
   { id: 8, sev: 'warn', dev: 'TW-04', title: '有人用密碼退出軟體', body: '10:02 有人輸入密碼退出了軟體，10:06 重新開啟並繼續錄製。', since: '10:02', rule: '有人用密碼退出軟體', notice: '10:02 已通知 Email、LINE', open: false, done: '10:06 軟體重新開啟，自動結束' },
 ];
+const visAlerts = () => ALERTS.filter(a => canSee(devById(a.dev).cust));
 
 let RULES = [
   { k: 'lost', on: true, sev: 'crit', label: '失聯（沒心跳，也沒說要關機）超過', opts: ['15 分鐘', '30 分鐘', '1 小時', '2 小時'], v: '30 分鐘' },
@@ -466,7 +507,13 @@ let RULES = [
   { k: 'version', on: true, sev: 'warn', label: '版本落後最新版', note: '開機時' },
   { k: 'noboot', on: false, sev: 'warn', label: '上班日整天沒開機', note: '每天 18:00' },
 ];
+const CHAN = {
+  admin: [['Email', 'ops@example.com', true], ['LINE 群組', '「FDE 維運」', true], ['Slack', '尚未連接', false]],
+  A: [['Email', 'it@a-company.example', true], ['LINE 群組', '「A 公司 IT」', true], ['Slack', '尚未連接', false]],
+  B: [['Email', 'soumu@b-sha.example', true], ['LINE 群組', '尚未連接', false], ['Slack', '尚未連接', false]],
+};
 
+// [time, device | company | 'admin', type, title, text, company (optional; for 'admin' rows, null = platform-wide)]
 let EVENTS = [
   ['15:34', 'TW-02', 'alert', '告警通知', '「截圖異常」已通知 Email、LINE'],
   ['15:26', 'JP-02', 'alert', '告警（注意）', '待上傳積壓超過 500 MB'],
@@ -475,7 +522,7 @@ let EVENTS = [
   ['15:00', 'A', 'upload', '定時上傳', `A 公司 5 台完成上傳，共 ${hourlyA()[15]} MB`],
   ['14:06', 'TW-02', 'upload', '重試成功', `14:00 上傳逾時，6 分鐘後重試成功（${packages(devById('TW-02')).find(r => r[0] === '14:06')[1]} MB）`],
   ['14:00', 'A', 'upload', '定時上傳', 'A 公司 4 台完成上傳（TW-02 逾時，稍後重試）'],
-  ['13:47', 'admin', 'setting', '設定變更', 'M 修改「B 社（日本）」：複製的文字內容 → 關閉'],
+  ['13:47', 'admin', 'setting', '設定變更', 'M 修改「B 社（日本）」：複製的文字內容 → 關閉', 'B'],
   ['12:05', 'TW-06', 'power', '正常關機', 'Windows 關機前送出「我要關機了」'],
   ['11:18', 'TW-07', 'alert', '告警通知', '「失聯超過 30 分鐘」已通知 Email、LINE'],
   ['11:00', 'B', 'upload', '午休上傳', 'B 社 4 台完成上傳，共 399 MB（當地 12:00）'],
@@ -498,8 +545,13 @@ let EVENTS = [
   ['07:54', 'JP-02', 'power', '開機', '軟體自動啟動（當地 08:54）'],
   ['07:51', 'JP-04', 'power', '開機', '軟體自動啟動（當地 08:51）'],
   ['上週五 17:31', 'JP-05', 'power', '正常關機', 'Windows 關機前送出「我要關機了」（當地 18:31）'],
+  ['上週五 16:20', 'A', 'key', '新增金鑰', '王經理（A 公司）新增使用者 周美玲，金鑰 ••••M8XD'],
+  ['上週五 10:05', 'B', 'key', '新增金鑰', '山本（B 社）新增使用者 小林 葵，金鑰 ••••Z5RN'],
 ];
-const EVT = { power: ['開關機', 'idle'], lost: ['失聯', 'crit'], perm: ['權限', 'crit'], password: ['密碼退出', 'warn'], error: ['異常', 'crit'], upload: ['上傳', 'info'], setting: ['設定', 'info'], alert: ['告警', 'warn'] };
+const EVT = { power: ['開關機', 'idle'], lost: ['失聯', 'crit'], perm: ['權限', 'crit'], password: ['密碼退出', 'warn'], error: ['異常', 'crit'], upload: ['上傳', 'info'], setting: ['設定', 'info'], key: ['金鑰', 'info'], alert: ['告警', 'warn'] };
+const evCust = e => e.length > 5 ? e[5] : devById(e[1]) ? devById(e[1]).cust : CUST[e[1]] ? e[1] : null;
+const visEvents = () => EVENTS.filter(e => role === 'admin' || evCust(e) === role);
+const addEvent = (who, type, title, text, cust) => EVENTS.unshift(['15:42', who, type, title, text, cust]);
 
 const DAYS = [
   ['11/24', '二', 2.06, 1.48], ['11/25', '三', 1.98, 1.52], ['11/26', '四', 2.11, 1.44], ['11/27', '五', 1.87, 1.39], ['11/28', '六', 0.06, 0], ['11/29', '日', 0, 0],
@@ -578,21 +630,18 @@ function setVal(scope, key, val) {
   if (JSON.stringify(p[key]) === JSON.stringify(val)) delete L[key]; else L[key] = val;
 }
 function scopeName(scope) {
-  if (scope === 'all') return '全部電腦';
+  if (scope === 'all') return role === 'admin' ? '全部電腦' : '平台預設';
   const [t, id] = scope.split(':');
   if (t === 'cust') return CUST[id].short;
   const d = devById(id); return d.id + ' ' + d.user;
 }
+const scopeCust = scope => scope === 'all' ? null : scope.startsWith('cust:') ? scope.slice(5) : devById(scope.slice(4)).cust;
 function devicesIn(scope) {
   if (scope === 'all') return DEV;
   const [t, id] = scope.split(':');
   return t === 'cust' ? DEV.filter(d => d.cust === id) : [devById(id)];
 }
-function scopeOffset(scope) {
-  if (scope === 'all') return 0;
-  const [t, id] = scope.split(':');
-  return CUST[t === 'cust' ? id : devById(id).cust].offset;
-}
+const scopeOffset = scope => scope === 'all' ? 0 : CUST[scopeCust(scope)].offset;
 const optLabel = (k, v) => { const f = FIELDS.find(x => x.k === k); const o = f.opts && f.opts.find(o => String(o[0]) === String(v)); return o ? o[1] : String(v); };
 function fmtVal(k, v) {
   if (v === undefined) return '恢復繼承';
@@ -635,19 +684,17 @@ function estimate(c) {
 function ruleText(c) { return `${optLabel('upInterval', c.upInterval)} · ${WIN[c.upWindow].short} · ${optLabel('bandwidth', c.bandwidth)}`; }
 function nextUpText(d) {
   if (d.state === 'lost') return '失聯中';
-  if (d.state === 'off') return '開機後補傳';
+  if (d.state === 'off') return d.offText && d.offText.startsWith('金鑰') ? '不再上傳' : '開機後補傳';
   const c = eff('dev:' + d.id, saved), off = CUST[d.cust].offset;
   const n = nextTick(c, NOWM + off);
-  const tp = fmtM(n.m - off);
-  return (n.tomorrow ? '明天 ' : '') + tp + (off ? `（當地 ${fmtM(n.m)}）` : '');
+  return (n.tomorrow ? '明天 ' : '') + fmtM(n.m - off) + (off ? `（當地 ${fmtM(n.m)}）` : '');
 }
 
 /* ---------- shared renderers ---------- */
 const needs = d => d.state === 'lost' || Object.values(d.checks).some(c => c[0] === 'crit' || c[0] === 'warn') || d.ver !== LATEST || (d.backlog || 0) > 500;
 function rank(d) {
   if (d.state === 'lost') return 0;
-  const v = Object.values(d.checks).map(c => c[0]);
-  if (v.includes('crit')) return 1;
+  if (Object.values(d.checks).some(c => c[0] === 'crit')) return 1;
   if (needs(d)) return 2;
   return d.state === 'online' ? 3 : 4;
 }
@@ -672,29 +719,30 @@ function strip(segs, tall) {
 }
 const backlogCell = d => d.backlog == null ? '<span class="muted">—</span>' : d.backlog > 500 ? `<span class="pill warn">${nf(d.backlog)} MB</span>` : `${nf(d.backlog)} MB`;
 const verCell = d => d.ver === LATEST ? `<span class="muted">${d.ver}</span>` : `<span class="pill warn">${d.ver} 舊版</span>`;
-const devLink = id => { const d = devById(id); return d ? `<a href="#device/${d.id}">${d.id} ${esc(d.user)}</a>` : id === 'A' || id === 'B' ? CUST[id].short : '後台'; };
+const devLink = id => { const d = devById(id); return d ? `<a href="#device/${d.id}">${d.id} ${esc(d.user)}</a>` : CUST[id] ? CUST[id].short : '後台'; };
 
 /* ---------- overview ---------- */
 const ov = { cust: 'all', status: 'all', q: '' };
 function renderOverview() {
-  const list = DEV.filter(d => ov.cust === 'all' || d.cust === ov.cust);
+  const list = visDev().filter(d => ov.cust === 'all' || d.cust === ov.cust);
   const on = list.filter(d => d.state === 'online');
   const c = { all: list.length, online: on.length, off: list.filter(d => d.state === 'off').length, lost: list.filter(d => d.state === 'lost').length, issue: list.filter(needs).length };
   const tile = (k, l, v, s, cls = '') => `<button class="kpi${ov.status === k ? ' on' : ''}" data-act="ov-status" data-v="${k}" aria-pressed="${ov.status === k}"><div class="l">${l}</div><div class="v ${cls}">${v}<small>台</small></div><div class="s">${s}</div></button>`;
-  const byCust = Object.entries(CUST).map(([k, x]) => `${x.name} ${list.filter(d => d.cust === k).length}`).join(' · ');
+  const byCust = role === 'admin' ? Object.entries(CUST).map(([k, x]) => `${x.name} ${list.filter(d => d.cust === k).length}`).join(' · ') : CUST[role].short;
   $('#ovKpis').innerHTML =
     tile('all', '電腦總數', c.all, byCust) +
     tile('online', '在線', c.online, `使用中 ${on.filter(d => d.act === 'active').length} · 閒置 ${on.filter(d => d.act === 'idle').length}`) +
-    tile('off', '正常關機', c.off, '有送出「我要關機了」') +
+    tile('off', '關機／未執行', c.off, '有送出「我要關機了」或金鑰已停用') +
     tile('lost', '失聯', c.lost, '沒心跳，也沒說要關機', c.lost ? 'crit' : '') +
     tile('issue', '需要處理', c.issue, '有紅燈、黃燈或失聯', c.issue ? 'warn' : '');
+  $('#ovCust').hidden = role !== 'admin';
   $('#ovCust').innerHTML = [['all', '全部客戶'], ...Object.entries(CUST).map(([k, x]) => [k, x.short])].map(([k, l]) => `<button class="${ov.cust === k ? 'on' : ''}" data-act="ov-cust" data-v="${k}">${l}</button>`).join('');
   const q = ov.q.trim().toLowerCase();
   const fit = d => ov.status === 'all' || (ov.status === 'issue' ? needs(d) : d.state === ov.status);
   const rows = list.filter(d => fit(d) && (!q || (d.id + d.user + d.dept).toLowerCase().includes(q))).sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
   const head = `<thead><tr><th>電腦／使用者</th><th>客戶</th><th>狀態</th>${CHECKS.map(([, n]) => `<th class="c">${n}</th>`).join('')}<th>今天 00:00 → 24:00</th><th class="n">待上傳</th><th>版本</th></tr></thead>`;
   const body = rows.map(d => `<tr class="click" data-act="open-dev" data-v="${d.id}" tabindex="0">
-      <td class="who"><b>${d.id}</b><small>${esc(d.user)} · ${d.dept} · ${d.os === MAC ? 'Mac' : 'Win'}</small></td>
+      <td class="who"><b>${d.id}</b><small>${esc(d.user)} · ${esc(d.dept)} · ${d.os === MAC ? 'Mac' : 'Win'}</small></td>
       <td class="nowrap">${CUST[d.cust].short}</td>
       <td>${statePill(d)}<span class="cell-sub">${d.sub}</span></td>
       ${CHECKS.map(([k, n]) => `<td class="c">${light(d, k, n)}</td>`).join('')}
@@ -709,7 +757,7 @@ function packages(d) {
   if (d.cust === 'B') {
     const r = [];
     if (d.today > 0) r.push(['11:00（當地 12:00）', d.today, 'ok']);
-    r.push(['上週五 17:00（當地 18:00）', Math.round(d.avg * 0.56), 'ok'], ['上週五 11:00（當地 12:00）', Math.round(d.avg * 0.44), 'ok']);
+    if (d.avg > 0) r.push(['上週五 17:00（當地 18:00）', Math.round(d.avg * 0.56), 'ok'], ['上週五 11:00（當地 12:00）', Math.round(d.avg * 0.44), 'ok']);
     return r;
   }
   const onAt = h => d.segs.some(([a, b, s]) => h > a && h <= b && (s === 'active' || s === 'idle'));
@@ -723,9 +771,10 @@ function packages(d) {
 function hbJson(d) {
   const c = d.checks, num = s => { const m = String(s).replace(/,/g, '').match(/\d+/); return m ? Number(m[0]) : null; };
   const pk = { '輔助使用': 'accessibility', '輸入監控': 'input_monitoring', '螢幕錄製': 'screen_recording' };
-  const sent = d.state === 'online' ? '2026-12-07T15:41:48+08:00' : d.state === 'lost' ? '2026-12-07T10:48:02+08:00' : d.id === 'TW-06' ? '2026-12-07T12:05:11+08:00' : '2026-12-04T17:31:20+08:00';
+  const k = keyOfDev(d.id);
+  const sent = d.state === 'online' ? '2026-12-07T15:41:48+08:00' : d.state === 'lost' ? '2026-12-07T10:48:02+08:00' : d.id === 'TW-06' ? '2026-12-07T12:05:11+08:00' : d.id === 'JP-05' ? '2026-12-04T17:31:20+08:00' : '2026-12-07T15:41:02+08:00';
   return JSON.stringify({
-    device_id: d.id, customer: CUST[d.cust].name, app_version: d.ver, os: d.os, sent_at: sent,
+    key: k ? 'fde_••••' + k.tail : null, device_id: d.id, host: k ? k.host : null, customer: CUST[d.cust].name, app_version: d.ver, os: d.os, sent_at: sent,
     state: d.state === 'online' ? d.act : d.state === 'lost' ? 'active' : 'shutting_down',
     permissions: d.perms ? Object.fromEntries(d.perms.map(p => [pk[p[0]], p[1] === 'good'])) : 'not_required',
     last_ok: d.state === 'online' ? { input: c.input[1], screenshot: c.shot[1], app: c.app[1], url: c.url[1] } : 'see_previous',
@@ -735,18 +784,20 @@ function hbJson(d) {
   }, null, 2);
 }
 function renderDevice(id) {
-  const d = devById(id) || DEV[0];
-  const cst = CUST[d.cust], c = eff('dev:' + d.id, saved), online = d.state === 'online';
+  const d = devById(id);
+  if (!d || !canSee(d.cust)) { location.hash = 'overview'; return; }
+  const cst = CUST[d.cust], c = eff('dev:' + d.id, saved), online = d.state === 'online', k = keyOfDev(d.id);
   $('#pageSub').textContent = `${d.id} ${d.user} · ${cst.short}`;
-  const axis = [0, 3, 6, 9, 12, 15, 18, 21, 24].map(h => `<span${h % 6 ? ' class="o"' : ''} style="left:${h / 24 * 100}%">${String(h).padStart(2, '0')}:00</span>`).join('');
-  const chkRows = CHECKS.map(([k, n]) => {
-    const [s, last, cnt, why] = d.checks[k];
+  const axis = [0, 3, 6, 9, 12, 15, 18, 21, 24].map(h => `<span${h % 6 ? ' class="o"' : ''} style="left:${h / 24 * 100}%">${pad2(h)}:00</span>`).join('');
+  const chkRows = CHECKS.map(([kk, n]) => {
+    const [s, last, cnt, why] = d.checks[kk];
     const label = s === 'idle' ? (online ? '閒置' : '無資料') : ST[s][1];
-    return `<tr><td class="nowrap"><b>${n}</b></td><td class="nowrap"><span style="display:inline-flex;align-items:center;gap:8px">${light(d, k, n)}${label}</span></td><td class="n">${last}</td><td class="n">${cnt}</td><td style="min-width:220px;color:var(--ink-2);font-size:13px">${why}</td></tr>`;
+    return `<tr><td class="nowrap"><b>${n}</b></td><td class="nowrap"><span style="display:inline-flex;align-items:center;gap:8px">${light(d, kk, n)}${label}</span></td><td class="n">${last}</td><td class="n">${cnt}</td><td style="min-width:220px;color:var(--ink-2);font-size:13px">${why}</td></tr>`;
   }).join('');
   const perm = d.perms
     ? d.perms.map(([n, s, t]) => `<div class="perm"><span class="lt ${s}">${ST[s][0]}</span><b>${n}</b><span class="${s === 'good' ? 'muted' : ''}" style="${s !== 'good' ? 'color:var(--crit-ink);font-weight:600' : ''}">${t}</span></div>`).join('') + `<p class="muted" style="font-size:12px;margin:8px 0 0">macOS 需要這 3 項權限。被關掉時會立刻出現在告警。</p>`
     : `<div class="perm"><span class="lt good">✓</span><b>Windows 不需要另外授權</b></div><div class="perm"><span class="lt good">✓</span><b>開機自動啟動</b><span class="muted">已開啟</span></div><div class="perm"><span class="lt good">✓</span><b>密碼鎖</b><span class="muted">已設定</span></div>`;
+  const keyLine = k ? `<div class="perm"><span class="lt ${k.status === 'bound' ? 'good' : 'idle'}">${k.status === 'bound' ? '✓' : '–'}</span><b>金鑰 fde_••••${k.tail}</b><a href="#accounts/${d.cust}" class="muted">${k.status === 'bound' ? '綁定這台' : k.status === 'revoked' ? '已停用' : '已解綁'} · ${k.host || ''}</a></div>` : '';
   const pk = packages(d).slice(0, 6).map(([t, mb, r]) => `<tr><td class="nowrap">${t}</td><td class="n">${r === 'fail' ? '—' : nf(mb) + ' MB'}</td><td>${r === 'ok' ? '<span class="pill good">成功</span>' : r === 'retry' ? '<span class="pill good">重試成功</span>' : '<span class="pill crit">失敗：網路逾時</span>'}</td></tr>`).join('');
   const evs = EVENTS.filter(e => e[1] === d.id);
   const dis = online ? '' : ` disabled title="這台現在不在線，開機後才收得到指令"`;
@@ -754,7 +805,7 @@ function renderDevice(id) {
     <a class="back" href="#overview">← 回到裝置總覽</a>
     <div class="card dhead">
       <div>
-        <div class="dname">${d.id}<span>${esc(d.user)} · ${d.dept}</span></div>
+        <div class="dname">${d.id}<span>${esc(d.user)} · ${esc(d.dept)}</span></div>
         <div class="dmeta"><span>${cst.short}</span><span>${d.os}</span><span>版本 ${d.ver === LATEST ? d.ver : `<span class="pill warn">${d.ver}，最新是 ${LATEST}</span>`}</span>${cst.offset ? '<span>當地時間 16:42</span>' : ''}</div>
       </div>
       <div class="dh-r">${statePill(d)}<small>${d.sub}</small></div>
@@ -774,7 +825,7 @@ function renderDevice(id) {
       <div class="grid2">
         <div class="card flush"><div style="padding:16px 18px 4px"><h2 style="margin-bottom:4px">五項檢查</h2><p class="muted" style="margin:0 0 8px;font-size:12.5px">電腦報「最後成功時間＋數量」，後台用這兩個數字判斷顏色。</p></div>
           <div class="tbl-wrap"><table class="tbl" style="min-width:620px"><thead><tr><th>項目</th><th>狀態</th><th class="n">最後成功</th><th class="n">最近 1 小時</th><th>後台怎麼判斷</th></tr></thead><tbody>${chkRows}</tbody></table></div></div>
-        <div class="card"><h2>權限與安裝</h2>${perm}</div>
+        <div class="card"><h2>權限與安裝</h2>${keyLine}${perm}</div>
       </div>
       <div class="grid2">
         <div class="card">
@@ -784,10 +835,10 @@ function renderDevice(id) {
             <dt>下一次上傳</dt><dd>${nextUpText(d)}</dd>
             <dt>今天已上傳</dt><dd>${nf(d.today)} MB · 最近 7 天平均每天 ${nf(d.avg)} MB</dd></dl>
           <h3 style="margin-top:14px">最近幾次上傳</h3>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>時間</th><th class="n">大小</th><th>結果</th></tr></thead><tbody>${pk || '<tr><td colspan="3" class="empty">今天還沒有上傳</td></tr>'}</tbody></table></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>時間</th><th class="n">大小</th><th>結果</th></tr></thead><tbody>${pk || '<tr><td colspan="3" class="empty">還沒有上傳紀錄</td></tr>'}</tbody></table></div>
         </div>
         <div class="card"><h2>今天的事件</h2>
-          <ul class="evl">${evs.map(e => `<li><time>${e[0].replace('上週五 ', '上週五<br>')}</time><span><span class="pill ${EVT[e[2]][1]} nodot" style="margin-right:6px">${EVT[e[2]][0]}</span><b>${e[3]}</b><br><span class="muted">${e[4]}</span></span></li>`).join('') || '<li><span></span><span class="muted">沒有事件</span></li>'}</ul>
+          <ul class="evl">${evs.map(e => `<li><time>${e[0].replace('上週五 ', '上週五<br>')}</time><span><span class="pill ${EVT[e[2]][1]} nodot" style="margin-right:6px">${EVT[e[2]][0]}</span><b>${e[3]}</b><br><span class="muted">${esc(e[4])}</span></span></li>`).join('') || '<li><span></span><span class="muted">沒有事件</span></li>'}</ul>
           <a href="#events" style="font-size:12.5px">看全部事件紀錄 →</a>
         </div>
       </div>
@@ -798,7 +849,7 @@ function renderDevice(id) {
 /* ---------- alerts ---------- */
 let alertTab = 'open';
 function renderAlerts() {
-  const open = ALERTS.filter(a => a.open), done = ALERTS.filter(a => !a.open);
+  const all = visAlerts(), open = all.filter(a => a.open), done = all.filter(a => !a.open);
   const list = (alertTab === 'open' ? open : done).sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'crit' ? -1 : 1));
   const item = a => {
     const d = devById(a.dev);
@@ -808,7 +859,7 @@ function renderAlerts() {
         <div class="hd"><span><span class="pill ${a.sev} nodot" style="margin-right:8px">${a.sev === 'crit' ? '嚴重' : '注意'}</span><span class="ttl">${a.title}</span></span><span class="meta">${a.since} 起</span></div>
         <div class="dv">${d.id} ${esc(d.user)} · ${CUST[d.cust].short}</div>
         <p>${a.body}</p>
-        <div class="meta">規則：${a.rule} · ${a.notice}${a.done ? ` · <b style="color:var(--good-ink)">${a.done}</b>` : ''}</div>
+        <div class="meta">規則：${a.rule} · ${a.notice}${a.done ? ` · <b style="color:var(--good-ink)">${esc(a.done)}</b>` : ''}</div>
         <div class="ops"><a class="btn sm" href="#device/${d.id}">查看這台電腦</a>${a.open ? `<button class="btn sm" data-act="alert-done" data-v="${a.id}">標為已處理</button>` : ''}</div>
       </div></div>`;
   };
@@ -816,6 +867,7 @@ function renderAlerts() {
       <label class="sw"><input type="checkbox" data-rule="${r.k}" ${r.on ? 'checked' : ''} aria-label="${esc(r.label)}"><span></span></label>
       <span>${r.label}${r.opts ? ` <select data-rule-v="${r.k}" aria-label="門檻">${r.opts.map(o => `<option ${o === r.v ? 'selected' : ''}>${o}</option>`).join('')}</select>` : ` <span class="muted">（${r.note}）</span>`}</span>
       <span class="pill ${r.sev} nodot">${r.sev === 'crit' ? '嚴重' : '注意'}</span></div>`;
+  const chan = CHAN[role].map(([n, v, on]) => `<div class="chan"><label class="sw"><input type="checkbox"${on ? ' checked' : ''} data-chan aria-label="${n}"><span></span></label><span>${n} <small>${v}</small></span></div>`).join('');
   $('#page-alerts').innerHTML = `
     <div class="al-grid">
       <div class="card">
@@ -826,12 +878,9 @@ function renderAlerts() {
         ${list.map(item).join('') || '<div class="empty">沒有未處理的告警 🎉</div>'}
       </div>
       <div class="stack">
-        <div class="card"><h2>什麼情況要告警</h2>${RULES.map(rule).join('')}</div>
-        <div class="card"><h2>通知誰</h2>
-          <div class="chan"><label class="sw"><input type="checkbox" checked data-chan aria-label="Email"><span></span></label><span>Email <small>ops@example.com</small></span></div>
-          <div class="chan"><label class="sw"><input type="checkbox" checked data-chan aria-label="LINE"><span></span></label><span>LINE 群組 <small>「FDE 維運」</small></span></div>
-          <div class="chan"><label class="sw"><input type="checkbox" data-chan aria-label="Slack"><span></span></label><span>Slack <small>尚未連接</small></span></div>
-          <p class="muted" style="font-size:12.5px;margin:10px 0 0;line-height:1.6"><b style="color:var(--ink)">嚴重</b>：立即通知。<br><b style="color:var(--ink)">注意</b>：每天 18:00 彙整成一則，避免一直被打擾。</p>
+        <div class="card"><h2>什麼情況要告警${role === 'admin' ? '' : `（${CUST[role].name}）`}</h2>${RULES.map(rule).join('')}</div>
+        <div class="card"><h2>通知誰</h2>${chan}
+          <p class="muted" style="font-size:12.5px;margin:10px 0 0;line-height:1.6"><b style="color:var(--ink)">嚴重</b>：立即通知。<b style="color:var(--ink)">注意</b>：每天 18:00 彙整成一則，避免一直被打擾。<br>${role === 'admin' ? '你會收到所有公司的告警；各公司管理員只收到自己公司的。' : '只通知你們公司的聯絡人；平台（M）也會收到一份。'}</p>
         </div>
       </div>
     </div>`;
@@ -864,49 +913,65 @@ function hourlyA() {
   DEV.filter(d => d.cust === 'A').forEach(d => packages(d).forEach(([t, mb, r]) => { if (r !== 'fail') { const h = parseInt(t, 10); out[h] = (out[h] || 0) + mb; } }));
   return out;
 }
-const pad2 = h => String(h).padStart(2, '0');
 function hourRows() {
   const A = hourlyA(), B = DEV.filter(d => d.cust === 'B').reduce((s, d) => s + d.today, 0);
   const rows = [];
   for (let i = 0; i < 24; i++) {
     const h = (16 + i) % 24, today = i >= 8, now = h === 15;
-    const a = today ? (A[h] || 0) : 0, b = today && h === 11 ? B : 0;
     const when = `${today ? '12/07（一）' : '12/06（日）'} ${pad2(h)}:00–${now ? '15:42（進行中）' : pad2((h + 1) % 24) + ':00'}`;
-    const note = !today ? '\n週日，沒有電腦開機' : h < 8 ? '\n還沒上班，沒有電腦開機' : h === 8 ? '\n陸續開機，9:00 第一次上傳' : h === 11 ? '\nB 社午休時段一次傳完上午的資料（當地 12:00）' : '';
-    rows.push({ l1: pad2(h), l2: i === 0 ? '12/06（日）' : h === 0 ? '12/07（一）' : now ? '現在' : '', a, b, when,
-      tip: `${when}\nA 公司（台灣）${nf(a)} MB\nB 社（日本）${nf(b)} MB\n合計 ${nf(a + b)} MB${note}` });
+    rows.push({ l1: pad2(h), l2: i === 0 ? '12/06（日）' : h === 0 ? '12/07（一）' : now ? '現在' : '', when,
+      a: today ? (A[h] || 0) : 0, b: today && h === 11 ? B : 0,
+      note: !today ? '\n週日，沒有電腦開機' : h < 8 ? '\n還沒上班，沒有電腦開機' : h === 8 ? '\n陸續開機，9:00 第一次上傳' : '',
+      noteB: h === 11 && today ? '\nB 社午休時段一次傳完上午的資料（當地 12:00）' : '' });
   }
   return rows;
 }
-const dayRows = () => DAYS.map(([lab, wk, a, b, today]) => ({ l1: lab, l2: today ? '今天' : '週' + wk, a, b, when: `${lab}（${wk}）${today ? ' 今天，到 15:42' : ''}`,
-  tip: `${lab}（${wk}）${today ? '到 15:42 為止' : ''}\nA 公司（台灣）${a.toFixed(2)} GB\nB 社（日本）${b.toFixed(2)} GB\n合計 ${(a + b).toFixed(2)} GB` }));
+const dayRows = () => DAYS.map(([lab, wk, a, b, today]) => ({ l1: lab, l2: today ? '今天' : '週' + wk, a, b, when: `${lab}（${wk}）${today ? ' 今天，到 15:42' : ''}`, note: '', noteB: '' }));
 let upRange = '24h';
 function renderUploads() {
-  const tA = DAYS.reduce((s, d) => s + d[2], 0), tB = DAYS.reduce((s, d) => s + d[3], 0);
-  const last = DAYS[DAYS.length - 1], today = (last[2] + last[3]) * 1000, backlog = DEV.reduce((s, d) => s + (d.backlog || 0), 0);
-  const wd = DAYS.filter(d => d[2] > 0.5 && !d[4]);
-  const perPerson = wd.reduce((s, d) => s + d[2] + d[3], 0) / wd.length / DEV.length * 1000;
-  const isH = upRange === '24h', rows = isH ? hourRows() : dayRows();
+  const showA = canSee('A'), showB = canSee('B'), both = showA && showB;
+  const isH = upRange === '24h';
   const fv = v => isH ? nf(v) + ' MB' : v.toFixed(2) + ' GB';
-  const devRows = DEV.slice().sort((a, b) => a.id.localeCompare(b.id)).map(d => {
+  const rows = (isH ? hourRows() : dayRows()).map(r => {
+    const a = showA ? r.a : 0, b = showB ? r.b : 0;
+    const tip = [r.when, showA && `A 公司（台灣）${fv(a)}`, showB && `B 社（日本）${fv(b)}`, both && `合計 ${fv(a + b)}`].filter(Boolean).join('\n') + r.note + (showB ? r.noteB : '');
+    return { ...r, a, b, tip };
+  });
+  const top = Math.max(...rows.map(r => r.a + r.b));
+  const chart = isH
+    ? (top <= 200 ? stackChart(rows, 200, 50, 'MB', '近 24 小時每小時上傳量') : stackChart(rows, Math.ceil(top / 200) * 200, 200, 'MB', '近 24 小時每小時上傳量'))
+    : stackChart(rows, Math.max(1, Math.ceil(top)), 1, 'GB', '近 14 天每天上傳量');
+  const sA = DAYS.reduce((s, d) => s + d[2], 0), sB = DAYS.reduce((s, d) => s + d[3], 0);
+  const last = DAYS[DAYS.length - 1];
+  const today = ((showA ? last[2] : 0) + (showB ? last[3] : 0)) * 1000;
+  const vis = visDev(), backlog = vis.reduce((s, d) => s + (d.backlog || 0), 0);
+  const wd = DAYS.filter(d => d[2] > 0.5 && !d[4]);
+  const wdAvg = wd.reduce((s, d) => s + (showA ? d[2] : 0) + (showB ? d[3] : 0), 0) / wd.length;
+  const perPerson = wdAvg / Math.max(1, vis.filter(d => d.avg > 0).length) * 1000;
+  const total14 = (showA ? sA : 0) + (showB ? sB : 0);
+  const legend = both ? '<div class="lg"><span class="k"><i style="background:var(--s-a)"></i>A 公司（台灣）</span><span class="k"><i style="background:var(--s-b)"></i>B 社（日本）</span></div>' : '';
+  const note24 = role === 'A' ? 'A 公司全天、每小時上傳一次，每次幾十 MB。昨天是週日，沒有電腦開機。'
+    : role === 'B' ? 'B 社只在午休（當地 12:00）和下班後（當地 18:00）上傳，所以 11:00 一次傳完上午的資料、下午都不傳。昨天是週日，沒有電腦開機。'
+    : 'A 公司全天、每小時傳一小包；B 社只在午休（當地 12:00）和下班後（當地 18:00）傳，所以 11:00 一根特別高、下午都不傳。昨天是週日，沒有電腦開機。';
+  const devRows = vis.slice().sort((a, b) => a.id.localeCompare(b.id)).map(d => {
     const c = eff('dev:' + d.id, saved);
     return `<tr class="click" data-act="open-dev" data-v="${d.id}" tabindex="0"><td class="who"><b>${d.id}</b><small>${esc(d.user)}</small></td><td class="nowrap">${CUST[d.cust].short}</td><td class="nowrap">${ruleText(c)}</td><td class="nowrap">${d.lastUp}</td><td class="nowrap">${nextUpText(d)}</td><td class="n">${nf(d.today)} MB</td><td class="n">${backlogCell(d)}</td><td class="n">${nf(d.avg)} MB</td></tr>`;
   }).join('');
   $('#page-uploads').innerHTML = `
     <div class="kpis">
       <div class="kpi"><div class="l">今天已上傳</div><div class="v">${(today / 1000).toFixed(2)}<small>GB</small></div><div class="s">到 15:42 為止</div></div>
-      <div class="kpi"><div class="l">還在電腦上、等上傳</div><div class="v">${(backlog / 1000).toFixed(2)}<small>GB</small></div><div class="s">B 社大多等當地 18:00 再傳</div></div>
-      <div class="kpi"><div class="l">近 14 天合計</div><div class="v">${(tA + tB).toFixed(1)}<small>GB</small></div><div class="s">A 公司 ${tA.toFixed(1)} · B 社 ${tB.toFixed(1)}</div></div>
+      <div class="kpi"><div class="l">還在電腦上、等上傳</div><div class="v">${(backlog / 1000).toFixed(2)}<small>GB</small></div><div class="s">${role === 'A' ? '每小時都會傳，積壓很少' : 'B 社大多等當地 18:00 再傳'}</div></div>
+      <div class="kpi"><div class="l">近 14 天合計</div><div class="v">${total14.toFixed(1)}<small>GB</small></div><div class="s">${both ? `A 公司 ${sA.toFixed(1)} · B 社 ${sB.toFixed(1)}` : `上班日平均每天 ${wdAvg.toFixed(2)} GB`}</div></div>
       <div class="kpi"><div class="l">每人每個上班日</div><div class="v">≈ ${Math.round(perPerson / 10) * 10}<small>MB</small></div><div class="s">截圖約一半、事件資料約一半</div></div>
     </div>
     <div class="stack">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><h2 style="margin:0">${isH ? '近 24 小時上傳量（每小時）' : '近 14 天上傳量（每天）'}</h2>
-          <div style="display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center"><div class="lg"><span class="k"><i style="background:var(--s-a)"></i>A 公司（台灣）</span><span class="k"><i style="background:var(--s-b)"></i>B 社（日本）</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><h2 style="margin:0">${isH ? '近 24 小時上傳量（每小時）' : '近 14 天上傳量（每天）'}${both ? '' : ` · ${CUST[role].short}`}</h2>
+          <div style="display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center">${legend}
           <div class="seg"><button class="${isH ? 'on' : ''}" data-act="up-range" data-v="24h">近 24 小時</button><button class="${isH ? '' : 'on'}" data-act="up-range" data-v="14d">近 14 天</button></div></div></div>
-        <div class="chart-wrap">${isH ? stackChart(rows, Math.ceil(Math.max(...rows.map(r => r.a + r.b)) / 200) * 200, 200, 'MB', '近 24 小時每小時上傳量，依客戶堆疊') : stackChart(rows, 4, 1, 'GB', '近 14 天每天上傳量，依客戶堆疊')}</div>
-        ${isH ? `<p class="muted" style="font-size:12.5px;margin:6px 0 0">A 公司全天、每小時傳一小包；B 社只在午休（當地 12:00）和下班後（當地 18:00）傳，所以 11:00 一根特別高、下午都不傳。昨天是週日，沒有電腦開機。</p>` : ''}
-        <details class="tv"><summary>用表格看</summary><div class="tbl-wrap"><table class="tbl" style="margin-top:8px"><thead><tr><th>${isH ? '時段' : '日期'}</th><th class="n">A 公司</th><th class="n">B 社</th><th class="n">合計</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.when}</td><td class="n">${fv(r.a)}</td><td class="n">${fv(r.b)}</td><td class="n">${fv(r.a + r.b)}</td></tr>`).join('')}</tbody></table></div></details>
+        <div class="chart-wrap">${chart}</div>
+        ${isH ? `<p class="muted" style="font-size:12.5px;margin:6px 0 0">${note24}</p>` : ''}
+        <details class="tv"><summary>用表格看</summary><div class="tbl-wrap"><table class="tbl" style="margin-top:8px"><thead><tr><th>${isH ? '時段' : '日期'}</th>${showA ? '<th class="n">A 公司</th>' : ''}${showB ? '<th class="n">B 社</th>' : ''}${both ? '<th class="n">合計</th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr><td>${r.when}</td>${showA ? `<td class="n">${fv(r.a)}</td>` : ''}${showB ? `<td class="n">${fv(r.b)}</td>` : ''}${both ? `<td class="n">${fv(r.a + r.b)}</td>` : ''}</tr>`).join('')}</tbody></table></div></details>
       </div>
       <div class="card flush">
         <div style="padding:16px 18px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">每台電腦</h2><a href="#settings" style="font-size:12.5px">改上傳規則 →</a></div>
@@ -921,8 +986,9 @@ function renderTree() {
     const o = scope === 'all' ? 0 : Object.keys(layer(scope)).length;
     return `<button class="ti lvl${lvl}${scope === setScope ? ' on' : ''}" data-act="scope" data-v="${scope}"><span>${esc(label)}</span>${o ? `<em class="ovr">${o} 項自訂</em>` : ''}${cnt != null ? `<span class="cnt">${cnt} 台</span>` : ''}</button>`;
   };
-  let h = item('all', '全部電腦（預設值）', DEV.length, 0);
+  let h = role === 'admin' ? item('all', '全部電腦（預設值）', DEV.length, 0) : '';
   for (const [k, c] of Object.entries(CUST)) {
+    if (!canSee(k)) continue;
     const ds = DEV.filter(d => d.cust === k);
     h += item('cust:' + k, c.short, ds.length, 1);
     ds.forEach(d => { h += item('dev:' + d.id, `${d.id} ${d.user}`, null, 2); });
@@ -931,7 +997,7 @@ function renderTree() {
 }
 function fieldRow(f, scope, e, before) {
   const v = e[f.k], src = sourceOf(scope, f.k), own = scope !== 'all' && src === scope;
-  const changed = JSON.stringify(before[f.k]) !== JSON.stringify(v) || JSON.stringify(sourceOf(scope, f.k, saved)) !== JSON.stringify(src);
+  const changed = JSON.stringify(before[f.k]) !== JSON.stringify(v) || sourceOf(scope, f.k, saved) !== src;
   let ctl = '';
   if (f.type === 'select') ctl = `<select data-key="${f.k}" aria-label="${esc(f.label)}">${f.opts.map(([ov, ol]) => `<option value="${ov}"${String(ov) === String(v) ? ' selected' : ''}>${ol}</option>`).join('')}</select>`;
   if (f.type === 'range') ctl = `<div class="range"><input type="range" data-key="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}" aria-label="${esc(f.label)}"><output>${v}</output></div>`;
@@ -942,14 +1008,20 @@ function fieldRow(f, scope, e, before) {
     : `<span class="src">跟著「${scopeName(src)}」</span>`;
   return `<div class="frow${f.type === 'toggle' ? ' tog' : ''}${f.type === 'list' ? ' list' : ''}${changed ? ' changed' : ''}"><div class="fl"><b>${f.label}</b>${f.help ? `<small>${f.help}</small>` : ''}</div><div class="fc">${ctl}</div><div class="fs">${srcHtml}</div></div>`;
 }
+function scopeAllowed(scope) {
+  if (scope === 'all') return role === 'admin';
+  const [t, id] = scope.split(':');
+  if (t === 'cust') return !!CUST[id] && canSee(id);
+  const d = devById(id); return !!d && canSee(d.cust);
+}
 function renderSettings(arg) {
   if (arg) setScope = arg;
-  if (setScope !== 'all') { const [t, id] = setScope.split(':'); if (!(t === 'cust' ? CUST[id] : devById(id))) setScope = 'all'; }
+  if (!scopeAllowed(setScope)) setScope = role === 'admin' ? 'all' : 'cust:' + role;
   const scope = setScope, e = eff(scope), before = eff(scope, saved);
   const t = scope === 'all' ? 'all' : scope.split(':')[0];
-  const explain = t === 'all' ? '這裡是預設值。沒有另外自訂的客戶和電腦，都跟著這裡。'
-    : t === 'cust' ? '只影響這家客戶的電腦。沒改的項目跟著「全部電腦」；改了就變成「本層自訂」。'
-    : '只影響這一台。沒改的項目跟著客戶或全部電腦的設定。';
+  const explain = t === 'all' ? '這裡是預設值。沒有另外自訂的客戶和電腦，都跟著這裡。各公司管理員看得到、但不能改。'
+    : t === 'cust' ? (role === 'admin' ? '只影響這家客戶的電腦。沒改的項目跟著「全部電腦」；改了就變成「本層自訂」。' : '你可以改全公司和每一台電腦的設定。沒改的項目跟著「平台預設」（由平台 M 管理）。')
+    : '只影響這一台。沒改的項目跟著客戶或平台的設定。';
   let form = '', g = '';
   for (const f of FIELDS) {
     if (f.g !== g) { if (g) form += '</div>'; form += `<div class="fgroup"><h3>${f.g}</h3>`; g = f.g; }
@@ -990,16 +1062,129 @@ function renderSettings(arg) {
     <div class="savebar"${nChanges ? '' : ' hidden'}><span>有 ${nChanges} 項變更還沒儲存（左邊有黃線的那幾行）</span><span style="display:flex;gap:8px"><button class="btn ghost" data-act="discard">放棄</button><button class="btn primary" data-act="save">儲存並下發</button></span></div>`;
 }
 
-/* ---------- events ---------- */
-let evFilter = 'all';
-function renderEvents() {
-  const types = [['all', '全部'], ...Object.entries(EVT).map(([k, v]) => [k, v[0]])];
-  const rows = EVENTS.filter(e => evFilter === 'all' || e[2] === evFilter);
-  $('#page-events').innerHTML = `
-    <div class="toolbar"><div class="chipset">${types.map(([k, l]) => `<button class="${evFilter === k ? 'on' : ''}" data-act="ev-type" data-v="${k}">${l}</button>`).join('')}</div></div>
-    <div class="card flush"><div class="tbl-wrap"><table class="tbl" style="min-width:720px"><thead><tr><th>時間</th><th>電腦</th><th>類型</th><th>事件</th><th>內容</th></tr></thead><tbody>
-    ${rows.map(e => `<tr><td class="nowrap num">${e[0]}</td><td class="nowrap">${devLink(e[1])}</td><td><span class="pill ${EVT[e[2]][1]} nodot">${EVT[e[2]][0]}</span></td><td class="nowrap"><b>${e[3]}</b></td><td style="color:var(--ink-2)">${esc(e[4])}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">沒有這類事件</td></tr>'}
-    </tbody></table></div></div>`;
+/* ---------- accounts & keys ---------- */
+function keyCounts(co) { const ks = KEYS.filter(k => k.cust === co); const n = s => ks.filter(k => k.status === s).length; return { total: ks.length, bound: n('bound'), unused: n('unused'), revoked: n('revoked') }; }
+function companyList() {
+  const rows = Object.entries(CUST).map(([k, c]) => {
+    const n = keyCounts(k), ds = DEV.filter(d => d.cust === k);
+    return `<tr class="click" data-act="open-co" data-v="${k}" tabindex="0">
+      <td class="who"><b>${esc(c.short)}</b><small>建立於 ${c.created}</small></td>
+      <td class="who"><b>${esc(c.admin)}</b><small>${esc(c.email)}</small></td>
+      <td class="nowrap">使用中 ${n.bound} · 未使用 ${n.unused} · 已停用 ${n.revoked}</td>
+      <td class="n">${ds.filter(d => d.state === 'online').length} / ${ds.length} 台</td>
+      <td>${c.active ? '<span class="pill good">啟用中</span>' : '<span class="pill idle">已停用</span>'}</td>
+      <td class="n"><span class="linkbtn">管理 →</span></td></tr>`;
+  }).join('');
+  return `<div class="note"><span>💡</span><span><b>每家公司一個帳號。</b>公司管理員登入後只看得到自己公司的電腦、告警、上傳量和事件，也能自己新增使用者、發金鑰。用右上角「目前身份」切換，就能看到他們看到的畫面。</span></div>
+    <div class="toolbar"><h2 style="margin:0">公司帳號</h2><span class="grow"></span><button class="btn primary" data-act="new-co">＋ 新增公司帳號</button></div>
+    <div class="card flush"><div class="tbl-wrap"><table class="tbl" style="min-width:780px"><thead><tr><th>公司</th><th>管理員</th><th>金鑰</th><th class="n">電腦在線</th><th>帳號狀態</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function keyRow(k) {
+  const d = k.dev && devById(k.dev);
+  const st = k.status === 'bound' ? '<span class="pill good">使用中</span>' : k.status === 'unused' ? '<span class="pill info">未使用</span>' : '<span class="pill idle">已停用</span>';
+  let pc;
+  if (d && k.status === 'bound') pc = `<a href="#device/${d.id}"><b>${d.id}</b></a><small>${d.os === MAC ? 'Mac' : 'Windows'} · ${esc(k.host)}</small>`;
+  else if (d && k.status === 'revoked') pc = `<span class="muted">${d.id} · ${esc(k.host)}</span><small>停用中，重新啟用後恢復</small>`;
+  else pc = `<span class="muted">—</span>${k.note ? `<small>${esc(k.note)}</small>` : ''}`;
+  const pcState = d && k.status === 'bound' ? `${statePill(d)}<span class="cell-sub">${d.sub}</span>` : '<span class="muted">—</span>';
+  let ops = '';
+  if (k.status === 'bound') ops = `<button class="btn sm" data-act="key-unbind" data-v="${k.id}">解綁電腦</button><button class="btn sm" data-act="key-revoke" data-v="${k.id}">停用</button>`;
+  if (k.status === 'unused') ops = `<button class="btn sm" data-act="key-regen" data-v="${k.id}">重新產生連線碼</button><button class="btn sm" data-act="key-sim" data-v="${k.id}" title="Demo 用：假裝員工已經在電腦上貼好連線碼">模擬員工連線</button><button class="btn sm" data-act="key-revoke" data-v="${k.id}">停用</button>`;
+  if (k.status === 'revoked') ops = `<button class="btn sm" data-act="key-enable" data-v="${k.id}">重新啟用</button>`;
+  return `<tr><td class="who"><b>${esc(k.user)}</b><small>${esc(k.dept || '—')}</small></td>
+    <td class="nowrap"><code class="key">fde_••••${k.tail}</code><span class="cell-sub">建立於 ${k.created}</span></td>
+    <td>${st}</td><td class="who">${pc}</td><td>${pcState}</td><td><div class="ops">${ops}</div></td></tr>`;
+}
+function companyView(co) {
+  const c = CUST[co], n = keyCounts(co);
+  const order = { bound: 0, unused: 1, revoked: 2 };
+  const ks = KEYS.filter(k => k.cust === co).sort((a, b) => order[a.status] - order[b.status] || String(a.dev || '').localeCompare(String(b.dev || '')));
+  const ex = ks.find(k => k.status === 'bound') || { user: '陳小明', host: 'DESKTOP-0000', tail: 'XXXX' };
+  return `${role === 'admin' ? '<a class="back" href="#accounts">← 全部公司帳號</a>' : ''}
+    <div class="card dhead">
+      <div><div class="dname">${esc(c.short)}</div><div class="dmeta"><span>管理員 ${esc(c.admin)} · ${esc(c.email)}</span><span>建立於 ${c.created}</span></div></div>
+      <div class="dh-r">${c.active ? '<span class="pill good">帳號啟用中</span>' : '<span class="pill idle">帳號已停用</span>'}${role === 'admin' ? `<button class="btn sm" data-act="co-toggle" data-v="${co}">${c.active ? '停用這個帳號' : '重新啟用帳號'}</button>` : ''}</div>
+    </div>
+    <div class="kpis" style="margin-top:14px">
+      <div class="kpi"><div class="l">金鑰</div><div class="v">${n.total}<small>把</small></div><div class="s">一台電腦一把</div></div>
+      <div class="kpi"><div class="l">使用中</div><div class="v">${n.bound}<small>把</small></div><div class="s">已綁定電腦</div></div>
+      <div class="kpi"><div class="l">未使用</div><div class="v">${n.unused}<small>把</small></div><div class="s">發了，還沒裝</div></div>
+      <div class="kpi"><div class="l">已停用</div><div class="v">${n.revoked}<small>把</small></div><div class="s">離職或遺失</div></div>
+    </div>
+    <div class="note"><span>🔑</span><span><b>一台電腦一把金鑰。</b>金鑰第一次連上就跟那台電腦綁定，複製到別台會被拒絕，資料不會混在一起。員工離職 → 按「停用」；換電腦 → 按「解綁電腦」，再把同一把金鑰裝到新電腦。同一人有兩台電腦，就發兩把。</span></div>
+    <div class="card flush">
+      <div style="padding:16px 18px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">使用者與金鑰</h2><button class="btn primary" data-act="new-key" data-v="${co}">＋ 新增使用者</button></div>
+      <div class="tbl-wrap"><table class="tbl" style="min-width:980px"><thead><tr><th>使用者</th><th>金鑰</th><th>金鑰狀態</th><th>綁定的電腦</th><th>電腦狀態</th><th>操作</th></tr></thead><tbody>${ks.map(keyRow).join('') || '<tr><td colspan="6" class="empty">還沒有使用者，按右上角「新增使用者」</td></tr>'}</tbody></table></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><h2>員工電腦上的軟體長這樣</h2>
+        <div class="appwin">
+          <div class="appbar"><span class="dots"><i></i><i></i><i></i></span>FDE Recorder — 設定</div>
+          <div class="appbody">
+            <div class="apptabs"><span>功能開關</span><span>功能檢查</span><span>權限檢查</span><span class="on">伺服器</span></div>
+            <div class="muted" style="font-size:12px">連線碼</div>
+            <div class="appinput">fde://${SERVER}/k/••••-••••-••••-${ex.tail}</div>
+            <div class="appok"><span class="lt good" style="width:18px;height:18px;font-size:10px">✓</span><span>已連線：${esc(c.short)} · ${esc(ex.user)}<br><span class="muted" style="font-weight:400">這把金鑰已綁定這台電腦（${esc(ex.host)}）</span></span></div>
+            <p class="muted" style="font-size:12px;margin:10px 0 0">連線後自動下載公司的設定、開始錄製。修改或中斷連線要輸入軟體密碼，員工不能自己斷開。</p>
+          </div>
+        </div>
+      </div>
+      <div class="card"><h2>可以登入這個後台的人</h2>
+        <div class="perm"><span class="lt good">✓</span><b>${esc(c.admin)}</b><span class="muted">${esc(c.email)} · 公司管理員</span></div>
+        <div class="perm"><span class="lt idle">–</span><b>M（平台）</b><span class="muted">看得到所有公司</span></div>
+        <button class="btn sm" data-act="toast" data-v="Demo 版不能邀請管理員" style="margin-top:10px">＋ 邀請另一位管理員</button>
+        <p class="muted" style="font-size:12.5px;margin:12px 0 0;line-height:1.7">公司管理員可以：看自己公司的電腦、告警、上傳量和事件；新增、停用、解綁金鑰；改自己公司和每台電腦的遠端設定。<br>不能：看別家公司、改平台預設值。</p>
+      </div>
+    </div>`;
+}
+function renderAccounts(arg) {
+  const co = role !== 'admin' ? role : (arg && CUST[arg] ? arg : null);
+  $('#pageSub').textContent = co ? `${CUST[co].short} 的使用者和金鑰` : TITLES.accounts[1];
+  $('#page-accounts').innerHTML = co ? companyView(co) : companyList();
+}
+
+/* ---------- account / key actions ---------- */
+function showCode(k) {
+  const code = `fde://${SERVER}/k/${rnd4()}-${rnd4()}-${rnd4()}-${k.tail}`;
+  modal(`<h2>${esc(k.user)} 的連線碼</h2>
+    <p class="warn-box">只會顯示這一次。關掉之後就看不到完整內容；遺失了就按「重新產生連線碼」，舊的會立刻失效。</p>
+    <div class="code"><kbd>${code}</kbd><button class="btn sm" data-act="copy" data-v="${code}">複製</button></div>
+    <p class="muted" style="font-size:12.5px;margin:4px 0 14px">前半段是伺服器位址（${SERVER}），後半段是金鑰。整串交給 ${esc(k.user)} 就好。</p>
+    <h3>員工要做的事</h3>
+    <ol><li>安裝 FDE Recorder。</li><li>打開「設定 → 伺服器」，貼上連線碼，按「連線」。</li><li>看到「已連線：${esc(CUST[k.cust].short)} · ${esc(k.user)}」就完成。金鑰會跟這台電腦綁定，電腦出現在「裝置總覽」。</li></ol>
+    <div class="mfoot"><button class="btn primary" data-act="close-modal">我已經複製好了</button></div>`);
+}
+function openNewKey(co) {
+  modal(`<h2>新增使用者 · ${esc(CUST[co].short)}</h2>
+    <p class="muted" style="font-size:13px;margin:0 0 14px">一台電腦一把金鑰。同一個人有兩台電腦，就新增兩次。</p>
+    <form id="fNewKey" data-co="${co}" class="form">
+      <label>姓名<input name="user" required maxlength="20" placeholder="例如：陳小明" autocomplete="off"></label>
+      <label>部門<input name="dept" maxlength="20" placeholder="例如：業務" autocomplete="off"></label>
+      <div class="mfoot"><button type="button" class="btn" data-act="close-modal">取消</button><button class="btn primary" type="submit">產生金鑰</button></div>
+    </form>`);
+}
+function openNewCo() {
+  modal(`<h2>新增公司帳號</h2>
+    <form id="fNewCo" class="form">
+      <label>公司名稱<input name="name" required maxlength="20" placeholder="例如：C 商事" autocomplete="off"></label>
+      <label>國家／地區<select name="region"><option>台灣</option><option>日本</option></select></label>
+      <label>管理員姓名<input name="admin" required maxlength="20" placeholder="例如：林經理" autocomplete="off"></label>
+      <label>管理員 Email<input name="email" type="email" required placeholder="name@company.example" autocomplete="off"></label>
+      <p class="muted" style="font-size:12.5px;margin:0">建立後，管理員會收到登入邀請，之後可以自己新增使用者和金鑰。</p>
+      <div class="mfoot"><button type="button" class="btn" data-act="close-modal">取消</button><button class="btn primary" type="submit">建立帳號</button></div>
+    </form>`);
+}
+let pending = null;
+function confirmBox(title, body, okLabel, fn) {
+  pending = fn;
+  modal(`<h2>${title}</h2><p style="color:var(--ink-2);margin:0">${body}</p><div class="mfoot"><button class="btn" data-act="close-modal">取消</button><button class="btn danger" data-act="confirm">${okLabel}</button></div>`);
+}
+function detachDevice(k, offText, why) {
+  const d = devById(k.dev); if (!d) return;
+  k.snap = clone({ state: d.state, act: d.act, offText: d.offText, sub: d.sub, checks: d.checks, segs: d.segs });
+  d.state = 'off'; d.offText = offText; d.sub = `15:42 由 ${actor()} 處理`; d.checks = dead(why, '15:42');
+  const last = d.segs[d.segs.length - 1];
+  if (last[2] !== 'off' && last[0] < 15.68) { last[1] = 15.68; d.segs.push([15.68, NOWH, 'off']); }
 }
 
 /* ---------- routing ---------- */
@@ -1007,10 +1192,21 @@ const TITLES = {
   overview: ['裝置總覽', '每台電腦在不在線、每一項有沒有正常記錄'],
   device: ['電腦詳情', ''],
   alerts: ['告警', '需要有人處理的問題，以及什麼情況要通知誰'],
-  uploads: ['上傳量', '每天從各台電腦傳到伺服器的資料量'],
+  uploads: ['上傳量', '各台電腦傳到伺服器的資料量'],
   settings: ['遠端設定', '在後台改，電腦下一次心跳時自動套用'],
-  events: ['事件紀錄', '開關機、失聯、權限、密碼退出、設定變更，全部留底'],
+  events: ['事件紀錄', '開關機、失聯、權限、密碼退出、設定變更、金鑰，全部留底'],
+  accounts: ['帳號與金鑰', '每家公司一個帳號；公司裡一台電腦一把金鑰'],
 };
+let evFilter = 'all';
+function renderEvents() {
+  const types = [['all', '全部'], ...Object.entries(EVT).map(([k, v]) => [k, v[0]])];
+  const rows = visEvents().filter(e => evFilter === 'all' || e[2] === evFilter);
+  $('#page-events').innerHTML = `
+    <div class="toolbar"><div class="chipset">${types.map(([k, l]) => `<button class="${evFilter === k ? 'on' : ''}" data-act="ev-type" data-v="${k}">${l}</button>`).join('')}</div></div>
+    <div class="card flush"><div class="tbl-wrap"><table class="tbl" style="min-width:720px"><thead><tr><th>時間</th><th>電腦</th><th>類型</th><th>事件</th><th>內容</th></tr></thead><tbody>
+    ${rows.map(e => `<tr><td class="nowrap num">${e[0]}</td><td class="nowrap">${devLink(e[1])}</td><td><span class="pill ${EVT[e[2]][1]} nodot">${EVT[e[2]][0]}</span></td><td class="nowrap"><b>${e[3]}</b></td><td style="color:var(--ink-2)">${esc(e[4])}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">沒有這類事件</td></tr>'}
+    </tbody></table></div></div>`;
+}
 function route() {
   const [p, arg] = (location.hash.slice(1) || 'overview').split('/');
   const page = TITLES[p] ? p : 'overview';
@@ -1019,14 +1215,17 @@ function route() {
   $('#pageTitle').textContent = TITLES[page][0];
   $('#pageSub').textContent = TITLES[page][1];
   hideTip();
+  const a = arg ? decodeURIComponent(arg) : null;
   if (page === 'overview') renderOverview();
-  if (page === 'device') renderDevice(decodeURIComponent(arg || 'TW-01'));
+  if (page === 'device') renderDevice(a || 'TW-01');
   if (page === 'alerts') renderAlerts();
   if (page === 'uploads') renderUploads();
-  if (page === 'settings') renderSettings(arg ? decodeURIComponent(arg) : null);
+  if (page === 'settings') renderSettings(a);
   if (page === 'events') renderEvents();
+  if (page === 'accounts') renderAccounts(a);
 }
-function refreshBadge() { const n = ALERTS.filter(a => a.open).length; const b = $('#navBadge'); b.textContent = n; b.hidden = !n; }
+function go(hash) { if (location.hash.slice(1) === hash) route(); else location.hash = hash; }
+function refreshBadge() { const n = visAlerts().filter(a => a.open).length; const b = $('#navBadge'); b.textContent = n; b.hidden = !n; }
 
 /* ---------- overlays ---------- */
 const tip = $('#tip');
@@ -1044,12 +1243,9 @@ document.addEventListener('mousemove', e => { if (!tip.hidden) placeTip(e.client
 document.addEventListener('focusin', e => { const t = e.target.closest('[data-tip]'); if (t) { const r = t.getBoundingClientRect(); showTip(t, r.right, r.bottom); } else hideTip(); });
 document.addEventListener('scroll', hideTip, true);
 let toastTimer;
-function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 3800); }
-function openModal() {
-  $('#codes').innerHTML = Object.entries(CUST).map(([k, c]) => `<div class="code"><span><span class="muted" style="font-size:12.5px">${c.short} · ${DEV.filter(d => d.cust === k).length} 台</span><br><kbd>${c.code}</kbd></span><button class="btn sm" data-act="copy" data-v="${c.code}">複製</button></div>`).join('');
-  $('#modal').hidden = false; $('#modal .btn.primary').focus();
-}
-function closeModal() { $('#modal').hidden = true; }
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 4200); }
+function modal(html) { $('#dlg').innerHTML = html; $('#modal').hidden = false; const f = $('#dlg input') || $('#dlg .btn.primary') || $('#dlg .btn'); if (f) f.focus(); }
+function closeModal() { $('#modal').hidden = true; pending = null; }
 
 /* ---------- events wiring ---------- */
 document.addEventListener('click', e => {
@@ -1060,18 +1256,20 @@ document.addEventListener('click', e => {
     case 'ov-cust': ov.cust = v; renderOverview(); break;
     case 'ov-status': ov.status = ov.status === v && v !== 'all' ? 'all' : v; renderOverview(); break;
     case 'open-dev': if (!e.target.closest('a')) location.hash = 'device/' + v; break;
-    case 'enroll': openModal(); break;
+    case 'open-co': location.hash = 'accounts/' + v; break;
+    case 'go-newkey': if (role === 'admin') { go('accounts'); toast('先選一家公司，再在裡面新增使用者'); } else { go('accounts'); openNewKey(role); } break;
     case 'close-modal': closeModal(); break;
-    case 'copy': (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('已複製 ' + v), () => toast('請手動複製：' + v)); break;
+    case 'confirm': { const f = pending; closeModal(); if (f) f(); break; }
+    case 'copy': (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('已複製'), () => toast('瀏覽器不讓複製，請手動選取複製')); break;
     case 'toast': toast(v); break;
     case 'cmd': { const id = location.hash.split('/')[1]; toast(`已送出「${v}」。${id} 會在下一次心跳（1 分鐘內）收到。`); break; }
-    case 'up-range': upRange = v; renderUploads(); break;
     case 'alert-tab': alertTab = v; renderAlerts(); break;
     case 'alert-done': {
-      const a = ALERTS.find(x => x.id === Number(v)); a.open = false; a.done = '15:42 由 M 標為已處理';
-      EVENTS.unshift(['15:42', a.dev, 'alert', '告警已處理', `M 將「${a.title}」標為已處理`]);
+      const a = ALERTS.find(x => x.id === Number(v)); a.open = false; a.done = `15:42 由 ${actor()} 標為已處理`;
+      addEvent(a.dev, 'alert', '告警已處理', `${actor()} 將「${a.title}」標為已處理`);
       refreshBadge(); renderAlerts(); toast('已標為已處理'); break;
     }
+    case 'up-range': upRange = v; renderUploads(); break;
     case 'ev-type': evFilter = v; renderEvents(); break;
     case 'scope': location.hash = 'settings/' + v; break;
     case 'reset-field': delete layer(setScope)[v]; renderSettings(); break;
@@ -1082,11 +1280,83 @@ document.addEventListener('click', e => {
       const affected = new Set();
       ch.forEach(c => devicesIn(c.s).forEach(d => affected.add(d)));
       const on = [...affected].filter(d => d.state === 'online').length;
-      ch.forEach(c => EVENTS.unshift(['15:42', 'admin', 'setting', '設定變更', `M 修改「${scopeName(c.s)}」：${FIELDS.find(f => f.k === c.k).label} → ${fmtVal(c.k, c.to)}`]));
+      ch.forEach(c => addEvent('admin', 'setting', '設定變更', `${actor()} 修改「${scopeName(c.s)}」：${FIELDS.find(f => f.k === c.k).label} → ${fmtVal(c.k, c.to)}`, scopeCust(c.s)));
       saved = clone(draft); renderSettings();
       toast(`已儲存 ${ch.length} 項變更。在線的 ${on} 台會在 1 分鐘內套用${affected.size - on ? `，其餘 ${affected.size - on} 台開機後套用` : ''}。`);
       break;
     }
+    case 'new-co': openNewCo(); break;
+    case 'new-key': openNewKey(v); break;
+    case 'co-toggle': {
+      const c = CUST[v];
+      const doIt = () => { c.active = !c.active; addEvent(v, 'key', c.active ? '帳號重新啟用' : '帳號停用', `${actor()} ${c.active ? '重新啟用' : '停用'}了「${c.short}」的帳號`, v); route(); toast(c.active ? '帳號已重新啟用' : '帳號已停用：公司管理員無法登入（Demo 只改狀態）'); };
+      if (c.active) confirmBox('停用公司帳號', `停用後，${esc(c.admin)} 無法登入後台，${esc(c.short)} 的電腦會停止上傳。資料保留，之後可以重新啟用。`, '停用', doIt); else doIt();
+      break;
+    }
+    case 'key-unbind': {
+      const k = keyById(v);
+      confirmBox('解綁電腦', `解綁後，${k.dev}（${esc(k.host)}）會在下一次心跳停止記錄和上傳，已上傳的資料保留。<br>這把金鑰（••••${k.tail}）可以裝到 ${esc(k.user)} 的新電腦上。`, '解綁', () => {
+        detachDevice(k, '金鑰已解綁', '金鑰已解綁，這台不再記錄。');
+        addEvent(k.dev, 'key', '解綁電腦', `${actor()} 把 ${k.user} 的金鑰 ••••${k.tail} 從 ${k.dev}（${k.host}）解綁`, k.cust);
+        Object.assign(k, { status: 'unused', note: `已從 ${k.dev}（${k.host}）解綁，可以裝到新電腦`, dev: null, host: null, snap: null });
+        route(); toast('已解綁。用「模擬員工連線」可以看裝到新電腦的樣子');
+      });
+      break;
+    }
+    case 'key-revoke': {
+      const k = keyById(v);
+      confirmBox('停用金鑰', `${esc(k.user)} 的金鑰（••••${k.tail}）停用後${k.dev ? `，${k.dev} 會在下一次心跳停止記錄和上傳` : '就不能再用來連線'}。已上傳的資料保留，之後可以重新啟用。`, '停用', () => {
+        if (k.dev) detachDevice(k, '金鑰已停用', '金鑰已停用，這台不再記錄。');
+        k.status = 'revoked';
+        addEvent(k.dev || k.cust, 'key', '停用金鑰', `${actor()} 停用了 ${k.user} 的金鑰 ••••${k.tail}`, k.cust);
+        route(); toast('金鑰已停用');
+      });
+      break;
+    }
+    case 'key-enable': {
+      const k = keyById(v);
+      if (k.dev && k.snap) { Object.assign(devById(k.dev), k.snap); k.snap = null; k.status = 'bound'; }
+      else { k.status = 'unused'; k.note = '已重新啟用，等待裝到電腦'; }
+      addEvent(k.dev || k.cust, 'key', '重新啟用金鑰', `${actor()} 重新啟用了 ${k.user} 的金鑰 ••••${k.tail}`, k.cust);
+      route(); toast('金鑰已重新啟用'); break;
+    }
+    case 'key-regen': {
+      const k = keyById(v); k.tail = rnd4();
+      addEvent(k.cust, 'key', '重新產生連線碼', `${actor()} 重新產生 ${k.user} 的連線碼，新金鑰 ••••${k.tail}，舊的已失效`, k.cust);
+      route(); showCode(k); break;
+    }
+    case 'key-sim': {
+      const k = keyById(v), c = CUST[k.cust];
+      let n = DEV.filter(d => d.cust === k.cust).length + 1, id;
+      do { id = `${c.prefix}-${pad2(n++)}`; } while (devById(id));
+      const host = 'DESKTOP-' + rnd4();
+      DEV.push({ id, user: k.user, dept: k.dept || '—', cust: k.cust, os: W11, ver: LATEST, state: 'online', act: 'active', sub: '心跳 2 秒前 · 剛連線', backlog: 0, today: 0, avg: 0, lastUp: '—',
+        segs: [[0, 15.66, 'off'], [15.66, NOWH, 'active']], checks: ok(W11, [18, 2, 1, 0], { url: idl('—', '剛連線，還沒用過瀏覽器。') }) });
+      Object.assign(k, { status: 'bound', dev: id, host, note: null });
+      addEvent(id, 'key', '金鑰綁定', `${k.user} 第一次連線，金鑰 ••••${k.tail} 綁定到 ${id}（${host}），下載公司設定後開始錄製`, k.cust);
+      route(); toast(`${id} 已連線，出現在「裝置總覽」`); break;
+    }
+  }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, fd = new FormData(f);
+  if (f.id === 'fNewKey') {
+    const user = String(fd.get('user')).trim(); if (!user) return;
+    const k = { id: 'k' + (keySeq++), cust: f.dataset.co, user, dept: String(fd.get('dept')).trim(), tail: rnd4(), status: 'unused', dev: null, created: '12/07', note: '已發給員工，還沒安裝' };
+    KEYS.push(k);
+    addEvent(k.cust, 'key', '新增金鑰', `${actor()} 新增使用者 ${user}，金鑰 ••••${k.tail}`, k.cust);
+    route(); showCode(k);
+  }
+  if (f.id === 'fNewCo') {
+    const name = String(fd.get('name')).trim(), region = String(fd.get('region'));
+    let i = Object.keys(CUST).length + 1; while (CUST['C' + i]) i++;
+    const id = 'C' + i;
+    CUST[id] = { name, short: `${name}（${region}）`, region, prefix: id, offset: region === '日本' ? 60 : 0, admin: String(fd.get('admin')).trim(), email: String(fd.get('email')).trim(), created: '2026-12-07', active: true };
+    saved.cust[id] = {}; draft.cust[id] = {};
+    addEvent(id, 'key', '新增公司帳號', `M 建立了「${CUST[id].short}」，管理員 ${CUST[id].admin}`, id);
+    closeModal(); location.hash = 'accounts/' + id;
+    toast(`已建立「${CUST[id].short}」。管理員會收到登入邀請（Demo 不會真的寄出）`);
   }
 });
 document.addEventListener('keydown', e => {
@@ -1102,6 +1372,16 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.id === 'roleSel') {
+    role = el.value; ov.cust = 'all'; ov.status = 'all'; alertTab = 'open';
+    setScope = role === 'admin' ? 'all' : 'cust:' + role;
+    $('#brandSub').textContent = ROLES[role].brand;
+    refreshBadge();
+    const [p, arg] = (location.hash.slice(1) || 'overview').split('/');
+    go(p === 'device' ? (arg && canSee((devById(arg) || {}).cust) ? location.hash.slice(1) : 'overview') : p === 'accounts' || p === 'settings' ? p : (p || 'overview'));
+    toast(role === 'admin' ? '已切換成平台管理員 M：看得到全部公司' : `已切換成 ${CUST[role].short} 的管理員：只看得到自己公司的資料`);
+    return;
+  }
   if (el.dataset.key) {
     const f = FIELDS.find(x => x.k === el.dataset.key);
     const v = f.type === 'toggle' ? el.checked : f.type === 'range' ? Number(el.value) : typeof f.opts[0][0] === 'number' ? Number(el.value) : el.value;
