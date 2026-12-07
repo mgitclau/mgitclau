@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FDE Recorder 管理後台 Demo</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f4f1; --panel:#ffffff; --panel-2:#fafaf8; --hover:rgba(11,11,11,.035);
+  --line:#e6e5df; --line-2:#d3d2ca;
+  --ink:#141413; --ink-2:#55544f; --muted:#6f6e69;
+  --accent:#2a78d6; --accent-ink:#1c5cab; --accent-soft:#eaf2fc;
+  --good:#0ca30c; --warn:#fab219; --crit:#d03b3b;
+  --good-ink:#006300; --warn-ink:#875900; --crit-ink:#b02c2c;
+  --good-bg:#e9f6e9; --warn-bg:#fff4dc; --crit-bg:#fcecec; --idle-bg:#f0efeb;
+  --track:#f6f6f3; --seg-active:#2a78d6; --seg-idle:#9ec5f4; --seg-off:#d6d5cd; --seg-lost:#d03b3b;
+  --s-a:#2a78d6; --s-b:#eb6834; --gridline:#e8e7e1; --axis:#c3c2b7;
+  --shadow:0 1px 2px rgba(0,0,0,.035);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0d0d0d; --panel:#1a1a19; --panel-2:#202020; --hover:rgba(255,255,255,.045);
+    --line:#2c2c2a; --line-2:#41413d;
+    --ink:#f0efec; --ink-2:#c3c2b7; --muted:#9b9990;
+    --accent:#3987e5; --accent-ink:#86b6ef; --accent-soft:#16263a;
+    --good-ink:#47c947; --warn-ink:#fab219; --crit-ink:#f08080;
+    --good-bg:#122412; --warn-bg:#2a2209; --crit-bg:#2e1515; --idle-bg:#262624;
+    --track:#202020; --seg-active:#3987e5; --seg-idle:#1c5cab; --seg-off:#45453f; --seg-lost:#e66767;
+    --s-a:#3987e5; --s-b:#d95926; --gridline:#2c2c2a; --axis:#41413d;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0d0d0d; --panel:#1a1a19; --panel-2:#202020; --hover:rgba(255,255,255,.045);
+  --line:#2c2c2a; --line-2:#41413d;
+  --ink:#f0efec; --ink-2:#c3c2b7; --muted:#9b9990;
+  --accent:#3987e5; --accent-ink:#86b6ef; --accent-soft:#16263a;
+  --good-ink:#47c947; --warn-ink:#fab219; --crit-ink:#f08080;
+  --good-bg:#122412; --warn-bg:#2a2209; --crit-bg:#2e1515; --idle-bg:#262624;
+  --track:#202020; --seg-active:#3987e5; --seg-idle:#1c5cab; --seg-off:#45453f; --seg-lost:#e66767;
+  --s-a:#3987e5; --s-b:#d95926; --gridline:#2c2c2a; --axis:#41413d;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent-ink)}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* layout */
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--panel);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--panel);display:grid;place-items:center;font-weight:800;flex:none}
+.brand b{display:block;font-size:14.5px;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.nav a:hover{background:var(--hover)}
+.nav a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav .badge{margin-left:auto;min-width:20px;height:20px;border-radius:10px;background:var(--crit);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;padding:0 6px;font-style:normal}
+.side-foot{margin-top:auto;font-size:12px;color:var(--muted);padding:0 8px;line-height:1.7}
+main{padding:22px 28px 80px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:22px;margin:0}
+.sub{margin:4px 0 0;color:var(--ink-2)}
+.clock{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.live{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--good-bg)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.card.flush{padding:0;overflow:hidden}
+h2{font-size:15px;margin:0 0 12px}
+h3{font-size:12.5px;margin:0 0 8px;color:var(--ink-2);font-weight:600}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+@media (max-width:1050px){.grid2{grid-template-columns:1fr}}
+
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpi{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 16px;box-shadow:var(--shadow)}
+button.kpi{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+button.kpi:hover{border-color:var(--line-2)}
+button.kpi.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.kpi .l{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:28px;font-weight:650;line-height:1.25;margin-top:2px}
+.kpi .v small{font-size:14px;font-weight:500;color:var(--ink-2);margin-left:3px}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi .v.crit{color:var(--crit-ink)} .kpi .v.warn{color:var(--warn-ink)}
+
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;line-height:1.6}
+.note b{color:var(--accent-ink)}
+
+/* controls */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar .grow{flex:1}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:7px;cursor:pointer;color:var(--ink-2);white-space:nowrap}
+.seg button:hover{background:var(--hover)}
+.seg button.on{background:var(--ink);color:var(--panel)}
+.search{min-width:180px;width:240px;max-width:100%;padding:7px 12px;border:1px solid var(--line-2);border-radius:9px;background:var(--panel)}
+.btn{border:1px solid var(--line-2);background:var(--panel);border-radius:8px;padding:7px 13px;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.linkbtn{border:0;background:none;color:var(--accent-ink);cursor:pointer;padding:0;font-size:12px;text-decoration:underline;text-underline-offset:2px}
+select{width:100%;padding:7px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* table */
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse}
+.tbl.wide{min-width:1000px}
+.tbl th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--panel-2)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:var(--hover)}
+.tbl .c{text-align:center}
+.tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl .nowrap{white-space:nowrap}
+.who b{display:block;font-weight:600}
+.who small,.cell-sub{display:block;color:var(--muted);font-size:12px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+
+/* status */
+.lt{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:800;line-height:1;flex:none}
+.lt.good{background:var(--good);color:#fff}
+.lt.warn{background:var(--warn);color:#0b0b0b}
+.lt.crit{background:var(--crit);color:#fff}
+.lt.idle{background:var(--idle-bg);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line-2)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.pill.good{background:var(--good-bg);color:var(--good-ink)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.pill.crit{background:var(--crit-bg);color:var(--crit-ink)}
+.pill.idle{background:var(--idle-bg);color:var(--ink-2)}
+.pill.info{background:var(--accent-soft);color:var(--accent-ink)}
+.pill.nodot::before{display:none}
+
+/* time strips */
+.strip{position:relative;height:8px;border-radius:999px;background:var(--track);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;min-width:150px}
+.strip.tall{height:28px;border-radius:6px}
+.strip .sg{position:absolute;top:0;bottom:0;min-width:2px;border-right:2px solid var(--panel)}
+.sg.active{background:var(--seg-active)} .sg.idle{background:var(--seg-idle)} .sg.off{background:var(--seg-off)} .sg.lost{background:var(--seg-lost)}
+.strip .nowm{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.75}
+.axis{position:relative;height:20px;font-size:11px;color:var(--muted);margin-top:4px}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis span:first-child{transform:none}
+.axis span:last-child{transform:translateX(-100%)}
+@media (max-width:600px){.axis span.o{display:none}}
+.lg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);align-items:center}
+.lg .k{display:inline-flex;align-items:center;gap:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.lg .lt{width:16px;height:16px;font-size:9.5px}
+.legend-bar{display:flex;gap:10px 28px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);background:var(--panel-2)}
+
+/* device page */
+.back{display:inline-block;margin-bottom:10px;text-decoration:none;font-size:13px}
+.dhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.dname{font-size:20px;font-weight:700;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dname span{font-size:15px;font-weight:500;color:var(--ink-2)}
+.dmeta{color:var(--muted);font-size:13px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.dh-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.dh-r small{color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13px}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.perm{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.perm:first-of-type{border-top:0}
+.perm b{font-weight:600;flex:1}
+.evl{list-style:none;margin:0;padding:0}
+.evl li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.evl li:first-child{border-top:0}
+.evl time{color:var(--muted);font-variant-numeric:tabular-nums}
+details.raw summary{cursor:pointer;font-weight:600;font-size:13.5px}
+details.raw pre{margin:12px 0 0;padding:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;overflow:auto;font-size:12px;line-height:1.5}
+
+/* alerts */
+.al-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+@media (max-width:1150px){.al-grid{grid-template-columns:1fr}}
+.alert{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.alert:first-child{border-top:0;padding-top:4px}
+.alert .hd{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;align-items:baseline}
+.alert .ttl{font-weight:650;font-size:14.5px}
+.alert .dv{color:var(--ink-2);font-size:13px}
+.alert p{margin:4px 0 6px;color:var(--ink-2);font-size:13px}
+.alert .meta{font-size:12px;color:var(--muted)}
+.alert .ops{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.rule:first-of-type{border-top:0}
+.rule select{width:auto;padding:4px 8px;font-size:12.5px}
+.chan{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px}
+.chan small{color:var(--muted)}
+
+/* switch */
+.sw{position:relative;display:inline-block;width:40px;height:22px;flex:none}
+.sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:11px;background:var(--line-2);transition:background .15s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sw input:checked+span{background:var(--accent)}
+.sw input:checked+span::after{transform:translateX(18px)}
+.sw input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+
+/* settings */
+.set-grid{display:grid;grid-template-columns:236px minmax(0,1fr) 300px;gap:14px;align-items:start}
+@media (max-width:1250px){.set-grid{grid-template-columns:220px minmax(0,1fr)}.set-grid .pv{grid-column:2}}
+@media (max-width:800px){.set-grid{grid-template-columns:1fr}.set-grid .pv{grid-column:auto}}
+.tree{padding:8px;position:sticky;top:16px}
+@media (max-width:800px){.tree{position:static;max-height:260px;overflow:auto}}
+.ti{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:7px;cursor:pointer;color:var(--ink-2);font-size:13px}
+.ti:hover{background:var(--hover)}
+.ti.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.ti.lvl0{font-weight:650;color:var(--ink)}
+.ti.lvl1{padding-left:20px;font-weight:600;color:var(--ink)}
+.ti.lvl2{padding-left:34px}
+.ti .cnt{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:400}
+.ti .ovr{font-style:normal;font-size:11px;color:var(--accent-ink);background:var(--accent-soft);border-radius:5px;padding:0 5px;font-weight:600;white-space:nowrap}
+.ti.on .ovr{background:var(--panel)}
+.ti .ovr:last-child{margin-left:auto}
+.fgroup{margin-top:18px}
+.fgroup:first-of-type{margin-top:6px}
+.fgroup h3{font-size:12px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;margin-bottom:0;padding-bottom:6px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 210px 128px;gap:8px 16px;align-items:center;padding:11px 0 11px 0;border-top:1px solid var(--line);position:relative}
+.frow.changed::before{content:"";position:absolute;left:-18px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--warn)}
+.frow.tog .fc{display:flex}
+.fl b{display:block;font-weight:600;font-size:13.5px}
+.fl small{display:block;color:var(--muted);font-size:12px;margin-top:1px;line-height:1.5}
+.fs{font-size:12px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.src{color:var(--muted)} .src.own{color:var(--accent-ink);font-weight:600}
+@media (max-width:1000px){.frow{grid-template-columns:minmax(0,1fr) auto}.frow .fl{grid-column:1/-1}.frow .fc{min-width:180px}}
+.range{display:flex;align-items:center;gap:10px}
+.range input{flex:1;accent-color:var(--accent)}
+.range output{min-width:24px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--idle-bg);border:1px solid var(--line);border-radius:6px;padding:1px 4px 1px 8px;font-size:12px}
+.chip button{border:0;background:none;cursor:pointer;color:var(--muted);padding:0 3px;font-size:14px;line-height:1}
+.chip-in{border:1px dashed var(--line-2);border-radius:6px;padding:2px 8px;font-size:12px;background:transparent;width:150px}
+.frow.list{grid-template-columns:minmax(0,1fr) 128px}
+.frow.list .fc{grid-column:1/2}
+.frow.list .fs{grid-row:1/3;grid-column:2}
+.pv{position:sticky;top:16px}
+.pv section{padding:12px 0;border-top:1px solid var(--line)}
+.pv section:first-of-type{border-top:0;padding-top:0}
+.pv p{margin:0;font-size:13px;color:var(--ink-2)}
+.pv small{display:block;color:var(--muted);font-size:12px;margin-top:6px;line-height:1.55}
+.big{font-size:30px;font-weight:650;line-height:1.2;margin:2px 0 8px}
+.pv .big small{display:inline;font-size:14px;font-weight:500;color:var(--ink-2);margin-left:4px;margin-top:0}
+.sbar{display:flex;height:8px;border-radius:999px;overflow:hidden;gap:2px;margin-bottom:8px;background:var(--panel)}
+.sbar span{display:block;height:100%}
+.sched{position:relative;height:30px;border-radius:6px;background:var(--track);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;margin-top:4px}
+.sched .w{position:absolute;top:0;bottom:0;background:var(--accent-soft)}
+.sched .t{position:absolute;top:7px;bottom:7px;width:2px;background:var(--accent);border-radius:1px;margin-left:-1px}
+.sched .nowm{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);margin-left:-1px}
+.savebar{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom, 0px));margin-top:14px;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:var(--panel);border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 8px 28px rgba(0,0,0,.22);z-index:10}
+.savebar .btn{border-color:transparent}
+.savebar .btn.ghost{background:transparent;color:var(--panel);border-color:rgba(255,255,255,.3)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .savebar .btn.ghost{border-color:rgba(0,0,0,.3)}}
+
+/* uploads chart */
+.chart-wrap{overflow-x:auto}
+.chart{width:100%;height:auto;min-width:640px;display:block}
+.chart .grid{stroke:var(--gridline);stroke-width:1}
+.chart .base{stroke:var(--axis);stroke-width:1}
+.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+.chart .ytick{text-anchor:end;font-variant-numeric:tabular-nums}
+.chart .xtick{text-anchor:middle}
+.chart .bar.A{fill:var(--s-a)} .chart .bar.B{fill:var(--s-b)}
+.chart .hit{fill:transparent}
+.chart .col:hover .hit{fill:var(--hover)}
+details.tv{margin-top:8px}
+details.tv summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink)}
+
+/* events */
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset button{border:1px solid var(--line-2);background:var(--panel);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:12.5px;color:var(--ink-2)}
+.chipset button.on{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+
+/* overlays */
+.tip{position:fixed;z-index:60;max-width:320px;background:var(--ink);color:var(--panel);font-size:12.5px;line-height:1.55;padding:8px 11px;border-radius:8px;pointer-events:none;white-space:pre-line;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;font-size:13.5px;box-shadow:0 8px 28px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.42);display:grid;place-items:center;padding:16px}
+.dialog{background:var(--panel);border-radius:14px;max-width:520px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:calc(100vh - 32px);overflow:auto}
+.dialog ol{padding-left:20px;margin:8px 0 16px;color:var(--ink-2);line-height:1.8}
+.code{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap}
+.code kbd{font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em}
+
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{min-width:0}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;gap:12px;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top, 0px));border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .brand{padding:0}.brand div,.side-foot{display:none}
+  .nav{flex-direction:row}
+  main{padding:16px 16px 80px}
+  .tree,.pv{position:static}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">F</span><div><b>FDE Recorder</b><small>管理後台 · Demo</small></div></div>
+    <nav class="nav">
+      <a href="#overview" data-p="overview"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>裝置總覽</span></a>
+      <a href="#alerts" data-p="alerts"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>告警</span><em class="badge" id="navBadge">6</em></a>
+      <a href="#uploads" data-p="uploads"><svg viewBox="0 0 24 24"><path d="M7 18.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 10 4.25 4.25 0 0 0 7 18.5z"/><path d="M12 15.5v-5m-2.5 2.5L12 10.5l2.5 2.5"/></svg><span>上傳量</span></a>
+      <a href="#settings" data-p="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>遠端設定</span></a>
+      <a href="#events" data-p="events"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>事件紀錄</span></a>
+    </nav>
+    <div class="side-foot">全部是示範用的假資料。<br>時間一律為台北時間（日本當地時間要再加 1 小時）。</div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div><h1 id="pageTitle">裝置總覽</h1><p class="sub" id="pageSub"></p></div>
+      <div class="clock"><span class="live"></span>資料更新於 2026-12-07（一）15:42 · 台北時間</div>
+    </header>
+
+    <section id="page-overview">
+      <div class="kpis" id="ovKpis"></div>
+      <div class="note"><span>💡</span><span><b>顏色是後台判斷的。</b>電腦只回報每一項「最後一次成功的時間＋最近 1 小時記了多少」。例如滑鼠在動、截圖卻是 0 → 紅；人不在座位、什麼都沒記到 → 灰（閒置，不算故障）。有問題的電腦排在最上面。</span></div>
+      <div class="toolbar">
+        <div class="seg" id="ovCust"></div>
+        <input class="search" id="ovSearch" type="search" placeholder="搜尋電腦、使用者或部門" aria-label="搜尋">
+        <span class="grow"></span>
+        <button class="btn" data-act="enroll">＋ 加入新電腦</button>
+      </div>
+      <div class="card flush">
+        <div class="tbl-wrap"><table class="tbl wide" id="ovTable"></table></div>
+        <div class="legend-bar">
+          <div class="lg"><span class="k"><span class="lt good">✓</span>正常</span><span class="k"><span class="lt warn">!</span>注意</span><span class="k"><span class="lt crit">✕</span>異常</span><span class="k"><span class="lt idle">–</span>閒置／無資料</span></div>
+          <div class="lg"><span class="k"><i style="background:var(--seg-active)"></i>使用中</span><span class="k"><i style="background:var(--seg-idle)"></i>閒置</span><span class="k"><i style="background:var(--seg-off)"></i>關機／軟體未執行</span><span class="k"><i style="background:var(--seg-lost)"></i>失聯</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-device" hidden></section>
+    <section id="page-alerts" hidden></section>
+    <section id="page-uploads" hidden></section>
+    <section id="page-settings" hidden></section>
+    <section id="page-events" hidden></section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
+    <h2 id="mdTitle">加入新電腦</h2>
+    <ol>
+      <li>在客戶的電腦安裝 FDE Recorder（Windows／macOS）。</li>
+      <li>第一次開啟時，輸入這家客戶的<b>註冊碼</b>。</li>
+      <li>幾秒內就會出現在「裝置總覽」，並自動套用這家客戶的設定。</li>
+    </ol>
+    <div id="codes"></div>
+    <p class="muted" style="font-size:12.5px;margin:12px 0 18px">註冊碼可以隨時停用：停用後新電腦無法加入，已加入的不受影響。</p>
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <button class="btn" data-act="toast" data-v="Demo 版不能新增客戶">＋ 新增客戶</button>
+      <button class="btn primary" data-act="close-modal">完成</button>
+    </div>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = x => JSON.parse(JSON.stringify(x));
+const nf = x => Number(x).toLocaleString('en-US');
+const NOWH = 15.7;           // 15:42
+const NOWM = 15 * 60 + 42;
+const LATEST = '0.0.5';
+const fmtH = h => { const m = Math.round(h * 60); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const fmtM = m => fmtH(((m % 1440) + 1440) % 1440 / 60);
+const gb = mb => (mb / 1000).toFixed(2) + ' GB';
+
+/* ---------- data ---------- */
+const CUST = {
+  A: { name: 'A 公司', short: 'A 公司（台灣）', code: 'TW-7K3Q-82LD', offset: 0 },
+  B: { name: 'B 社', short: 'B 社（日本）', code: 'JP-M4XC-19PA', offset: 60 },
+};
+const CHECKS = [['perm', '權限'], ['input', '鍵鼠'], ['shot', '截圖'], ['app', '應用識別'], ['url', '網址']];
+const ST = { good: ['✓', '正常'], warn: ['!', '注意'], crit: ['✕', '異常'], idle: ['–', '閒置'] };
+const SEGN = { active: '使用中', idle: '閒置', off: '關機／軟體未執行', lost: '失聯' };
+const W11 = 'Windows 11', MAC = 'macOS 15';
+
+function ok(os, c, o = {}) {
+  return Object.assign({
+    perm: os === MAC ? ['good', '15:41', '3／3 項', '輔助使用、輸入監控、螢幕錄製都已開啟。'] : ['good', '—', '不需授權', 'Windows 不需要另外開權限，軟體在執行就能記錄。'],
+    input: ['good', '15:41', nf(c[0]) + ' 次', '有收到鍵盤和滑鼠動作。'],
+    shot: ['good', '15:41', c[1] + ' 張', '有操作時都有截到圖。'],
+    app: ['good', '15:40', c[2] + ' 次切換', '每次切換都讀到應用程式名稱和視窗標題。'],
+    url: ['good', '15:37', c[3] + ' 筆', '用瀏覽器時都有記到網址。'],
+  }, o);
+}
+const idl = (last, why) => ['idle', last, '0', why];
+function dead(why, last = '—') { const x = ['idle', last, '—', why]; return { perm: x, input: x, shot: x, app: x, url: x }; }
+
+const DEV = [
+  { id: 'TW-01', user: '陳怡君', dept: '會計', cust: 'A', os: W11, ver: '0.0.5', state: 'online', act: 'active', sub: '心跳 15 秒前', backlog: 42, today: 186, avg: 241, lastUp: '15:00',
+    segs: [[0, 8.72, 'off'], [8.72, 10.4, 'active'], [10.4, 10.65, 'idle'], [10.65, 12.02, 'active'], [12.02, 13.25, 'idle'], [13.25, NOWH, 'active']],
+    checks: ok(W11, [1284, 96, 31, 58]) },
+  { id: 'TW-02', user: '林志明', dept: '業務', cust: 'A', os: W11, ver: '0.0.5', state: 'online', act: 'active', sub: '心跳 20 秒前', backlog: 38, today: 172, avg: 256, lastUp: '15:00',
+    segs: [[0, 8.85, 'off'], [8.85, 12.1, 'active'], [12.1, 13.3, 'idle'], [13.3, NOWH, 'active']],
+    checks: ok(W11, [1406, 37, 27, 44], { shot: ['crit', '15:19', '37 張', '15:19 之後滑鼠和鍵盤一直有動作（412 次），卻沒有任何截圖；軟體回報「擷取畫面失敗」23 次。'] }) },
+  { id: 'TW-03', user: '王雅婷', dept: '客服', cust: 'A', os: W11, ver: '0.0.5', state: 'online', act: 'idle', sub: '心跳 30 秒前 · 閒置 25 分鐘', backlog: 12, today: 158, avg: 233, lastUp: '15:00',
+    segs: [[0, 8.6, 'off'], [8.6, 12, 'active'], [12, 13.1, 'idle'], [13.1, 15.28, 'active'], [15.28, NOWH, 'idle']],
+    checks: ok(W11, [0, 0, 0, 0], { input: idl('15:17', '最近 25 分鐘沒有鍵盤滑鼠動作，人可能不在座位，不算故障。'), shot: idl('15:17', '沒有操作就不截圖，屬於正常。'), app: idl('15:16', '這段時間沒有切換應用程式。'), url: idl('15:12', '這段時間沒有使用瀏覽器。') }) },
+  { id: 'TW-04', user: '張家豪', dept: '倉管', cust: 'A', os: W11, ver: '0.0.4', state: 'online', act: 'active', sub: '心跳 10 秒前', backlog: 55, today: 149, avg: 212, lastUp: '15:00',
+    segs: [[0, 9.05, 'off'], [9.05, 10.03, 'active'], [10.03, 10.1, 'off'], [10.1, 11.8, 'active'], [11.8, 13.0, 'idle'], [13.0, NOWH, 'active']],
+    checks: ok(W11, [982, 71, 22, 12], { app: ['warn', '15:40', '22 次切換', '有 7 次切換只讀到程式檔名、讀不到視窗標題（多半是舊版倉儲系統）。'] }) },
+  { id: 'TW-05', user: '李佩珊', dept: '行政', cust: 'A', os: MAC, ver: '0.0.5', state: 'online', act: 'active', sub: '心跳 25 秒前', backlog: 24, today: 61, avg: 228, lastUp: '15:00',
+    segs: [[0, 8.95, 'off'], [8.95, 12.2, 'active'], [12.2, 13.3, 'idle'], [13.3, NOWH, 'active']],
+    perms: [['輔助使用', 'good', '開啟'], ['輸入監控', 'good', '開啟'], ['螢幕錄製', 'crit', '09:15 被關閉']],
+    checks: ok(MAC, [1150, 0, 35, 41], { perm: ['crit', '09:15', '2／3 項', '「螢幕錄製」權限在 09:15 被關閉。'], shot: ['crit', '09:14', '0 張', '沒有螢幕錄製權限就截不到圖；這段時間鍵盤滑鼠一直有動作。'] }) },
+  { id: 'TW-06', user: '黃建宏', dept: '業務', cust: 'A', os: W11, ver: '0.0.5', state: 'off', offText: '正常關機', sub: '12:05 送出關機通知', backlog: 18, today: 98, avg: 247, lastUp: '12:00',
+    segs: [[0, 8.8, 'off'], [8.8, 12.08, 'active'], [12.08, NOWH, 'off']],
+    checks: dead('已正常關機，沒有新資料。', '12:05') },
+  { id: 'TW-07', user: '吳淑芬', dept: '會計', cust: 'A', os: W11, ver: '0.0.5', state: 'lost', sub: '10:48 後沒有心跳', backlog: null, today: 52, avg: 236, lastUp: '10:00',
+    segs: [[0, 8.65, 'off'], [8.65, 10.8, 'active'], [10.8, NOWH, 'lost']],
+    checks: dead('失聯中，沒有新資料（10:48 最後一次回報時都正常）。', '10:48') },
+  { id: 'JP-01', user: '佐藤 健', dept: '設計', cust: 'B', os: W11, ver: '0.0.5', state: 'online', act: 'active', sub: '心跳 5 秒前', backlog: 214, today: 96, avg: 312, lastUp: '11:00',
+    segs: [[0, 7.95, 'off'], [7.95, 11, 'active'], [11, 12, 'idle'], [12, NOWH, 'active']],
+    checks: ok(W11, [1532, 104, 26, 33]) },
+  { id: 'JP-02', user: '鈴木 美咲', dept: '設計', cust: 'B', os: W11, ver: '0.0.5', state: 'online', act: 'active', sub: '心跳 12 秒前', backlog: 520, today: 128, avg: 471, lastUp: '11:00',
+    segs: [[0, 7.9, 'off'], [7.9, 11, 'active'], [11, 12, 'idle'], [12, NOWH, 'active']],
+    checks: ok(W11, [2210, 141, 48, 19]) },
+  { id: 'JP-03', user: '高橋 翔', dept: '營業', cust: 'B', os: W11, ver: '0.0.5', state: 'online', act: 'active', sub: '心跳 40 秒前', backlog: 188, today: 91, avg: 265, lastUp: '11:00',
+    segs: [[0, 8.1, 'off'], [8.1, 11, 'active'], [11, 12, 'idle'], [12, NOWH, 'active']],
+    checks: ok(W11, [1018, 83, 29, 2], { url: ['warn', '15:02', '2 筆', '這 38 分鐘一直在用瀏覽器，卻只記到 2 筆網址；可能是瀏覽器更新後讀不到網址列。'] }) },
+  { id: 'JP-04', user: '田中 由美', dept: '總務', cust: 'B', os: MAC, ver: '0.0.5', state: 'online', act: 'active', sub: '心跳 8 秒前', backlog: 166, today: 84, avg: 251, lastUp: '11:00',
+    segs: [[0, 7.85, 'off'], [7.85, 9.52, 'active'], [9.52, 10.2, 'lost'], [10.2, 11, 'active'], [11, 12, 'idle'], [12, NOWH, 'active']],
+    perms: [['輔助使用', 'good', '開啟'], ['輸入監控', 'good', '開啟'], ['螢幕錄製', 'good', '開啟']],
+    checks: ok(MAC, [1203, 88, 30, 52]) },
+  { id: 'JP-05', user: '伊藤 誠', dept: '營業', cust: 'B', os: W11, ver: '0.0.5', state: 'off', offText: '今天未開機', sub: '昨天 17:31 正常關機', backlog: 0, today: 0, avg: 244, lastUp: '昨天 17:00',
+    segs: [[0, NOWH, 'off']],
+    checks: dead('今天還沒開機，沒有資料。') },
+];
+const devById = id => DEV.find(d => d.id === id);
+
+let ALERTS = [
+  { id: 1, sev: 'crit', dev: 'TW-07', title: '失聯 4 小時 54 分', body: '10:48 之後沒有心跳，也沒有收到「我要關機了」的通知。可能是當機、被強制結束或網路中斷，建議請現場人員看一下這台電腦。', since: '10:48', rule: '失聯超過 30 分鐘', notice: '11:18 已通知 Email、LINE', open: true },
+  { id: 2, sev: 'crit', dev: 'TW-05', title: '「螢幕錄製」權限被關閉', body: '09:15 起沒有螢幕錄製權限，之後都截不到圖。請使用者到「系統設定 → 隱私權與安全性 → 螢幕錄製」重新開啟。', since: '09:15', rule: '權限被關閉', notice: '09:15 已通知 Email、LINE', open: true },
+  { id: 3, sev: 'crit', dev: 'TW-02', title: '截圖異常 23 分鐘', body: '15:19 之後滑鼠和鍵盤一直有動作（412 次），截圖卻是 0 張；軟體回報「擷取畫面失敗」23 次。可以先按「重新做一次功能檢查」，不行再請使用者重開軟體。', since: '15:19', rule: '有人在用電腦，某一項卻沒記到', notice: '15:34 已通知 Email、LINE', open: true },
+  { id: 4, sev: 'warn', dev: 'JP-02', title: '待上傳積壓 520 MB', body: 'B 社設定只在午休和下班後上傳，下午會累積比較多，當地 18:00 會自動傳完。如果常常超過，可以調高門檻或增加上傳時段。', since: '15:26', rule: '待上傳超過 500 MB', notice: '併入今天 18:00 的彙整通知', open: true },
+  { id: 5, sev: 'warn', dev: 'JP-03', title: '網址記錄偏少', body: '這 38 分鐘一直在用瀏覽器，卻只記到 2 筆網址。可能是瀏覽器更新後讀不到網址列。', since: '15:04', rule: '有人在用電腦，某一項明顯偏少', notice: '併入今天 18:00 的彙整通知', open: true },
+  { id: 6, sev: 'warn', dev: 'TW-04', title: '版本落後（0.0.4）', body: '最新版本是 0.0.5，這台還在用舊版。下次開機時會提示使用者更新。', since: '09:03', rule: '版本落後最新版', notice: '併入今天 18:00 的彙整通知', open: true },
+  { id: 7, sev: 'crit', dev: 'JP-04', title: '失聯 41 分鐘', body: '09:31–10:12 沒有心跳；恢復後回報原因：網路中斷。', since: '09:31', rule: '失聯超過 30 分鐘', notice: '10:01 已通知 Email、LINE', open: false, done: '10:12 自動恢復' },
+  { id: 8, sev: 'warn', dev: 'TW-04', title: '有人用密碼退出軟體', body: '10:02 有人輸入密碼退出了軟體，10:06 重新開啟並繼續錄製。', since: '10:02', rule: '有人用密碼退出軟體', notice: '10:02 已通知 Email、LINE', open: false, done: '10:06 軟體重新開啟，自動結束' },
+];
+
+let RULES = [
+  { k: 'lost', on: true, sev: 'crit', label: '失聯（沒心跳，也沒說要關機）超過', opts: ['15 分鐘', '30 分鐘', '1 小時', '2 小時'], v: '30 分鐘' },
+  { k: 'perm', on: true, sev: 'crit', label: '權限被關閉', note: '立即' },
+  { k: 'silent', on: true, sev: 'crit', label: '有人在用電腦，某一項卻沒記到（紅）或明顯偏少（黃），持續超過', opts: ['5 分鐘', '15 分鐘', '30 分鐘'], v: '15 分鐘' },
+  { k: 'backlog', on: true, sev: 'warn', label: '待上傳積壓超過', opts: ['200 MB', '500 MB', '1 GB'], v: '500 MB' },
+  { k: 'quit', on: true, sev: 'warn', label: '有人用密碼退出軟體', note: '立即' },
+  { k: 'version', on: true, sev: 'warn', label: '版本落後最新版', note: '開機時' },
+  { k: 'noboot', on: false, sev: 'warn', label: '上班日整天沒開機', note: '每天 18:00' },
+];
+
+let EVENTS = [
+  ['15:34', 'TW-02', 'alert', '告警通知', '「截圖異常」已通知 Email、LINE'],
+  ['15:26', 'JP-02', 'alert', '告警（注意）', '待上傳積壓超過 500 MB'],
+  ['15:19', 'TW-02', 'error', '截圖失敗', '擷取畫面失敗，之後每次都失敗（已連續 23 次）'],
+  ['15:04', 'JP-03', 'error', '網址偏少', '一直在用瀏覽器，卻幾乎記不到網址'],
+  ['15:00', 'A', 'upload', '定時上傳', 'A 公司 5 台完成上傳，共 214 MB'],
+  ['14:06', 'TW-02', 'upload', '重試成功', '14:00 上傳逾時，6 分鐘後重試成功'],
+  ['14:00', 'A', 'upload', '定時上傳', 'A 公司 4 台完成上傳，共 198 MB（TW-02 逾時，稍後重試）'],
+  ['13:47', 'admin', 'setting', '設定變更', 'M 修改「B 社（日本）」：複製的文字內容 → 關閉'],
+  ['12:05', 'TW-06', 'power', '正常關機', 'Windows 關機前送出「我要關機了」'],
+  ['11:18', 'TW-07', 'alert', '告警通知', '「失聯超過 30 分鐘」已通知 Email、LINE'],
+  ['11:00', 'B', 'upload', '午休上傳', 'B 社 4 台完成上傳，共 399 MB（當地 12:00）'],
+  ['10:48', 'TW-07', 'lost', '失聯', '最後一次心跳；之後沒有心跳，也沒有關機通知'],
+  ['10:12', 'JP-04', 'power', '恢復連線', '失聯 41 分鐘後恢復，回報原因：網路中斷'],
+  ['10:06', 'TW-04', 'password', '重新開啟', '軟體重新開啟並繼續錄製'],
+  ['10:02', 'TW-04', 'password', '用密碼退出', '有人輸入密碼退出了軟體'],
+  ['10:01', 'JP-04', 'alert', '告警通知', '「失聯超過 30 分鐘」已通知 Email、LINE'],
+  ['09:31', 'JP-04', 'lost', '失聯', '心跳中斷，沒有關機通知'],
+  ['09:15', 'TW-05', 'perm', '權限被關閉', '「螢幕錄製」被關閉，之後無法截圖'],
+  ['09:03', 'TW-04', 'power', '開機', '軟體自動啟動，版本 0.0.4（落後一版）'],
+  ['08:57', 'TW-05', 'power', '開機', '軟體自動啟動'],
+  ['08:51', 'TW-02', 'power', '開機', '軟體自動啟動'],
+  ['08:48', 'TW-06', 'power', '開機', '軟體自動啟動'],
+  ['08:43', 'TW-01', 'power', '開機', '軟體自動啟動'],
+  ['08:39', 'TW-07', 'power', '開機', '軟體自動啟動'],
+  ['08:36', 'TW-03', 'power', '開機', '軟體自動啟動'],
+  ['08:06', 'JP-03', 'power', '開機', '軟體自動啟動（當地 09:06）'],
+  ['07:57', 'JP-01', 'power', '開機', '軟體自動啟動（當地 08:57）'],
+  ['07:54', 'JP-02', 'power', '開機', '軟體自動啟動（當地 08:54）'],
+  ['07:51', 'JP-04', 'power', '開機', '軟體自動啟動（當地 08:51）'],
+  ['昨天 17:31', 'JP-05', 'power', '正常關機', 'Windows 關機前送出「我要關機了」（當地 18:31）'],
+];
+const EVT = { power: ['開關機', 'idle'], lost: ['失聯', 'crit'], perm: ['權限', 'crit'], password: ['密碼退出', 'warn'], error: ['異常', 'crit'], upload: ['上傳', 'info'], setting: ['設定', 'info'], alert: ['告警', 'warn'] };
+
+const DAYS = [
+  ['11/24', '二', 2.06, 1.48], ['11/25', '三', 1.98, 1.52], ['11/26', '四', 2.11, 1.44], ['11/27', '五', 1.87, 1.39], ['11/28', '六', 0.06, 0], ['11/29', '日', 0, 0],
+  ['11/30', '一', 2.14, 1.55], ['12/01', '二', 2.02, 1.47], ['12/02', '三', 1.95, 1.51], ['12/03', '四', 2.08, 1.43], ['12/04', '五', 1.81, 1.36], ['12/05', '六', 0.11, 0], ['12/06', '日', 0, 0],
+  ['12/07', '一', 0.88, 0.40, true],
+];
+
+/* ---------- settings model ---------- */
+const WIN = {
+  all: { short: '全天', ranges: [[0, 1440]] },
+  lunch_night: { short: '午休＋下班後', ranges: [[0, 480], [720, 780], [1080, 1440]] },
+  night: { short: '只在下班後', ranges: [[0, 480], [1080, 1440]] },
+};
+const FIELDS = [
+  { g: '上傳', k: 'upInterval', label: '多久上傳一次', help: '截圖和事件打包成一包上傳。間隔越短，後台看到的資料越即時；越長，每包越大。', type: 'select', opts: [[15, '每 15 分鐘'], [30, '每 30 分鐘'], [60, '每 1 小時'], [240, '每 4 小時'], [1440, '每天一次（18:00）']] },
+  { g: '上傳', k: 'upWindow', label: '只在這些時段上傳', help: '避開上班尖峰，不跟客戶搶網路。午休＝12–13 點，下班後＝18 點到隔天 8 點，以每台電腦的當地時間計算。', type: 'select', opts: [['all', '全天'], ['lunch_night', '午休＋下班後'], ['night', '只在下班後']] },
+  { g: '上傳', k: 'bandwidth', label: '上傳速度上限', help: '每台電腦上傳時最多用多少網速。', type: 'select', opts: [[1, '1 Mbps'], [2, '2 Mbps'], [5, '5 Mbps'], [10, '10 Mbps'], [0, '不限制']] },
+  { g: '上傳', k: 'keepDays', label: '上傳成功後，本機再保留', help: '伺服器確認收到才開始算；還沒上傳成功的資料一律不刪。', type: 'select', opts: [[0, '不保留（立即刪除）'], [3, '3 天'], [7, '7 天'], [14, '14 天']] },
+  { g: '心跳', k: 'hb', label: '多久回報一次狀態', help: '每次心跳只有幾 KB：在不在線、每一項最後成功的時間和數量。後台的指令也是跟著心跳回覆送下去。', type: 'select', opts: [[1, '每 1 分鐘'], [2, '每 2 分鐘'], [5, '每 5 分鐘']] },
+  { g: '心跳', k: 'lostAfter', label: '幾次沒回報算失聯', help: '沒收到「我要關機了」，又連續沒有心跳，就判定失聯。', type: 'select', opts: [[3, '連續 3 次'], [5, '連續 5 次'], [10, '連續 10 次']] },
+  { g: '截圖', k: 'shotGap', label: '兩張截圖最少間隔', help: '有操作才截圖；連續操作時，最快多久截一張。', type: 'select', opts: [[0.5, '0.5 秒'], [1, '1 秒'], [2, '2 秒'], [5, '5 秒']] },
+  { g: '截圖', k: 'shotWidth', label: '截圖最大寬度', help: '越寬越清楚，檔案也越大（大約跟寬度的平方成正比）。', type: 'select', opts: [[1280, '1280 px'], [1600, '1600 px'], [1920, '1920 px'], [2560, '2560 px']] },
+  { g: '截圖', k: 'shotQ', label: '截圖畫質', help: '20–95，數字越大越清楚、檔案越大。', type: 'range', min: 20, max: 95, step: 5 },
+  { g: '記錄哪些內容', k: 'screenshots', label: '截圖', type: 'toggle' },
+  { g: '記錄哪些內容', k: 'clicks', label: '滑鼠點擊', type: 'toggle' },
+  { g: '記錄哪些內容', k: 'element', label: '點到的按鈕、輸入框名稱', type: 'toggle' },
+  { g: '記錄哪些內容', k: 'typed', label: '打字內容', type: 'toggle' },
+  { g: '記錄哪些內容', k: 'shortcuts', label: '快捷鍵', type: 'toggle' },
+  { g: '記錄哪些內容', k: 'appwin', label: '應用程式與視窗切換', type: 'toggle' },
+  { g: '記錄哪些內容', k: 'url', label: '瀏覽器網址', type: 'toggle' },
+  { g: '記錄哪些內容', k: 'wintext', label: '視窗裡的文字', type: 'toggle' },
+  { g: '記錄哪些內容', k: 'clipboard', label: '複製／貼上動作', type: 'toggle' },
+  { g: '記錄哪些內容', k: 'clipContent', label: '複製的文字內容', help: '「複製／貼上動作」開啟時才有效。', type: 'toggle' },
+  { g: '記錄哪些內容', k: 'process', label: '各程式的 CPU、記憶體用量', type: 'toggle' },
+  { g: '記錄哪些內容', k: 'excluded', label: '不記錄的應用程式', help: '切到這些程式時，只留一筆「切換」紀錄，不記內容、不截圖。', type: 'list' },
+];
+const DEFAULTS = { upInterval: 60, upWindow: 'all', bandwidth: 5, keepDays: 3, hb: 1, lostAfter: 3, shotGap: 1, shotWidth: 1600, shotQ: 60,
+  screenshots: true, clicks: true, element: true, typed: true, shortcuts: true, appwin: true, url: true, wintext: true, clipboard: true, clipContent: true, process: true,
+  excluded: ['1Password', 'Bitwarden', 'LastPass', 'Dashlane', 'KeePassXC', '鑰匙圈存取', '認證管理員'] };
+let saved = { all: clone(DEFAULTS), cust: { A: {}, B: { upWindow: 'lunch_night', bandwidth: 2, clipContent: false } }, dev: { 'TW-04': { shotWidth: 1280 } } };
+let draft = clone(saved);
+let setScope = 'all';
+
+function layer(scope, st = draft) {
+  if (scope === 'all') return st.all;
+  const [t, id] = scope.split(':');
+  const box = t === 'cust' ? st.cust : st.dev;
+  return box[id] || (box[id] = {});
+}
+function eff(scope, st = draft) {
+  if (scope === 'all') return { ...st.all };
+  const [t, id] = scope.split(':');
+  if (t === 'cust') return { ...st.all, ...(st.cust[id] || {}) };
+  const d = devById(id);
+  return { ...st.all, ...(st.cust[d.cust] || {}), ...(st.dev[id] || {}) };
+}
+function parentScope(scope) {
+  if (scope === 'all') return null;
+  const [t, id] = scope.split(':');
+  return t === 'cust' ? 'all' : 'cust:' + devById(id).cust;
+}
+function sourceOf(scope, key, st = draft) {
+  if (scope === 'all') return 'all';
+  const [t, id] = scope.split(':');
+  if (t === 'dev') {
+    if (st.dev[id] && key in st.dev[id]) return scope;
+    const c = devById(id).cust;
+    return st.cust[c] && key in st.cust[c] ? 'cust:' + c : 'all';
+  }
+  return st.cust[id] && key in st.cust[id] ? scope : 'all';
+}
+function setVal(scope, key, val) {
+  if (scope === 'all') { draft.all[key] = val; return; }
+  const p = eff(parentScope(scope));
+  const L = layer(scope);
+  if (JSON.stringify(p[key]) === JSON.stringify(val)) delete L[key]; else L[key] = val;
+}
+function scopeName(scope) {
+  if (scope === 'all') return '全部電腦';
+  const [t, id] = scope.split(':');
+  if (t === 'cust') return CUST[id].short;
+  const d = devById(id); return d.id + ' ' + d.user;
+}
+function devicesIn(scope) {
+  if (scope === 'all') return DEV;
+  const [t, id] = scope.split(':');
+  return t === 'cust' ? DEV.filter(d => d.cust === id) : [devById(id)];
+}
+function scopeOffset(scope) {
+  if (scope === 'all') return 0;
+  const [t, id] = scope.split(':');
+  return CUST[t === 'cust' ? id : devById(id).cust].offset;
+}
+const optLabel = (k, v) => { const f = FIELDS.find(x => x.k === k); const o = f.opts && f.opts.find(o => String(o[0]) === String(v)); return o ? o[1] : String(v); };
+function fmtVal(k, v) {
+  if (v === undefined) return '恢復繼承';
+  const f = FIELDS.find(x => x.k === k);
+  if (f.type === 'toggle') return v ? '開啟' : '關閉';
+  if (f.type === 'list') return v.join('、');
+  if (f.type === 'range') return String(v);
+  return optLabel(k, v);
+}
+function diffAll(a, b) {
+  const out = [];
+  const scopes = ['all', ...Object.keys(CUST).map(c => 'cust:' + c), ...DEV.map(d => 'dev:' + d.id)];
+  for (const s of scopes) {
+    const la = layer(s, a), lb = layer(s, b);
+    for (const k of new Set([...Object.keys(la), ...Object.keys(lb)]))
+      if (JSON.stringify(la[k]) !== JSON.stringify(lb[k])) out.push({ s, k, to: lb[k] });
+  }
+  return out;
+}
+function uploadTicks(c) {
+  const r = WIN[c.upWindow].ranges;
+  const inW = m => r.some(([a, b]) => m >= a && m < b);
+  if (c.upInterval === 1440) return [inW(1080) ? 1080 : r[0][0]];
+  const out = [];
+  for (let m = 0; m < 1440; m += c.upInterval) if (inW(m)) out.push(m);
+  return out;
+}
+function nextTick(c, nowLocal) {
+  const t = uploadTicks(c);
+  const n = t.find(x => x > nowLocal);
+  return n !== undefined ? { m: n, tomorrow: false } : { m: t[0], tomorrow: true };
+}
+function estimate(c) {
+  const shots = c.screenshots ? Math.round(1100 * Math.pow(1 / c.shotGap, 0.45)) : 0;
+  const kb = 170 * Math.pow(c.shotWidth / 1600, 2) * Math.pow(c.shotQ / 60, 1.2);
+  const shotMB = shots * kb / 1000, evMB = 150;
+  const total = shotMB + evMB;
+  return { shots, kb, shotMB, evMB, total, minutes: c.bandwidth ? total * 8 / c.bandwidth / 60 : null };
+}
+function ruleText(c) { return `${optLabel('upInterval', c.upInterval)} · ${WIN[c.upWindow].short} · ${optLabel('bandwidth', c.bandwidth)}`; }
+function nextUpText(d) {
+  if (d.state === 'lost') return '失聯中';
+  if (d.state === 'off') return '開機後補傳';
+  const c = eff('dev:' + d.id, saved), off = CUST[d.cust].offset;
+  const n = nextTick(c, NOWM + off);
+  const tp = fmtM(n.m - off);
+  return (n.tomorrow ? '明天 ' : '') + tp + (off ? `（當地 ${fmtM(n.m)}）` : '');
+}
+
+/* ---------- shared renderers ---------- */
+const needs = d => d.state === 'lost' || Object.values(d.checks).some(c => c[0] === 'crit' || c[0] === 'warn') || d.ver !== LATEST || (d.backlog || 0) > 500;
+function rank(d) {
+  if (d.state === 'lost') return 0;
+  const v = Object.values(d.checks).map(c => c[0]);
+  if (v.includes('crit')) return 1;
+  if (needs(d)) return 2;
+  return d.state === 'online' ? 3 : 4;
+}
+function statePill(d) {
+  if (d.state === 'lost') return '<span class="pill crit">失聯</span>';
+  if (d.state === 'off') return `<span class="pill idle">${d.offText}</span>`;
+  return `<span class="pill good">在線・${d.act === 'idle' ? '閒置' : '使用中'}</span>`;
+}
+function light(d, k, name) {
+  const [s, last, cnt, why] = d.checks[k];
+  const label = s === 'idle' ? (d.state === 'online' ? '閒置' : '無資料') : ST[s][1];
+  const tip = `${name}：${label}\n最後成功 ${last} · 最近 1 小時 ${cnt}\n${why}`;
+  return `<span class="lt ${s}" tabindex="0" role="img" aria-label="${esc(name + '：' + label)}" data-tip="${esc(tip)}">${ST[s][0]}</span>`;
+}
+function strip(segs, tall) {
+  let h = `<div class="strip${tall ? ' tall' : ''}">`;
+  for (const [a, b, s] of segs) {
+    const end = b >= NOWH - 0.001 ? '現在' : fmtH(b);
+    h += `<span class="sg ${s}" style="left:${(a / 24 * 100).toFixed(3)}%;width:${((b - a) / 24 * 100).toFixed(3)}%" data-tip="${fmtH(a)}–${end}　${SEGN[s]}"></span>`;
+  }
+  return h + `<span class="nowm" style="left:${(NOWH / 24 * 100).toFixed(3)}%" data-tip="現在 15:42"></span></div>`;
+}
+const backlogCell = d => d.backlog == null ? '<span class="muted">—</span>' : d.backlog > 500 ? `<span class="pill warn">${nf(d.backlog)} MB</span>` : `${nf(d.backlog)} MB`;
+const verCell = d => d.ver === LATEST ? `<span class="muted">${d.ver}</span>` : `<span class="pill warn">${d.ver} 舊版</span>`;
+const devLink = id => { const d = devById(id); return d ? `<a href="#device/${d.id}">${d.id} ${esc(d.user)}</a>` : id === 'A' || id === 'B' ? CUST[id].short : '後台'; };
+
+/* ---------- overview ---------- */
+const ov = { cust: 'all', status: 'all', q: '' };
+function renderOverview() {
+  const list = DEV.filter(d => ov.cust === 'all' || d.cust === ov.cust);
+  const on = list.filter(d => d.state === 'online');
+  const c = { all: list.length, online: on.length, off: list.filter(d => d.state === 'off').length, lost: list.filter(d => d.state === 'lost').length, issue: list.filter(needs).length };
+  const tile = (k, l, v, s, cls = '') => `<button class="kpi${ov.status === k ? ' on' : ''}" data-act="ov-status" data-v="${k}" aria-pressed="${ov.status === k}"><div class="l">${l}</div><div class="v ${cls}">${v}<small>台</small></div><div class="s">${s}</div></button>`;
+  const byCust = Object.entries(CUST).map(([k, x]) => `${x.name} ${list.filter(d => d.cust === k).length}`).join(' · ');
+  $('#ovKpis').innerHTML =
+    tile('all', '電腦總數', c.all, byCust) +
+    tile('online', '在線', c.online, `使用中 ${on.filter(d => d.act === 'active').length} · 閒置 ${on.filter(d => d.act === 'idle').length}`) +
+    tile('off', '正常關機', c.off, '有送出「我要關機了」') +
+    tile('lost', '失聯', c.lost, '沒心跳，也沒說要關機', c.lost ? 'crit' : '') +
+    tile('issue', '需要處理', c.issue, '有紅燈、黃燈或失聯', c.issue ? 'warn' : '');
+  $('#ovCust').innerHTML = [['all', '全部客戶'], ...Object.entries(CUST).map(([k, x]) => [k, x.short])].map(([k, l]) => `<button class="${ov.cust === k ? 'on' : ''}" data-act="ov-cust" data-v="${k}">${l}</button>`).join('');
+  const q = ov.q.trim().toLowerCase();
+  const fit = d => ov.status === 'all' || (ov.status === 'issue' ? needs(d) : d.state === ov.status);
+  const rows = list.filter(d => fit(d) && (!q || (d.id + d.user + d.dept).toLowerCase().includes(q))).sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
+  const head = `<thead><tr><th>電腦／使用者</th><th>客戶</th><th>狀態</th>${CHECKS.map(([, n]) => `<th class="c">${n}</th>`).join('')}<th>今天 00:00 → 24:00</th><th class="n">待上傳</th><th>版本</th></tr></thead>`;
+  const body = rows.map(d => `<tr class="click" data-act="open-dev" data-v="${d.id}" tabindex="0">
+      <td class="who"><b>${d.id}</b><small>${esc(d.user)} · ${d.dept} · ${d.os === MAC ? 'Mac' : 'Win'}</small></td>
+      <td class="nowrap">${CUST[d.cust].short}</td>
+      <td>${statePill(d)}<span class="cell-sub">${d.sub}</span></td>
+      ${CHECKS.map(([k, n]) => `<td class="c">${light(d, k, n)}</td>`).join('')}
+      <td style="min-width:170px">${strip(d.segs)}</td>
+      <td class="n">${backlogCell(d)}</td>
+      <td>${verCell(d)}</td></tr>`).join('');
+  $('#ovTable').innerHTML = head + `<tbody>${body || `<tr><td colspan="11" class="empty">沒有符合條件的電腦</td></tr>`}</tbody>`;
+}
+
+/* ---------- device detail ---------- */
+function packages(d) {
+  if (d.cust === 'B') {
+    const r = [];
+    if (d.today > 0) r.push(['11:00（當地 12:00）', d.today, 'ok']);
+    r.push(['昨天 17:00（當地 18:00）', Math.round(d.avg * 0.56), 'ok'], ['昨天 11:00（當地 12:00）', Math.round(d.avg * 0.44), 'ok']);
+    return r;
+  }
+  const onAt = h => d.segs.some(([a, b, s]) => h > a && h <= b && (s === 'active' || s === 'idle'));
+  const ticks = []; for (let h = 1; h <= 15; h++) if (onAt(h)) ticks.push(h);
+  const w = ticks.map(h => 0.75 + 0.5 * Math.abs(Math.sin(h * 7.3 + d.id.charCodeAt(4))));
+  const sum = w.reduce((a, b) => a + b, 0);
+  const rows = ticks.map((h, i) => [fmtH(h), Math.round(d.today * w[i] / sum), 'ok']);
+  if (d.id === 'TW-02') { const i = rows.findIndex(r => r[0] === '14:00'); if (i >= 0) { const sz = rows[i][1]; rows.splice(i, 1, ['14:00', 0, 'fail'], ['14:06', sz, 'retry']); } }
+  return rows.reverse();
+}
+function hbJson(d) {
+  const c = d.checks, num = s => { const m = String(s).replace(/,/g, '').match(/\d+/); return m ? Number(m[0]) : null; };
+  const pk = { '輔助使用': 'accessibility', '輸入監控': 'input_monitoring', '螢幕錄製': 'screen_recording' };
+  const sent = d.state === 'online' ? '2026-12-07T15:41:48+08:00' : d.state === 'lost' ? '2026-12-07T10:48:02+08:00' : d.id === 'TW-06' ? '2026-12-07T12:05:11+08:00' : '2026-12-06T17:31:20+08:00';
+  return JSON.stringify({
+    device_id: d.id, customer: CUST[d.cust].name, app_version: d.ver, os: d.os, sent_at: sent,
+    state: d.state === 'online' ? d.act : d.state === 'lost' ? 'active' : 'shutting_down',
+    permissions: d.perms ? Object.fromEntries(d.perms.map(p => [pk[p[0]], p[1] === 'good'])) : 'not_required',
+    last_ok: d.state === 'online' ? { input: c.input[1], screenshot: c.shot[1], app: c.app[1], url: c.url[1] } : 'see_previous',
+    count_1h: d.state === 'online' ? { input: num(c.input[2]), screenshot: num(c.shot[2]), app_switch: num(c.app[2]), url: num(c.url[2]) } : 'see_previous',
+    errors_1h: d.id === 'TW-02' ? { screenshot_capture_failed: 23 } : {},
+    backlog_mb: d.backlog, config_version: 12,
+  }, null, 2);
+}
+function renderDevice(id) {
+  const d = devById(id) || DEV[0];
+  const cst = CUST[d.cust], c = eff('dev:' + d.id, saved), online = d.state === 'online';
+  $('#pageSub').textContent = `${d.id} ${d.user} · ${cst.short}`;
+  const axis = [0, 3, 6, 9, 12, 15, 18, 21, 24].map(h => `<span${h % 6 ? ' class="o"' : ''} style="left:${h / 24 * 100}%">${String(h).padStart(2, '0')}:00</span>`).join('');
+  const chkRows = CHECKS.map(([k, n]) => {
+    const [s, last, cnt, why] = d.checks[k];
+    const label = s === 'idle' ? (online ? '閒置' : '無資料') : ST[s][1];
+    return `<tr><td class="nowrap"><b>${n}</b></td><td class="nowrap"><span style="display:inline-flex;align-items:center;gap:8px">${light(d, k, n)}${label}</span></td><td class="n">${last}</td><td class="n">${cnt}</td><td style="min-width:220px;color:var(--ink-2);font-size:13px">${why}</td></tr>`;
+  }).join('');
+  const perm = d.perms
+    ? d.perms.map(([n, s, t]) => `<div class="perm"><span class="lt ${s}">${ST[s][0]}</span><b>${n}</b><span class="${s === 'good' ? 'muted' : ''}" style="${s !== 'good' ? 'color:var(--crit-ink);font-weight:600' : ''}">${t}</span></div>`).join('') + `<p class="muted" style="font-size:12px;margin:8px 0 0">macOS 需要這 3 項權限。被關掉時會立刻出現在告警。</p>`
+    : `<div class="perm"><span class="lt good">✓</span><b>Windows 不需要另外授權</b></div><div class="perm"><span class="lt good">✓</span><b>開機自動啟動</b><span class="muted">已開啟</span></div><div class="perm"><span class="lt good">✓</span><b>密碼鎖</b><span class="muted">已設定</span></div>`;
+  const pk = packages(d).slice(0, 6).map(([t, mb, r]) => `<tr><td class="nowrap">${t}</td><td class="n">${r === 'fail' ? '—' : nf(mb) + ' MB'}</td><td>${r === 'ok' ? '<span class="pill good">成功</span>' : r === 'retry' ? '<span class="pill good">重試成功</span>' : '<span class="pill crit">失敗：網路逾時</span>'}</td></tr>`).join('');
+  const evs = EVENTS.filter(e => e[1] === d.id);
+  const dis = online ? '' : ` disabled title="這台現在不在線，開機後才收得到指令"`;
+  $('#page-device').innerHTML = `
+    <a class="back" href="#overview">← 回到裝置總覽</a>
+    <div class="card dhead">
+      <div>
+        <div class="dname">${d.id}<span>${esc(d.user)} · ${d.dept}</span></div>
+        <div class="dmeta"><span>${cst.short}</span><span>${d.os}</span><span>版本 ${d.ver === LATEST ? d.ver : `<span class="pill warn">${d.ver}，最新是 ${LATEST}</span>`}</span>${cst.offset ? '<span>當地時間 16:42</span>' : ''}</div>
+      </div>
+      <div class="dh-r">${statePill(d)}<small>${d.sub}</small></div>
+    </div>
+    <div class="actions">
+      <button class="btn" data-act="cmd" data-v="立即上傳"${dis}>要求立即上傳</button>
+      <button class="btn" data-act="cmd" data-v="重新做一次功能檢查"${dis}>重新做一次功能檢查</button>
+      <button class="btn" data-act="cmd" data-v="暫停錄製"${dis}>暫停錄製</button>
+      <a class="btn" href="#settings/dev:${d.id}">這台的設定 →</a>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h2>今天的在線時間軸</h2>
+        <div class="lg" style="margin-bottom:10px"><span class="k"><i style="background:var(--seg-active)"></i>使用中</span><span class="k"><i style="background:var(--seg-idle)"></i>閒置</span><span class="k"><i style="background:var(--seg-off)"></i>關機／軟體未執行</span><span class="k"><i style="background:var(--seg-lost)"></i>失聯</span><span class="k muted">黑線＝現在</span></div>
+        ${strip(d.segs, true)}<div class="axis">${axis}</div>
+      </div>
+      <div class="grid2">
+        <div class="card flush"><div style="padding:16px 18px 4px"><h2 style="margin-bottom:4px">五項檢查</h2><p class="muted" style="margin:0 0 8px;font-size:12.5px">電腦報「最後成功時間＋數量」，後台用這兩個數字判斷顏色。</p></div>
+          <div class="tbl-wrap"><table class="tbl" style="min-width:620px"><thead><tr><th>項目</th><th>狀態</th><th class="n">最後成功</th><th class="n">最近 1 小時</th><th>後台怎麼判斷</th></tr></thead><tbody>${chkRows}</tbody></table></div></div>
+        <div class="card"><h2>權限與安裝</h2>${perm}</div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h2>上傳</h2>
+          <dl class="kv"><dt>上傳規則</dt><dd>${ruleText(c)} <a href="#settings/dev:${d.id}" style="font-size:12px">改設定</a></dd>
+            <dt>還在電腦上</dt><dd>${d.backlog == null ? '不明（失聯中）' : nf(d.backlog) + ' MB'}</dd>
+            <dt>下一次上傳</dt><dd>${nextUpText(d)}</dd>
+            <dt>今天已上傳</dt><dd>${nf(d.today)} MB · 最近 7 天平均每天 ${nf(d.avg)} MB</dd></dl>
+          <h3 style="margin-top:14px">最近幾次上傳</h3>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>時間</th><th class="n">大小</th><th>結果</th></tr></thead><tbody>${pk || '<tr><td colspan="3" class="empty">今天還沒有上傳</td></tr>'}</tbody></table></div>
+        </div>
+        <div class="card"><h2>今天的事件</h2>
+          <ul class="evl">${evs.map(e => `<li><time>${e[0].replace('昨天 ', '昨天<br>')}</time><span><span class="pill ${EVT[e[2]][1]} nodot" style="margin-right:6px">${EVT[e[2]][0]}</span><b>${e[3]}</b><br><span class="muted">${e[4]}</span></span></li>`).join('') || '<li><span></span><span class="muted">沒有事件</span></li>'}</ul>
+          <a href="#events" style="font-size:12.5px">看全部事件紀錄 →</a>
+        </div>
+      </div>
+      <details class="card raw"><summary>最近一次收到的心跳原始內容（給工程師參考）</summary><pre>${esc(hbJson(d))}</pre></details>
+    </div>`;
+}
+
+/* ---------- alerts ---------- */
+let alertTab = 'open';
+function renderAlerts() {
+  const open = ALERTS.filter(a => a.open), done = ALERTS.filter(a => !a.open);
+  const list = (alertTab === 'open' ? open : done).sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'crit' ? -1 : 1));
+  const item = a => {
+    const d = devById(a.dev);
+    return `<div class="alert">
+      <span class="lt ${a.sev}" style="margin-top:2px">${ST[a.sev][0]}</span>
+      <div>
+        <div class="hd"><span><span class="pill ${a.sev} nodot" style="margin-right:8px">${a.sev === 'crit' ? '嚴重' : '注意'}</span><span class="ttl">${a.title}</span></span><span class="meta">${a.since} 起</span></div>
+        <div class="dv">${d.id} ${esc(d.user)} · ${CUST[d.cust].short}</div>
+        <p>${a.body}</p>
+        <div class="meta">規則：${a.rule} · ${a.notice}${a.done ? ` · <b style="color:var(--good-ink)">${a.done}</b>` : ''}</div>
+        <div class="ops"><a class="btn sm" href="#device/${d.id}">查看這台電腦</a>${a.open ? `<button class="btn sm" data-act="alert-done" data-v="${a.id}">標為已處理</button>` : ''}</div>
+      </div></div>`;
+  };
+  const rule = r => `<div class="rule">
+      <label class="sw"><input type="checkbox" data-rule="${r.k}" ${r.on ? 'checked' : ''} aria-label="${esc(r.label)}"><span></span></label>
+      <span>${r.label}${r.opts ? ` <select data-rule-v="${r.k}" aria-label="門檻">${r.opts.map(o => `<option ${o === r.v ? 'selected' : ''}>${o}</option>`).join('')}</select>` : ` <span class="muted">（${r.note}）</span>`}</span>
+      <span class="pill ${r.sev} nodot">${r.sev === 'crit' ? '嚴重' : '注意'}</span></div>`;
+  $('#page-alerts').innerHTML = `
+    <div class="al-grid">
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between">
+          <div class="seg"><button class="${alertTab === 'open' ? 'on' : ''}" data-act="alert-tab" data-v="open">未處理 ${open.length}</button><button class="${alertTab === 'done' ? 'on' : ''}" data-act="alert-tab" data-v="done">已結束 ${done.length}</button></div>
+          <span class="muted" style="font-size:12.5px">嚴重 ${open.filter(a => a.sev === 'crit').length} · 注意 ${open.filter(a => a.sev === 'warn').length}</span>
+        </div>
+        ${list.map(item).join('') || '<div class="empty">沒有未處理的告警 🎉</div>'}
+      </div>
+      <div class="stack">
+        <div class="card"><h2>什麼情況要告警</h2>${RULES.map(rule).join('')}</div>
+        <div class="card"><h2>通知誰</h2>
+          <div class="chan"><label class="sw"><input type="checkbox" checked data-chan aria-label="Email"><span></span></label><span>Email <small>ops@example.com</small></span></div>
+          <div class="chan"><label class="sw"><input type="checkbox" checked data-chan aria-label="LINE"><span></span></label><span>LINE 群組 <small>「FDE 維運」</small></span></div>
+          <div class="chan"><label class="sw"><input type="checkbox" data-chan aria-label="Slack"><span></span></label><span>Slack <small>尚未連接</small></span></div>
+          <p class="muted" style="font-size:12.5px;margin:10px 0 0;line-height:1.6"><b style="color:var(--ink)">嚴重</b>：立即通知。<br><b style="color:var(--ink)">注意</b>：每天 18:00 彙整成一則，避免一直被打擾。</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ---------- uploads ---------- */
+function roundTop(x, y, w, h, r) { r = Math.min(r, h, w / 2); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+function uploadChart() {
+  const W = 1000, H = 280, pl = 46, pr = 8, pt = 12, pb = 44, max = 4;
+  const iw = W - pl - pr, ih = H - pt - pb, band = iw / DAYS.length, bw = Math.min(24, band * 0.5);
+  const y = v => pt + ih - v / max * ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="近 14 天每天上傳量，依客戶堆疊">`;
+  for (let t = 0; t <= max; t++) s += `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" class="${t ? 'grid' : 'base'}"/><text x="${pl - 8}" y="${y(t) + 4}" class="ytick">${t} GB</text>`;
+  DAYS.forEach(([lab, wk, a, b, today], i) => {
+    const cx = pl + band * i + band / 2, x = cx - bw / 2;
+    const tip = `${lab}（${wk}）${today ? '到 15:42 為止' : ''}\nA 公司（台灣）${a.toFixed(2)} GB\nB 社（日本）${b.toFixed(2)} GB\n合計 ${(a + b).toFixed(2)} GB`;
+    s += `<g class="col" data-tip="${esc(tip)}"><rect x="${pl + band * i}" y="${pt}" width="${band}" height="${ih}" class="hit"/>`;
+    const parts = [['A', a / max * ih], ['B', b / max * ih]].filter(p => p[1] > 0.5);
+    let top = y(0);
+    parts.forEach(([k, h], j) => {
+      const yt = top - h;
+      s += j === parts.length - 1 ? `<path d="${roundTop(x, yt, bw, h, 4)}" class="bar ${k}"/>` : `<rect x="${x}" y="${yt}" width="${bw}" height="${h}" class="bar ${k}"/>`;
+      top = yt - 2;
+    });
+    s += `<text x="${cx}" y="${H - pb + 17}" class="xtick">${lab}</text><text x="${cx}" y="${H - pb + 31}" class="xtick">${today ? '今天' : '週' + wk}</text></g>`;
+  });
+  return s + '</svg>';
+}
+function renderUploads() {
+  const tA = DAYS.reduce((s, d) => s + d[2], 0), tB = DAYS.reduce((s, d) => s + d[3], 0);
+  const last = DAYS[DAYS.length - 1], today = (last[2] + last[3]) * 1000, backlog = DEV.reduce((s, d) => s + (d.backlog || 0), 0);
+  const wd = DAYS.filter(d => d[2] > 0.5 && !d[4]);
+  const perPerson = wd.reduce((s, d) => s + d[2] + d[3], 0) / wd.length / DEV.length * 1000;
+  const rows = DEV.slice().sort((a, b) => a.id.localeCompare(b.id)).map(d => {
+    const c = eff('dev:' + d.id, saved);
+    return `<tr class="click" data-act="open-dev" data-v="${d.id}" tabindex="0"><td class="who"><b>${d.id}</b><small>${esc(d.user)}</small></td><td class="nowrap">${CUST[d.cust].short}</td><td class="nowrap">${ruleText(c)}</td><td class="nowrap">${d.lastUp}</td><td class="nowrap">${nextUpText(d)}</td><td class="n">${nf(d.today)} MB</td><td class="n">${backlogCell(d)}</td><td class="n">${nf(d.avg)} MB</td></tr>`;
+  }).join('');
+  $('#page-uploads').innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="l">今天已上傳</div><div class="v">${(today / 1000).toFixed(2)}<small>GB</small></div><div class="s">到 15:42 為止</div></div>
+      <div class="kpi"><div class="l">還在電腦上、等上傳</div><div class="v">${(backlog / 1000).toFixed(2)}<small>GB</small></div><div class="s">B 社大多等當地 18:00 再傳</div></div>
+      <div class="kpi"><div class="l">近 14 天合計</div><div class="v">${(tA + tB).toFixed(1)}<small>GB</small></div><div class="s">A 公司 ${tA.toFixed(1)} · B 社 ${tB.toFixed(1)}</div></div>
+      <div class="kpi"><div class="l">每人每個上班日</div><div class="v">≈ ${Math.round(perPerson / 10) * 10}<small>MB</small></div><div class="s">截圖約一半、事件資料約一半</div></div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2>近 14 天每天上傳量</h2>
+          <div class="lg"><span class="k"><i style="background:var(--s-a)"></i>A 公司（台灣）</span><span class="k"><i style="background:var(--s-b)"></i>B 社（日本）</span></div></div>
+        <div class="chart-wrap">${uploadChart()}</div>
+        <details class="tv"><summary>用表格看</summary><div class="tbl-wrap"><table class="tbl" style="margin-top:8px"><thead><tr><th>日期</th><th class="n">A 公司</th><th class="n">B 社</th><th class="n">合計</th></tr></thead><tbody>${DAYS.map(d => `<tr><td>${d[0]}（${d[1]}）${d[4] ? ' 今天' : ''}</td><td class="n">${d[2].toFixed(2)} GB</td><td class="n">${d[3].toFixed(2)} GB</td><td class="n">${(d[2] + d[3]).toFixed(2)} GB</td></tr>`).join('')}</tbody></table></div></details>
+      </div>
+      <div class="card flush">
+        <div style="padding:16px 18px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">每台電腦</h2><a href="#settings" style="font-size:12.5px">改上傳規則 →</a></div>
+        <div class="tbl-wrap"><table class="tbl wide"><thead><tr><th>電腦</th><th>客戶</th><th>上傳規則</th><th>上次上傳</th><th>下次上傳</th><th class="n">今天已上傳</th><th class="n">還在電腦上</th><th class="n">7 天平均／天</th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>
+    </div>`;
+}
+
+/* ---------- settings ---------- */
+function renderTree() {
+  const item = (scope, label, cnt, lvl) => {
+    const o = scope === 'all' ? 0 : Object.keys(layer(scope)).length;
+    return `<button class="ti lvl${lvl}${scope === setScope ? ' on' : ''}" data-act="scope" data-v="${scope}"><span>${esc(label)}</span>${o ? `<em class="ovr">${o} 項自訂</em>` : ''}${cnt != null ? `<span class="cnt">${cnt} 台</span>` : ''}</button>`;
+  };
+  let h = item('all', '全部電腦（預設值）', DEV.length, 0);
+  for (const [k, c] of Object.entries(CUST)) {
+    const ds = DEV.filter(d => d.cust === k);
+    h += item('cust:' + k, c.short, ds.length, 1);
+    ds.forEach(d => { h += item('dev:' + d.id, `${d.id} ${d.user}`, null, 2); });
+  }
+  return h;
+}
+function fieldRow(f, scope, e, before) {
+  const v = e[f.k], src = sourceOf(scope, f.k), own = scope !== 'all' && src === scope;
+  const changed = JSON.stringify(before[f.k]) !== JSON.stringify(v) || JSON.stringify(sourceOf(scope, f.k, saved)) !== JSON.stringify(src);
+  let ctl = '';
+  if (f.type === 'select') ctl = `<select data-key="${f.k}" aria-label="${esc(f.label)}">${f.opts.map(([ov, ol]) => `<option value="${ov}"${String(ov) === String(v) ? ' selected' : ''}>${ol}</option>`).join('')}</select>`;
+  if (f.type === 'range') ctl = `<div class="range"><input type="range" data-key="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}" aria-label="${esc(f.label)}"><output>${v}</output></div>`;
+  if (f.type === 'toggle') ctl = `<label class="sw"><input type="checkbox" data-key="${f.k}"${v ? ' checked' : ''} aria-label="${esc(f.label)}"><span></span></label>`;
+  if (f.type === 'list') ctl = `<div class="chips">${v.map((x, i) => `<span class="chip">${esc(x)}<button data-act="chip-del" data-v="${i}" aria-label="移除 ${esc(x)}">×</button></span>`).join('')}<input class="chip-in" data-list="${f.k}" placeholder="＋ 輸入名稱按 Enter" aria-label="新增不記錄的應用程式"></div>`;
+  const srcHtml = scope === 'all' ? '<span class="src">預設值</span>'
+    : own ? `<span class="src own">本層自訂</span><button class="linkbtn" data-act="reset-field" data-v="${f.k}">恢復繼承</button>`
+    : `<span class="src">跟著「${scopeName(src)}」</span>`;
+  return `<div class="frow${f.type === 'toggle' ? ' tog' : ''}${f.type === 'list' ? ' list' : ''}${changed ? ' changed' : ''}"><div class="fl"><b>${f.label}</b>${f.help ? `<small>${f.help}</small>` : ''}</div><div class="fc">${ctl}</div><div class="fs">${srcHtml}</div></div>`;
+}
+function renderSettings(arg) {
+  if (arg) setScope = arg;
+  if (setScope !== 'all') { const [t, id] = setScope.split(':'); if (!(t === 'cust' ? CUST[id] : devById(id))) setScope = 'all'; }
+  const scope = setScope, e = eff(scope), before = eff(scope, saved);
+  const t = scope === 'all' ? 'all' : scope.split(':')[0];
+  const explain = t === 'all' ? '這裡是預設值。沒有另外自訂的客戶和電腦，都跟著這裡。'
+    : t === 'cust' ? '只影響這家客戶的電腦。沒改的項目跟著「全部電腦」；改了就變成「本層自訂」。'
+    : '只影響這一台。沒改的項目跟著客戶或全部電腦的設定。';
+  let form = '', g = '';
+  for (const f of FIELDS) {
+    if (f.g !== g) { if (g) form += '</div>'; form += `<div class="fgroup"><h3>${f.g}</h3>`; g = f.g; }
+    form += fieldRow(f, scope, e, before);
+  }
+  form += '</div>';
+
+  const devs = devicesIn(scope), on = devs.filter(d => d.state === 'online').length;
+  const est = estimate(e), off = scopeOffset(scope);
+  const ticks = uploadTicks(e), nx = nextTick(e, NOWM + off);
+  const win = WIN[e.upWindow].ranges.map(([a, b]) => `<span class="w" style="left:${a / 14.4}%;width:${(b - a) / 14.4}%"></span>`).join('');
+  const tk = ticks.map(m => `<span class="t" style="left:${m / 14.4}%"></span>`).join('');
+  const shotPct = est.shotMB / est.total * 100;
+  const pv = `<div class="card pv">
+      <section><h3>套用到</h3><p><b style="color:var(--ink)">${devs.length} 台電腦</b>：在線的 ${on} 台在下一次心跳（${e.hb} 分鐘內）套用${devs.length - on ? `；其餘 ${devs.length - on} 台開機後套用` : ''}。</p></section>
+      <section><h3>每台每天預估上傳</h3>
+        <div class="big">≈ ${nf(Math.round(est.total))}<small>MB</small></div>
+        <div class="sbar"><span style="width:${shotPct}%;background:var(--s-a)"></span><span style="flex:1;background:var(--s-b)"></span></div>
+        <div class="lg"><span class="k"><i style="background:var(--s-a)"></i>截圖 ${nf(Math.round(est.shotMB))} MB</span><span class="k"><i style="background:var(--s-b)"></i>事件資料 ${est.evMB} MB</span></div>
+        <p style="margin-top:8px">${est.minutes == null ? '不限速，上傳時間取決於客戶網路。' : `以 ${e.bandwidth} Mbps 上傳，一天合計約 ${Math.max(1, Math.round(est.minutes))} 分鐘。`}</p>
+        <small>依實測粗估：1600 px、畫質 60 時每張約 170 KB，每人每天約 1,100 張；事件資料約 150 MB（未壓縮，上傳時會再壓縮）。</small>
+      </section>
+      <section><h3>上傳時間表（${off ? '當地時間' : '台北時間'}）</h3>
+        <div class="sched">${win}${tk}<span class="nowm" style="left:${(NOWM + off) / 14.4}%" data-tip="現在 ${fmtM(NOWM + off)}"></span></div>
+        <div class="axis"><span style="left:0">00</span><span style="left:25%">06</span><span style="left:50%">12</span><span style="left:75%">18</span><span style="left:100%">24</span></div>
+        <p>下一次上傳：<b style="color:var(--ink)">${nx.tomorrow ? '明天 ' : ''}${fmtM(nx.m)}</b>${off ? `（台北 ${fmtM(nx.m - off)}）` : ''} · 一天最多 ${ticks.length} 次</p>
+        <small>淺藍＝允許上傳的時段，直線＝上傳時間點。電腦關機時不上傳，開機後自動補傳。</small>
+      </section>
+      <section><h3>失聯判定</h3><p>每 ${e.hb} 分鐘心跳一次；沒說要關機又連續 ${e.lostAfter} 次沒收到（約 ${e.hb * e.lostAfter} 分鐘）→ 判定失聯。</p></section>
+    </div>`;
+  const nChanges = diffAll(saved, draft).length;
+  $('#page-settings').innerHTML = `
+    <div class="set-grid">
+      <div class="card tree">${renderTree()}</div>
+      <div class="card"><h2 style="margin-bottom:2px">${esc(scopeName(scope))}</h2><p class="muted" style="margin:0 0 4px;font-size:13px">${explain}</p>${form}</div>
+      ${pv}
+    </div>
+    <div class="savebar"${nChanges ? '' : ' hidden'}><span>有 ${nChanges} 項變更還沒儲存（左邊有黃線的那幾行）</span><span style="display:flex;gap:8px"><button class="btn ghost" data-act="discard">放棄</button><button class="btn primary" data-act="save">儲存並下發</button></span></div>`;
+}
+
+/* ---------- events ---------- */
+let evFilter = 'all';
+function renderEvents() {
+  const types = [['all', '全部'], ...Object.entries(EVT).map(([k, v]) => [k, v[0]])];
+  const rows = EVENTS.filter(e => evFilter === 'all' || e[2] === evFilter);
+  $('#page-events').innerHTML = `
+    <div class="toolbar"><div class="chipset">${types.map(([k, l]) => `<button class="${evFilter === k ? 'on' : ''}" data-act="ev-type" data-v="${k}">${l}</button>`).join('')}</div></div>
+    <div class="card flush"><div class="tbl-wrap"><table class="tbl" style="min-width:720px"><thead><tr><th>時間</th><th>電腦</th><th>類型</th><th>事件</th><th>內容</th></tr></thead><tbody>
+    ${rows.map(e => `<tr><td class="nowrap num">${e[0]}</td><td class="nowrap">${devLink(e[1])}</td><td><span class="pill ${EVT[e[2]][1]} nodot">${EVT[e[2]][0]}</span></td><td class="nowrap"><b>${e[3]}</b></td><td style="color:var(--ink-2)">${esc(e[4])}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">沒有這類事件</td></tr>'}
+    </tbody></table></div></div>`;
+}
+
+/* ---------- routing ---------- */
+const TITLES = {
+  overview: ['裝置總覽', '每台電腦在不在線、每一項有沒有正常記錄'],
+  device: ['電腦詳情', ''],
+  alerts: ['告警', '需要有人處理的問題，以及什麼情況要通知誰'],
+  uploads: ['上傳量', '每天從各台電腦傳到伺服器的資料量'],
+  settings: ['遠端設定', '在後台改，電腦下一次心跳時自動套用'],
+  events: ['事件紀錄', '開關機、失聯、權限、密碼退出、設定變更，全部留底'],
+};
+function route() {
+  const [p, arg] = (location.hash.slice(1) || 'overview').split('/');
+  const page = TITLES[p] ? p : 'overview';
+  for (const k of Object.keys(TITLES)) $('#page-' + k).hidden = k !== page;
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.p === (page === 'device' ? 'overview' : page)));
+  $('#pageTitle').textContent = TITLES[page][0];
+  $('#pageSub').textContent = TITLES[page][1];
+  hideTip();
+  if (page === 'overview') renderOverview();
+  if (page === 'device') renderDevice(decodeURIComponent(arg || 'TW-01'));
+  if (page === 'alerts') renderAlerts();
+  if (page === 'uploads') renderUploads();
+  if (page === 'settings') renderSettings(arg ? decodeURIComponent(arg) : null);
+  if (page === 'events') renderEvents();
+}
+function refreshBadge() { const n = ALERTS.filter(a => a.open).length; const b = $('#navBadge'); b.textContent = n; b.hidden = !n; }
+
+/* ---------- overlays ---------- */
+const tip = $('#tip');
+function hideTip() { tip.hidden = true; }
+function placeTip(x, y) {
+  const r = tip.getBoundingClientRect();
+  let l = x + 14, t = y + 14;
+  if (l + r.width > innerWidth - 8) l = Math.max(8, x - r.width - 14);
+  if (t + r.height > innerHeight - 8) t = Math.max(8, y - r.height - 14);
+  tip.style.left = l + 'px'; tip.style.top = t + 'px';
+}
+function showTip(el, x, y) { tip.textContent = el.dataset.tip; tip.hidden = false; placeTip(x, y); }
+document.addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]'); if (t) showTip(t, e.clientX, e.clientY); else hideTip(); });
+document.addEventListener('mousemove', e => { if (!tip.hidden) placeTip(e.clientX, e.clientY); });
+document.addEventListener('focusin', e => { const t = e.target.closest('[data-tip]'); if (t) { const r = t.getBoundingClientRect(); showTip(t, r.right, r.bottom); } else hideTip(); });
+document.addEventListener('scroll', hideTip, true);
+let toastTimer;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 3800); }
+function openModal() {
+  $('#codes').innerHTML = Object.entries(CUST).map(([k, c]) => `<div class="code"><span><span class="muted" style="font-size:12.5px">${c.short} · ${DEV.filter(d => d.cust === k).length} 台</span><br><kbd>${c.code}</kbd></span><button class="btn sm" data-act="copy" data-v="${c.code}">複製</button></div>`).join('');
+  $('#modal').hidden = false; $('#modal .btn.primary').focus();
+}
+function closeModal() { $('#modal').hidden = true; }
+
+/* ---------- events wiring ---------- */
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') { closeModal(); return; }
+  const t = e.target.closest('[data-act]'); if (!t || t.disabled) return;
+  const v = t.dataset.v;
+  switch (t.dataset.act) {
+    case 'ov-cust': ov.cust = v; renderOverview(); break;
+    case 'ov-status': ov.status = ov.status === v && v !== 'all' ? 'all' : v; renderOverview(); break;
+    case 'open-dev': if (!e.target.closest('a')) location.hash = 'device/' + v; break;
+    case 'enroll': openModal(); break;
+    case 'close-modal': closeModal(); break;
+    case 'copy': (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('已複製 ' + v), () => toast('請手動複製：' + v)); break;
+    case 'toast': toast(v); break;
+    case 'cmd': { const id = location.hash.split('/')[1]; toast(`已送出「${v}」。${id} 會在下一次心跳（1 分鐘內）收到。`); break; }
+    case 'alert-tab': alertTab = v; renderAlerts(); break;
+    case 'alert-done': {
+      const a = ALERTS.find(x => x.id === Number(v)); a.open = false; a.done = '15:42 由 M 標為已處理';
+      EVENTS.unshift(['15:42', a.dev, 'alert', '告警已處理', `M 將「${a.title}」標為已處理`]);
+      refreshBadge(); renderAlerts(); toast('已標為已處理'); break;
+    }
+    case 'ev-type': evFilter = v; renderEvents(); break;
+    case 'scope': location.hash = 'settings/' + v; break;
+    case 'reset-field': delete layer(setScope)[v]; renderSettings(); break;
+    case 'chip-del': { const list = eff(setScope).excluded.slice(); list.splice(Number(v), 1); setVal(setScope, 'excluded', list); renderSettings(); break; }
+    case 'discard': draft = clone(saved); renderSettings(); toast('已放棄未儲存的變更'); break;
+    case 'save': {
+      const ch = diffAll(saved, draft);
+      const affected = new Set();
+      ch.forEach(c => devicesIn(c.s).forEach(d => affected.add(d)));
+      const on = [...affected].filter(d => d.state === 'online').length;
+      ch.forEach(c => EVENTS.unshift(['15:42', 'admin', 'setting', '設定變更', `M 修改「${scopeName(c.s)}」：${FIELDS.find(f => f.k === c.k).label} → ${fmtVal(c.k, c.to)}`]));
+      saved = clone(draft); renderSettings();
+      toast(`已儲存 ${ch.length} 項變更。在線的 ${on} 台會在 1 分鐘內套用${affected.size - on ? `，其餘 ${affected.size - on} 台開機後套用` : ''}。`);
+      break;
+    }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#modal').hidden) closeModal();
+  if (e.key === 'Enter' && e.target.matches('tr[data-act]')) e.target.click();
+  if (e.key === 'Enter' && e.target.matches('.chip-in')) {
+    const val = e.target.value.trim(); if (!val) return;
+    const list = eff(setScope).excluded.slice();
+    if (!list.includes(val)) list.push(val);
+    setVal(setScope, 'excluded', list); renderSettings();
+    const inp = $('.chip-in'); if (inp) inp.focus();
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.key) {
+    const f = FIELDS.find(x => x.k === el.dataset.key);
+    const v = f.type === 'toggle' ? el.checked : f.type === 'range' ? Number(el.value) : typeof f.opts[0][0] === 'number' ? Number(el.value) : el.value;
+    setVal(setScope, f.k, v); renderSettings(); return;
+  }
+  if (el.dataset.rule) { RULES.find(r => r.k === el.dataset.rule).on = el.checked; toast('已更新告警規則'); return; }
+  if (el.dataset.ruleV) { RULES.find(r => r.k === el.dataset.ruleV).v = el.value; toast('已更新告警門檻'); return; }
+  if ('chan' in el.dataset) toast('已更新通知對象');
+});
+document.addEventListener('input', e => {
+  if (e.target.type === 'range' && e.target.dataset.key) e.target.nextElementSibling.textContent = e.target.value;
+  if (e.target.id === 'ovSearch') { ov.q = e.target.value; renderOverview(); }
+});
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+refreshBadge();
+route();
+</script>
+</body>
+</html>
