@@ -440,7 +440,7 @@ const DEV = [
     segs: [[0, 7.85, 'off'], [7.85, 9.52, 'active'], [9.52, 10.2, 'lost'], [10.2, 11, 'active'], [11, 12, 'idle'], [12, NOWH, 'active']],
     perms: [['輔助使用', 'good', '開啟'], ['輸入監控', 'good', '開啟'], ['螢幕錄製', 'good', '開啟']],
     checks: ok(MAC, [1203, 88, 30, 52]) },
-  { id: 'JP-05', user: '伊藤 誠', dept: '營業', cust: 'B', os: W11, ver: '0.0.5', state: 'off', offText: '今天未開機', sub: '昨天 17:31 正常關機', backlog: 0, today: 0, avg: 244, lastUp: '昨天 17:00',
+  { id: 'JP-05', user: '伊藤 誠', dept: '營業', cust: 'B', os: W11, ver: '0.0.5', state: 'off', offText: '今天未開機', sub: '上週五 17:31 正常關機', backlog: 0, today: 0, avg: 244, lastUp: '上週五 17:00',
     segs: [[0, NOWH, 'off']],
     checks: dead('今天還沒開機，沒有資料。') },
 ];
@@ -472,9 +472,9 @@ let EVENTS = [
   ['15:26', 'JP-02', 'alert', '告警（注意）', '待上傳積壓超過 500 MB'],
   ['15:19', 'TW-02', 'error', '截圖失敗', '擷取畫面失敗，之後每次都失敗（已連續 23 次）'],
   ['15:04', 'JP-03', 'error', '網址偏少', '一直在用瀏覽器，卻幾乎記不到網址'],
-  ['15:00', 'A', 'upload', '定時上傳', 'A 公司 5 台完成上傳，共 214 MB'],
-  ['14:06', 'TW-02', 'upload', '重試成功', '14:00 上傳逾時，6 分鐘後重試成功'],
-  ['14:00', 'A', 'upload', '定時上傳', 'A 公司 4 台完成上傳，共 198 MB（TW-02 逾時，稍後重試）'],
+  ['15:00', 'A', 'upload', '定時上傳', `A 公司 5 台完成上傳，共 ${hourlyA()[15]} MB`],
+  ['14:06', 'TW-02', 'upload', '重試成功', `14:00 上傳逾時，6 分鐘後重試成功（${packages(devById('TW-02')).find(r => r[0] === '14:06')[1]} MB）`],
+  ['14:00', 'A', 'upload', '定時上傳', 'A 公司 4 台完成上傳（TW-02 逾時，稍後重試）'],
   ['13:47', 'admin', 'setting', '設定變更', 'M 修改「B 社（日本）」：複製的文字內容 → 關閉'],
   ['12:05', 'TW-06', 'power', '正常關機', 'Windows 關機前送出「我要關機了」'],
   ['11:18', 'TW-07', 'alert', '告警通知', '「失聯超過 30 分鐘」已通知 Email、LINE'],
@@ -497,7 +497,7 @@ let EVENTS = [
   ['07:57', 'JP-01', 'power', '開機', '軟體自動啟動（當地 08:57）'],
   ['07:54', 'JP-02', 'power', '開機', '軟體自動啟動（當地 08:54）'],
   ['07:51', 'JP-04', 'power', '開機', '軟體自動啟動（當地 08:51）'],
-  ['昨天 17:31', 'JP-05', 'power', '正常關機', 'Windows 關機前送出「我要關機了」（當地 18:31）'],
+  ['上週五 17:31', 'JP-05', 'power', '正常關機', 'Windows 關機前送出「我要關機了」（當地 18:31）'],
 ];
 const EVT = { power: ['開關機', 'idle'], lost: ['失聯', 'crit'], perm: ['權限', 'crit'], password: ['密碼退出', 'warn'], error: ['異常', 'crit'], upload: ['上傳', 'info'], setting: ['設定', 'info'], alert: ['告警', 'warn'] };
 
@@ -709,7 +709,7 @@ function packages(d) {
   if (d.cust === 'B') {
     const r = [];
     if (d.today > 0) r.push(['11:00（當地 12:00）', d.today, 'ok']);
-    r.push(['昨天 17:00（當地 18:00）', Math.round(d.avg * 0.56), 'ok'], ['昨天 11:00（當地 12:00）', Math.round(d.avg * 0.44), 'ok']);
+    r.push(['上週五 17:00（當地 18:00）', Math.round(d.avg * 0.56), 'ok'], ['上週五 11:00（當地 12:00）', Math.round(d.avg * 0.44), 'ok']);
     return r;
   }
   const onAt = h => d.segs.some(([a, b, s]) => h > a && h <= b && (s === 'active' || s === 'idle'));
@@ -723,7 +723,7 @@ function packages(d) {
 function hbJson(d) {
   const c = d.checks, num = s => { const m = String(s).replace(/,/g, '').match(/\d+/); return m ? Number(m[0]) : null; };
   const pk = { '輔助使用': 'accessibility', '輸入監控': 'input_monitoring', '螢幕錄製': 'screen_recording' };
-  const sent = d.state === 'online' ? '2026-12-07T15:41:48+08:00' : d.state === 'lost' ? '2026-12-07T10:48:02+08:00' : d.id === 'TW-06' ? '2026-12-07T12:05:11+08:00' : '2026-12-06T17:31:20+08:00';
+  const sent = d.state === 'online' ? '2026-12-07T15:41:48+08:00' : d.state === 'lost' ? '2026-12-07T10:48:02+08:00' : d.id === 'TW-06' ? '2026-12-07T12:05:11+08:00' : '2026-12-04T17:31:20+08:00';
   return JSON.stringify({
     device_id: d.id, customer: CUST[d.cust].name, app_version: d.ver, os: d.os, sent_at: sent,
     state: d.state === 'online' ? d.act : d.state === 'lost' ? 'active' : 'shutting_down',
@@ -787,7 +787,7 @@ function renderDevice(id) {
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>時間</th><th class="n">大小</th><th>結果</th></tr></thead><tbody>${pk || '<tr><td colspan="3" class="empty">今天還沒有上傳</td></tr>'}</tbody></table></div>
         </div>
         <div class="card"><h2>今天的事件</h2>
-          <ul class="evl">${evs.map(e => `<li><time>${e[0].replace('昨天 ', '昨天<br>')}</time><span><span class="pill ${EVT[e[2]][1]} nodot" style="margin-right:6px">${EVT[e[2]][0]}</span><b>${e[3]}</b><br><span class="muted">${e[4]}</span></span></li>`).join('') || '<li><span></span><span class="muted">沒有事件</span></li>'}</ul>
+          <ul class="evl">${evs.map(e => `<li><time>${e[0].replace('上週五 ', '上週五<br>')}</time><span><span class="pill ${EVT[e[2]][1]} nodot" style="margin-right:6px">${EVT[e[2]][0]}</span><b>${e[3]}</b><br><span class="muted">${e[4]}</span></span></li>`).join('') || '<li><span></span><span class="muted">沒有事件</span></li>'}</ul>
           <a href="#events" style="font-size:12.5px">看全部事件紀錄 →</a>
         </div>
       </div>
@@ -839,15 +839,14 @@ function renderAlerts() {
 
 /* ---------- uploads ---------- */
 function roundTop(x, y, w, h, r) { r = Math.min(r, h, w / 2); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
-function uploadChart() {
-  const W = 1000, H = 280, pl = 46, pr = 8, pt = 12, pb = 44, max = 4;
-  const iw = W - pl - pr, ih = H - pt - pb, band = iw / DAYS.length, bw = Math.min(24, band * 0.5);
+function stackChart(rows, max, step, unit, aria) {
+  const W = 1000, H = 280, pl = 56, pr = 8, pt = 12, pb = 44;
+  const iw = W - pl - pr, ih = H - pt - pb, band = iw / rows.length, bw = Math.min(24, band * 0.5);
   const y = v => pt + ih - v / max * ih;
-  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="近 14 天每天上傳量，依客戶堆疊">`;
-  for (let t = 0; t <= max; t++) s += `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" class="${t ? 'grid' : 'base'}"/><text x="${pl - 8}" y="${y(t) + 4}" class="ytick">${t} GB</text>`;
-  DAYS.forEach(([lab, wk, a, b, today], i) => {
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${aria}">`;
+  for (let t = 0; t <= max; t += step) s += `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" class="${t ? 'grid' : 'base'}"/><text x="${pl - 8}" y="${y(t) + 4}" class="ytick">${t} ${unit}</text>`;
+  rows.forEach(({ l1, l2, a, b, tip }, i) => {
     const cx = pl + band * i + band / 2, x = cx - bw / 2;
-    const tip = `${lab}（${wk}）${today ? '到 15:42 為止' : ''}\nA 公司（台灣）${a.toFixed(2)} GB\nB 社（日本）${b.toFixed(2)} GB\n合計 ${(a + b).toFixed(2)} GB`;
     s += `<g class="col" data-tip="${esc(tip)}"><rect x="${pl + band * i}" y="${pt}" width="${band}" height="${ih}" class="hit"/>`;
     const parts = [['A', a / max * ih], ['B', b / max * ih]].filter(p => p[1] > 0.5);
     let top = y(0);
@@ -856,16 +855,40 @@ function uploadChart() {
       s += j === parts.length - 1 ? `<path d="${roundTop(x, yt, bw, h, 4)}" class="bar ${k}"/>` : `<rect x="${x}" y="${yt}" width="${bw}" height="${h}" class="bar ${k}"/>`;
       top = yt - 2;
     });
-    s += `<text x="${cx}" y="${H - pb + 17}" class="xtick">${lab}</text><text x="${cx}" y="${H - pb + 31}" class="xtick">${today ? '今天' : '週' + wk}</text></g>`;
+    s += `<text x="${cx}" y="${H - pb + 17}" class="xtick">${l1}</text>${l2 ? `<text x="${cx}" y="${H - pb + 31}" class="xtick">${l2}</text>` : ''}</g>`;
   });
   return s + '</svg>';
 }
+function hourlyA() {
+  const out = {};
+  DEV.filter(d => d.cust === 'A').forEach(d => packages(d).forEach(([t, mb, r]) => { if (r !== 'fail') { const h = parseInt(t, 10); out[h] = (out[h] || 0) + mb; } }));
+  return out;
+}
+const pad2 = h => String(h).padStart(2, '0');
+function hourRows() {
+  const A = hourlyA(), B = DEV.filter(d => d.cust === 'B').reduce((s, d) => s + d.today, 0);
+  const rows = [];
+  for (let i = 0; i < 24; i++) {
+    const h = (16 + i) % 24, today = i >= 8, now = h === 15;
+    const a = today ? (A[h] || 0) : 0, b = today && h === 11 ? B : 0;
+    const when = `${today ? '12/07（一）' : '12/06（日）'} ${pad2(h)}:00–${now ? '15:42（進行中）' : pad2((h + 1) % 24) + ':00'}`;
+    const note = !today ? '\n週日，沒有電腦開機' : h < 8 ? '\n還沒上班，沒有電腦開機' : h === 8 ? '\n陸續開機，9:00 第一次上傳' : h === 11 ? '\nB 社午休時段一次傳完上午的資料（當地 12:00）' : '';
+    rows.push({ l1: pad2(h), l2: i === 0 ? '12/06（日）' : h === 0 ? '12/07（一）' : now ? '現在' : '', a, b, when,
+      tip: `${when}\nA 公司（台灣）${nf(a)} MB\nB 社（日本）${nf(b)} MB\n合計 ${nf(a + b)} MB${note}` });
+  }
+  return rows;
+}
+const dayRows = () => DAYS.map(([lab, wk, a, b, today]) => ({ l1: lab, l2: today ? '今天' : '週' + wk, a, b, when: `${lab}（${wk}）${today ? ' 今天，到 15:42' : ''}`,
+  tip: `${lab}（${wk}）${today ? '到 15:42 為止' : ''}\nA 公司（台灣）${a.toFixed(2)} GB\nB 社（日本）${b.toFixed(2)} GB\n合計 ${(a + b).toFixed(2)} GB` }));
+let upRange = '24h';
 function renderUploads() {
   const tA = DAYS.reduce((s, d) => s + d[2], 0), tB = DAYS.reduce((s, d) => s + d[3], 0);
   const last = DAYS[DAYS.length - 1], today = (last[2] + last[3]) * 1000, backlog = DEV.reduce((s, d) => s + (d.backlog || 0), 0);
   const wd = DAYS.filter(d => d[2] > 0.5 && !d[4]);
   const perPerson = wd.reduce((s, d) => s + d[2] + d[3], 0) / wd.length / DEV.length * 1000;
-  const rows = DEV.slice().sort((a, b) => a.id.localeCompare(b.id)).map(d => {
+  const isH = upRange === '24h', rows = isH ? hourRows() : dayRows();
+  const fv = v => isH ? nf(v) + ' MB' : v.toFixed(2) + ' GB';
+  const devRows = DEV.slice().sort((a, b) => a.id.localeCompare(b.id)).map(d => {
     const c = eff('dev:' + d.id, saved);
     return `<tr class="click" data-act="open-dev" data-v="${d.id}" tabindex="0"><td class="who"><b>${d.id}</b><small>${esc(d.user)}</small></td><td class="nowrap">${CUST[d.cust].short}</td><td class="nowrap">${ruleText(c)}</td><td class="nowrap">${d.lastUp}</td><td class="nowrap">${nextUpText(d)}</td><td class="n">${nf(d.today)} MB</td><td class="n">${backlogCell(d)}</td><td class="n">${nf(d.avg)} MB</td></tr>`;
   }).join('');
@@ -878,14 +901,16 @@ function renderUploads() {
     </div>
     <div class="stack">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2>近 14 天每天上傳量</h2>
-          <div class="lg"><span class="k"><i style="background:var(--s-a)"></i>A 公司（台灣）</span><span class="k"><i style="background:var(--s-b)"></i>B 社（日本）</span></div></div>
-        <div class="chart-wrap">${uploadChart()}</div>
-        <details class="tv"><summary>用表格看</summary><div class="tbl-wrap"><table class="tbl" style="margin-top:8px"><thead><tr><th>日期</th><th class="n">A 公司</th><th class="n">B 社</th><th class="n">合計</th></tr></thead><tbody>${DAYS.map(d => `<tr><td>${d[0]}（${d[1]}）${d[4] ? ' 今天' : ''}</td><td class="n">${d[2].toFixed(2)} GB</td><td class="n">${d[3].toFixed(2)} GB</td><td class="n">${(d[2] + d[3]).toFixed(2)} GB</td></tr>`).join('')}</tbody></table></div></details>
+        <div style="display:flex;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><h2 style="margin:0">${isH ? '近 24 小時上傳量（每小時）' : '近 14 天上傳量（每天）'}</h2>
+          <div style="display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center"><div class="lg"><span class="k"><i style="background:var(--s-a)"></i>A 公司（台灣）</span><span class="k"><i style="background:var(--s-b)"></i>B 社（日本）</span></div>
+          <div class="seg"><button class="${isH ? 'on' : ''}" data-act="up-range" data-v="24h">近 24 小時</button><button class="${isH ? '' : 'on'}" data-act="up-range" data-v="14d">近 14 天</button></div></div></div>
+        <div class="chart-wrap">${isH ? stackChart(rows, Math.ceil(Math.max(...rows.map(r => r.a + r.b)) / 200) * 200, 200, 'MB', '近 24 小時每小時上傳量，依客戶堆疊') : stackChart(rows, 4, 1, 'GB', '近 14 天每天上傳量，依客戶堆疊')}</div>
+        ${isH ? `<p class="muted" style="font-size:12.5px;margin:6px 0 0">A 公司全天、每小時傳一小包；B 社只在午休（當地 12:00）和下班後（當地 18:00）傳，所以 11:00 一根特別高、下午都不傳。昨天是週日，沒有電腦開機。</p>` : ''}
+        <details class="tv"><summary>用表格看</summary><div class="tbl-wrap"><table class="tbl" style="margin-top:8px"><thead><tr><th>${isH ? '時段' : '日期'}</th><th class="n">A 公司</th><th class="n">B 社</th><th class="n">合計</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.when}</td><td class="n">${fv(r.a)}</td><td class="n">${fv(r.b)}</td><td class="n">${fv(r.a + r.b)}</td></tr>`).join('')}</tbody></table></div></details>
       </div>
       <div class="card flush">
         <div style="padding:16px 18px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">每台電腦</h2><a href="#settings" style="font-size:12.5px">改上傳規則 →</a></div>
-        <div class="tbl-wrap"><table class="tbl wide"><thead><tr><th>電腦</th><th>客戶</th><th>上傳規則</th><th>上次上傳</th><th>下次上傳</th><th class="n">今天已上傳</th><th class="n">還在電腦上</th><th class="n">7 天平均／天</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="tbl-wrap"><table class="tbl wide"><thead><tr><th>電腦</th><th>客戶</th><th>上傳規則</th><th>上次上傳</th><th>下次上傳</th><th class="n">今天已上傳</th><th class="n">還在電腦上</th><th class="n">7 天平均／天</th></tr></thead><tbody>${devRows}</tbody></table></div>
       </div>
     </div>`;
 }
@@ -1040,6 +1065,7 @@ document.addEventListener('click', e => {
     case 'copy': (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('已複製 ' + v), () => toast('請手動複製：' + v)); break;
     case 'toast': toast(v); break;
     case 'cmd': { const id = location.hash.split('/')[1]; toast(`已送出「${v}」。${id} 會在下一次心跳（1 分鐘內）收到。`); break; }
+    case 'up-range': upRange = v; renderUploads(); break;
     case 'alert-tab': alertTab = v; renderAlerts(); break;
     case 'alert-done': {
       const a = ALERTS.find(x => x.id === Number(v)); a.open = false; a.done = '15:42 由 M 標為已處理';
