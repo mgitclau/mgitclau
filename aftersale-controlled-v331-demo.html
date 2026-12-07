@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>售後 AI 助手 · 被控端 3.3.1 Demo</title>
+<style>
+/* ===== real controlled-end style (V3.3.0 ui/style.css), adapted to sit inside a mock window ===== */
+:root{color-scheme:dark;--bg:#111720;--surface:#19222e;--line:#2a3544;--text:#edf3fc;--muted:#8d9bae;--blue:#68adff;--green:#70d7ab;--amber:#f3c079;--red:#f2a0aa}
+*{box-sizing:border-box}
+body{margin:0;background:#0a0e14;color:var(--text);font:14px/1.5 'Segoe UI','Microsoft JhengHei','Microsoft YaHei','PingFang TC',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;transition:background .15s,border-color .15s;color:inherit}
+button:hover:not(:disabled){filter:brightness(1.13)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.app{height:100%;display:flex;flex-direction:column;position:relative;overflow-y:auto;background:var(--bg);user-select:none;-webkit-user-select:none;scrollbar-width:thin;scrollbar-color:#2a3544 transparent}
+.app header{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;border-bottom:1px solid #202a37}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;display:grid;place-items:center;background:#2e80e3;border:1px solid #5aa6ff;border-radius:9px;color:#fff;font:700 12px 'Segoe UI',sans-serif}
+.brand b{font-size:14px;font-weight:600}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.header-actions{display:flex;align-items:center;gap:14px}
+.icon-btn{display:inline-flex;justify-content:center;align-items:center;width:34px;height:34px;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--muted)}
+.icon-btn:hover{background:#223044;border-color:#30415a}
+.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+.app main{flex:1}
+.app section{padding:18px 22px}
+.app h1{font-size:20px;line-height:1.3;letter-spacing:.2px;margin:0 0 4px;font-weight:600}
+.app h2{font-size:15px;margin:0;font-weight:600}
+.app p{margin:0;color:var(--muted)}
+.ready{font-size:11px;color:var(--amber);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.alert{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #59404c;background:#2a1f26;color:var(--red);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12px;line-height:1.6}
+.alert.info{border-color:#3d4f66;background:#172131;color:#a9c4e4}
+.credentials{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px 18px}
+.credential-grid{display:grid;grid-template-columns:1.12fr 1fr;gap:18px}
+.credential-item{min-width:0}
+.credential-item+.credential-item{border-left:1px solid var(--line);padding-left:18px}
+.credential-label{display:flex;align-items:center;justify-content:space-between;height:24px}
+.minor{font-size:12px;color:var(--muted)}
+.number{font:500 27px/1.5 Consolas,'SFMono-Regular',Menlo,monospace;letter-spacing:1.4px;display:block;margin-top:5px;white-space:nowrap;user-select:text;-webkit-user-select:text}
+.password{font-size:25px;letter-spacing:1px;margin-top:5px;line-height:1.6}
+.row-actions{display:flex;gap:4px;align-items:center}
+.copy-icon{width:26px;height:26px}
+.copy-icon svg{width:14px;height:14px}
+.text-btn{border:0;background:transparent;color:#8badd2;font-size:10px;padding:4px}
+.btn{border:1px solid #35465d;background:#233147;border-radius:8px;padding:8px 13px;font-size:12px;white-space:nowrap}
+.ghost{background:transparent;color:#afbdd0}
+.primary{background:#3389ed;border-color:#499bff;color:#fff}
+.danger{background:#30242c;border-color:#59404c;color:#eda4ad}
+.small{font-size:11px;padding:5px 10px}
+.refresh{margin-top:14px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.refresh strong{font:12px Consolas,'Microsoft JhengHei',Menlo,monospace;color:#a8c9ee;font-weight:400}
+.refresh-note{font-size:10px;color:#60738b;margin-top:3px}
+.track{height:2px;border-radius:3px;margin-top:8px;background:#273346;overflow:hidden}
+.track i{display:block;background:#4a8bca;height:100%;width:100%;transition:width .6s}
+.share-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.share-row span{font-size:11px;color:#7e8da1}
+.share-row .btn{font-size:11px;padding:6px 10px}
+.waiting{margin-top:16px;padding:19px 18px;display:flex;align-items:center;gap:14px;background:#141d28;border:1px solid #263343;border-radius:12px}
+.waiting-icon{width:42px;height:42px;border:1px solid #34465c;background:#1b2a3c;border-radius:12px;display:grid;place-items:center;flex:none;color:#89a7c9}
+.waiting-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.waiting b{font-size:13px;font-weight:500;color:#c9d7e8}
+.waiting p{font-size:11px;margin-top:4px;line-height:1.7}
+.request{border:1px solid #355170;background:linear-gradient(120deg,#1b2b3e,#172230);border-radius:12px;padding:16px 18px;margin-top:16px}
+.request-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.person{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2c4663;color:#acd1ff;font-size:13px;flex:none}
+.person b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.person small{font-size:10px;color:var(--muted);display:block;margin-top:2px}
+.status{color:#56d4a5;font-size:11px;white-space:nowrap}
+.request-summary{margin-top:12px}
+#requestTitle{font-weight:500;font-size:13px}
+#requestDescription{font-size:11px;line-height:1.7;margin-top:4px}
+.actions{display:flex;gap:10px;margin-top:14px}
+.actions button{flex:1;padding:9px 14px;font-size:13px}
+.session-time{font-size:10px;color:var(--green);margin-top:10px}
+.app-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 22px 14px;font-size:10px;color:#687b91}
+.server-note{display:flex;gap:5px;align-items:center;min-width:0}
+.server-note .dot{background:#67a9df;width:5px;height:5px;flex:none}
+.settings-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
+.settings-hint{font-size:12px;margin-bottom:14px}
+.server{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:10px}
+.server.selected{border-color:#477caf;background:#1d2f44}
+.server-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.server-top b{font-size:13px;overflow-wrap:anywhere}
+.badge{font-size:10px;color:#9ebcdd;border:1px solid #345476;border-radius:20px;padding:1px 7px;white-space:nowrap}
+.server p{font-size:12px;overflow-wrap:anywhere;margin:6px 0}
+.server code{display:block;font-size:11px;color:#7087a1;overflow-wrap:anywhere;margin-bottom:10px}
+.server-actions{display:flex;gap:8px}
+.settings-foot{font-size:11px;line-height:1.7;margin-top:12px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;margin-bottom:6px}
+.field input{width:100%;background:#0d141e;border:1px solid #34445a;border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;user-select:text}
+.field p{font-size:11px;margin-top:6px}
+.error{color:var(--red);font-size:11px;margin-bottom:10px;min-height:17px}
+.form-actions{display:flex;gap:10px}
+.form-actions button{flex:1;padding:10px}
+.toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#253e5d;border:1px solid #4b739c;color:#e5f0ff;font-size:12px;padding:10px 16px;border-radius:9px;box-shadow:0 8px 30px #0005;max-width:90%;width:max-content;z-index:10;text-align:center}
+.modal{position:absolute;inset:0;background:#05080dcc;display:grid;place-items:center;z-index:20;padding:20px}
+.modal-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:360px;width:100%}
+.modal-card b{font-size:15px;font-weight:600}
+.modal-card p{font-size:12px;margin:8px 0 16px;line-height:1.7}
+@media(max-width:440px){.credential-grid{grid-template-columns:1fr;gap:12px}.credential-item+.credential-item{padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:10px}.app header{padding:12px 16px}.app section{padding:16px}.app-footer{padding:0 16px 14px}}
+#alertText{white-space:pre-line}
+
+/* ===== NEW in 3.3.1 ===== */
+/* 立即更新密碼 */
+.refresh-right{display:flex;align-items:center;gap:10px}
+.pw-refresh{display:inline-flex;align-items:center;gap:4px;border:1px solid #35465d;background:#1c2838;color:#a8c9ee;border-radius:6px;padding:3px 9px;font-size:11px;line-height:1.5}
+.pw-refresh svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pw-refresh.spin svg{animation:spin .6s linear}
+.password.flash{animation:pwflash 1.4s ease-out}
+@keyframes pwflash{0%{color:var(--green);text-shadow:0 0 14px #70d7ab99}100%{color:var(--text);text-shadow:none}}
+.refresh-note.why{color:#8a7a5c}
+
+/* 權限檢查 */
+.perm-card{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px 6px;margin:14px 0 24px}
+.perm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.perm-head b{font-size:14px;font-weight:600}
+.perm-head p{font-size:11px;margin-top:3px}
+.perm-summary{margin-top:12px;font-size:12px;padding:8px 12px;border-radius:8px;display:flex;justify-content:space-between;gap:10px}
+.perm-summary small{font-size:10px;opacity:.75;white-space:nowrap}
+.perm-summary.ok{background:#15291f;border:1px solid #2b5a43;color:var(--green)}
+.perm-summary.warn{background:#2b2418;border:1px solid #5a4a2b;color:var(--amber)}
+.perm-summary.bad{background:#2a1f26;border:1px solid #59404c;color:var(--red)}
+#checks{margin-top:10px}
+.chk{display:flex;gap:11px;padding:11px 0;border-top:1px solid var(--line)}
+.chk-ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;margin-top:1px}
+.chk-ic svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.chk.ok .chk-ic{background:#1d3a2e;color:var(--green)}
+.chk.warn .chk-ic{background:#3a3020;color:var(--amber)}
+.chk.bad .chk-ic{background:#3c2329;color:var(--red)}
+.chk.na .chk-ic,.chk.idle .chk-ic{background:#232d3a;color:var(--muted)}
+.chk.busy .chk-ic{background:transparent;border:2px solid #33465d;border-top-color:var(--blue);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chk-body{flex:1;min-width:0}
+.chk-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.chk-top b{font-size:13px;font-weight:500}
+.chk-state{font-size:11px;white-space:nowrap;color:var(--muted)}
+.chk.ok .chk-state{color:var(--green)}
+.chk.warn .chk-state{color:var(--amber)}
+.chk.bad .chk-state{color:var(--red)}
+.chk-body p{font-size:11px;line-height:1.65;margin-top:3px}
+.chk-act{margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chk-act small{font-size:10px;color:#7d8ea4}
+.chk-act small.why{color:#8a7a5c}
+
+/* restart overlay inside the window */
+.restarting{position:absolute;inset:0;background:var(--bg);z-index:15;display:grid;place-items:center;text-align:center}
+.restarting .ring{width:30px;height:30px;margin:0 auto 12px;border:3px solid #2a3a4f;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+.restarting p{font-size:12px;color:var(--muted)}
+
+/* mark what is new */
+.show-new .new-mark{outline:1.5px dashed #f3c079aa;outline-offset:4px;border-radius:8px;position:relative}
+.show-new .new-mark::after{content:'新';position:absolute;top:-11px;right:-8px;font:600 9px/1 'Segoe UI','PingFang SC',sans-serif;background:#f3c079;color:#1a1408;border-radius:4px;padding:3px 4px;pointer-events:none}
+
+/* ===== demo page shell ===== */
+.stage{display:flex;gap:28px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:28px 16px 40px;min-height:100vh;background:radial-gradient(1200px 600px at 30% 0%,#17324f 0%,#0a0e14 60%)}
+.win-wrap{width:min(560px,100%);flex:none}
+.win{width:100%;border-radius:9px;overflow:hidden;border:1px solid #3a4656;box-shadow:0 30px 80px #000a,0 0 0 1px #0006;flex:none}
+.titlebar{height:32px;background:#1a212b;display:flex;align-items:center;justify-content:space-between;font:12px 'Segoe UI','Microsoft JhengHei','PingFang TC',sans-serif;color:#c8d2de;user-select:none}
+.titlebar .t{display:flex;align-items:center;gap:8px;padding-left:12px}
+.titlebar .t i{width:14px;height:14px;border-radius:4px;background:#2e80e3;display:inline-block}
+.titlebar .ctl{display:flex;height:100%}
+.titlebar .ctl button{width:46px;height:100%;border:0;background:transparent;color:#c8d2de;font-size:12px}
+.titlebar .ctl button:hover:not(:disabled){background:#2a3340;filter:none}
+.titlebar .ctl button.x:hover{background:#c42b1c;color:#fff}
+.titlebar .ctl button:disabled{opacity:.35}
+.win-body{position:relative;height:600px;overflow:hidden}
+.win-cap{font:11px 'PingFang SC','Microsoft YaHei',sans-serif;color:#6f8096;text-align:center;margin-top:10px}
+
+.panel{width:min(360px,100%);background:#141b24;border:1px solid #273342;border-radius:12px;padding:18px 18px 14px;font-family:'PingFang SC','Microsoft YaHei','Segoe UI',sans-serif;color:#dbe5f1}
+.panel h2{font-size:16px;margin:0 0 4px}
+.panel .lead{font-size:12px;color:#8d9bae;line-height:1.7;margin:0 0 14px}
+.panel h3{font-size:12px;color:#8d9bae;font-weight:600;margin:18px 0 8px;letter-spacing:.5px}
+.sw{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid #1f2935;cursor:pointer}
+.sw:first-of-type{border-top:0}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw .knob{width:34px;height:20px;border-radius:20px;background:#2a3544;flex:none;position:relative;transition:background .15s;margin-top:1px}
+.sw .knob::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#8d9bae;transition:transform .15s,background .15s}
+.sw input:checked+.knob{background:#2b6cb8}
+.sw input:checked+.knob::after{transform:translateX(14px);background:#fff}
+.sw input:focus-visible+.knob{outline:2px solid var(--blue);outline-offset:2px}
+.sw.dim{opacity:.45;cursor:not-allowed}
+.sw b{font-size:13px;font-weight:500;display:block}
+.sw small{font-size:11px;color:#7d8ea4;display:block;line-height:1.55;margin-top:1px}
+.panel ol,.panel ul{margin:0;padding-left:18px;font-size:12px;line-height:1.75;color:#c2cfdd}
+.panel li+li{margin-top:4px}
+.panel em{font-style:normal;color:var(--amber)}
+.panel .q li::marker{color:var(--amber)}
+.panel .foot{font-size:10px;color:#5d6e83;margin-top:16px;line-height:1.6}
+
+/* fake UAC prompt (Windows secure desktop dims the whole screen) */
+.uac-veil{position:fixed;inset:0;background:#000000b8;z-index:100;display:grid;place-items:center;padding:16px}
+.uac{width:min(460px,100%);background:#202020;border:1px solid #3c3c3c;border-radius:8px;overflow:hidden;font:13px 'Segoe UI','Microsoft JhengHei','PingFang TC',sans-serif;color:#e8e8e8;box-shadow:0 20px 60px #000c}
+.uac .band{background:#a76f08;padding:10px 18px;font-size:12px;color:#fff3dc}
+.uac .q{padding:16px 18px 6px;font-size:19px;line-height:1.35}
+.uac .who{display:flex;gap:12px;align-items:center;padding:10px 18px}
+.uac .who i{width:34px;height:34px;border-radius:8px;background:#2e80e3;display:grid;place-items:center;font:700 12px 'Segoe UI';font-style:normal;color:#fff}
+.uac .meta{padding:2px 18px 14px;font-size:12px;color:#bdbdbd;line-height:1.8}
+.uac .meta a{color:#7fb2ff;text-decoration:none}
+.uac .btns{display:flex;gap:8px;padding:14px 18px;background:#1a1a1a;border-top:1px solid #333}
+.uac .btns button{flex:1;padding:7px;border-radius:4px;border:1px solid #555;background:#2d2d2d;color:#fff;font-size:13px}
+.uac .btns button.yes{background:#4cc2ff;border-color:#4cc2ff;color:#000}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="win-wrap">
+    <div class="win">
+      <div class="titlebar"><span class="t"><i></i>售後 AI 助手</span><span class="ctl"><button aria-label="最小化" tabindex="-1">─</button><button disabled aria-label="最大化" tabindex="-1">☐</button><button class="x" id="winClose" aria-label="關閉">✕</button></span></div>
+      <div class="win-body show-new" id="winBody">
+        <div class="app" id="app">
+          <header>
+            <div class="brand"><div class="logo">AI</div><div><b>售後 AI 助手</b><small>使用者受控端</small></div></div>
+            <div class="header-actions">
+              <span class="ready" id="headerStatus"><span class="dot"></span><span id="headerStatusText">已就緒</span></span>
+              <button class="icon-btn hidden" id="homeNav" title="返回遠端協助" aria-label="返回遠端協助"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+              <button class="icon-btn" id="settingsNav" title="設定" aria-label="設定"><svg viewBox="0 0 24 24"><path d="m9 3-.6 2.2-2 .9-2-.6-2 3.4 1.6 1.6v3L2.4 15l2 3.4 2-.6 2 .9L9 21h4l.6-2.3 2-.9 2 .6 2-3.4-1.6-1.5v-3L19.6 9l-2-3.4-2 .6-2-.9L13 3Z"/><circle cx="11" cy="12" r="3"/></svg></button>
+            </div>
+          </header>
+          <main>
+            <!-- ================= HOME ================= -->
+            <section id="home">
+              <div class="alert info hidden" id="alert" role="alert"><span id="alertText">無法連線到 RustDesk 伺服器，請檢查網路（仍在重試）。</span></div>
+              <div class="credentials">
+                <div class="credential-grid">
+                  <div class="credential-item">
+                    <div class="credential-label"><span class="minor">你的連線 ID</span><button class="icon-btn copy-icon" id="copyId" aria-label="複製 ID" title="複製 ID"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v13h5"/></svg></button></div>
+                    <span class="number" id="rdId">418 205 736</span>
+                  </div>
+                  <div class="credential-item">
+                    <div class="credential-label"><span class="minor">連線密碼</span><div class="row-actions"><button class="text-btn" id="eye">隱藏</button><button class="icon-btn copy-icon" id="copyPw" aria-label="複製密碼" title="複製密碼"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v13h5"/></svg></button></div></div>
+                    <span class="number password" id="password">5820 3917</span>
+                  </div>
+                </div>
+                <div class="refresh">
+                  <span>密碼每 24 小時自動更新</span>
+                  <div class="refresh-right">
+                    <strong id="countdown"></strong>
+                    <button class="pw-refresh new-mark" id="pwRefresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>立即更新</button>
+                  </div>
+                </div>
+                <div class="refresh-note" id="nextRefresh"></div>
+                <div class="track"><i id="progress"></i></div>
+              </div>
+              <div class="share-row"><span>把 ID 和密碼告訴客服即可連線</span><button class="btn ghost" id="copyAll">複製全部連線資訊</button></div>
+              <div class="waiting" id="waitingPanel" role="status">
+                <div class="waiting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-3-11h6"/></svg></div>
+                <div><b>等待售後連線</b><p>把 ID 和密碼告訴客服。客服連線後，客服和 AI 可以查看並操作這台電腦。</p></div>
+              </div>
+              <article class="request hidden" id="sessionPanel">
+                <div class="request-top">
+                  <div class="person"><div class="avatar">林</div><div><b>售後工程師 · 林小姐</b><small>遠端協助</small></div></div>
+                  <span class="status">遠端協助中</span>
+                </div>
+                <div class="request-summary">
+                  <div id="requestTitle">客服正在遠端協助你</div>
+                  <p id="requestDescription">客服和 AI 正在查看並操作這台電腦，你可以隨時斷開連線。</p>
+                </div>
+                <div class="actions"><button class="btn danger" id="disconnectBtn">斷開連線</button></div>
+                <div class="session-time" id="sessionTime"></div>
+              </article>
+            </section>
+
+            <!-- ================= SETTINGS ================= -->
+            <section id="settings" class="hidden">
+              <div id="settingsMain">
+                <h1>設定</h1>
+
+                <div class="perm-card new-mark">
+                  <div class="perm-head">
+                    <div><b>權限檢查</b><p>確認客服遠端協助需要的權限都已開啟。</p></div>
+                    <button class="btn primary small" id="checkBtn">開始檢查</button>
+                  </div>
+                  <div class="perm-summary hidden" id="permSummary"><span id="permSummaryText"></span><small id="permTime"></small></div>
+                  <div id="checks"></div>
+                </div>
+
+                <div class="settings-head"><h2>連線伺服器</h2><button id="addServer" class="btn ghost small">＋ 新增伺服器</button></div>
+                <p class="settings-hint">預設使用內建伺服器，也可以新增自己的伺服器。</p>
+                <div id="servers"></div>
+                <p class="settings-foot">新增配置會保留內建伺服器。切換前，請先斷開遠端連線。</p>
+              </div>
+              <div id="formView" class="hidden">
+                <div class="settings-head"><h1>新增伺服器</h1><button id="backServers" class="btn ghost small">返回設定</button></div>
+                <p class="settings-hint">填寫伺服器地址與公鑰，原有內建配置會保留。</p>
+                <form id="serverForm" novalidate>
+                  <div class="field"><label for="fName">配置名稱</label><input id="fName" maxlength="40" placeholder="例如：公司售後伺服器" autocomplete="off"></div>
+                  <div class="field"><label for="fHost">RustDesk 伺服器 IP / 域名</label><input id="fHost" placeholder="192.0.2.10 或 remote.example.com:21116" autocomplete="off" spellcheck="false"></div>
+                  <div class="field"><label for="fKey">伺服器公鑰（Key）</label><input id="fKey" autocomplete="off" spellcheck="false" placeholder="貼上伺服器公鑰"><p>這裡填寫公鑰，不是連線密碼或伺服器私鑰。</p></div>
+                  <div class="error" id="formError" role="alert"></div>
+                  <div class="form-actions"><button type="button" class="btn ghost" id="cancelForm">取消</button><button type="submit" class="btn primary">新增配置</button></div>
+                </form>
+              </div>
+            </section>
+          </main>
+          <div class="app-footer"><span class="server-note"><span class="dot"></span><span id="serverName">內建售後伺服器</span></span><span>v3.3.1</span></div>
+        </div>
+        <div class="restarting hidden" id="restarting"><div><div class="ring"></div><p>正在以管理員身分重新啟動…</p></div></div>
+        <div id="toast" class="toast hidden" role="status"></div>
+        <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+          <div class="modal-card">
+            <b id="modalTitle">要關閉售後 AI 助手嗎？</b>
+            <p>客服正在遠端協助你，關閉程式會中斷這次協助。</p>
+            <div class="form-actions"><button class="btn ghost" id="modalCancel">取消</button><button class="btn danger" id="modalOk">關閉程式</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="win-cap">客户电脑上的窗口 · 实际大小 560 × 600</div>
+  </div>
+
+  <aside class="panel">
+    <h2>被控端 3.3.1 · 设计稿</h2>
+    <p class="lead">左边是客户看到的窗口，按钮都能点。下面的开关用来模拟不同客户电脑的情况。</p>
+
+    <h3>情境</h3>
+    <label class="sw"><input type="checkbox" id="sConnected"><span class="knob"></span><span><b>客服连线中</b><small>两个新按钮在连线中都会变灰</small></span></label>
+    <label class="sw"><input type="checkbox" id="sAdmin"><span class="knob"></span><span><b>有管理员权限</b><small>启动时系统询问（UAC）按了「是」</small></span></label>
+    <label class="sw" id="swFw"><input type="checkbox" id="sFw"><span class="knob"></span><span><b>防火墙已允许</b><small id="fwNote">一般权限时：客户以前在防火墙询问里按过「允许」</small></span></label>
+    <label class="sw"><input type="checkbox" id="sRestore" checked><span class="knob"></span><span><b>C 盘系统还原已开启</b><small>没有管理员权限时检查不到</small></span></label>
+    <label class="sw"><input type="checkbox" id="sOnline" checked><span class="knob"></span><span><b>服务器已连上</b><small>关掉 = 网络断了或服务器挂了</small></span></label>
+    <label class="sw"><input type="checkbox" id="sMark" checked><span class="knob"></span><span><b>标出改动处</b><small>新加的东西用黄色虚线框出来</small></span></label>
+
+    <h3>试试看</h3>
+    <ol>
+      <li>首页密码下方按<em>「立即更新」</em>：马上换新密码，倒计时回到 24 小时。</li>
+      <li>右上齿轮 → 设定 → <em>「开始检查」</em>：四项逐一检查，每项显示结果和怎么处理。</li>
+      <li>没有管理员权限时，按<em>「以管理员身分重新启动」</em>：弹出系统询问。因为还没有代码签名，发行者会显示「未知」。</li>
+      <li>打开「客服连线中」：两个新按钮都变灰，并写出原因（换密码、重启都会把客服断开）。</li>
+    </ol>
+
+    <h3>还要你决定</h3>
+    <ul class="q">
+      <li>打开设定页时要不要自动查一次？现在只有按「开始检查」才查。</li>
+      <li>查出问题时，首页要不要提醒（例如齿轮上加小红点）？现在不提醒。</li>
+    </ul>
+    <p class="foot">界面文字照产品用繁体。样式取自 V3.3.0 被控端的真实样式。这是演示页，不会改动任何电脑设置。</p>
+  </aside>
+</div>
+
+<div class="uac-veil hidden" id="uac" role="dialog" aria-modal="true" aria-labelledby="uacQ">
+  <div class="uac">
+    <div class="band">使用者帳戶控制</div>
+    <div class="q" id="uacQ">你要允許此 App 變更你的裝置嗎？</div>
+    <div class="who"><i>AI</i><b>AfterSaleAssistant-arm64.exe</b></div>
+    <div class="meta">發行者：未知<br>檔案來源：此電腦上的硬碟<br><a href="#" onclick="return false">顯示更多詳細資料</a></div>
+    <div class="btns"><button class="yes" id="uacYes">是</button><button id="uacNo">否</button></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const DAY = 86400000;
+  const S = { connected: false, admin: false, fwUser: false, restore: true, online: true };
+  let pw = '58203917';
+  let expiresAt = Date.now() + 17 * 3600e3 + 42 * 60e3 + 9e3;
+  let showPw = true;
+  let sinceMs = 0;
+  let restarting = false;
+  let page = 'home';
+  let toastTimer = null;
+
+  // ---------------- permission check model ----------------
+  const ICON = {
+    ok: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    warn: '<svg viewBox="0 0 24 24"><path d="M12 6v8"/><path d="M12 18.5v.01"/></svg>',
+    bad: '<svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>',
+    na: '<svg viewBox="0 0 24 24"><path d="M7 12h10"/></svg>',
+    idle: '<svg viewBox="0 0 24 24"><path d="M7 12h10"/></svg>',
+    busy: ''
+  };
+  const ITEMS = [
+    { key: 'admin', name: '管理員權限' },
+    { key: 'fw', name: 'Windows 防火牆' },
+    { key: 'restore', name: '系統還原' },
+    { key: 'server', name: '伺服器連線' }
+  ];
+  let results = null;      // snapshot of the last check: {key: {lv, state, desc, act}}
+  let busyKey = null;      // item being checked right now
+  let checkedAt = null;
+  let running = false;
+
+  function evaluate(key) {
+    if (key === 'admin') {
+      return S.admin
+        ? { lv: 'ok', state: '已開啟', desc: '客服可以直接操作「使用者帳戶控制」視窗，AI 也能做需要管理員的修復。' }
+        : { lv: 'bad', state: '未開啟', desc: '啟動時的系統詢問被按了「否」。客服無法操作「使用者帳戶控制」視窗，部分修復也做不了。', act: 'elevate' };
+    }
+    if (key === 'fw') {
+      if (S.admin || S.fwUser) return { lv: 'ok', state: '已允許', desc: '客服可以直接連到這台電腦，畫面比較順。' };
+      return { lv: 'warn', state: '未允許', desc: '客服連入時，Windows 會詢問一次，請按「允許」。不允許也能經伺服器轉送連線，只是畫面可能較慢。', note: '以管理員身分執行時會自動允許。' };
+    }
+    if (key === 'restore') {
+      if (!S.admin) return { lv: 'na', state: '無法檢查', desc: '需要管理員權限才能檢查和建立還原點。' };
+      return S.restore
+        ? { lv: 'ok', state: '已開啟', desc: 'AI 修改設定前會先建立還原點，出問題可以復原。' }
+        : { lv: 'warn', state: '未開啟', desc: 'C 槽沒有開啟系統保護，AI 修改設定前無法建立還原點。', act: 'sysprot' };
+    }
+    // server
+    return S.online
+      ? { lv: 'ok', state: '已連上', desc: '「內建售後伺服器」正常，客服可以用你的 ID 連進來。' }
+      : { lv: 'bad', state: '連不上', desc: '客服現在無法連進來。請檢查網路，或在下方換一台伺服器。', act: 'retry' };
+  }
+
+  function renderChecks() {
+    const host = $('checks');
+    host.replaceChildren();
+    for (const it of ITEMS) {
+      const r = busyKey === it.key ? { lv: 'busy', state: '檢查中…', desc: '' }
+        : (results && results[it.key]) || { lv: 'idle', state: '未檢查', desc: '' };
+      const row = document.createElement('div');
+      row.className = 'chk ' + r.lv;
+      const ic = document.createElement('span');
+      ic.className = 'chk-ic';
+      ic.innerHTML = ICON[r.lv];
+      const body = document.createElement('div');
+      body.className = 'chk-body';
+      const top = document.createElement('div');
+      top.className = 'chk-top';
+      const b = document.createElement('b'); b.textContent = it.name;
+      const s = document.createElement('span'); s.className = 'chk-state'; s.textContent = r.state;
+      top.append(b, s);
+      body.append(top);
+      if (r.desc) { const p = document.createElement('p'); p.textContent = r.desc; body.append(p); }
+      const act = actionFor(r);
+      if (act) body.append(act);
+      row.append(ic, body);
+      host.append(row);
+    }
+    // summary
+    const sum = $('permSummary');
+    if (results && !running) {
+      const probs = Object.values(results).filter((r) => r.lv === 'bad' || r.lv === 'warn');
+      const hasBad = probs.some((r) => r.lv === 'bad');
+      sum.className = 'perm-summary ' + (probs.length === 0 ? 'ok' : hasBad ? 'bad' : 'warn');
+      $('permSummaryText').textContent = probs.length === 0 ? '全部正常，客服可以順利遠端協助。' : '有 ' + probs.length + ' 項需要處理，請看下方說明。';
+      $('permTime').textContent = '上次檢查 ' + checkedAt.toLocaleTimeString('zh-TW', { hour12: false });
+    } else {
+      sum.className = 'perm-summary hidden';
+    }
+    $('checkBtn').textContent = running ? '檢查中…' : results ? '重新檢查' : '開始檢查';
+    $('checkBtn').disabled = running || restarting;
+  }
+
+  function actionFor(r) {
+    if (!r.act && !r.note) return null;
+    const box = document.createElement('div');
+    box.className = 'chk-act';
+    if (r.act === 'elevate') {
+      const btn = document.createElement('button');
+      btn.className = 'btn small primary';
+      btn.textContent = '以管理員身分重新啟動';
+      btn.disabled = S.connected;
+      btn.onclick = () => $('uac').classList.remove('hidden');
+      const note = document.createElement('small');
+      if (S.connected) { note.className = 'why'; note.textContent = '連線中不能重新啟動，請先斷開連線。'; }
+      else note.textContent = '重新啟動後 ID 和密碼不變。';
+      box.append(btn, note);
+    } else if (r.act === 'sysprot') {
+      const btn = document.createElement('button');
+      btn.className = 'btn small';
+      btn.textContent = '開啟「系統保護」設定';
+      btn.onclick = () => toast('已打開 Windows「系統保護」視窗（Demo）');
+      const note = document.createElement('small');
+      note.textContent = '也可以請客服幫你開啟。';
+      box.append(btn, note);
+    } else if (r.act === 'retry') {
+      const btn = document.createElement('button');
+      btn.className = 'btn small';
+      btn.textContent = '重試';
+      btn.onclick = () => { toast('正在重新連線伺服器…'); setTimeout(() => runCheck(['server']), 900); };
+      box.append(btn);
+    }
+    if (r.note) {
+      const note = document.createElement('small');
+      note.textContent = r.note;
+      box.append(note);
+    }
+    return box;
+  }
+
+  async function runCheck(only) {
+    if (running) return;
+    running = true;
+    const keys = only || ITEMS.map((i) => i.key);
+    if (!only) results = {};
+    renderChecks();
+    for (const k of keys) {
+      busyKey = k;
+      renderChecks();
+      await new Promise((r) => setTimeout(r, 420));
+      results[k] = evaluate(k);
+    }
+    busyKey = null;
+    running = false;
+    checkedAt = new Date();
+    renderChecks();
+  }
+
+  // ---------------- home ----------------
+  const pad = (n) => String(n).padStart(2, '0');
+  const fmtPw = (p) => p.slice(0, 4) + ' ' + p.slice(4);
+
+  function render() {
+    // header status
+    let txt = '已就緒', color = 'var(--green)';
+    if (restarting) { txt = '準備中'; color = 'var(--amber)'; }
+    else if (S.connected) { txt = '已連線'; }
+    else if (!S.online) { txt = '連線伺服器中'; color = 'var(--amber)'; }
+    $('headerStatusText').textContent = txt;
+    $('headerStatus').style.color = color;
+    $('alert').classList.toggle('hidden', S.online);
+
+    $('password').textContent = showPw ? fmtPw(pw) : '•••• ••••';
+    $('eye').textContent = showPw ? '隱藏' : '顯示';
+    const now = Date.now();
+    const left = Math.max(0, expiresAt - now);
+    const s = Math.ceil(left / 1000);
+    $('countdown').textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60) + ' 後更新';
+    $('progress').style.width = Math.min(100, left / DAY * 100) + '%';
+
+    // 立即更新: off while somebody is connected (a new password drops the staff at once)
+    $('pwRefresh').disabled = S.connected;
+    $('pwRefresh').title = S.connected ? '連線中不能更新密碼' : '馬上換一組新密碼，舊密碼立刻失效';
+    const note = $('nextRefresh');
+    if (S.connected) {
+      note.className = 'refresh-note why';
+      note.textContent = '連線中不能手動更新；按「斷開連線」時會自動換新密碼。';
+    } else {
+      note.className = 'refresh-note';
+      note.textContent = '下次更新：' + new Date(expiresAt).toLocaleString('zh-TW', { hour12: false });
+    }
+
+    $('waitingPanel').classList.toggle('hidden', S.connected);
+    $('sessionPanel').classList.toggle('hidden', !S.connected);
+    if (S.connected) {
+      const secs = Math.max(0, Math.floor((now - sinceMs) / 1000));
+      $('sessionTime').textContent = '已連線 · ' + Math.floor(secs / 60) + ' 分 ' + (secs % 60) + ' 秒';
+    }
+    $('restarting').classList.toggle('hidden', !restarting);
+  }
+
+  function newPassword() {
+    let p = '';
+    for (let i = 0; i < 8; i++) p += Math.floor(Math.random() * 10);
+    if (p === pw) return newPassword();
+    pw = p;
+    expiresAt = Date.now() + DAY;
+    const el = $('password');
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+
+  function toast(text) {
+    $('toast').textContent = text;
+    $('toast').classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 3200);
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); } catch (e) { /* demo: ignore */ }
+    toast('已複製');
+  }
+
+  // ---------------- navigation / servers ----------------
+  const servers = [{ id: 'builtin', name: '內建售後伺服器', host: 'rd.aftersale.example:21116', key: 'Xq3kP9vLm2TzR8wYcN5bH1jF6dS0aG4eU7iO2pQ8rKs=', builtin: true }];
+  let active = 'builtin';
+
+  function navigate(p) {
+    page = p;
+    $('home').classList.toggle('hidden', p !== 'home');
+    $('settings').classList.toggle('hidden', p !== 'settings');
+    $('homeNav').classList.toggle('hidden', p === 'home');
+    $('settingsNav').classList.toggle('hidden', p === 'settings');
+    if (p === 'settings') { showForm(false); renderServers(); renderChecks(); }
+    $('app').scrollTop = 0;
+  }
+
+  function renderServers() {
+    const host = $('servers');
+    host.replaceChildren();
+    for (const s of servers) {
+      const selected = active === s.id;
+      const card = document.createElement('div');
+      card.className = 'server' + (selected ? ' selected' : '');
+      const top = document.createElement('div'); top.className = 'server-top';
+      const name = document.createElement('b'); name.textContent = s.name;
+      const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = s.builtin ? '內建' : '自訂';
+      top.append(name, badge);
+      const addr = document.createElement('p'); addr.textContent = s.host;
+      const k = document.createElement('code'); k.textContent = '公鑰：' + s.key.slice(0, 15) + '…';
+      const actions = document.createElement('div'); actions.className = 'server-actions';
+      const use = document.createElement('button');
+      use.className = 'btn small' + (selected ? ' primary' : ' ghost');
+      use.textContent = selected ? '✓ 當前使用' : '使用此配置';
+      use.disabled = selected;
+      use.onclick = () => {
+        if (S.connected) { toast('請先斷開遠端連線，再切換伺服器。'); return; }
+        active = s.id; $('serverName').textContent = s.name; toast('已切換伺服器，正在重新連線…'); renderServers();
+      };
+      actions.append(use);
+      if (!s.builtin) {
+        const del = document.createElement('button');
+        del.className = 'btn small ghost'; del.textContent = '刪除';
+        del.onclick = () => {
+          servers.splice(servers.indexOf(s), 1);
+          if (active === s.id) { active = 'builtin'; $('serverName').textContent = '內建售後伺服器'; }
+          toast('已刪除配置'); renderServers();
+        };
+        actions.append(del);
+      }
+      card.append(top, addr, k, actions);
+      host.append(card);
+    }
+  }
+
+  function showForm(show) {
+    $('settingsMain').classList.toggle('hidden', show);
+    $('formView').classList.toggle('hidden', !show);
+    $('formError').textContent = '';
+    if (show) $('fName').focus();
+  }
+
+  $('serverForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('fName').value.trim(), host = $('fHost').value.trim(), key = $('fKey').value.trim();
+    if (!name || !host || !key) { $('formError').textContent = '請填寫名稱、有效的伺服器 IP / 域名及公鑰。'; return; }
+    if (!/^[A-Za-z0-9+/]{43}=$/.test(key)) { $('formError').textContent = '請輸入有效的 32 位元組 Base64 公鑰（44 位，以 = 結尾）。'; return; }
+    servers.push({ id: String(Date.now()), name, host, key, builtin: false });
+    $('serverForm').reset();
+    showForm(false);
+    renderServers();
+    toast('已新增配置，內建配置已保留');
+  });
+
+  // ---------------- wiring ----------------
+  $('settingsNav').onclick = () => navigate('settings');
+  $('homeNav').onclick = () => navigate('home');
+  $('addServer').onclick = () => showForm(true);
+  $('backServers').onclick = () => showForm(false);
+  $('cancelForm').onclick = () => showForm(false);
+  $('eye').onclick = () => { showPw = !showPw; render(); };
+  $('copyId').onclick = () => copyText('418205736');
+  $('copyPw').onclick = () => copyText(pw);
+  $('copyAll').onclick = () => copyText('遠端連線 ID：418205736\n連線密碼：' + pw);
+  $('checkBtn').onclick = () => runCheck();
+
+  $('pwRefresh').onclick = () => {
+    if (S.connected) return;
+    const b = $('pwRefresh');
+    b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
+    newPassword();
+    render();
+    toast('密碼已更新，舊密碼已失效');
+  };
+
+  $('disconnectBtn').onclick = () => {
+    setConnected(false);
+    newPassword();
+    render();
+    toast('遠端連線已斷開，密碼已更新');
+  };
+
+  $('uacNo').onclick = () => { $('uac').classList.add('hidden'); toast('你按了「否」，仍以一般權限執行'); };
+  $('uacYes').onclick = () => {
+    $('uac').classList.add('hidden');
+    restarting = true;
+    render(); renderChecks();
+    setTimeout(() => {
+      S.admin = true;
+      $('sAdmin').checked = true;
+      syncFw();
+      restarting = false;
+      render();
+      toast('已用管理員身分重新啟動，ID 和密碼不變');
+      if (page === 'settings') runCheck(); else renderChecks();
+    }, 1800);
+  };
+
+  $('winClose').onclick = () => {
+    if (S.connected) $('modal').classList.remove('hidden');
+    else toast('（Demo）這裡會直接關閉程式');
+  };
+  $('modalCancel').onclick = () => $('modal').classList.add('hidden');
+  $('modalOk').onclick = () => { $('modal').classList.add('hidden'); toast('（Demo）程式已關閉，協助中斷'); };
+
+  // scenario switches
+  function setConnected(v) {
+    S.connected = v;
+    $('sConnected').checked = v;
+    if (v) sinceMs = Date.now() - 83e3;
+    $('modal').classList.add('hidden');
+    renderChecks();
+  }
+  function syncFw() {
+    $('swFw').classList.toggle('dim', S.admin);
+    $('sFw').disabled = S.admin;
+    $('sFw').checked = S.admin || S.fwUser;
+    $('fwNote').textContent = S.admin ? '有管理员权限时，程序启动会自动加入防火墙规则' : '一般权限时：客户以前在防火墙询问里按过「允许」';
+  }
+  $('sConnected').onchange = (e) => { setConnected(e.target.checked); render(); };
+  $('sAdmin').onchange = (e) => { S.admin = e.target.checked; syncFw(); render(); renderChecks(); };
+  $('sFw').onchange = (e) => { S.fwUser = e.target.checked; };
+  $('sRestore').onchange = (e) => { S.restore = e.target.checked; };
+  $('sOnline').onchange = (e) => { S.online = e.target.checked; render(); };
+  $('sMark').onchange = (e) => $('winBody').classList.toggle('show-new', e.target.checked);
+
+  syncFw();
+  render();
+  renderChecks();
+  setInterval(render, 1000);
+})();
+</script>
+</body>
+</html>
