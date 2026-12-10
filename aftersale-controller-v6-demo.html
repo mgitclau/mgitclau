@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>售後 AI 控制中心 · v6</title>
+<style>
+:root{--bg:#0c111b;--sidebar:#101722;--panel:#151e2c;--panel2:#1b2738;--border:#29374a;--muted:#8da0b8;--text:#e9f0f8;--blue:#5aa7ff;--green:#56d4a5;--amber:#ffc26b;--red:#ff7d84;--native:#0d1219;--nativeLine:#243041}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 'Microsoft JhengHei','Microsoft Yahei','PingFang TC',Inter,Arial,sans-serif;min-width:1200px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mono{font-family:'Cascadia Mono',Consolas,'SFMono-Regular',Menlo,monospace}
+.app{height:100vh;min-height:700px;display:grid;grid-template-columns:168px minmax(0,1fr)}
+.app.collapsed{grid-template-columns:62px minmax(0,1fr)}
+/* sidebar */
+.side{background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px 10px;min-height:0}
+.brand{display:flex;align-items:center;gap:9px;padding:0 4px 16px}
+.logo{width:32px;height:32px;flex:none;border-radius:10px;background:linear-gradient(135deg,#448ff0,#82dbd0);display:grid;place-items:center;color:#061523;font-weight:900;font-size:13px}
+.brand b{display:block;font-size:13px;white-space:nowrap}
+.brand small{display:block;color:var(--muted);font-size:10px;white-space:nowrap}
+.collapse{width:100%;border:1px solid var(--border);background:transparent;border-radius:8px;color:#aebdd0;padding:6px 0;margin-bottom:14px}
+.nav-label{color:#60758f;font-size:11px;letter-spacing:1px;margin:4px 8px 6px}
+.nav{display:grid;gap:4px}
+.nav button{border:0;border-radius:9px;background:transparent;color:#aebdd0;text-align:left;padding:11px 10px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.nav button:hover,.nav button.active{background:#22334a;color:#fff}
+.nav button.active{box-shadow:inset 3px 0 var(--blue)}
+.nav .ico{width:20px;text-align:center;font-size:15px;flex:none}
+.nav small{margin-left:auto;color:#7188a4;font-size:11px}
+.side-bottom{margin-top:auto;border-top:1px solid var(--border);padding:14px 6px 0;color:#a5b7c9;font-size:12px;line-height:1.7}
+.app.collapsed .brand div:last-child,.app.collapsed .nav-label,.app.collapsed .nav .txt,.app.collapsed .nav small,.app.collapsed .side-bottom .txt{display:none}
+.app.collapsed .nav button{justify-content:center}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);vertical-align:middle}
+.dot.off{background:#5d6b7d}.dot.wait{background:var(--amber)}.dot.run{background:var(--blue);box-shadow:0 0 0 3px #5aa7ff33}
+/* main + tabs */
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;gap:8px;align-items:stretch;padding:10px 14px;border-bottom:1px solid var(--border);background:#0f1620;overflow-x:auto;flex:none}
+.ctab{position:relative;min-width:208px;max-width:240px;text-align:left;border:1px solid var(--border);background:#172131;border-radius:10px;padding:8px 30px 8px 12px;color:#c9d6e5}
+.ctab:hover{background:#1c2a3e}
+.ctab.active{background:#1d3150;border-color:#4b8fe0;box-shadow:inset 0 -2px var(--blue);color:#fff}
+.ctab b{font-size:14px}.ctab .dev{color:var(--muted);font-size:12px}
+.ctab small{display:block;color:#8ea2ba;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctab small .warn{color:var(--amber);font-weight:700}
+.ctab small .runc{color:#9fcbff}
+.ctab .x{position:absolute;right:6px;top:6px;border:0;background:transparent;color:#7d90a8;border-radius:6px;width:20px;height:20px;line-height:18px;padding:0}
+.ctab .x:hover{background:#2c3e57;color:#fff}
+.addtab{border:1px dashed #3b5171;background:transparent;border-radius:10px;padding:0 16px;color:#cfe0f3;white-space:nowrap}
+.addtab:hover{background:#18263a;border-style:solid}
+.page{flex:1;min-height:0;overflow:auto;padding:14px 16px}
+/* generic */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.card-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.card-head strong{font-size:14px}
+.card-head .sub{color:var(--muted);font-size:12px}
+.card-head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{border:1px solid #3a4d65;background:#26364c;color:#e7f0fa;border-radius:8px;padding:8px 13px;white-space:nowrap}
+.btn:hover:not(:disabled){filter:brightness(1.18)}
+.btn.primary{background:#297bdb;border-color:#297bdb;color:#fff}
+.btn.danger{background:#5b2b34;border-color:#9b4652;color:#ffd9dc}
+.btn.ghost{background:transparent}
+.btn.small{padding:5px 10px;font-size:12px}
+.pill{border:1px solid #31516d;border-radius:99px;padding:3px 10px;font-size:12px;color:#c8d8e8;white-space:nowrap}
+.pill.ok{color:#89efc6;border-color:#23694e;background:#16342f}
+.pill.wait{color:#ffd99f;border-color:#7a5a26;background:#3a2c14}
+.pill.run{color:#bcdcff;border-color:#2f5d93;background:#15294a}
+.pill.off{color:#9aa9ba;border-color:#3a475a;background:#1a2230}
+.hint{color:var(--muted);font-size:12px}
+.section-intro h2{margin:0 0 4px;font-size:20px}
+.section-intro p{margin:0 0 14px;color:var(--muted)}
+/* workbench */
+.work{height:100%;min-height:600px;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(420px,34%) minmax(0,1fr);gap:14px}
+.agent-card{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.agent-card .card-head .via{color:var(--muted);font-size:12px}
+.frame{flex:1;min-height:0;margin:10px 10px 0;border:1px solid var(--nativeLine);border-radius:10px;background:var(--native);display:flex;flex-direction:column;overflow:hidden}
+.frame-tag{margin-left:auto;font-size:10px;color:#5f7189;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess{border-right:1px solid var(--nativeLine);display:flex;flex-direction:column;min-height:0;background:#0b1017}
+.sess-head{padding:12px 12px 8px;font-size:12px;color:#7f92aa;display:flex;align-items:center}
+.sess-head button{margin-left:auto;border:1px solid var(--nativeLine);background:transparent;color:#b9c8d9;border-radius:6px;font-size:11px;padding:2px 7px}
+.sess-list{overflow:auto;padding:0 6px 8px}
+.sess-item{display:block;width:100%;text-align:left;border:0;background:transparent;color:#b7c5d6;border-radius:7px;padding:7px 8px;margin-bottom:2px}
+.sess-item:hover{background:#151d29}
+.sess-item.active{background:#1a2535;color:#fff}
+.sess-item small{display:block;color:#6f839b;font-size:11px}
+.chatcol{display:flex;flex-direction:column;min-width:0;min-height:0}
+.chat-top{padding:10px 16px;border-bottom:1px solid var(--nativeLine);display:flex;gap:10px;align-items:center;font-size:12px;color:#8a9cb2}
+.chat-top b{color:#dfe8f3;font-size:13px}
+.chat{flex:1;overflow:auto;padding:14px 18px 6px;min-height:0}
+.m{margin:0 0 12px;max-width:880px}
+.m .who{font-size:11px;color:#6f839b;margin-bottom:3px}
+.m.user .body{background:#16202d;border:1px solid #233246;border-radius:9px;padding:9px 12px;color:#e3ebf5;white-space:pre-wrap}
+.m.ai .body{color:#dbe5f0;line-height:1.65}
+.m.ai .body b{color:#fff}
+.tool{border:1px solid var(--nativeLine);border-radius:8px;background:#0f151e;overflow:hidden}
+.tool-row{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:7px 10px;color:#b5c4d6;font-size:12px}
+.tool-row:hover{background:#131b26}
+.tool-row .tname{color:#7fb6ff;font-weight:700;flex:none}
+.tool-row .tname.mcp{color:#7fe0c0}
+.tool-row code{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cdd8e4;font-size:12px}
+.tool-row .tst{flex:none;color:#6f839b}
+.tool-row .tst.ok{color:var(--green)}
+.tool pre{margin:0;padding:8px 12px 10px;border-top:1px solid var(--nativeLine);color:#a9b9cb;font-size:12px;white-space:pre-wrap;line-height:1.55}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid #4c79ad;border-top-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.perm{border:1px solid #6b5326;border-left:3px solid var(--amber);border-radius:8px;background:#1c1810;padding:10px 12px}
+.perm .ph{font-size:12px;color:#ffd38f;font-weight:700}
+.perm .ph span{color:#c9b28a;font-weight:400}
+.perm code{display:block;margin:7px 0 9px;padding:7px 9px;background:#0d0b07;border:1px solid #3a2f1b;border-radius:6px;color:#ffe7c2;font-size:12px;white-space:pre-wrap;word-break:break-all}
+.perm .pa{display:flex;gap:8px}
+.perm .pa button{border-radius:7px;padding:5px 12px;font-size:12px;border:1px solid #6b5326;background:#2a2213;color:#ffe1b0}
+.perm .pa button.allow{background:#7a5a1f;border-color:#a07a33;color:#fff}
+.perm .pa button.reject{background:transparent;border-color:#5b4a2e;color:#d9c3a0}
+.perm .done{font-size:12px;color:#c9b28a}
+.perm.ok{border-left-color:var(--green);border-color:#25513f;background:#0f1a16}
+.perm.ok .ph{color:#8fe9c4}.perm.ok code{background:#0a120f;border-color:#21402f;color:#cfeee0}
+.perm.no{border-left-color:#8a6d73;border-color:#3d3236;background:#161214}
+.perm.no .ph{color:#d0b3b8}.perm.no code{color:#bba3a7;background:#0f0b0c;border-color:#33282b;text-decoration:line-through}
+.screen-step .shot{position:relative;margin:2px 12px 10px;width:250px;height:140px;border-radius:6px;border:1px solid #2a3a4e;background:linear-gradient(160deg,#1d4f8f,#0d2a52);overflow:hidden}
+.shot .swin{position:absolute;left:14%;top:12%;width:72%;height:70%;background:#e9edf2;border-radius:4px;box-shadow:0 4px 14px #0007}
+.shot .sb{height:12%;background:#c9d1db;border-radius:4px 4px 0 0}
+.shot .sr{height:7%;margin:7% 8% 0;background:#b8c3d0;border-radius:2px}
+.shot .sr.s{width:45%}
+.shot .sbtn{position:absolute;right:8%;bottom:9%;width:22%;height:12%;background:#2f7fe0;border-radius:3px}
+.shot .tb{position:absolute;left:0;right:0;bottom:0;height:8%;background:#0b1a30cc}
+.shot .clk{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #ff5a5a;border-radius:50%;box-shadow:0 0 0 4px #ff5a5a44}
+.thinking{color:#7f92aa;font-size:12px;padding:2px 0 10px}
+.composer{border-top:1px solid var(--nativeLine);padding:10px 14px 10px;display:flex;gap:10px;align-items:flex-end;background:#0b1017}
+.composer textarea{flex:1;resize:none;height:58px;border:1px solid #2a3a50;background:#0f1620;border-radius:8px;padding:8px 10px;color:#e6eef7;outline:none}
+.composer textarea:focus{border-color:#4b8fe0}
+.composer .cside{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.composer .cside small{color:#5f7189;font-size:11px;white-space:nowrap}
+.offline{grid-column:1/-1;display:grid;place-items:center;text-align:center;color:var(--muted);padding:30px}
+.offline b{display:block;color:#dfe8f3;font-size:16px;margin-bottom:6px}
+.offline .btn{margin-top:14px}
+/* template bar */
+.tplbar{position:relative;margin:10px 12px 12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:#121b28}
+.tpl-label{font-size:12px;color:#9fb1c6;font-weight:700;margin-right:2px;white-space:nowrap}
+.chip{border:1px solid #34506f;background:#1a2a40;color:#dceaf8;border-radius:99px;padding:5px 12px;font-size:12px;white-space:nowrap;transition:background .15s}
+.chip:hover{background:#24406a;border-color:#4b8fe0}
+.chip.copied{background:#16342f;border-color:#2f8f68;color:#9ff0cb}
+.tpl-more{border:1px solid #3a4d65;background:transparent;color:#c9d6e5;border-radius:99px;padding:5px 12px;font-size:12px}
+.tpl-more:hover{background:#1d2c41}
+.tpl-hint{margin-left:auto;color:#6f839b;font-size:11px;white-space:nowrap}
+.tplpop{position:absolute;left:0;bottom:calc(100% + 8px);width:min(640px,100%);max-height:430px;display:flex;flex-direction:column;background:#172233;border:1px solid #3a5071;border-radius:12px;box-shadow:0 18px 40px #000a;z-index:20}
+.tplpop .pop-head{display:flex;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--border)}
+.tplpop input{flex:1;border:1px solid #33465f;background:#0f1724;border-radius:8px;padding:7px 10px;outline:none}
+.tplpop .pop-list{overflow:auto;padding:6px 8px 10px}
+.pop-cat{font-size:11px;color:#7f92aa;margin:8px 6px 4px;letter-spacing:1px}
+.pop-item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:7px 8px;color:#dbe6f2}
+.pop-item:hover{background:#21324b}
+.pop-item b{font-size:13px}
+.pop-item span{grid-column:1;color:#8597ad;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pop-item em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:11px;color:#9fcbff;border:1px solid #34506f;border-radius:6px;padding:2px 7px}
+/* profile */
+.profile{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-right:2px}
+.p-top{padding:14px}
+.p-id{display:flex;gap:11px;align-items:center}
+.avatar{width:38px;height:38px;border-radius:11px;background:#29476a;display:grid;place-items:center;font-weight:700;flex:none}
+.p-id b{display:block;font-size:15px}
+.p-id small{color:var(--muted);font-size:12px}
+.p-actions{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:12px}
+.p-note{margin:8px 0 0;color:#6f839b;font-size:11px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 4px}
+.stat{background:#111a27;border:1px solid #223146;border-radius:9px;padding:8px 10px}
+.stat small{display:block;color:var(--muted);font-size:11px}
+.stat b{font-size:20px}
+.stat b.hot{color:var(--amber)}
+.stat span{color:#8ea2ba;font-size:11px;margin-left:4px}
+.disk{padding:6px 14px 0}
+.disk-row{display:flex;justify-content:space-between;font-size:12px;color:#b9c8d9;margin-top:6px}
+.bar{height:5px;border-radius:9px;background:#26354a;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:9px}
+.bar i.hi{background:var(--amber)}
+.kv{padding:10px 14px 12px;display:grid;gap:5px;font-size:12px}
+.kv div{display:flex;justify-content:space-between;gap:10px;color:#b9c8d9}
+.kv span{color:var(--muted)}
+.src{color:#6f839b;font-size:11px;font-weight:400}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px 0}
+.tag{display:inline-flex;align-items:center;gap:4px;border:1px solid #3c5577;background:#1a2a40;color:#cfe2f8;border-radius:99px;padding:2px 4px 2px 10px;font-size:12px}
+.tag button{border:0;background:transparent;color:#7d93ad;border-radius:50%;width:18px;height:18px;line-height:16px;padding:0}
+.tag button:hover{background:#2e4566;color:#fff}
+.tag-input{border:1px dashed #3c5577;background:transparent;border-radius:99px;padding:2px 10px;font-size:12px;width:92px;outline:none;color:#dfe8f3}
+.tag-input:focus{border-style:solid;border-color:#4b8fe0;width:130px}
+.memo{padding:10px 14px 12px}
+.memo textarea{width:100%;height:76px;resize:vertical;border:1px solid #2c3d55;background:#101824;border-radius:8px;padding:8px 10px;outline:none;color:#dfe8f3;font-size:13px}
+.memo textarea:focus{border-color:#4b8fe0}
+.memo small{color:#6f839b;font-size:11px}
+.recs{padding:6px 8px 10px}
+.rec{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:9px;padding:8px 8px;color:#dbe6f2}
+.rec:hover{background:#1a2535}
+.rec .rt{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rec small{color:#7f92aa;font-size:11px}
+.rec p{margin:5px 0 0;color:#aebdd0;font-size:12px;line-height:1.6}
+.rs{font-size:11px;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.rs.ok{background:#16342f;color:#89efc6}.rs.run{background:#15294a;color:#bcdcff}.rs.watch{background:#3a2c14;color:#ffd99f}.rs.man{background:#33222a;color:#ffc2cb}
+/* tables, pages */
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.search{border:1px solid #33465f;background:#111a27;border-radius:9px;padding:8px 12px;min-width:260px;outline:none}
+.search:focus{border-color:#4b8fe0}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:#8ea2ba;font-weight:400;font-size:12px;padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #222f40;font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#18233a}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.tcard{display:flex;flex-direction:column;padding:14px;gap:8px}
+.tcard .tt{display:flex;align-items:center;gap:8px}
+.tcard .tt b{font-size:15px}
+.cat{font-size:11px;color:#9fcbff;border:1px solid #34506f;border-radius:6px;padding:1px 7px}
+.star{margin-left:auto;border:0;background:transparent;font-size:17px;color:#55657a;padding:0 2px}
+.star.on{color:var(--amber)}
+.tcard p{margin:0;color:#a9b9cb;font-size:12.5px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;min-height:82px}
+.tcard .ta{display:flex;gap:8px;margin-top:auto}
+.tcard .used{margin-left:auto;color:#6f839b;font-size:11px;align-self:center}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid #34506f;background:transparent;color:#c9d6e5;border-radius:99px;padding:4px 12px;font-size:12px}
+.filters button.on{background:#24406a;border-color:#4b8fe0;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{padding:16px}
+.kpi small{color:var(--muted)}
+.kpi b{display:block;font-size:28px;margin-top:4px}
+.rank{padding:8px 16px 14px}
+.rank-row{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;font-size:13px;margin-top:9px}
+.rank-row .bar{height:8px;margin:0}
+.rank-row span{text-align:right;color:var(--muted)}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.set-grid .full{grid-column:1/-1}
+.set-body{padding:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:#9fb1c6;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #33465f;background:#0f1724;border-radius:8px;padding:8px 10px;outline:none;color:#e6eef7}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#4b8fe0}
+.field input.big{font-size:22px;letter-spacing:3px;padding:9px 12px}
+.field textarea{min-height:150px;resize:vertical;line-height:1.6;font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #222f40;font-size:13px}
+.toggle-row:last-child{border-bottom:0}
+.toggle-row small{display:block;color:var(--muted);font-size:11px}
+.sw{position:relative;width:38px;height:22px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:#33445a;border-radius:99px;transition:.2s}
+.sw i:before{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#cfd9e5;transition:.2s}
+.sw input:checked+i{background:#297bdb}
+.sw input:checked+i:before{transform:translateX(16px);background:#fff}
+.ver{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.ver div{background:#111a27;border:1px solid #223146;border-radius:9px;padding:9px 11px}
+.ver small{display:block;color:var(--muted);font-size:11px}
+.ver b{font-size:13px}
+.risk-wrap{max-height:430px;overflow:auto;border:1px solid #222f40;border-radius:9px}
+.risk-wrap td{padding:8px 12px}
+.risk-wrap td small{display:block;color:#7f92aa;font-size:11px;max-width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.risk-wrap select{border:1px solid #33465f;background:#0f1724;border-radius:7px;padding:4px 6px;font-size:12px}
+.risk-wrap select.deny{color:#ffb0b7;border-color:#7a3a44}
+.risk-wrap select.ask{color:#ffd99f;border-color:#7a5a26}
+.risk-wrap select.allow{color:#9ff0cb;border-color:#2f6f55}
+.risk-sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+/* modal + toast */
+.modal-bg{position:fixed;inset:0;background:#02060cb8;display:grid;place-items:center;z-index:50}
+.modal{width:min(560px,92vw);max-height:90vh;display:flex;flex-direction:column;background:#151e2c;border:1px solid #33465f;border-radius:14px;box-shadow:0 24px 60px #000c}
+.modal.wide{width:min(1040px,94vw)}
+.modal-head{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+.modal-head b{font-size:16px}
+.modal-head button{margin-left:auto;border:1px solid #3a4d65;background:transparent;border-radius:8px;width:30px;height:30px;color:#c9d6e5}
+.modal-body{padding:16px 18px;overflow:auto}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--border)}
+.err{color:var(--red);font-size:12px;min-height:18px;margin:4px 0 0}
+.check{display:flex;gap:8px;align-items:center;font-size:13px;color:#c9d6e5;margin:2px 0 12px}
+.recent small{color:#7f92aa;font-size:11px}
+.recent-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.recent-list button{border:1px solid #34506f;background:#1a2a40;border-radius:8px;padding:5px 10px;font-size:12px;color:#dbe6f2}
+.recent-list button:hover{background:#24406a}
+.steps{margin-top:12px;display:grid;gap:7px}
+.steps div{display:flex;gap:9px;align-items:center;font-size:13px;color:#7f92aa}
+.steps div.now{color:#dfe8f3}
+.steps div.done{color:#89efc6}
+.steps i{width:16px;text-align:center;font-style:normal}
+.win{border-radius:10px;overflow:hidden;border:1px solid #3a4d65}
+.win-bar{display:flex;align-items:center;gap:10px;background:#20262f;padding:8px 12px;font-size:12px;color:#cfd8e3}
+.win-bar .tools{margin-left:auto;display:flex;gap:6px}
+.win-bar .tools span{border:1px solid #3a4555;border-radius:6px;padding:2px 8px;color:#aeb9c6}
+.desk{position:relative;height:470px;background:linear-gradient(160deg,#1f5aa3,#0d2a52)}
+.desk .dw{position:absolute;left:18%;top:12%;width:60%;height:66%;background:#eef2f6;border-radius:8px;box-shadow:0 16px 40px #0008;color:#1d2733;overflow:hidden}
+.desk .dw .t{background:#d6dde6;padding:8px 12px;font-size:12px;font-weight:700}
+.desk .dw .c{padding:16px 18px;font-size:13px;line-height:2}
+.desk .dw .c i{display:block;height:9px;border-radius:3px;background:#c4ced9;margin:10px 0}
+.desk .taskbar{position:absolute;left:0;right:0;bottom:0;height:34px;background:#0a1626e6;display:flex;align-items:center;justify-content:center;gap:12px;color:#9fb1c6;font-size:12px}
+.take-warn{display:flex;gap:10px;align-items:center;background:#2a2213;border:1px solid #6b5326;border-radius:9px;padding:9px 12px;margin-bottom:12px;color:#ffe1b0;font-size:13px}
+.take-warn .btn{margin-left:auto}
+.fx{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.fx .pane{border:1px solid #2b3a4f;border-radius:10px;overflow:hidden}
+.fx .pane b{display:block;padding:8px 12px;background:#111a27;font-size:12px;color:#9fb1c6}
+.fx .pane div{padding:7px 12px;border-top:1px solid #1f2b3b;font-size:13px;display:flex;justify-content:space-between}
+.fx .pane div span{color:var(--muted);font-size:12px}
+.fx .mid{display:flex;flex-direction:column;justify-content:center;gap:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1f3352;border:1px solid #4b8fe0;color:#fff;border-radius:10px;padding:10px 16px;z-index:60;box-shadow:0 10px 30px #0009;font-size:13px}
+.empty{display:grid;place-items:center;height:100%;min-height:420px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:#dfe8f3;font-size:18px;margin-bottom:6px}
+/* v3: remote screen on the right */
+.chat-top{position:relative}
+.sess-btn{border:0;background:transparent;color:#dfe8f3;font-weight:700;font-size:13px;padding:2px 6px;border-radius:6px;max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess-btn:hover{background:#151d29}
+.sess-btn span{color:#7f92aa;font-weight:400}
+.sess-pop{position:absolute;left:8px;top:calc(100% + 4px);width:270px;max-height:330px;overflow:auto;background:#121a26;border:1px solid #2f4058;border-radius:10px;box-shadow:0 14px 34px #000a;z-index:15;padding:0 6px 8px}
+.btn.icon{padding:3px 9px;font-size:13px}
+.work-right{display:grid;grid-template-rows:minmax(0,1fr) clamp(230px,34%,300px);gap:12px;min-height:0;min-width:0}
+.remote-card{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.remote-card .card-head{padding:10px 14px}
+.remote-card .card-head .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#ffb3b8;white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:#ff5a64;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+.screen-wrap{flex:1;min-height:0;background:#070b11;padding:10px;display:grid;place-items:center;container-type:size}
+.live-screen{position:relative;width:min(100cqw,calc(100cqh * 16 / 9));aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:linear-gradient(155deg,#2a6cbc 0%,#144080 55%,#0b2650 100%);container-type:inline-size;cursor:zoom-in;font-family:'Segoe UI','Microsoft JhengHei',sans-serif;color:#1d2733;user-select:none}
+.live-screen.big{cursor:default}
+.screen-off{display:grid;gap:10px;justify-items:center;text-align:center;color:var(--muted)}
+.screen-off b{color:#dfe8f3;font-size:16px}
+.screen-foot{display:flex;gap:14px;align-items:center;padding:8px 14px;border-top:1px solid var(--border);font-size:12px;color:#8ea2ba;white-space:nowrap;overflow:hidden}
+.screen-foot .dock{margin-left:auto;color:#6f839b}
+.rd-icons{position:absolute;left:2%;top:4%;display:grid;gap:2.2cqw;color:#fff;text-align:center}
+.rd-icons div{display:grid;justify-items:center;gap:.3cqw;font-size:2.2cqw;line-height:1}
+.rd-icons span{font-size:.95cqw;text-shadow:0 1px 2px #000a}
+.rw{position:absolute;display:flex;flex-direction:column;background:#f3f5f8;border-radius:.6cqw;box-shadow:0 1.2cqw 3cqw #0009;overflow:hidden;font-size:1.15cqw}
+.rw-t{background:#dde3ea;padding:.75cqw 1.3cqw;font-weight:700;font-size:1.1cqw;color:#1d2733}
+.rw-c{flex:1;position:relative;padding:1.4cqw 1.8cqw;color:#1d2733}
+.rw-drive{margin-bottom:1.4cqw}
+.rw-drive b{font-size:1.15cqw}
+.rw-bar{height:.6cqw;background:#d3dae3;border-radius:1cqw;margin:.55cqw 0 .35cqw;overflow:hidden}
+.rw-bar i{display:block;height:100%;background:#2f7fe0}
+.rw-drive small{color:#5b6878;font-size:.95cqw}
+.rw-line{font-size:1.05cqw;color:#3b4756;margin-bottom:1cqw}
+.mons{display:flex;gap:2cqw;margin:.4cqw 0 1.8cqw}
+.mon{width:11cqw;height:7cqw;border:.2cqw solid #2f7fe0;border-radius:.5cqw;display:grid;place-items:center;align-content:center;font-size:2cqw;font-weight:700;color:#2f7fe0;background:#e6effb}
+.mon.bad{border-color:#b9c2cd;color:#8a96a5;background:#eceff3;border-style:dashed}
+.mon small{font-size:.9cqw;font-weight:400}
+.rw-btn{display:inline-block;background:#2f7fe0;color:#fff;border-radius:.4cqw;padding:.5cqw 1.6cqw;font-size:1.05cqw}
+.nv-row{display:flex;justify-content:space-between;align-items:center;padding:.95cqw .5cqw;border-bottom:1px solid #dde3ea;font-size:1.1cqw}
+.nv-row.hl{background:#e8f1fc}
+.sel{position:relative;border:1px solid #b6c1ce;background:#fff;border-radius:.3cqw;padding:.25cqw .9cqw;min-width:16cqw}
+.sel.set{border-color:#2f7fe0;color:#1659b5;font-weight:700}
+.dd{position:absolute;left:-1px;right:-1px;top:100%;background:#fff;border:1px solid #9fb0c4;box-shadow:0 .6cqw 1.6cqw #0003;z-index:2;font-weight:400;color:#1d2733}
+.dd span{display:block;padding:.45cqw .9cqw}
+.dd .pick{background:#2f7fe0;color:#fff}
+.apply{position:absolute;right:1.8cqw;bottom:1.6cqw}
+.rtask{position:absolute;left:0;right:0;bottom:0;height:5.4%;background:#0b1626ec;display:flex;align-items:center;justify-content:center;gap:2.4cqw;color:#c9d6e5;font-size:1.2cqw}
+.rtask .clock{position:absolute;right:1.6cqw;font-size:1cqw}
+.rcursor{position:absolute;width:1.25cqw;height:1.9cqw;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M1 1v14l3.6-3.4 2.6 5.6 2.1-1-2.6-5.4H11z' fill='white' stroke='black' stroke-width='1'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none;z-index:7}
+.rcursor.free{transition:left 1.2s ease,top 1.2s ease}
+.rcursor.at{left:55%;top:55%}
+.clk-here::after,.rclick{content:'';position:absolute;width:3cqw;height:3cqw;border:.25cqw solid #ff4d57;border-radius:50%;animation:ping 1.3s ease-out 2 forwards;pointer-events:none;z-index:6}
+.clk-here::after{left:50%;top:50%;margin:-1.5cqw 0 0 -1.5cqw}
+.rclick{margin:-1.5cqw 0 0 -1.5cqw;animation-iteration-count:1}
+@keyframes ping{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.info-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-height:0}
+.info{overflow:auto;min-height:0}
+.info .card-head{padding:10px 12px}
+.info .stat-grid{padding:10px 12px 2px;gap:6px}
+.info .stat{padding:6px 9px}
+.info .stat b{font-size:18px}
+.info .disk{padding:4px 12px 0}
+.info .kv{padding:8px 12px 10px}
+.info .tags{padding:10px 12px 0}
+.info .memo{padding:8px 12px 10px}
+.info .memo textarea{height:96px}
+.big-bg{position:fixed;inset:0;background:#04070c;z-index:40;display:flex;flex-direction:column}
+.big-bar{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#141b26;border-bottom:1px solid var(--border)}
+.big-bar .tools{margin-left:auto;display:flex;gap:8px}
+.big-warn{margin:10px 16px 0}
+.take-warn.flash{animation:fl .5s 2}
+@keyframes fl{50%{background:#6b4d16}}
+.big-wrap{flex:1;min-height:0;padding:14px;display:grid;place-items:center;container-type:size}
+.big-foot{padding:8px 16px 12px;color:#6f839b;font-size:12px;text-align:center}
+.kv b.vr{font-weight:400;color:#b9c8d9;display:inline-flex;gap:6px;align-items:center}
+.upd{font-size:11px;border-radius:99px;padding:1px 8px;background:#15294a;color:#bcdcff}
+.upd.ok{background:#16342f;color:#89efc6}.upd.old{background:#3a2c14;color:#ffd99f}
+.ver select{border:1px solid #33465f;background:#0f1724;border-radius:7px;padding:3px 6px;margin:3px 0;font-weight:700;font-size:13px}
+/* v6: HWiNFO */
+.new{display:inline-block;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:99px;background:#5b3fb8;color:#efe9ff;vertical-align:middle;letter-spacing:.5px}
+.upd.warn{background:#3a2c14;color:#ffd99f}
+.hw-files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.hw-file{background:#111a27;border:1px solid #223146;border-radius:9px;padding:10px 11px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.hw-file.unset{border-style:dashed}
+.hw-file small{color:var(--muted);font-size:11px}
+.hw-file b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw-file b.none{color:#7d90a8;font-weight:400}
+.hw-file .meta{color:#8ea2ba;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw-file .acts{display:flex;gap:6px;margin-top:4px}
+.hw-file input[type=file]{display:none}
+.hw-note{background:#141d2b;border:1px solid #2a3a50;border-radius:9px;padding:9px 12px;font-size:12px;color:#a9bbcf;line-height:1.7;margin-top:12px}
+.hw-strip{margin:8px 12px 2px;background:#111a27;border:1px solid #2c3d57;border-radius:9px;padding:7px 9px;font-size:12px;color:#b9c8d9;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.hw-strip b{font-weight:600;color:#e3ecf7}
+.hw-strip .t{flex:1;min-width:120px;line-height:1.45}
+.hw-strip .t small{display:block;color:var(--muted);font-size:11px}
+.hw-strip .prog{flex-basis:100%;height:4px;background:#223146;border-radius:99px;overflow:hidden}
+.hw-strip .prog i{display:block;height:100%;background:var(--blue);transition:width .25s}
+.hw-strip.ok{border-color:#23694e}.hw-strip.warn{border-color:#7a5a26}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">AI</div><div><b>售後控制中心</b><small>控制端 · 演示 v6</small></div></div>
+    <button class="collapse" onclick="toggleSide()" aria-label="收合側欄">≡</button>
+    <div class="nav-label">工作空間</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-bottom"><span class="dot"></span> <span class="txt">系統服務執行中<br>客服：技術支援 01<br><span style="color:#6f839b">介面演示 · 非真實連線</span><br><span style="color:#b9a6ff">v6 新增：傳送 HWiNFO（標 <span class="new">新</span> 的地方）</span></span></div>
+  </aside>
+  <main>
+    <div class="topbar" id="topbar"></div>
+    <div class="page" id="page"></div>
+  </main>
+</div>
+<div id="bigHost"></div>
+<div id="modalHost"></div>
+<div id="toastHost"></div>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const store={get(k,d){try{const v=localStorage.getItem('aftersale.ctrl.v2.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('aftersale.ctrl.v2.'+k,JSON.stringify(v))}catch(e){}}};
+const clock=()=>new Date().toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'});
+const normId=v=>String(v==null?'':v).replace(/[\s-]/g,'');
+const fmtId=id=>{const s=normId(id);return /^\d+$/.test(s)?s.replace(/\B(?=(\d{3})+(?!\d))/g,' '):s};
+const ME='技術支援 01', AGENT='OpenCode 2.4.3', SCREEN='Windows-MCP 0.9.1';
+
+/* ---------- data ---------- */
+const customers=[
+ {id:'wang',name:'王先生',device:'星曜 G7',rid:'857392614',status:'connected',since:Date.now()-23*60000,issue:'遊戲間歇性卡頓',
+  sys:'Windows 11 家用版 24H2',cpu:['i5-14500HX',78,48],gpu:['RTX 5060',82,87],mem:[6.2,16],disks:[['C',328,512],['D',742,1024],['E',216,512]],restore:'今天 13:02 已建立',
+  tags:['遊戲玩家','保固內'],memo:'晚上 8 點後方便聯絡，偏好 LINE。主要玩《永劫無間》。',
+  records:[{date:'今天',title:'遊戲間歇性卡頓',result:'處理中',by:ME,detail:'客戶反映玩遊戲每隔幾分鐘突然卡一下，已持續兩天。已做全面體檢，下一步卡頓排查。'},
+           {date:'11/18',title:'D 槽空間不足',result:'已解決',by:'技術支援 03',detail:'清理下載資料夾與系統更新快取，釋放 46 GB。'},
+           {date:'10/02',title:'藍屏 0x116',result:'已解決',by:ME,detail:'顯示卡驅動回復到 566.14，觀察兩週沒有再發生。'}],
+  cur:'w1',
+  sessions:[
+   {id:'w1',title:'遊戲間歇性卡頓',when:'今天 13:05',msgs:[
+    {r:'user',text:'客戶反映：玩遊戲時每隔幾分鐘突然卡一下，已持續兩天。請對這台電腦做一次全面體檢，只讀取，不要修改任何東西。'},
+    {r:'ai',text:'好的，我依序檢查系統、硬體、磁碟、事件記錄、啟動項和溫度，全程只讀取。'},
+    {r:'tool',tool:'PowerShell',cmd:"Get-ComputerInfo | Select-Object OsName, OsVersion, CsProcessors, CsTotalPhysicalMemory",out:'OsName       : Microsoft Windows 11 家用版\nOsVersion    : 10.0.26100\nCsProcessors : Intel(R) Core(TM) i5-14500HX\nMemory       : 16 GB',st:'done',t:'1.4s'},
+    {r:'tool',tool:'PowerShell',cmd:"Get-PhysicalDisk | Select FriendlyName, HealthStatus; Get-PSDrive -PSProvider FileSystem",out:'NVMe 1TB    Healthy\nNVMe 512GB  Healthy\nC: 已用 328 / 512 GB   D: 742 / 1024 GB   E: 216 / 512 GB',st:'done',t:'0.9s'},
+    {r:'tool',tool:'PowerShell',cmd:"Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2; StartTime=(Get-Date).AddDays(-7)} | Group-Object ProviderName",out:'Display            2   nvlddmkm 回應逾時（12/03 21:14、21:42）\nDisk               0\nWHEA-Logger        0',st:'done',t:'2.2s'},
+    {r:'tool',tool:'PowerShell',cmd:"Get-CimInstance Win32_StartupCommand | Measure-Object",out:'Count : 14（其中 5 個為遊戲平台與更新程式）',st:'done',t:'0.6s'},
+    {r:'ai',text:'**體檢結果（異常清單）**\n1. 顯示卡驅動在 12/03 有 2 次回應逾時，較可能與卡頓有關\n2. 開機啟動項 14 個，偏多\n3. 磁碟健康正常，D 槽已用 72%\n4. 處理器 78°C、顯示卡 82°C，未達降頻溫度\n\n建議下一步做「卡頓排查」：請客戶開遊戲，我在卡頓發生時取樣並對照時間點。'}]},
+   {id:'w0',title:'D 槽空間不足',when:'11/18',msgs:[
+    {r:'user',text:'客戶說 D 槽快滿了，請找出佔用最大的資料夾，先給方案。'},
+    {r:'tool',tool:'PowerShell',cmd:"Get-ChildItem D:\\ -Directory | ForEach-Object { ... } | Sort-Object Size -Descending | Select -First 10",out:'D:\\Downloads       48.2 GB\nD:\\SteamLibrary    412.6 GB\nD:\\$WINDOWS.~BT    11.3 GB',st:'done',t:'6.1s'},
+    {r:'ai',text:'可安全清理：舊安裝檔與更新暫存，約 46 GB。已在客服確認後清理完成。'}]},
+   {id:'w-1',title:'藍屏 0x116',when:'10/02',msgs:[
+    {r:'user',text:'請分析最近的藍屏。'},
+    {r:'ai',text:'3 次 BugCheck 0x116，都指向 nvlddmkm.sys，發生在驅動更新之後。已回復到 566.14。'}]}]},
+ {id:'chen',name:'陳女士',device:'凌風 14',rid:'512806337',status:'connected',since:Date.now()-9*60000,issue:'外接螢幕無訊號',
+  sys:'Windows 11 專業版 23H2',cpu:['Core Ultra 5 125H',61,22],gpu:['Arc 內顯',58,14],mem:[7.9,16],disks:[['C',201,512]],restore:'今天 14:07 已建立',
+  tags:['商務用戶'],memo:'在公司處理，只有午休時間（12:00–13:30）可配合。',
+  records:[{date:'今天',title:'外接螢幕無訊號',result:'處理中',by:ME,detail:'HDMI 外接螢幕沒有畫面，筆電螢幕正常。'}],
+  cur:'c1',
+  sessions:[{id:'c1',title:'外接螢幕無訊號',when:'今天 14:08',msgs:[
+    {r:'user',text:'客戶反映：外接螢幕插上 HDMI 沒有畫面，筆電螢幕正常。請排查。'},
+    {r:'ai',text:'先看顯示卡和螢幕的偵測狀態。'},
+    {r:'tool',tool:'PowerShell',cmd:"Get-PnpDevice -Class Display,Monitor | Select FriendlyName, Status, Problem",out:'Intel(R) Arc(TM) Graphics   OK\nGeneric PnP Monitor         Error   CM_PROB_FAILED_POST_START (43)',st:'done',t:'1.1s'},
+    {r:'tool',tool:'PowerShell',cmd:"Get-CimInstance -Namespace root\\wmi -ClassName WmiMonitorConnectionParams",out:'VideoOutputTechnology : 5 (HDMI)\nActive                : False',st:'done',t:'0.8s'},
+    {r:'ai',text:'外接螢幕有被偵測到，但裝置狀態錯誤（代碼 43）。最常見的處理是重新啟動這個顯示裝置，畫面會閃黑約 3 秒。這屬於系統元件操作，需要你確認。'},
+    {r:'perm',cmd:'pnputil /restart-device "DISPLAY\\GSM5B7F\\5&2A1B3C&0&UID4352"',rule:'系統元件 · 重新啟動裝置',st:'wait',
+     after:[{r:'tool',tool:'PowerShell',cmd:'pnputil /restart-device "DISPLAY\\GSM5B7F\\5&2A1B3C&0&UID4352"',out:'裝置已重新啟動。',t:'3.2s'},{r:'ai',text:'外接螢幕已恢復訊號（1920×1080 @ 60Hz）。請客戶看一下畫面是否正常。'}],
+     deny:[{r:'ai',text:'好的，不重新啟動裝置。也可以請客戶先換一條 HDMI 線或換一個連接埠再試。'}]}]}]},
+ {id:'liu',name:'劉先生',device:'戰虎機 16',rid:'930114268',status:'offline',since:0,lastSeen:'昨天 18:21',issue:'藍屏停止程式碼',
+  sys:'Windows 10 22H2',cpu:['i7-13650HX',0,0],gpu:['RTX 4060',0,0],mem:[0,32],disks:[['C',410,1024]],restore:'昨天 17:40 已建立',
+  tags:['待回訪'],memo:'客戶說今晚再開機讓我們連，需要回撥 0912-xxx-xxx。',
+  records:[{date:'昨天',title:'藍屏停止程式碼',result:'待觀察',by:'技術支援 02',detail:'記憶體診斷排程於下次開機執行，等客戶回報結果。'},{date:'09/12',title:'風扇噪音大',result:'轉人工',by:'技術支援 02',detail:'判斷為硬體問題，已安排送修。'}],
+  cur:'l1',sessions:[{id:'l1',title:'藍屏停止程式碼',when:'昨天 17:35',msgs:[]}]},
+ {id:'li',name:'李女士',device:'星曜 G7',rid:'664028915',status:'offline',lastSeen:'12/02 16:16',issue:'音效卡驅動異常',sys:'Windows 11 家用版 24H2',cpu:['i5-14500HX',0,0],gpu:['RTX 5060',0,0],mem:[0,16],disks:[['C',150,512]],restore:'—',
+  tags:['已解決'],memo:'',records:[{date:'12/02',title:'音效卡驅動異常',result:'已解決',by:'技術支援 03',detail:'重新安裝 Realtek 驅動後恢復。'}],cur:'li1',sessions:[{id:'li1',title:'音效卡驅動異常',when:'12/02',msgs:[]}]},
+ {id:'zhou',name:'周先生',device:'先鋒 X9',rid:'1302557482',status:'offline',lastSeen:'12/01 10:03',issue:'系統盤空間不足',sys:'Windows 11 專業版 24H2',cpu:['Ryzen 7 8845HS',0,0],gpu:['RTX 4070',0,0],mem:[0,32],disks:[['C',480,512]],restore:'—',
+  tags:['VIP','企業客戶'],memo:'公司 IT 窗口：周先生本人。',records:[{date:'12/01',title:'系統盤空間不足',result:'處理中',by:ME,detail:'等客戶決定要不要移動遊戲資料夾。'}],cur:'z1',sessions:[{id:'z1',title:'系統盤空間不足',when:'12/01',msgs:[]}]}
+];
+let openTabs=['wang','chen','liu'];
+let activeId='wang';
+let page='work';
+let tplOpen=false, tplQuery='';
+// restore saved profile edits
+customers.forEach(c=>{const p=store.get('profile.'+c.id,null);if(p){if(Array.isArray(p.tags))c.tags=p.tags;if(typeof p.memo==='string')c.memo=p.memo;if(Array.isArray(p.records))c.records=p.records}});
+const chenWait=customers[1].sessions[0].msgs[5];customers[1].running=true;customers[1].waiting=chenWait;customers[1].queue=[];
+const byId=id=>customers.find(c=>c.id===id);
+byId('chen').view='display';
+customers.forEach(c=>{c.agentVer='2.4.3'});byId('chen').agentVer='2.4.4';byId('liu').agentVer='2.4.2';
+// v6: customer PC architecture + whether the controlled program runs as administrator (HWiNFO needs admin to read sensors)
+customers.forEach(c=>{c.arch='x64';c.admin=true;c.hw=null});byId('chen').admin=false;
+const sess=c=>c.sessions.find(s=>s.id===c.cur)||c.sessions[0];
+function saveProfile(c){store.set('profile.'+c.id,{tags:c.tags,memo:c.memo,records:c.records})}
+
+/* ---------- prompt templates ---------- */
+const defaultTemplates=[
+ {id:'t1',cat:'診斷',star:true,title:'全面體檢',text:'請對這台電腦做一次全面體檢：系統版本、硬體、磁碟空間與健康、近 7 天的錯誤事件與當機、開機啟動項、驅動狀態、溫度與負載。全程只讀取，不要修改任何東西。最後用表格列出「異常清單」，每一項附上證據（用了什麼命令、看到什麼結果）。'},
+ {id:'t2',cat:'診斷',star:true,title:'卡頓排查',text:'客戶反映：【在此補充現象，例如玩遊戲每隔幾分鐘卡一下】。請在客戶重現問題時取樣 60 秒的處理器、記憶體、磁碟、網路使用率和佔用最高的程式，再查同一時段的系統事件、溫度與降頻。列出可能原因，標明「已證實／較可能／待驗證」，先不要修改。'},
+ {id:'t3',cat:'診斷',star:true,title:'藍屏分析',text:'請分析最近 30 天的藍屏與自動重開機：列出時間、停止碼、相關驅動，對照同期安裝的更新和驅動。給出最可能的原因和建議做法，先不要修改。'},
+ {id:'t4',cat:'診斷',star:true,title:'網路排查',text:'客戶反映無法上網或網路不穩。請依序檢查網路卡狀態、IP 與閘道、DNS、對 8.8.8.8 和 www.microsoft.com 的連通與遺失率、代理與 VPN。任何會中斷網路的操作都要先問我。'},
+ {id:'t5',cat:'診斷',star:false,title:'磁碟空間',text:'請找出 C 槽空間被什麼佔用：列出前 20 大的資料夾和檔案（只看名稱和大小，不打開內容），分成「可安全清理」（暫存、更新快取、回收站）和「需要客戶決定」兩類。先給方案，不要刪除。'},
+ {id:'t6',cat:'診斷',star:false,title:'驅動檢查',text:'請列出顯示卡、音效、網路、晶片組的驅動版本和日期，標出有錯誤碼的裝置和明顯過舊的驅動。只讀取，不要安裝或更新。'},
+ {id:'t7',cat:'修復',star:true,title:'清理暫存',text:'請清理系統與使用者暫存資料夾、Windows 更新下載快取和回收站。清理前先列出各項大小、告訴我總共可以釋放多少空間；清理後回報實際釋放的空間。'},
+ {id:'t8',cat:'修復',star:false,title:'整理開機啟動項',text:'請列出所有開機啟動項和它們對開機的影響，建議可以停用的項目（不包含防毒和驅動相關）。等我確認後再停用，並告訴我怎麼恢復。'},
+ {id:'t9',cat:'修復',star:false,title:'修復系統檔',text:'請依序執行 DISM /Online /Cleanup-Image /RestoreHealth 和 sfc /scannow，回報每一步的結果。執行前先確認電源已接上。'},
+ {id:'t10',cat:'畫面操作',star:false,title:'在畫面上設定',text:'這件事需要在畫面上操作：【在此描述，例如在 NVIDIA 控制面板把電源管理模式改成「偏好最高效能」】。能用命令完成就用命令；必須點畫面時，每一步先截圖確認位置再點擊，完成後截圖給我看結果。'},
+ {id:'t11',cat:'畫面操作',star:false,title:'截圖看現況',text:'請截取目前的螢幕畫面，說明客戶現在開著哪些視窗、有沒有錯誤提示。不要點擊任何東西。'},
+ {id:'t12',cat:'收尾',star:false,title:'複測',text:'請重新執行剛才發現問題時用的檢測，對比修復前後的數據，告訴我問題是否已解決。'},
+ {id:'t13',cat:'收尾',star:true,title:'客戶版報告',text:'請用客戶看得懂的白話，寫一份 200 字以內的處理報告：問題是什麼、我們做了什麼、結果如何、之後要注意什麼。不要出現命令和技術縮寫。'},
+ {id:'t14',cat:'收尾',star:false,title:'內部紀錄',text:'請整理本次處理的內部紀錄：現象、證據、根因、做過的所有修改（含命令）、複測結果、遺留事項。用條列。'}
+];
+let templates=store.get('templates',null);
+if(!Array.isArray(templates)||!templates.every(t=>t&&t.id&&t.title&&typeof t.text==='string'))templates=JSON.parse(JSON.stringify(defaultTemplates));
+const usage=store.get('usage',{t1:38,t2:31,t13:27,t7:22,t3:15,t4:12,t14:11,t12:9,t5:8,t10:6,t6:4,t9:3,t8:3,t11:2});
+const CATS=['診斷','修復','畫面操作','收尾'];
+const MAX_TPL=20;
+function saveTemplates(){store.set('templates',templates)}
+
+/* ---------- agent simulation ---------- */
+const P=(cmd,out,t)=>({r:'tool',tool:'PowerShell',cmd,out,t:t||'1.2s'});
+const S=(act,shot,t)=>({r:'screen',act,shot,t:t||'0.4s'});
+const A=text=>({r:'ai',text});
+const plans={
+ check:[A('好的，開始全面體檢，全程只讀取。'),P("Get-ComputerInfo | Select-Object OsName, OsVersion, CsTotalPhysicalMemory",'OsName    : Microsoft Windows 11\nOsVersion : 10.0.26100\nMemory    : 16 GB'),P("Get-PhysicalDisk | Select FriendlyName, HealthStatus",'NVMe 1TB  Healthy'),P("Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2; StartTime=(Get-Date).AddDays(-7)} | Measure-Object",'Count : 3（2 次顯示驅動逾時、1 次服務啟動失敗）','2.0s'),P("Get-Counter '\\Thermal Zone Information(*)\\Temperature'",'\\_TZ.TZ00  327 K（約 54°C）','1.1s'),A('**異常清單**\n1. 顯示驅動 7 天內 2 次逾時\n2. 1 個服務啟動失敗（Bonjour，不影響使用）\n3. 溫度：只讀到 Windows 熱區約 54°C，通常不是處理器的實際溫度，也看不到降頻（待驗證）。要準確數據，請在「電腦狀態」按「傳送 HWiNFO」後再跑一次\n4. 其他項目正常\n\n每一項的命令和輸出都在上方，可以展開查看。')],
+ lag:[A('收到。我先在客戶重現卡頓時取樣，再查同一時段的事件和溫度。'),P("Get-Counter '\\Processor(_Total)\\% Processor Time','\\PhysicalDisk(_Total)\\% Disk Time' -SampleInterval 2 -MaxSamples 30",'處理器 平均 41%，峰值 97%（約每 4 分鐘一次）\n磁碟忙碌 峰值 100%，與處理器峰值同時出現','60.3s'),P("Get-Process | Sort-Object CPU -Descending | Select -First 5 Name, CPU",'MsMpEng          2140\nSearchIndexer    1310\nNVIDIA Overlay    620'),P("Get-WinEvent -LogName 'Microsoft-Windows-Windows Defender/Operational' -MaxEvents 20",'14:21  14:25  14:29  14:33  快速掃描開始（排程）'),A('**結論（較可能）**：Windows Defender 的排程快速掃描約每 4 分鐘觸發一次，時間點和卡頓吻合；溫度 82°C，未達降頻。\n建議把遊戲資料夾加入掃描排除清單。這會修改防毒設定，需要你確認。'),
+  {r:'perm',cmd:"Add-MpPreference -ExclusionPath 'D:\\SteamLibrary\\steamapps\\common\\NARAKA'",rule:'網路與安全開關 · 修改防毒設定',after:[P("Add-MpPreference -ExclusionPath 'D:\\SteamLibrary\\steamapps\\common\\NARAKA'",'已加入排除路徑。','0.7s'),A('已完成。請客戶再玩 10 分鐘，之後用「複測」模板對比前後數據。')],deny:[A('好的，不修改防毒設定。另一個做法是把掃描排程改到凌晨，同樣需要你確認，要的話告訴我。')]}],
+ bsod:[A('開始分析最近 30 天的藍屏記錄。'),P("Get-WinEvent -FilterHashtable @{LogName='System'; Id=1001} | Select TimeCreated, Message",'3 次 BugCheck 0x00000116\n10/02 21:08 · 11/29 22:41 · 12/04 20:13','1.8s'),P("Get-CimInstance Win32_PnPSignedDriver | Where DeviceClass -eq 'DISPLAY' | Select DeviceName, DriverVersion, DriverDate",'NVIDIA GeForce RTX  32.0.15.6614  2026-11-27'),A('**結論（較可能）**：3 次都是 0x116（顯示驅動逾時），11/27 更新驅動後頻率上升。建議回復到上一版驅動，需要你確認。'),
+  {r:'perm',cmd:'pnputil /delete-driver oem42.inf /uninstall',rule:'系統元件 · 解除安裝驅動',after:[P('pnputil /delete-driver oem42.inf /uninstall','驅動已移除，系統改用上一版 31.0.15.5614。','4.6s'),A('已回復到上一版驅動。建議觀察 3 天，再用「複測」確認。')],deny:[A('好的，先不動驅動。可以請客戶觀察下次藍屏的時間點，我再對照。')]}],
+ net:[A('依序檢查網路卡、IP、DNS 和連通性。任何會斷網的操作我都會先問你。'),P("Get-NetAdapter | Select Name, Status, LinkSpeed",'Wi-Fi     Up    866 Mbps\n乙太網路   Disconnected'),P("Test-NetConnection 8.8.8.8; Resolve-DnsName www.microsoft.com",'8.8.8.8 可連通，延遲 18 ms\nDNS 解析逾時（目前 DNS：192.168.1.1）','5.1s'),A('**結論（已證實）**：網路通，但路由器的 DNS 沒有回應。建議把 DNS 改成 8.8.8.8 和 1.1.1.1，網路會中斷約 2 秒，需要你確認。'),
+  {r:'perm',cmd:"Set-DnsClientServerAddress -InterfaceAlias 'Wi-Fi' -ServerAddresses 8.8.8.8,1.1.1.1",rule:'網路與安全開關 · 會短暫斷網',after:[P("Set-DnsClientServerAddress -InterfaceAlias 'Wi-Fi' -ServerAddresses 8.8.8.8,1.1.1.1",'已套用。','0.5s'),P('Resolve-DnsName www.microsoft.com','解析成功（32 ms）'),A('網頁已可以正常開啟。')],deny:[A('好的，不修改 DNS。可以請客戶重新啟動路由器後再測一次。')]}],
+ cleanup:[A('先列出可清理項目的大小。'),P("Get-ChildItem $env:TEMP, C:\\Windows\\Temp, C:\\Windows\\SoftwareDistribution\\Download -Recurse -ErrorAction SilentlyContinue | Measure-Object Length -Sum",'使用者暫存       6.8 GB\n系統暫存         1.9 GB\n更新下載快取     3.7 GB\n合計可釋放約    12.4 GB','3.4s'),A('總共可以釋放約 12.4 GB。刪除暫存需要你確認。'),
+  {r:'perm',cmd:"Remove-Item \"$env:TEMP\\*\", \"C:\\Windows\\Temp\\*\" -Recurse -Force",rule:'遞迴刪除',after:[P("Remove-Item \"$env:TEMP\\*\", \"C:\\Windows\\Temp\\*\" -Recurse -Force",'完成。37 個檔案使用中已略過。','8.2s'),A('已清理，實際釋放 11.9 GB。C 槽可用空間從 184 GB 增加到 196 GB。')],deny:[A('好的，不刪除。清單已列在上方，可以請客戶自行決定。')]}],
+ startup:[P("Get-CimInstance Win32_StartupCommand | Select Name, Command",'Steam · Epic Games · Discord · Adobe Updater · OneDrive · … 共 14 項'),A('建議可停用：Epic Games、Adobe Updater、Discord（不影響使用，需要時手動開啟）。請告訴我要停用哪幾個。')],
+ sfc:[A('先確認電源狀態。'),P('(Get-CimInstance Win32_Battery).BatteryStatus','2（已接上電源）'),P('DISM /Online /Cleanup-Image /RestoreHealth','還原作業已順利完成。','186.0s'),P('sfc /scannow','Windows 資源保護找到損毀的檔案，並已成功修復。','412.5s'),A('系統檔已修復。建議重新開機後再觀察。')],
+ driver:[P("Get-CimInstance Win32_PnPSignedDriver | Where DeviceClass -in 'DISPLAY','MEDIA','NET','SYSTEM' | Select DeviceName, DriverVersion, DriverDate",'NVIDIA GeForce RTX 5060    32.0.15.6614   2026-11-27\nRealtek High Definition    6.0.9618.1     2024-03-11\nIntel Wi-Fi 6E AX211       23.60.0.10     2025-08-02'),P("Get-PnpDevice | Where Status -ne 'OK'",'沒有錯誤碼的裝置'),A('驅動都正常。Realtek 音效驅動是 2024 年版本，偏舊但沒有錯誤，暫不需要更新。')],
+ screen:[A('這需要在畫面上操作。我先截圖確認目前畫面。'),S('Screenshot · 主螢幕','desk'),S('Snapshot · 找到「NVIDIA 控制面板 › 管理 3D 設定」','nv'),S('Click「電源管理模式」','nv2'),S('Click「偏好最高效能」','nv3'),S('Click「套用」','nv4'),S('Screenshot · 確認結果','done'),A('已改為「偏好最高效能」並套用，截圖在上方。')],
+ look:[S('Screenshot · 主螢幕','desk'),A('目前開著：檔案總管（裝置和驅動器）、Steam。沒有看到錯誤提示。')],
+ retest:[P("Get-Counter '\\Processor(_Total)\\% Processor Time' -SampleInterval 2 -MaxSamples 30",'處理器 平均 33%，峰值 52%','60.2s'),P("Get-WinEvent -LogName 'Microsoft-Windows-Windows Defender/Operational' -MaxEvents 5",'取樣期間沒有掃描事件'),A('**複測結果**：峰值從 97% 降到 52%，期間沒有再出現掃描。可視為已解決，請客戶確認。')],
+ report:[A('**處理報告**\n您反映玩遊戲時每隔幾分鐘會卡一下。我們檢查後發現，是防毒軟體定時掃描時佔用了電腦資源。我們已讓防毒軟體跳過遊戲資料夾，重新測試後卡頓已消失。防毒保護仍然正常開著。之後如果又出現卡頓，請記下發生的時間，聯絡我們即可。')],
+ internal:[A('**內部紀錄**\n· 現象：遊戲每 3～4 分鐘卡頓，持續兩天\n· 證據：處理器峰值 97% 與 Defender 快速掃描時間點一致\n· 根因：Defender 排程掃描（較可能）\n· 修改：Add-MpPreference -ExclusionPath（客服確認後執行）\n· 複測：峰值降到 52%，無掃描事件\n· 遺留：顯示驅動 12/03 兩次逾時，持續觀察')],
+ generic:[A('收到，我先看一下相關狀態。'),P("Get-ComputerInfo | Select OsName, OsVersion",'Microsoft Windows 11 · 10.0.26100'),A('已完成初步檢查。請告訴我下一步方向，或從下方貼上一個模板。')]
+};
+// v6: full check when HWiNFO is on the customer PC — the Agent rules tell the AI where it is and how to use its command-line mode
+function checkHwPlan(admin){
+ const exe=hwCfg.dest.replace(/%([A-Za-z_]+)%/g,'$env:$1').replace(/\\+$/,'')+'\\HWiNFO64.exe';
+ const cmd=`& "${exe}" -l"$env:TEMP\\hw.csv"   # 示意：命令列模式記錄感測器 30 秒，實際參數以調研為準`;
+ const head=[A('好的，開始全面體檢，全程只讀取。這台電腦有 HWiNFO，溫度和降頻用它讀。'),plans.check[1],plans.check[2],plans.check[3]];
+ if(!admin)return head.concat([P(cmd,'程式無法執行：要求的作業需要提升權限（錯誤 740）','0.3s'),
+  A('**異常清單**\n1. 顯示驅動 7 天內 2 次逾時\n2. 1 個服務啟動失敗（Bonjour，不影響使用）\n3. 溫度：HWiNFO 需要管理員權限才能讀感測器，被控端目前是一般權限，這次沒有讀到。請客戶在被控端「設定 › 權限檢查」按「以管理員身分重新啟動」，再跑一次\n4. 其他項目正常')]);
+ return head.concat([P(cmd,'CPU Package：平均 71°C，最高 88°C\nCPU 降頻（溫度／功耗限制）：否／否\nGPU 溫度：平均 79°C，最高 84°C · GPU 降頻：否\nCPU 風扇 2350 RPM · GPU 風扇 2780 RPM\nNVMe 溫度：52°C','31.4s'),
+  A('**異常清單**\n1. 顯示驅動 7 天內 2 次逾時\n2. 1 個服務啟動失敗（Bonjour，不影響使用）\n3. 溫度（HWiNFO 30 秒）：處理器最高 88°C、顯示卡最高 84°C，沒有降頻（已證實）\n4. 其他項目正常\n\n每一項的命令和輸出都在上方，可以展開查看。')]);
+}
+function planFor(t){
+ if(/截取目前|截圖看|不要點擊/.test(t))return 'look';
+ if(/畫面上操作|點擊|控制面板/.test(t))return 'screen';
+ if(/客戶版|報告/.test(t))return 'report';
+ if(/內部紀錄/.test(t))return 'internal';
+ if(/複測/.test(t))return 'retest';
+ if(/清理|暫存/.test(t))return 'cleanup';
+ if(/啟動項/.test(t))return 'startup';
+ if(/系統檔|sfc/i.test(t))return 'sfc';
+ if(/驅動檢查|驅動版本/.test(t))return 'driver';
+ if(/體檢/.test(t))return 'check';
+ if(/卡頓|卡一下|掉幀/.test(t))return 'lag';
+ if(/藍屏|當機/.test(t))return 'bsod';
+ if(/網路|上網|DNS/.test(t))return 'net';
+ return 'generic';
+}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function sendMsg(){
+ const c=byId(activeId);if(!c||c.status!=='connected')return;
+ const box=el('agentInput');const text=(box&&box.value||'').trim();if(!text)return;
+ if(c.running){toast('Agent 正在執行中，先等它完成或按「停止」');return}
+ const s=sess(c);s.msgs.push({r:'user',text});c.draft='';box.value='';
+ if(s.title==='新會話')s.title=text.replace(/\s+/g,'').slice(0,12);
+ const key=planFor(text);
+ c.running=true;c.queue=clone(key==='check'&&c.hw&&c.hw.st==='ready'?checkHwPlan(c.admin):plans[key]);
+ refreshAgent(c);renderTabs();
+ c.timer=setTimeout(()=>step(c),500);
+}
+function step(c){
+ if(!c.running||c.waiting)return;
+ const next=c.queue.shift();const s=sess(c);
+ if(!next){c.running=false;refreshAgent(c);renderTabs();return}
+ if(next.r==='perm'){next.st='wait';s.msgs.push(next);c.waiting=next;refreshAgent(c);renderTabs();
+  if(c.id!==activeId)toast(c.name+' 的 Agent 在等你確認一個命令');return}
+ if(next.r==='tool'||next.r==='screen'){next.st='run';s.msgs.push(next);refreshAgent(c);
+  c.timer=setTimeout(()=>{next.st='done';if(next.r==='screen')applyScreen(c,next.shot);refreshAgent(c);c.timer=setTimeout(()=>step(c),350)},next.r==='screen'?650:950);return}
+ s.msgs.push(next);refreshAgent(c);c.timer=setTimeout(()=>step(c),550);
+}
+function decide(cid,idx,choice){
+ const c=byId(cid);const m=sess(c).msgs[idx];if(!m||m.st!=='wait')return;
+ m.st=choice==='reject'?'no':'ok';m.who=ME;m.at=clock();m.mode=choice;
+ c.waiting=null;c.queue=clone(choice==='reject'?(m.deny||[]):(m.after||[])).concat(c.queue||[]);
+ c.running=true;refreshAgent(c);renderTabs();c.timer=setTimeout(()=>step(c),400);
+}
+function stopAgent(cid){
+ const c=byId(cid||activeId);if(!c||!c.running)return;
+ clearTimeout(c.timer);const s=sess(c);
+ if(c.waiting){c.waiting.st='no';c.waiting.who=ME;c.waiting.at=clock();c.waiting.mode='stop'}
+ s.msgs.forEach(m=>{if(m.st==='run')m.st='stopped'});
+ s.msgs.push({r:'ai',text:'已停止。剛才進行中的步驟沒有繼續執行。'});
+ c.running=false;c.waiting=null;c.queue=[];refreshAgent(c);renderTabs();toast('Agent 已停止，可以接手操作');
+}
+
+/* ---------- rendering: nav + tabs ---------- */
+const NAV=[['work','AI 工作臺','✦'],['clients','客戶與裝置','▣'],['templates','提示詞模板','▤'],['ops','運營管理','▥'],['settings','系統設定','⚙']];
+function renderNav(){el('nav').innerHTML=NAV.map(([k,t,i])=>`<button class="${page===k?'active':''}" onclick="go('${k}')" title="${t}"><span class="ico">${i}</span><span class="txt">${t}</span>${k==='templates'?`<small>${templates.length}</small>`:''}</button>`).join('')}
+function go(p){page=p;tplOpen=false;renderNav();renderPage()}
+function toggleSide(){el('app').classList.toggle('collapsed')}
+function tabSub(c){
+ if(c.status!=='connected')return `ID ${fmtId(c.rid)} · 未連線`;
+ if(c.waiting)return `<span class="warn">● 待你確認</span> · ${esc(c.issue)}`;
+ if(c.running)return `<span class="runc">Agent 執行中</span> · ${esc(c.issue)}`;
+ return `ID ${fmtId(c.rid)} · 已連線 ${Math.max(1,Math.round((Date.now()-c.since)/60000))} 分`;
+}
+function renderTabs(){
+ el('topbar').innerHTML=openTabs.map(id=>{const c=byId(id);const dot=c.status!=='connected'?'off':c.waiting?'wait':c.running?'run':'';
+  return `<div class="ctab ${id===activeId&&page==='work'?'active':''}" role="button" tabindex="0" onclick="switchTab('${id}')" onkeydown="if(event.key==='Enter')switchTab('${id}')"><span class="dot ${dot}"></span> <b>${esc(c.name)}</b> <span class="dev">· ${esc(c.device)}</span><small>${tabSub(c)}</small><button class="x" title="關閉分頁" onclick="event.stopPropagation();closeTab('${id}')">×</button></div>`}).join('')+
+ `<button class="addtab" onclick="openConnect()">＋ 客戶</button>`;
+}
+function switchTab(id){activeId=id;tplOpen=false;if(page!=='work'){page='work';renderNav()}renderTabs();renderPage()}
+function closeTab(id){
+ const c=byId(id);
+ const doClose=()=>{if(c.status==='connected')disconnect(c,true);openTabs=openTabs.filter(x=>x!==id);if(activeId===id)activeId=openTabs[0]||null;closeModal();renderTabs();renderPage()};
+ if(c.status==='connected'){openModal('關閉分頁並斷開？',`<p style="margin:0">關閉 <b>${esc(c.name)}</b> 的分頁會斷開連線，客戶電腦上的 Agent 也會停止，模型 API 設定會被刪除。<br><span class="hint">對話記錄保留在客戶電腦上，下次連線還能看到；客戶資料和問題記錄保留在這裡。</span></p>`,`<button class="btn" onclick="closeModal()">取消</button><button class="btn danger" id="confirmClose">斷開並關閉</button>`);el('confirmClose').onclick=doClose}
+ else doClose();
+}
+
+/* ---------- workbench ---------- */
+function renderPage(){
+ renderTabs();
+ const host=el('page');
+ if(page==='work')host.innerHTML=workHTML();
+ else if(page==='clients')host.innerHTML=clientsHTML();
+ else if(page==='templates')host.innerHTML=templatesHTML();
+ else if(page==='ops')host.innerHTML=opsHTML();
+ else host.innerHTML=settingsHTML();
+ if(page==='work')afterWork();
+ if(page==='settings')paintRisk();
+}
+function workHTML(){
+ const c=byId(activeId);
+ if(!c)return `<div class="empty"><div><b>還沒有開啟的客戶</b>輸入客戶畫面上的連線 ID 和密碼即可連線。<br><button class="btn primary" style="margin-top:14px" onclick="openConnect()">＋ 連線到客戶</button></div></div>`;
+ return `<div class="work">
+  <section class="card agent-card">
+   <div class="card-head"><strong>Agent 對話</strong><span class="via">${esc(c.name)}的電腦</span><div class="right" id="agentState">${agentStateHTML(c)}</div></div>
+   <div class="frame" id="frame">${frameHTML(c)}</div>
+   ${tplBarHTML()}
+  </section>
+  <div class="work-right">
+   <section class="card remote-card" id="remoteCard">${remoteHTML(c)}</section>
+   <div class="info-row">
+    <div class="card info" id="statusCard">${statusHTML(c)}</div>
+    <div class="card info">${notesHTML(c)}</div>
+    <div class="card info" id="recCard">${recordsInner(c)}</div>
+   </div>
+  </div>
+ </div>`;
+}
+function agentStateHTML(c){
+ if(c.status!=='connected')return `<span class="pill off">未連線</span>`;
+ if(c.noApi)return `<span class="pill wait">未啟動 · 缺模型 API</span>`;
+ const p=c.waiting?'<span class="pill wait">● 待你確認</span>':c.running?'<span class="pill run">● 執行中</span>':'<span class="pill ok">● 就緒</span>';
+ return `${p}<button class="btn small ghost icon" title="重新載入 Agent 介面" onclick="toast('已重新載入 Agent 介面')">↻</button><button class="btn small ghost icon" title="在獨立視窗開啟" onclick="toast('示意：Agent 介面在獨立視窗開啟')">⧉</button>`;
+}
+function frameHTML(c){
+ if(c.status!=='connected')return `<div class="offline"><div><b>${esc(c.name)} 目前未連線</b>Agent 跑在客戶電腦上，連線後才能看到它的介面和對話記錄。<br>最後連線：${esc(c.lastSeen||'—')}<br><button class="btn primary" onclick="openConnect('${c.id}')">重新連線</button></div></div>`;
+ if(c.noApi)return `<div class="offline"><div><b>尚未設定模型 API</b>Agent 沒有啟動。請到「系統設定」填寫模型 API，儲存後會自動送到這台電腦並啟動 Agent。<br><button class="btn primary" onclick="go('settings')">前往設定</button></div></div>`;
+ const s=sess(c);
+ return `<div class="chat-top"><button class="sess-btn" onclick="toggleSess(event)" title="切換會話">${esc(s.title)} <span>▾</span></button><span class="frame-tag">Agent 原生介面（示意）· OpenCode ${c.agentVer}</span>${sessOpen?sessPopHTML(c):''}</div>
+  <div class="chat" id="chat">${chatHTML(c)}</div>
+  <div class="composer"><textarea id="agentInput" placeholder="輸入訊息，或從下方複製模板後貼上（Ctrl+V）" oninput="byId('${c.id}').draft=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendMsg()}">${esc(c.draft||'')}</textarea>
+   <div class="cside" id="composerSide">${composerSide(c)}</div></div>`;
+}
+let sessOpen=false;
+function sessPopHTML(c){return `<div class="sess-pop" onclick="event.stopPropagation()"><div class="sess-head">會話<button onclick="newSession()">＋ 新會話</button></div>${c.sessions.map(x=>`<button class="sess-item ${x.id===c.cur?'active':''}" onclick="pickSession('${x.id}')">${esc(x.title)}<small>${esc(x.when)}</small></button>`).join('')}</div>`}
+function toggleSess(e){if(e)e.stopPropagation();const c=byId(activeId);if(c.running&&!sessOpen){toast('Agent 執行中，完成或停止後再切換會話');return}sessOpen=!sessOpen;repaintFrame()}
+function repaintFrame(){const c=byId(activeId);const f=el('frame');if(!c||!f)return;f.innerHTML=frameHTML(c);if(c.status==='connected')paintChat(c,true)}
+function composerSide(c){return c.running?`<button class="btn danger" onclick="stopAgent()">■ 停止</button><small>接手前先停止</small>`:`<button class="btn primary" onclick="sendMsg()">傳送</button><small>Enter 傳送 · Shift+Enter 換行</small>`}
+function shotHTML(kind){
+ const clicks={nv2:[62,40],nv3:[62,52],nv4:[83,85]};const k=clicks[kind];
+ return `<div class="shot"><div class="swin"><div class="sb"></div><div class="sr"></div><div class="sr s"></div><div class="sr"></div><div class="sr s"></div>${kind==='desk'?'':'<div class="sbtn"></div>'}</div><div class="tb"></div>${k?`<span class="clk" style="left:${k[0]}%;top:${k[1]}%"></span>`:''}</div>`;
+}
+function chatHTML(c){
+ const s=sess(c);
+ if(!s.msgs.length)return `<div class="thinking">這是新的會話。輸入訊息，或從下方複製一個模板貼上。</div>`;
+ let h=s.msgs.map((m,i)=>{
+  if(m.r==='user')return `<div class="m user"><div class="who">客服</div><div class="body">${esc(m.text)}</div></div>`;
+  if(m.r==='ai')return `<div class="m ai"><div class="who">Agent</div><div class="body">${md(m.text)}</div></div>`;
+  if(m.r==='tool'||m.r==='screen'){
+   const st=m.st==='run'?'<span class="tst"><span class="spin"></span></span>':m.st==='stopped'?'<span class="tst">已停止</span>':`<span class="tst ok">✓ ${esc(m.t||'')}</span>`;
+   const name=m.r==='screen'?'<span class="tname mcp">畫面</span>':`<span class="tname">${esc(m.tool)}</span>`;
+   const body=m.r==='screen'?(m.st==='done'?shotHTML(m.shot):''):(m.open&&m.out?`<pre class="mono">${esc(m.out)}</pre>`:'');
+   return `<div class="m ${m.r==='screen'?'screen-step':''}"><div class="tool"><button class="tool-row" onclick="toggleTool(${i})">${name}<code class="mono">${esc(m.r==='screen'?m.act:m.cmd)}</code>${st}</button>${body}</div></div>`;
+  }
+  if(m.r==='perm'){
+   const cls=m.st==='wait'?'':m.st==='ok'?'ok':'no';
+   const head=m.st==='wait'?`需要你的確認 <span>· 符合危險命令清單：${esc(m.rule)}</span>`:m.st==='ok'?`已允許 <span>· ${esc(m.who)} ${esc(m.at)}${m.mode==='always'?' · 本次會話一律允許':''}</span>`:`未執行 <span>· ${m.mode==='stop'?'Agent 已停止':'已拒絕'} · ${esc(m.who||'')} ${esc(m.at||'')}</span>`;
+   const act=m.st==='wait'?`<div class="pa"><button class="allow" onclick="decide('${c.id}',${i},'once')">允許一次</button><button onclick="decide('${c.id}',${i},'always')">本次會話一律允許</button><button class="reject" onclick="decide('${c.id}',${i},'reject')">拒絕</button></div>`:'';
+   return `<div class="m"><div class="perm ${cls}"><div class="ph">${head}</div><code class="mono">${esc(m.cmd)}</code>${act}</div></div>`;
+  }
+  return '';
+ }).join('');
+ if(c.running&&!c.waiting)h+=`<div class="thinking"><span class="spin"></span> Agent 正在處理…</div>`;
+ return h;
+}
+function toggleTool(i){const c=byId(activeId);const m=sess(c).msgs[i];if(m&&m.r==='tool'){m.open=!m.open;paintChat(c,false)}}
+function paintChat(c,scroll){
+ const box=el('chat');if(!box)return;const near=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+ box.innerHTML=chatHTML(c);if(scroll!==false&&(near||scroll===true))box.scrollTop=box.scrollHeight;
+}
+function refreshAgent(c){
+ if(page!=='work'||c.id!==activeId)return;
+ syncBigWarn(c);
+ paintChat(c);const side=el('composerSide');if(side)side.innerHTML=composerSide(c);
+ const st=el('agentState');if(st)st.innerHTML=agentStateHTML(c);
+}
+function pickSession(id){const c=byId(activeId);c.cur=id;sessOpen=false;repaintFrame()}
+function newSession(){const c=byId(activeId);const id='n'+Date.now();c.sessions.unshift({id,title:'新會話',when:'剛剛',msgs:[]});c.cur=id;sessOpen=false;repaintFrame();const b=el('agentInput');if(b)b.focus()}
+function afterWork(){const c=byId(activeId);if(c&&c.status==='connected'){paintChat(c,true)}}
+
+/* ---------- template bar ---------- */
+function tplBarHTML(){
+ const fav=templates.filter(t=>t.star);
+ return `<div class="tplbar" id="tplbar"><span class="tpl-label">提示詞模板</span>${fav.map(t=>`<button class="chip" id="chip-${t.id}" title="${esc(t.text)}" onclick="copyTpl('${t.id}')">${esc(t.title)}</button>`).join('')}<button class="tpl-more" onclick="toggleTplPop(event)">全部 ${templates.length} ▾</button><span class="tpl-hint">點一下複製，到上方對話框貼上</span>${tplOpen?tplPopHTML():''}</div>`;
+}
+function tplPopHTML(){
+ const q=tplQuery.trim();const list=templates.filter(t=>!q||t.title.includes(q)||t.text.includes(q));
+ const groups=CATS.map(cat=>[cat,list.filter(t=>t.cat===cat)]).filter(g=>g[1].length);
+ return `<div class="tplpop" onclick="event.stopPropagation()"><div class="pop-head"><input id="tplSearch" placeholder="搜尋模板…" value="${esc(tplQuery)}" oninput="tplQuery=this.value;repaintPop()"><button class="btn small ghost" onclick="go('templates')">管理模板</button></div><div class="pop-list" id="popList">${groups.length?groups.map(([cat,items])=>`<div class="pop-cat">${cat}</div>`+items.map(t=>`<button class="pop-item" onclick="copyTpl('${t.id}',true)"><b>${esc(t.title)}</b><span>${esc(t.text)}</span><em>複製</em></button>`).join('')).join(''):'<div class="hint" style="padding:12px">沒有符合的模板</div>'}</div></div>`;
+}
+function toggleTplPop(e){if(e)e.stopPropagation();tplOpen=!tplOpen;const bar=el('tplbar');if(bar){bar.outerHTML=tplBarHTML();if(tplOpen){const s=el('tplSearch');if(s)s.focus()}}}
+function repaintPop(){const pos=el('tplSearch').selectionStart;const bar=el('tplbar');bar.outerHTML=tplBarHTML();const s=el('tplSearch');s.focus();s.setSelectionRange(pos,pos)}
+document.addEventListener('click',()=>{if(tplOpen){tplOpen=false;const bar=el('tplbar');if(bar)bar.outerHTML=tplBarHTML()}if(sessOpen){sessOpen=false;repaintFrame()}});
+async function copyText(t){
+ try{await navigator.clipboard.writeText(t);return true}catch(e){
+  const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;left:-9999px';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}
+}
+async function copyTpl(id,fromPop){
+ const t=templates.find(x=>x.id===id);if(!t)return;
+ const ok=await copyText(t.text);usage[id]=(usage[id]||0)+1;store.set('usage',usage);
+ if(fromPop){tplOpen=false;const bar=el('tplbar');if(bar)bar.outerHTML=tplBarHTML()}
+ const chip=el('chip-'+id);if(chip){chip.classList.add('copied');chip.textContent='✓ 已複製';setTimeout(()=>{const c2=el('chip-'+id);if(c2){c2.classList.remove('copied');c2.textContent=t.title}},1400)}
+ if(ok)toast(`已複製「${t.title}」，到上方對話框按 Ctrl+V 貼上`);
+ else{const box=el('agentInput');if(box){box.value=t.text;const c=byId(activeId);if(c)c.draft=t.text;box.focus()}toast('瀏覽器不允許複製，已直接放進對話框')}
+}
+
+/* ---------- profile ---------- */
+function remoteHTML(c){
+ const on=c.status==='connected';
+ const head=`<div class="card-head"><strong>遠端螢幕</strong><span class="sub">${esc(c.name)} · ${esc(c.device)} · ID ${fmtId(c.rid)}</span><div class="right">${on?`<span class="live"><i></i>即時</span><button class="btn small primary" onclick="enlarge()">⤢ 放大畫面</button><button class="btn small" onclick="openFiles()">⇅ 檔案傳輸</button><button class="btn small danger" onclick="askDisconnect()">斷開</button>`:`<button class="btn small primary" onclick="openConnect('${c.id}')">連線</button>`}</div></div>`;
+ const body=on?`<div class="live-screen" id="liveScreen" title="雙擊放大畫面" ondblclick="enlarge()">${screenInner(c)}</div>`:`<div class="screen-off"><b>${esc(c.name)} 目前未連線</b><span>最後連線：${esc(c.lastSeen||'—')}</span><button class="btn primary" onclick="openConnect('${c.id}')">重新連線</button></div>`;
+ const foot=on?`<span>1920 × 1080 · 等比縮放 · 延遲 38 ms</span><span>預覽中，點「放大畫面」或雙擊畫面直接操作</span><span class="dock">RustDesk 視窗貼合在此（示意）</span>`:`<span>—</span><span class="dock">RustDesk 視窗貼合在此（示意）</span>`;
+ return `${head}<div class="screen-wrap">${body}</div><div class="screen-foot">${foot}</div>`;
+}
+function screenInner(c){
+ const v=c.view||'explorer',st=c.nvStage||0,k=c.click;
+ const at=t=>k===t?' clk-here':'';
+ const cur=t=>k===t?'<span class="rcursor at"></span>':'';
+ let win='';
+ if(v==='explorer')win=`<div class="rw" style="left:22%;top:12%;width:54%;height:62%"><div class="rw-t">檔案總管 · 本機</div><div class="rw-c">${c.disks.map(d=>`<div class="rw-drive"><b>本機磁碟 (${d[0]}:)</b><div class="rw-bar"><i style="width:${Math.round(d[1]/d[2]*100)}%"></i></div><small>${d[2]-d[1]} GB 可用，共 ${d[2]} GB</small></div>`).join('')}</div></div>`;
+ else if(v==='display')win=`<div class="rw" style="left:22%;top:12%;width:54%;height:62%"><div class="rw-t">設定 › 系統 › 螢幕</div><div class="rw-c"><div class="rw-line">重新排列顯示器</div><div class="mons"><div class="mon">1</div><div class="mon bad">2<small>沒有訊號</small></div></div><div class="rw-line">多部顯示器：延伸這些顯示器</div><span class="rw-btn">偵測</span></div></div>`;
+ else win=`<div class="rw" style="left:20%;top:10%;width:58%;height:68%"><div class="rw-t">NVIDIA 控制面板 · 管理 3D 設定</div><div class="rw-c"><div class="nv-row"><span>影像銳利化</span><span class="sel">關閉</span></div><div class="nv-row"><span>垂直同步</span><span class="sel">使用 3D 應用程式設定</span></div><div class="nv-row hl"><span>電源管理模式</span><span class="sel${st>=2?' set':''}${at('sel')}">${st>=2?'偏好最高效能':'最佳化電源'} ▾${cur('sel')}${st===1?'<span class="dd"><span>最佳化電源</span><span class="pick">偏好最高效能</span><span>正常</span></span>':''}</span></div><div class="nv-row"><span>紋理過濾 · 品質</span><span class="sel">品質</span></div><span class="rw-btn apply${at('apply')}">${st>=3?'✓ 已套用':'套用'}${cur('apply')}</span></div></div>`;
+ const cp=c.cur||[60,66];
+ return `<div class="rd-icons"><div>▣<span>本機</span></div><div>♲<span>資源回收筒</span></div></div>${win}${k?'':`<span class="rcursor free" style="left:${cp[0]}%;top:${cp[1]}%"></span>`}<div class="rtask"><span>⊞</span><span>⌕</span><span>▤</span><span>◎</span><span class="clock">${clock()}</span></div>`;
+}
+function applyScreen(c,shot){
+ const m={nv:[0,null],nv2:[1,'sel'],nv3:[2,'sel'],nv4:[3,'apply'],done:[3,null]}[shot];
+ if(!m)return;c.view='nv';c.nvStage=m[0];c.click=m[1];paintLive(c);
+}
+function paintLive(c){if(!c||c.id!==activeId)return;['liveScreen','bigScreen'].forEach(id=>{const n=el(id);if(n)n.innerHTML=screenInner(c)})}
+function notesHTML(c){return `<div class="card-head"><strong>標籤與備忘</strong></div><div class="tags" id="tagBox">${tagsHTML(c)}</div><div class="memo"><textarea id="memo" placeholder="記下這位客戶的注意事項…" oninput="memoInput(this.value)">${esc(c.memo)}</textarea><small id="memoState">自動儲存</small></div>`}
+function recordsInner(c){return `<div class="card-head"><strong>問題記錄</strong><span class="sub">${c.records.length} 筆</span><div class="right"><button class="btn small" onclick="openRecord()">＋ 記錄本次</button></div></div><div class="recs" id="recs">${recsHTML(c)}</div>`}
+function statusHTML(c){
+ const on=c.status==='connected';
+ const v=(x,u)=>on?`${x}${u}`:'—';
+ const stats=`<div class="stat-grid"><div class="stat"><small>處理器 · ${esc(c.cpu[0])}</small><b class="${on&&c.cpu[1]>=80?'hot':''}">${v(c.cpu[1],'°')}</b><span>${on?c.cpu[2]+'%':''}</span></div><div class="stat"><small>顯示卡 · ${esc(c.gpu[0])}</small><b class="${on&&c.gpu[1]>=80?'hot':''}">${v(c.gpu[1],'°')}</b><span>${on?c.gpu[2]+'%':''}</span></div></div>`;
+ const disks=`<div class="disk">${c.disks.map(d=>{const p=Math.round(d[1]/d[2]*100);return `<div class="disk-row"><span>${d[0]}: 已用</span><span>${d[1]} / ${d[2]} GB</span></div><div class="bar"><i class="${p>=85?'hi':''}" style="width:${p}%"></i></div>`}).join('')}</div>`;
+ return `<div class="card-head"><strong>電腦狀態</strong><span class="src">${on?'被控端程式回報 · 每 5 秒':'最後一次回報'}</span></div>${stats}${hwStrip(c)}${disks}
+  <div class="kv"><div><span>記憶體</span>${on?`${c.mem[0]} / ${c.mem[1]} GB`:`${c.mem[1]} GB`}</div><div><span>系統</span>${esc(c.sys)}</div><div><span>系統還原點</span>${esc(c.restore)}</div>${on?`<div><span>權限</span>${c.admin?'管理員':'一般權限'}</div>`:''}<div><span>Agent</span>${on?(c.noApi?'未啟動（缺模型 API）':c.running?'執行中':'就緒'):'未執行'}</div><div><span>AI 組件</span><b class="vr">OpenCode ${esc(c.agentVer)}${verAction(c)}</b></div></div>`;
+}
+function cmpVer(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0}
+function verAction(c){if(c.updating)return `<span class="upd">${esc(c.updating)}</span>`;const old=cmpVer(c.agentVer,targetVer)<0;if(c.status!=='connected')return old?'<span class="upd old">舊版</span>':'';return old?`<button class="btn small primary" style="padding:1px 8px" onclick="updateAgent('${c.id}')">更新到 ${esc(targetVer)}</button>`:'<span class="upd ok">最新</span>'}
+function repaintStatus(c){if(page==='work'&&c.id===activeId){const n=el('statusCard');if(n)n.innerHTML=statusHTML(c)}}
+/* v6: send HWiNFO to the customer PC (through the same RustDesk tunnel the Agent uses) */
+function hwFileFor(c){return c.arch==='arm64'?hwCfg.arm:hwCfg.x64}
+function hwStrip(c){
+ const h=c.hw,on=c.status==='connected',N='<span class="new">新</span>';
+ const box=(cls,t,sub,right,extra)=>`<div class="hw-strip ${cls}"><div class="t"><b>HWiNFO</b> ${N} ${t}${sub?`<small>${sub}</small>`:''}</div>${right||''}${extra||''}</div>`;
+ if(!on){
+  if(h&&h.st==='deleted')return box('','斷開時已刪除','客戶電腦上的 HWiNFO 和授權檔已刪除，下次連線要再傳一次');
+  if(h&&h.st==='ready')return box('','留在客戶電腦','「斷開時刪除」是關閉的');
+  return '';
+ }
+ if(h&&h.st==='sending')return box('',esc(h.label),esc(h.sub||''),`<button class="btn small ghost" style="padding:1px 8px" onclick="cancelHw('${c.id}')">取消</button>`,`<div class="prog"><i style="width:${h.p||0}%"></i></div>`);
+ if(h&&h.st==='ready'){
+  if(!c.admin)return box('warn','<span class="upd warn">需管理員權限</span>','已傳送，但被控端是一般權限，讀不到感測器。請客戶在被控端「設定 › 權限檢查」按「以管理員身分重新啟動」');
+  return box('ok','<span class="upd ok">已就緒</span>',`AI 可以讀溫度、降頻和風扇 · ${h.at} 傳送`,'',`<span class="hint mono" style="flex-basis:100%;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(hwCfg.dest)}">${esc(hwCfg.dest)}</span>`);
+ }
+ if(!hwFileFor(c)||!hwCfg.key)return box('',c.arch==='arm64'&&!hwCfg.arm?'沒有 ARM 版':'未設定',hwCfg.key?'請先在系統設定選擇這台電腦用的 HWiNFO 程式':'請先在系統設定選擇 HWiNFO 程式和授權檔',`<button class="btn small" style="padding:3px 9px" onclick="go('settings')">前往設定</button>`);
+ return box('','未傳送','傳到客戶電腦後，AI 能讀到準確的溫度、降頻和風扇',`<button class="btn small primary" style="padding:3px 9px" onclick="sendHw('${c.id}')">⇪ 傳送 HWiNFO</button>`);
+}
+function cancelHw(id){const c=byId(id);if(!c||!c.hw||c.hw.st!=='sending')return;clearInterval(c.hwTimer);clearTimeout(c.hwTimer);c.hw=null;repaintStatus(c);toast('已取消，客戶電腦上傳到一半的檔案已刪除')}
+function sendHw(id){
+ const c=byId(id);if(!c||c.status!=='connected')return;
+ const f=hwFileFor(c);if(!f||!hwCfg.key){toast('請先到「系統設定」選擇 HWiNFO 程式和授權檔');return}
+ const total=(f.size||0)+(hwCfg.key.size||0);let sent=0;
+ c.hw={st:'sending',label:'傳送中 0%',p:0};repaintStatus(c);
+ c.hwTimer=setInterval(()=>{
+  sent=Math.min(total,sent+total*(0.12+Math.random()*0.1));const p=Math.round(sent/total*100);
+  c.hw={st:'sending',p,label:`傳送中 ${p}%`,sub:`${(sent/1048576).toFixed(1)} / ${(total/1048576).toFixed(1)} MB · 程式和授權檔`};repaintStatus(c);
+  if(sent>=total){clearInterval(c.hwTimer);c.hw={st:'sending',p:100,label:'核對 SHA256…',sub:'確認客戶電腦收到的檔案和這裡的一樣'};repaintStatus(c);
+   c.hwTimer=setTimeout(()=>{c.hw={st:'ready',at:clock()};repaintStatus(c);
+    toast(c.admin?`已傳到 ${c.name} 的電腦，Agent 可以用 HWiNFO 讀溫度、降頻和風扇了`:`已傳到 ${c.name} 的電腦。被控端是一般權限，HWiNFO 讀不到感測器，請客戶以管理員身分重新啟動`)},700)}
+ },280);
+}
+function updateAgent(id){const c=byId(id);if(c.running){toast('Agent 執行中，完成或停止後再更新');return}let p=0;c.updating='下載中 0%';repaintStatus(c);const t=setInterval(()=>{p=Math.min(100,p+9+Math.round(Math.random()*12));c.updating='下載中 '+p+'%';if(p>=100){clearInterval(t);c.updating='核對檔案…';repaintStatus(c);setTimeout(()=>{c.updating=null;c.agentVer=targetVer;repaintStatus(c);repaintFrame();toast(c.name+' 的 AI 組件已更新到 '+targetVer+'，Agent 已重新啟動')},800);return}repaintStatus(c)},300)}
+function tagsHTML(c){return c.tags.map((t,i)=>`<span class="tag">${esc(t)}<button title="移除" onclick="removeTag(${i})">×</button></span>`).join('')+`<input class="tag-input" placeholder="＋ 標籤" maxlength="12" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addTag(this.value)}">`}
+function addTag(v){const c=byId(activeId);v=v.trim();if(!v)return;if(c.tags.includes(v)){toast('已經有這個標籤');return}c.tags.push(v);saveProfile(c);el('tagBox').innerHTML=tagsHTML(c);el('tagBox').querySelector('.tag-input').focus()}
+function removeTag(i){const c=byId(activeId);c.tags.splice(i,1);saveProfile(c);el('tagBox').innerHTML=tagsHTML(c)}
+let memoTimer;
+function memoInput(v){const c=byId(activeId);c.memo=v;el('memoState').textContent='儲存中…';clearTimeout(memoTimer);memoTimer=setTimeout(()=>{saveProfile(c);const s=el('memoState');if(s)s.textContent='已儲存 '+clock()},500)}
+function recsHTML(c){
+ if(!c.records.length)return '<div class="hint" style="padding:8px">還沒有記錄</div>';
+ const cls={'已解決':'ok','處理中':'run','待觀察':'watch','轉人工':'man'};
+ return c.records.map((r,i)=>`<button class="rec" onclick="this.querySelector('p').hidden=!this.querySelector('p').hidden"><div class="rt"><b>${esc(r.title)}</b><span class="rs ${cls[r.result]||'run'}">${esc(r.result)}</span></div><small>${esc(r.date)} · ${esc(r.by)}</small><p ${i===0?'':'hidden'}>${esc(r.detail||'（沒有說明）')}</p></button>`).join('');
+}
+function openRecord(){
+ const c=byId(activeId);const today=c.records.find(r=>r.date==='今天');
+ openModal('記錄本次處理',`<div class="field"><label>問題</label><input id="rTitle" value="${esc(today?today.title:c.issue)}"></div>
+ <div class="field"><label>結果</label><select id="rResult">${['處理中','已解決','待觀察','轉人工'].map(x=>`<option ${today&&today.result===x?'selected':''}>${x}</option>`).join('')}</select></div>
+ <div class="field"><label>說明</label><textarea id="rDetail" placeholder="可以貼上 Agent 產生的「內部紀錄」">${esc(today?today.detail:'')}</textarea></div><p class="hint" style="margin:0">記錄存在控制端這邊，客戶不在線也看得到。</p>`,
+ `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveRecord()">儲存</button>`);
+}
+function saveRecord(){
+ const c=byId(activeId);const title=el('rTitle').value.trim();if(!title){el('rTitle').focus();return}
+ const rec={date:'今天',title,result:el('rResult').value,by:ME,detail:el('rDetail').value.trim()};
+ const i=c.records.findIndex(r=>r.date==='今天');if(i>=0)c.records[i]=rec;else c.records.unshift(rec);
+ c.issue=title;saveProfile(c);closeModal();el('recCard').innerHTML=recordsInner(c);renderTabs();toast('已儲存問題記錄');
+}
+
+/* ---------- connect / disconnect ---------- */
+function openConnect(prefId){
+ const pre=prefId?byId(prefId):null;
+ const recent=customers.filter(c=>c.status!=='connected').slice(0,5);
+ openModal('連線到客戶',`<div class="field"><label>連線 ID</label><input id="cId" class="mono big" autocomplete="off" spellcheck="false" placeholder="例如 857 392 614" maxlength="22" value="${pre?fmtId(pre.rid):''}" oninput="this.value=fmtId(this.value).slice(0,22);el('cErr').textContent=''"></div>
+ <div class="field"><label>密碼</label><input id="cPw" class="mono" type="password" placeholder="客戶畫面上的臨時密碼" onkeydown="if(event.key==='Enter')doConnect()"></div>
+ <div class="field"><label>客戶稱呼（選填，已記住的電腦會自動帶出）</label><input id="cName" placeholder="例如 黃小姐" value="${pre?esc(pre.name):''}"></div>
+ <label class="check"><input type="checkbox" id="cRemember" checked> 記住這台電腦（下次直接從列表選）</label>
+ <div class="recent"><small>最近連線過</small><div class="recent-list">${recent.map(c=>`<button onclick="fillConnect('${c.id}')">${esc(c.name)} · ${fmtId(c.rid)}</button>`).join('')}</div></div>
+ <div class="steps" id="cSteps" hidden></div><p class="err" id="cErr"></p>`,
+ `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" id="cGo" onclick="doConnect()">連線</button>`);
+ setTimeout(()=>{const f=el(pre?'cPw':'cId');if(f)f.focus()},30);
+}
+function fillConnect(id){const c=byId(id);el('cId').value=fmtId(c.rid);el('cName').value=c.name;el('cPw').focus()}
+function doConnect(){
+ const id=normId(el('cId').value),pw=el('cPw').value.trim(),name=el('cName').value.trim();
+ const okId=/^\d{9,16}$/.test(id)||(/^[A-Za-z0-9_]{6,16}$/.test(id)&&/[A-Za-z]/.test(id));
+ if(!okId){el('cErr').textContent='請輸入客戶畫面上的連線 ID：9 位以上的數字，或客戶自訂的英數 ID（6～16 位）。';el('cId').focus();return}
+ if(pw.length<6){el('cErr').textContent='請輸入客戶畫面上的密碼（至少 6 位）。';el('cPw').focus();return}
+ el('cErr').textContent='';el('cGo').disabled=true;
+ const steps=['連線到客戶電腦（公司自建伺服器）','等待客戶在畫面上按「允許」','建立 Agent 通道（RustDesk 隧道）','送出模型 API 與設定','啟動客戶電腦上的 Agent'];
+ const box=el('cSteps');box.hidden=false;let k=0;
+ const paint=()=>{box.innerHTML=steps.map((s,i)=>`<div class="${i<k?'done':i===k?'now':''}"><i>${i<k?'✓':i===k?'<span class="spin"></span>':'·'}</i>${s}</div>`).join('')};
+ paint();
+ const tick=()=>{k++;paint();if(k<steps.length){setTimeout(tick,k===1?1100:700);return}
+  setTimeout(()=>{let c=customers.find(x=>x.rid.toLowerCase()===id.toLowerCase());
+   if(!c){c={id:'n'+id,name:name||'新客戶',device:'未命名電腦',rid:id,status:'offline',issue:'等待描述',sys:'Windows 11 家用版 24H2',cpu:['處理器',55,12],gpu:['顯示卡',48,6],mem:[5.1,16],disks:[['C',212,512]],restore:'',tags:[],memo:'',records:[],cur:'',sessions:[],agentVer:'2.4.3'};customers.push(c)}
+   else if(name)c.name=name;
+   c.status='connected';c.since=Date.now();c.noApi=!(modelCfg.base&&modelCfg.key);c.restore='今天 '+clock()+' 已建立';
+   if(!c.arch){c.arch='x64';c.admin=true}if(c.hw&&c.hw.st==='deleted')c.hw=null;
+   if(!c.cpu[1]){c.cpu[1]=56;c.cpu[2]=15;c.gpu[1]=49;c.gpu[2]=8;c.mem[0]=Math.round(c.mem[1]*0.38*10)/10}
+   const nid='s'+Date.now();c.sessions.unshift({id:nid,title:'新會話',when:'剛剛',msgs:[]});c.cur=nid;
+   if(!openTabs.includes(c.id))openTabs.push(c.id);activeId=c.id;page='work';closeModal();renderNav();renderPage();toast(c.noApi?`已連上 ${c.name}，但尚未設定模型 API，Agent 沒有啟動`:`已連上 ${c.name}，Agent 已就緒`)},450)};
+ setTimeout(tick,600);
+}
+function askDisconnect(){
+ const c=byId(activeId);
+ openModal('斷開連線？',`<p style="margin:0">斷開後，客戶電腦上的 Agent 會停止，模型 API 設定會從客戶電腦刪除${c.hw&&c.hw.st==='ready'&&hwCfg.cleanup?'，傳過去的 HWiNFO（含授權檔）也會刪除':''}，RustDesk 遠端畫面也會關閉。<br><span class="hint">對話記錄保留在客戶電腦上；這裡的客戶資料、標籤、備忘和問題記錄都會保留。</span></p>`,
+ `<button class="btn" onclick="closeModal()">取消</button><button class="btn danger" onclick="disconnect(byId(activeId));closeModal();renderPage()">斷開</button>`);
+}
+function disconnect(c,silent){if(bigOpen&&c.id===activeId){bigOpen=false;el('bigHost').innerHTML=''}clearTimeout(c.timer);c.running=false;c.waiting=null;c.queue=[];c.status='offline';c.lastSeen='今天 '+clock();
+ clearInterval(c.hwTimer);clearTimeout(c.hwTimer);if(c.hw&&c.hw.st==='sending')c.hw=null;
+ const hwDel=!!(c.hw&&c.hw.st==='ready'&&hwCfg.cleanup);if(hwDel)c.hw={st:'deleted'};
+ if(!silent)toast(`已斷開 ${c.name}${hwDel?'，客戶電腦上的 HWiNFO（含授權檔）已刪除':''}`)}
+
+/* ---------- RustDesk windows (illustrative) ---------- */
+let bigOpen=false;
+function enlarge(){
+ const c=byId(activeId);if(!c||c.status!=='connected')return;bigOpen=true;
+ el('bigHost').innerHTML=`<div class="big-bg"><div class="big-bar"><b>RustDesk — ${esc(c.name)} · ${fmtId(c.rid)}</b><span class="live"><i></i>直接操作中</span><div class="tools"><button class="btn small" onclick="openFiles()">⇅ 檔案傳輸</button><button class="btn small" onclick="toast('示意：已傳送 Ctrl+Alt+Del')">Ctrl+Alt+Del</button><button class="btn small" onclick="toast('示意：切換畫質')">畫質</button><button class="btn small primary" onclick="shrink()">⤡ 縮小畫面</button></div></div><div id="bigWarnHost">${bigWarnHTML(c)}</div><div class="big-wrap"><div class="live-screen big" id="bigScreen" onclick="bigClick(event)" onmousemove="bigMove(event)">${screenInner(c)}</div></div><div class="big-foot">示意：實際是 RustDesk 視窗放大，鍵盤滑鼠直接傳到客戶電腦；點「縮小畫面」後貼回工作臺右側。</div></div>`;
+}
+function bigWarnHTML(c){return c&&c.running?`<div class="take-warn big-warn" id="bigWarn">Agent 正在執行。你直接操作時它察覺不到，請先停止，避免兩邊同時動滑鼠。<button class="btn small danger" onclick="stopAgent()">停止 Agent</button></div>`:''}
+function syncBigWarn(c){const h=el('bigWarnHost');if(!h)return;const has=!!el('bigWarn');if(has!==!!c.running)h.innerHTML=bigWarnHTML(c)}
+function shrink(){bigOpen=false;el('bigHost').innerHTML='';paintLive(byId(activeId))}
+function bigPos(e){const s=el('bigScreen');const r=s.getBoundingClientRect();return [(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100]}
+function bigMove(e){const s=el('bigScreen');const cur=s&&s.querySelector('.rcursor.free');if(!cur)return;const p=bigPos(e);cur.style.transition='none';cur.style.left=p[0]+'%';cur.style.top=p[1]+'%'}
+function bigClick(e){
+ const s=el('bigScreen');if(!s)return;const p=bigPos(e);const c=byId(activeId);
+ if(c&&c.running){const w=el('bigWarn');if(w){w.classList.remove('flash');void w.offsetWidth;w.classList.add('flash')}}
+ if(c&&c.click){c.click=null;s.innerHTML=screenInner(c)}
+ const n=document.createElement('span');n.className='rclick';n.style.left=p[0]+'%';n.style.top=p[1]+'%';s.appendChild(n);setTimeout(()=>n.remove(),1400);
+}
+function openFiles(){
+ const c=byId(activeId);
+ openModal(`檔案傳輸 — ${c.name}`,`<div class="fx"><div class="pane"><b>這台電腦（客服）</b><div>驅動\\RTX5060_566.14.exe<span>812 MB</span></div><div>工具\\CrystalDiskInfo.zip<span>6 MB</span></div><div>說明\\回訪須知.pdf<span>1 MB</span></div></div>
+ <div class="mid"><button class="btn small primary" onclick="toast('示意：開始傳送到客戶電腦')">傳送 →</button><button class="btn small" onclick="toast('示意：從客戶電腦下載')">← 下載</button></div>
+ <div class="pane"><b>${esc(c.name)} 的電腦</b><div>C:\\Users\\Public\\Downloads<span>資料夾</span></div><div>桌面\\錯誤截圖.png<span>2 MB</span></div><div>桌面\\遊戲記錄.txt<span>12 KB</span></div></div></div>
+ <p class="hint" style="margin:10px 0 0">由 RustDesk 的檔案傳輸提供（獨立視窗示意）。</p>`,`<button class="btn" onclick="closeModal()">關閉</button>`,true);
+}
+
+/* ---------- other pages ---------- */
+let clientQuery='';
+function clientsHTML(){
+ const q=clientQuery.trim();
+ const list=customers.filter(c=>!q||(c.name+c.device+c.rid+c.tags.join('')).includes(q.replace(/\s/g,'')));
+ return `<div class="section-intro"><h2>客戶與裝置</h2><p>記住的客戶電腦。點「開啟」在工作臺打開分頁；離線的客戶也能看資料和問題記錄。</p></div>
+ <div class="toolbar"><input class="search" placeholder="搜尋客戶、裝置、ID、標籤…" value="${esc(clientQuery)}" oninput="clientQuery=this.value;const p=this.selectionStart;el('page').innerHTML=clientsHTML();const s=el('page').querySelector('.search');s.focus();s.setSelectionRange(p,p)"><button class="btn primary" onclick="openConnect()">＋ 連線到客戶</button></div>
+ <div class="card"><table><thead><tr><th>客戶</th><th>裝置</th><th>連線 ID</th><th>標籤</th><th>最近問題</th><th>記錄</th><th>狀態</th><th></th></tr></thead><tbody>
+ ${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.device)}</td><td class="mono">${fmtId(c.rid)}</td><td>${c.tags.map(t=>`<span class="tag" style="padding-right:10px;margin-right:4px">${esc(t)}</span>`).join('')}</td><td>${esc(c.issue)}</td><td>${c.records.length}</td><td>${c.status==='connected'?'<span class="pill ok">已連線</span>':'<span class="pill off">離線 · '+esc(c.lastSeen||'')+'</span>'}</td><td style="white-space:nowrap"><button class="btn small" onclick="openClient('${c.id}')">開啟</button> ${c.status==='connected'?'':`<button class="btn small primary" onclick="openConnect('${c.id}')">連線</button>`}</td></tr>`).join('')}
+ </tbody></table></div>`;
+}
+function openClient(id){if(!openTabs.includes(id))openTabs.push(id);activeId=id;page='work';renderNav();renderPage()}
+let tplFilter='全部';
+function templatesHTML(){
+ const list=templates.filter(t=>tplFilter==='全部'||(tplFilter==='常用'?t.star:t.cat===tplFilter));
+ return `<div class="section-intro"><h2>提示詞模板 <span class="hint" style="font-size:14px">${templates.length} / ${MAX_TPL}</span></h2><p>AI 怎麼做事主要靠提示詞控制，不改 Agent 本身。打星號的模板會出現在工作臺對話區下方，點一下就複製。<br>固定規則（例如「先用命令、再用畫面」）寫在系統設定的「Agent 規則」裡，每次自動帶上，不用放進模板。</p></div>
+ <div class="toolbar"><div class="filters">${['全部','常用',...CATS].map(f=>`<button class="${tplFilter===f?'on':''}" onclick="tplFilter='${f}';el('page').innerHTML=templatesHTML()">${f}</button>`).join('')}</div><button class="btn primary" style="margin-left:auto" ${templates.length>=MAX_TPL?'disabled':''} onclick="editTpl()">＋ 新增模板</button></div>
+ <div class="tgrid">${list.map(t=>`<div class="card tcard"><div class="tt"><b>${esc(t.title)}</b><span class="cat">${esc(t.cat)}</span><button class="star ${t.star?'on':''}" title="${t.star?'從常用移除':'設為常用'}" onclick="toggleStar('${t.id}')">★</button></div><p>${esc(t.text)}</p><div class="ta"><button class="btn small primary" onclick="copyTpl('${t.id}')">複製</button><button class="btn small" onclick="editTpl('${t.id}')">編輯</button><span class="used">已使用 ${usage[t.id]||0} 次</span></div></div>`).join('')}</div>`;
+}
+function toggleStar(id){const t=templates.find(x=>x.id===id);t.star=!t.star;saveTemplates();el('page').innerHTML=templatesHTML()}
+function editTpl(id){
+ const t=id?templates.find(x=>x.id===id):{title:'',cat:'診斷',text:'',star:false};
+ openModal(id?'編輯模板':'新增模板',`<div class="row2"><div class="field"><label>名稱</label><input id="tTitle" maxlength="12" value="${esc(t.title)}"></div><div class="field"><label>分類</label><select id="tCat">${CATS.map(c=>`<option ${t.cat===c?'selected':''}>${c}</option>`).join('')}</select></div></div>
+ <div class="field"><label>內容（用【】標出需要客服補充的地方）</label><textarea id="tText" style="min-height:190px">${esc(t.text)}</textarea></div><label class="check"><input type="checkbox" id="tStar" ${t.star?'checked':''}> 設為常用（顯示在對話區下方）</label>`,
+ `${id?`<button class="btn danger" style="margin-right:auto" onclick="delTpl('${id}')">刪除</button>`:''}<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveTpl(${id?`'${id}'`:'null'})">儲存</button>`);
+}
+function saveTpl(id){
+ const title=el('tTitle').value.trim(),text=el('tText').value.trim();
+ if(!title||!text){toast('名稱和內容都要填');return}
+ const data={title,cat:el('tCat').value,text,star:el('tStar').checked};
+ if(id)Object.assign(templates.find(x=>x.id===id),data);else templates.push({id:'u'+Date.now(),...data});
+ saveTemplates();closeModal();renderNav();el('page').innerHTML=templatesHTML();toast('模板已儲存');
+}
+function delTpl(id){templates=templates.filter(x=>x.id!==id);saveTemplates();closeModal();renderNav();el('page').innerHTML=templatesHTML();toast('模板已刪除')}
+function opsHTML(){
+ const rank=templates.map(t=>[t.title,usage[t.id]||0]).sort((a,b)=>b[1]-a[1]).slice(0,8);const max=Math.max(1,...rank.map(r=>r[1]));
+ const online=customers.filter(c=>c.status==='connected').length;
+ return `<div class="section-intro"><h2>運營管理</h2><p>演示數據。</p></div>
+ <div class="kpis"><div class="card kpi"><small>目前連線</small><b>${online}</b></div><div class="card kpi"><small>今日連線</small><b>7</b></div><div class="card kpi"><small>本週已解決</small><b>42</b></div><div class="card kpi"><small>平均處理時長</small><b>18 分</b></div></div>
+ <div class="card"><div class="card-head"><strong>提示詞模板使用排行</strong><span class="sub">看哪些模板最常用，決定要不要調整或新增</span></div><div class="rank">${rank.map(r=>`<div class="rank-row"><b>${esc(r[0])}</b><div class="bar"><i style="width:${Math.round(r[1]/max*100)}%"></i></div><span>${r[1]}</span></div>`).join('')}</div></div>`;
+}
+
+/* ---------- settings ---------- */
+const RISK=[{"command": "rmdir /s /q <目錄>", "shell": "CMD", "category": "遞迴刪除", "risk": "致命", "effect": "與 erase 無關，這是刪整棵目錄樹的那條。/s 遞迴，/q 不再詢問，檔案不進回收站。當前使用者就能刪掉自己有許可權的目錄；管理員可以刪到其他使用者和多數程式目錄。命令中途報錯時，已經刪掉的部分留不回來。對目錄聯接加上 /s，會把聯接目標裡的真實檔案一起刪掉。"}, {"command": "del /f /s /q <路徑>\\*", "shell": "CMD", "category": "遞迴刪除", "risk": "致命", "effect": "erase 與 del 是同一條命令。/f 覆蓋只讀，/s 進入子目錄，/q 不再詢問。目錄夾還在，裡面的檔案被刪。加上 /a 時，隱藏檔案和系統檔案也進入匹配。使用者許可權足以清空自己的檔案和桌面。"}, {"command": "Remove-Item <路徑> -Recurse -Force", "shell": "PowerShell", "category": "遞迴刪除", "risk": "致命", "effect": "rm、del、rd、ri、rmdir、erase 在 PowerShell 裡預設都是這條命令的別名。-Recurse 遞迴，-Force 連隱藏和只讀一起處理，不進回收站。短寫法是 rm -r -fo。原樣輸入 rm -rf 時，引數名 rf 無法繫結，命令會報錯停止。"}, {"command": "Remove-Item * -Recurse -Force", "shell": "PowerShell", "category": "遞迴刪除", "risk": "致命", "effect": "星號按當前目錄展開。當前目錄若是使用者資料夾或磁碟機代號根，刪掉的就是這一層的全部內容。先 cd 再執行，是 CMD 裡 del *.* 的同一類事故。"}, {"command": "Remove-Item C:\\Users\\* -Recurse -Force", "shell": "PowerShell · 管理員", "category": "遞迴刪除", "risk": "致命", "effect": "星號展開成每個使用者目錄。管理員執行時，其他賬戶的桌面、檔案和本機應用資料會一起消失。當前使用者對自己的配置檔案不需要管理員。"}, {"command": "Remove-Item $env:USERPROFILE -Recurse -Force", "shell": "PowerShell", "category": "遞迴刪除", "risk": "致命", "effect": "刪當前使用者的整個配置檔案：檔案、桌面、下載、SSH 金鑰、應用資料。CMD 裡對應的是 rmdir /s /q %USERPROFILE%。百分號只在 CMD 裡展開；PowerShell 要寫 $env:USERPROFILE。"}, {"command": "Get-ChildItem <路徑> -Force -Recurse | Remove-Item -Force -Recurse", "shell": "PowerShell", "category": "遞迴刪除", "risk": "致命", "effect": "先把隱藏檔案也列出來，再逐個遞迴刪除。路徑寫成磁碟機代號、C:\\Users 或 UNC 共享時，範圍就是整塊資料區。"}, {"command": "for /d %i in (<父目錄>\\*) do rd /s /q \"%i\"", "shell": "CMD", "category": "遞迴刪除", "risk": "致命", "effect": "對父目錄下的每個子目錄各執行一次靜默遞迴刪除。寫在 .bat 裡時，%i 要寫成 %%i，否則變數會被批處理吃掉，路徑可能變空或變錯。"}, {"command": "forfiles /p <目錄> /s /c \"cmd /c del /f /q @path\"", "shell": "CMD", "category": "遞迴刪除", "risk": "致命", "effect": "從指定目錄遞迴列舉，對每個檔案再呼叫 del。/c 後面的命令寫錯時，可能對遠比預期更寬的路徑執行刪除。"}, {"command": "rd /s /q \\\\伺服器\\共享", "shell": "CMD", "category": "遞迴刪除", "risk": "致命", "effect": "UNC 路徑沒有磁碟機代號，看起來像在刪一個遠端資料夾。實際刪除發生在伺服器上的共享裡，本機回收站不接收這些檔案。"}, {"command": "attrib -r -s -h <路徑>\\* /s /d", "shell": "CMD", "category": "遞迴刪除", "risk": "高", "effect": "這條本身不刪檔案。它去掉只讀、系統和隱藏屬性，隨後的 del 或 rd 就不再被這些屬性攔住。作用在很寬的路徑上時，系統檔案和隱藏資料會進入可刪狀態。"}, {"command": "Clear-RecycleBin -Force", "shell": "PowerShell", "category": "遞迴刪除", "risk": "中", "effect": "清空各盤回收站，不再逐個確認。隻影響已經丟進回收站的檔案，不影響仍在原目錄裡的檔案。"}, {"command": "robocopy <源> <目標> /MIR", "shell": "CMD", "category": "同步與複製", "risk": "致命", "effect": "/MIR 等於複製整棵樹再加上清除。目標裡多出來的檔案會被刪掉，直到和源一模一樣。源若是空目錄，目標會被清空。源和目標寫反是最常見的整庫誤刪。"}, {"command": "robocopy <源> <目標> /PURGE", "shell": "CMD", "category": "同步與複製", "risk": "致命", "effect": "按源的名單清除目標。即使這次並不是完整映象，目標中源裡沒有的檔案也會被刪除。"}, {"command": "robocopy <源> <目標> /MOVE /E", "shell": "CMD", "category": "同步與複製", "risk": "高", "effect": "複製成功後刪除原始檔。中途失敗時，一部分檔案已經離開源，目標卻還不完整。"}, {"command": "xcopy /s /y 或 copy /y", "shell": "CMD", "category": "同步與複製", "risk": "中", "effect": "/y 遇到同名檔案直接覆蓋，不再詢問。破壞限於被蓋住的那些檔案，指令碼裡很容易蓋掉配置、匯出表和資料檔案。"}, {"command": "format <磁碟機代號>: /q /x", "shell": "CMD · 管理員", "category": "磁碟與分割槽", "risk": "致命", "effect": "快速格式化，/x 先強制卸除該卷。新的空檔案系統會立刻取代原目錄。正在執行的 Windows 系統盤通常會被拒絕；資料盤、第二塊硬碟和 U 盤可以完成。quick format 之後若立刻停止寫入，扇區裡仍可能留有可恢復資料。"}, {"command": "diskpart → select disk <編號> → clean", "shell": "diskpart · 管理員", "category": "磁碟與分割槽", "risk": "致命", "effect": "選中磁碟後直接清除分割槽表，沒有 Yes/No。在正在執行的系統裡，包含著系統卷的那塊盤通常會拒絕；同一臺機器上的其他硬碟會變成未分配。從 Windows 恢復環境執行時，真正的系統盤不再受“正在使用”保護。"}, {"command": "diskpart → clean all", "shell": "diskpart · 管理員", "category": "磁碟與分割槽", "risk": "致命", "effect": "在清除分割槽表之後對整塊磁碟寫零。耗時很長。寫完後，常規資料恢復找不到原檔案。"}, {"command": "diskpart → delete partition override", "shell": "diskpart · 管理員", "category": "磁碟與分割槽", "risk": "致命", "effect": "override 用於刪除 EFI、恢復分割槽這類受保護分割槽。啟動分割槽被刪後，這臺電腦無法引導。選錯 partition 編號就會刪錯。"}, {"command": "diskpart → format fs=ntfs quick", "shell": "diskpart · 管理員", "category": "磁碟與分割槽", "risk": "致命", "effect": "對已經 select 的卷做快速格式化。放進 diskpart /s 指令碼後會按檔案順序做完，適合把選錯的磁碟一次格式化掉。"}, {"command": "diskpart /s <指令碼.txt>", "shell": "diskpart · 管理員", "category": "磁碟與分割槽", "risk": "致命", "effect": "從指令碼讀取 select、clean、format、delete partition。磁碟編號寫錯，破壞就落在那一塊盤上。"}, {"command": "Clear-Disk -Number <N> -RemoveData -RemoveOEM -Confirm:$false", "shell": "PowerShell · 管理員", "category": "磁碟與分割槽", "risk": "致命", "effect": "清除指定編號磁碟上的資料分割槽和 OEM 分割槽，並跳過確認。編號來自 Get-Disk，和資源管理器裡的磁碟機代號不是同一個序號。"}, {"command": "Get-Disk | Clear-Disk -RemoveData -Confirm:$false", "shell": "PowerShell · 管理員", "category": "磁碟與分割槽", "risk": "致命", "effect": "對管道里的每塊磁碟執行清除。正在使用的系統盤常會失敗，其餘內建盤和當時插著的 U 盤經常會成功。"}, {"command": "Format-Volume -DriveLetter <字母> -Force -Confirm:$false", "shell": "PowerShell · 管理員", "category": "磁碟與分割槽", "risk": "致命", "effect": "按磁碟機代號格式化並跳過確認。磁碟機代號會隨 U 盤插拔變化，昨天的 E: 今天可能是另一塊盤。"}, {"command": "Remove-Partition -DriveLetter <字母> -Confirm:$false", "shell": "PowerShell · 管理員", "category": "磁碟與分割槽", "risk": "致命", "effect": "刪除該磁碟機代號背後的分割槽。刪除後卷從這臺電腦消失，分割槽表不再保留原來的檔案系統。"}, {"command": "Resize-Partition 縮到小於已用空間", "shell": "PowerShell · 管理員", "category": "磁碟與分割槽", "risk": "高", "effect": "把分割槽縮小到裝不下現有檔案時，卷可能損壞，檔案被截斷或變成無法掛載。擴大分割槽的風險低得多。"}, {"command": "mountvol <磁碟機代號>: /p", "shell": "CMD · 管理員", "category": "磁碟與分割槽", "risk": "高", "effect": "卸除卷，並把它標記為不再自動掛載。磁碟機代號消失後，這塊盤很容易被當成空盤再次格式化。/d 只去掉掛載點，/p 更進一步。"}, {"command": "fsutil volume dismount <磁碟機代號>:", "shell": "CMD · 管理員", "category": "磁碟與分割槽", "risk": "高", "effect": "強制卸除卷。正在寫入的資料庫、虛擬磁碟和檔案會停在半截，檔案系統可能需要修復。"}, {"command": "Remove-VirtualDisk 或 Remove-StoragePool -Confirm:$false", "shell": "PowerShell · 管理員", "category": "磁碟與分割槽", "risk": "致命", "effect": "刪除儲存空間中的虛擬盤，或刪除整個儲存池。池上的卷和其中的檔案會一起消失。僅在使用了儲存空間的機器上存在。"}, {"command": "bcdedit /delete {current} /f", "shell": "CMD · 管理員", "category": "引導與啟動", "risk": "致命", "effect": "刪除當前系統的啟動項，/f 不再詢問。下次開機無法進入這個 Windows。在 PowerShell 裡 {current} 是指令碼塊，要寫成 '{current}' 才會按字面傳給 bcdedit。"}, {"command": "bcdedit /import <檔案>", "shell": "CMD · 管理員", "category": "引導與啟動", "risk": "致命", "effect": "用檔案內容替換整份啟動配置。檔案來自另一臺電腦或一份過期備份時，這臺機器的啟動項會被整份換掉。"}, {"command": "bcdedit /set {current} osdevice 或 path <錯誤值>", "shell": "CMD · 管理員", "category": "引導與啟動", "risk": "致命", "effect": "把啟動指向錯誤的分割槽或錯誤的載入器路徑。表現是開機失敗、自動修復迴圈。花括號在 PowerShell 裡同樣要加引號。"}, {"command": "bcdedit /set {default} recoveryenabled No", "shell": "CMD · 管理員", "category": "引導與啟動", "risk": "高", "effect": "關閉啟動失敗後的自動恢復。系統以後損壞時，不再自動進入修復環境。"}, {"command": "bcdedit /set {current} safeboot minimal", "shell": "CMD · 管理員", "category": "引導與啟動", "risk": "高", "effect": "之後每次開機都進入安全模式，直到啟動配置被改回去。需要網路的安全模式對應值是 network。"}, {"command": "bcdboot <Windows 目錄> /s <EFI 分割槽>", "shell": "CMD / WinRE · 管理員", "category": "引導與啟動", "risk": "高", "effect": "向 EFI 分割槽寫入一套啟動檔案。Windows 目錄或 /s 的目標寫錯時，現有引導會被另一套檔案覆蓋。"}, {"command": "bootrec /fixmbr、/fixboot、/rebuildbcd", "shell": "WinRE", "category": "引導與啟動", "risk": "高", "effect": "重寫主開機記錄、引導扇區或重建啟動列表。用在已經壞掉的引導上是修復；用在仍能啟動的雙系統或正常 EFI 上，可能把現有啟動項改亂。"}, {"command": "reagentc /disable", "shell": "CMD · 管理員", "category": "引導與啟動", "risk": "高", "effect": "禁用 Windows 恢復環境。之後若恢復分割槽再被刪掉，自動修復和“重置此電腦”會失去本地恢復映像。"}, {"command": "刪除 bootmgr 或 EFI\\Microsoft\\Boot\\BCD", "shell": "CMD / WinRE · 管理員", "category": "引導與啟動", "risk": "致命", "effect": "啟動管理器和啟動配置檔案本體被刪後，韌體找不到 Windows。正在執行的系統裡這些檔案常常被佔用；在恢復環境或另一套系統裡可以刪掉。"}, {"command": "reg delete HKLM\\SYSTEM /f", "shell": "CMD · 管理員", "category": "登入檔", "risk": "致命", "effect": "刪除 SYSTEM 這一支，驅動、服務和啟動控制集都在裡面，/f 不再詢問。正在執行的系統通常刪不掉已載入的根鍵；離線載入的配置單元可以被刪掉，刪完無法啟動。"}, {"command": "reg delete HKLM\\SAM /f", "shell": "CMD · 管理員", "category": "登入檔", "risk": "致命", "effect": "SAM 儲存本地賬戶。這一支被替換或在離線狀態被刪除後，現有本地使用者無法再登入。"}, {"command": "reg delete HKLM\\SOFTWARE /f", "shell": "CMD · 管理員", "category": "登入檔", "risk": "致命", "effect": "已安裝軟體和大量系統元件的註冊資訊都在 SOFTWARE。機器可能還能開機，程式、服務和元件會大面積失效。"}, {"command": "reg delete HKCU\\Software /f", "shell": "CMD · 當前使用者", "category": "登入檔", "risk": "高", "effect": "刪除當前使用者的軟體登入檔。檔案還在磁碟上，程式配置、許可證位置和很多登入狀態會丟。不需要管理員。"}, {"command": "Remove-Item HKLM:\\SYSTEM -Recurse -Force", "shell": "PowerShell · 管理員", "category": "登入檔", "risk": "致命", "effect": "在登入檔驅動器上遞迴刪除 SYSTEM。和 reg delete /f 是同一類操作，PowerShell 的 -Recurse 會沿著子項往下走。"}, {"command": "reg import <檔案.reg>", "shell": "CMD", "category": "登入檔", "risk": "高", "effect": ".reg 檔案裡以 [-HKEY_...] 開頭的條目會刪除對應項，沒有減號的條目會新增或覆蓋。匯入一份來源不對的備份，會改寫整段系統或使用者配置。HKLM 需要管理員，HKCU 不需要。"}, {"command": "reg add ...\\Winlogon /v Shell /d <程式> /f", "shell": "CMD · 管理員", "category": "登入檔", "risk": "致命", "effect": "Winlogon 的 Shell 決定登入後啟動什麼。從 explorer.exe 改成其他程式後，登入成功也沒有正常桌面。"}, {"command": "takeown /f <路徑> /r /d y", "shell": "CMD · 管理員", "category": "許可權與加密", "risk": "高", "effect": "遞迴奪取所有權，/d y 對提示預設回答是。所有權改完後很難自動回到原來的賬戶，後續刪除和授權也會跟著變容易。"}, {"command": "icacls <路徑> /deny Everyone:(F) /T /C", "shell": "CMD · 管理員", "category": "許可權與加密", "risk": "致命", "effect": "給整棵樹加上“Everyone 拒絕完全控制”。作用在 Windows、使用者目錄或程式目錄上時，系統和程式會一起失去訪問，表現為打不開、起不來。"}, {"command": "icacls <路徑> /inheritance:r /T /C", "shell": "CMD · 管理員", "category": "許可權與加密", "risk": "高", "effect": "去掉從父目錄繼承來的許可權。顯式拒絕或顯式允許若沒有另行保留，原來能訪問的使用者和管理任務會一起失去許可權。"}, {"command": "icacls <路徑> /reset /T /C /Q", "shell": "CMD · 管理員", "category": "許可權與加密", "risk": "高", "effect": "把許可權重置為父目錄的繼承值，/Q 不再逐項詢問。依賴自定義許可權的 SQL、IIS、WindowsApps 和各種服務賬戶會因此訪問失敗。"}, {"command": "icacls <路徑> /grant Everyone:F /T /C /Q", "shell": "CMD · 管理員", "category": "許可權與加密", "risk": "高", "effect": "檔案還在，整棵樹變成所有人完全控制。共享目錄、配置檔案和私鑰檔案若在這棵樹裡，本機其他使用者也能讀寫。"}, {"command": "secedit /configure /cfg <模板.inf> /db <庫> /overwrite", "shell": "CMD · 管理員", "category": "許可權與加密", "risk": "高", "effect": "用安全模板覆蓋本地安全策略。模板可以改密碼策略、使用者許可權分配和稽核，嚴重時當前賬戶不再符合登入條件。"}, {"command": "cipher /e /s:<目錄>", "shell": "CMD · 當前使用者", "category": "許可權與加密", "risk": "致命", "effect": "用當前使用者的加密檔案系統（EFS）證書加密整棵目錄。當時仍能開啟。證書或使用者配置檔案以後損壞、被刪、沒有匯出時，檔案還在，內容讀不開。加密自己的檔案不需要管理員。"}, {"command": "manage-bde -protectors -delete <磁碟機代號>: -type RecoveryPassword", "shell": "CMD · 管理員", "category": "許可權與加密", "risk": "致命", "effect": "刪除該捲上的 BitLocker 恢復密碼保護器。TPM 或 PIN 以後失敗時，如果沒有另一份仍然有效的保護器，卷無法解鎖。"}, {"command": "manage-bde -forcerecovery <磁碟機代號>:", "shell": "CMD · 管理員", "category": "許可權與加密", "risk": "高", "effect": "下次掛載必須輸入恢復金鑰。金鑰有離線副本時，這是一次鎖定；金鑰從未儲存到這臺電腦以外時，卷裡的資料無法讀回。"}, {"command": "Clear-Tpm", "shell": "PowerShell · 管理員", "category": "許可權與加密", "risk": "致命", "effect": "清空可信平臺模組（TPM）。BitLocker 會轉入恢復，封存在 TPM 裡的 Windows Hello 和證書金鑰失效。很多機器下次重啟還要在韌體裡再確認一次。Initialize-Tpm -AllowClear 也可以觸發清空。"}, {"command": "Enable-BitLocker 或 manage-bde -on，且未另行儲存恢復金鑰", "shell": "PowerShell / CMD · 管理員", "category": "許可權與加密", "risk": "致命", "effect": "加密完成後磁碟仍可正常使用。48 位恢復金鑰如果只存在於這塊即將被加密的盤上，TPM 故障、韌體更新失敗或主機板更換後，整卷無法解鎖。"}, {"command": "vssadmin delete shadows /for=<磁碟機代號>: /all /quiet", "shell": "CMD · 管理員", "category": "備份與還原", "risk": "高", "effect": "刪除該卷的全部卷影副本，系統還原點和“以前的版本”一起消失。當前檔案還在。對每個磁碟機代號執行一次即可清空本機還原點。機器上突然出現這條命令時，按事故處理。"}, {"command": "vssadmin resize shadowstorage /for=<盤> /on=<盤> /maxsize=<很小>", "shell": "CMD · 管理員", "category": "備份與還原", "risk": "高", "effect": "把卷影儲存壓到裝不下已有副本。超出新上限的舊還原點會被刪掉。"}, {"command": "wmic shadowcopy delete", "shell": "CMD · 管理員", "category": "備份與還原", "risk": "高", "effect": "刪除本機卷影副本。PowerShell 裡同類寫法是 Get-CimInstance Win32_ShadowCopy | Remove-CimInstance。當前檔案保留，回退點消失。"}, {"command": "Disable-ComputerRestore -Drive <磁碟機代號>:\\", "shell": "PowerShell · 管理員", "category": "備份與還原", "risk": "高", "effect": "關閉該盤的系統還原，並移除已有還原點。之後系統更新或驅動出問題，不能再回到這些點。"}, {"command": "wbadmin delete catalog -quiet", "shell": "CMD · 管理員", "category": "備份與還原", "risk": "高", "effect": "刪除 Windows Server Backup 的備份目錄。介質上的備份檔案可能還在，系統已經對不上哪一份是哪一次。"}, {"command": "wbadmin delete systemstatebackup -deleteOldest -quiet", "shell": "CMD · 管理員", "category": "備份與還原", "risk": "高", "effect": "按 -deleteOldest 或 -version 刪除系統狀態備份。伺服器上若只剩這一份，出故障時沒有系統狀態可以恢復。"}, {"command": "wbadmin delete backup -deleteOldest -quiet", "shell": "CMD · 管理員", "category": "備份與還原", "risk": "高", "effect": "刪除普通備份中最舊的一份，也可以按版本號刪除指定的一份。-quiet 不再詢問。"}, {"command": "cipher /w:<目錄>", "shell": "CMD · 管理員", "category": "備份與還原", "risk": "高", "effect": "覆蓋該卷的空白空間，執行時間很長，期間磁碟會被臨時寫滿。仍在使用的檔案保留；已經刪除或已經快速格式化的殘留，覆蓋完成後無法再恢復。"}, {"command": "sdelete -s <目錄>", "shell": "Sysinternals · 視路徑", "category": "備份與還原", "risk": "致命", "effect": "系統預設沒有這條命令，安裝 Sysinternals 之後才有。-s 遞迴覆蓋並刪除目錄中的檔案。官方幫助裡 -r 是去掉只讀屬性，-z 和 -c 用來覆蓋整卷空白。覆蓋完成後，恢復軟體無效。"}, {"command": "sdelete -z <磁碟機代號>: 或 sdelete -c <磁碟機代號>:", "shell": "Sysinternals · 管理員", "category": "備份與還原", "risk": "高", "effect": "對整卷空白寫零或做清理式覆蓋。當前檔案保留，已刪除檔案的殘留消失。虛擬磁碟上 -z 還會把未使用空間變成可壓縮的零。"}, {"command": "net user <賬戶> <新密碼>", "shell": "CMD · 管理員", "category": "賬戶、程式、服務", "risk": "高", "effect": "立刻修改本地賬戶密碼。被改的如果是唯一管理員，又沒有另一套登入方式，這臺電腦會把當前管理員鎖在外面。"}, {"command": "net user <賬戶> /delete", "shell": "CMD · 管理員", "category": "賬戶、程式、服務", "risk": "高", "effect": "刪除本地賬戶。使用者資料夾通常還在，該賬戶的登入、組關係和只有它能解開的 EFS 檔案會失效。PowerShell 對應 Remove-LocalUser。"}, {"command": "net localgroup Administrators <賬戶> /delete", "shell": "CMD · 管理員", "category": "賬戶、程式、服務", "risk": "高", "effect": "把賬戶移出本地管理員組。最後一名管理員被移出後，本機沒有本地管理員可以授權後續修復。"}, {"command": "net user Administrator /active:no", "shell": "CMD · 管理員", "category": "賬戶、程式、服務", "risk": "高", "effect": "禁用內建 Administrator。在它是唯一可用管理員時，禁用後無法再用這個賬戶把許可權加回來。"}, {"command": "Reset-ComputerMachinePassword", "shell": "PowerShell · 管理員", "category": "賬戶、程式、服務", "risk": "高", "effect": "重置這臺電腦在 Active Directory 裡的機器密碼。域控制器不接受新密碼時，計算機會失去域信任，域賬戶登入失敗。"}, {"command": "shutdown /s /f /t 0 或 shutdown /r /f /t 0", "shell": "CMD", "category": "賬戶、程式、服務", "risk": "中", "effect": "/f 強制結束應用程式，/t 0 立即關機或重啟。未儲存的檔案和設計稿會丟，已經寫到磁碟上的檔案還在。PowerShell 裡是 Stop-Computer -Force 與 Restart-Computer -Force。"}, {"command": "Get-Process | Stop-Process -Force", "shell": "PowerShell", "category": "賬戶、程式、服務", "risk": "高", "effect": "結束當前會話裡能夠結束的程式。未儲存工作會丟，桌面也可能一起退出。系統關鍵程式多數會拒絕終止。CMD 裡相近的是 taskkill /F /FI \"STATUS eq RUNNING\"。"}, {"command": "Get-Service | Stop-Service -Force", "shell": "PowerShell · 管理員", "category": "賬戶、程式、服務", "risk": "高", "effect": "停止所有允許停止的服務。網路、資料庫、更新和安全軟體會一起停，正在寫的資料可能只寫了一半。"}, {"command": "sc delete <服務名>", "shell": "CMD · 管理員", "category": "賬戶、程式、服務", "risk": "高", "effect": "從服務列表刪除服務，重啟後生效。目標若是 BFE、Winmgmt、Schedule、Dhcp、EventLog、SamSs 這類系統服務，開機後可能無法聯網、無法記日誌或無法管理。"}, {"command": "sc config <服務名> start= disabled", "shell": "CMD · 管理員", "category": "賬戶、程式、服務", "risk": "高", "effect": "禁止該服務以後啟動。等號和 disabled 之間的空格是語法的一部分。關鍵服務被禁用後，問題會在下次開機出現。"}, {"command": "Get-ScheduledTask | Unregister-ScheduledTask -Confirm:$false", "shell": "PowerShell · 管理員", "category": "賬戶、程式、服務", "risk": "高", "effect": "取消註冊能列舉到的計劃任務，包括備份、維護和使用者自己的任務。單條刪除的 CMD 形式是 schtasks /delete /tn <任務> /f。"}, {"command": "netsh advfirewall set allprofiles state off", "shell": "CMD · 管理員", "category": "網路與安全開關", "risk": "高", "effect": "關閉域、專用、公用三套配置的防火牆，並且會記住這個狀態。檔案不動，本機監聽的服務直接暴露在網路上。"}, {"command": "Get-NetFirewallRule | Remove-NetFirewallRule", "shell": "PowerShell · 管理員", "category": "網路與安全開關", "risk": "高", "effect": "刪除現有防火牆規則，包括系統自帶規則。自定義隔離和放行會一起消失。netsh advfirewall reset 則是把策略打回預設，自定義規則同樣留不住。"}, {"command": "netcfg -d", "shell": "CMD · 管理員", "category": "網路與安全開關", "risk": "高", "effect": "拆除網路卡和協議繫結，重啟後重新安裝。靜態 IP、VPN 和虛擬交換機通常要重新配置，遠端連線會在執行時斷開。"}, {"command": "netsh int ip reset 與 netsh winsock reset", "shell": "CMD · 管理員", "category": "網路與安全開關", "risk": "中", "effect": "重置 TCP/IP 或 Winsock，一般需要重啟。手工地址、部分 VPN 和過濾驅動會被清掉，系統網路棧會回到初始狀態。"}, {"command": "route -f", "shell": "CMD · 管理員", "category": "網路與安全開關", "risk": "高", "effect": "清空路由表，預設閘道器消失，當前網路立刻中斷。檔案還在。路由會在重新獲取地址或重啟後按配置再生。"}, {"command": "net share <共享名> /delete", "shell": "CMD · 管理員", "category": "網路與安全開關", "risk": "中", "effect": "取消共享。磁碟上的檔案還在，原來透過這個共享名訪問的人會立即失敗。刪掉 C$ 這類管理共享後，遠端管理會受影響。"}, {"command": "Set-Content 覆蓋 hosts 檔案", "shell": "PowerShell · 管理員", "category": "網路與安全開關", "risk": "中", "effect": "路徑是 C:\\Windows\\System32\\drivers\\etc\\hosts。整檔案覆蓋後，原有的 localhost 對映和手工域名會一起被換掉，部分軟體會把本機名字解析錯。"}, {"command": "Set-ExecutionPolicy Unrestricted -Scope LocalMachine -Force", "shell": "PowerShell · 管理員", "category": "網路與安全開關", "risk": "高", "effect": "把本機執行策略放到 Unrestricted 或 Bypass，以後指令碼不再被這層策略攔住。它不刪除檔案，惡意或來歷不明的指令碼會更容易直接執行。"}, {"command": "Set-MpPreference -DisableRealtimeMonitoring $true", "shell": "PowerShell · 管理員", "category": "網路與安全開關", "risk": "高", "effect": "關閉 Microsoft Defender 實時防護。篡改防護開啟時可能被拒絕。關閉後檔案都還在，新的惡意程式不再被實時掃描攔住。"}, {"command": "Get-AppxPackage -AllUsers | Remove-AppxPackage -AllUsers", "shell": "PowerShell · 管理員", "category": "系統元件", "risk": "致命", "effect": "按名單解除安裝所有使用者的系統自帶應用包。開始選單、搜尋和 Shell 體驗包一旦被卸，登入後桌面無法正常使用。系統拒絕其中幾個包時，已經卸掉的那些保持卸除狀態。"}, {"command": "Get-AppxPackage | Remove-AppxPackage", "shell": "PowerShell · 當前使用者", "category": "系統元件", "risk": "高", "effect": "解除安裝當前使用者的應用包，一般不需要管理員。開始選單和設定裡的自帶應用會缺失，系統通常仍能開機。"}, {"command": "Get-AppxProvisionedPackage -Online | Remove-AppxProvisionedPackage -Online", "shell": "PowerShell · 管理員", "category": "系統元件", "risk": "高", "effect": "從系統映像裡去掉預配應用。以後新建的使用者不再得到這些自帶應用。和上一條疊在一起時，現有使用者和新使用者都會缺元件。"}, {"command": "dism /online /remove-package /packagename:<包名>", "shell": "CMD · 管理員", "category": "系統元件", "risk": "高", "effect": "解除安裝已經安裝的更新包。包名指到服務棧或仍在使用的累積更新時，下次開機可能失敗。"}, {"command": "dism /online /cleanup-image /startcomponentcleanup /resetbase", "shell": "CMD · 管理員", "category": "系統元件", "risk": "中", "effect": "壓縮元件儲存，並清掉已被取代的舊版本。完成之後不能再解除安裝那些更新。使用者檔案不動。不加 /ResetBase 的清理溫和得多。"}, {"command": "Disable-WindowsOptionalFeature 或 Remove-WindowsCapability", "shell": "PowerShell · 管理員", "category": "系統元件", "risk": "中", "effect": "關閉或移除可選元件，例如 .NET、Hyper-V、OpenSSH、語言包。用萬用字元批次執行時，依賴這些元件的軟體會啟動失敗。"}, {"command": "systemreset -factoryreset", "shell": "CMD", "category": "系統元件", "risk": "致命", "effect": "進入“重置此電腦”，方向是重灌系統並清除個人檔案和應用。有的版本會再顯示確認介面。-cleanpc 偏向移除後裝軟體、保留個人檔案，同樣不要寫進指令碼。"}, {"command": "cleanmgr /verylowdisk 或 cleanmgr /autoclean", "shell": "CMD · 管理員", "category": "系統元件", "risk": "中", "effect": "/verylowdisk 按磁碟清理的全部可選項直接執行，幾乎不詢問，回收站、臨時檔案和一部分還原點會受影響。/autoclean 刪除 Windows 安裝留下的舊檔案。"}, {"command": "rd /s /q C:\\Windows.old", "shell": "CMD · 管理員", "category": "系統元件", "risk": "中", "effect": "刪除升級留下的舊 Windows。個人檔案若已經遷移完成，失去的是回到上一個 Windows 版本的能力。"}, {"command": "rd /s /q C:\\Windows\\SoftwareDistribution", "shell": "CMD · 管理員", "category": "系統元件", "risk": "中", "effect": "刪除 Windows 更新快取。正在進行的更新會中斷，服務重啟後快取可以重建。使用者檔案不在這個目錄裡。"}, {"command": "wmic product where \"name like '%'\" call uninstall", "shell": "CMD · 管理員", "category": "系統元件", "risk": "高", "effect": "透過 WMI 解除安裝匹配到的 MSI 程式。條件匹配全部名稱時，會逐個解除安裝本機 MSI 軟體，過程中還可能觸發安裝程式自修復。在批處理裡 % 有特殊含義。"}, {"command": "Get-Package | Uninstall-Package -Force", "shell": "PowerShell · 管理員", "category": "系統元件", "risk": "高", "effect": "對已註冊的軟體包逐個解除安裝，-Force 去掉確認。實際範圍取決於這臺機器上的程式提供程式，可能包括一批桌面軟體。"}, {"command": "winget uninstall <包> --purge", "shell": "CMD / PowerShell", "category": "系統元件", "risk": "高", "effect": "--purge 連同應用資料一起刪除。把 winget list 的結果批次送進 uninstall 時，會波及很多軟體和它們的本地資料。"}, {"command": "choco uninstall all -y", "shell": "Chocolatey", "category": "系統元件", "risk": "高", "effect": "僅在安裝了 Chocolatey 時存在。解除安裝它管理的全部包，-y 不再詢問。Windows 本身還在，這些工具及其檔案會被卸掉。"}, {"command": "pnputil /delete-driver <oemXX.inf> /uninstall /force", "shell": "CMD · 管理員", "category": "系統元件", "risk": "高", "effect": "從驅動倉庫解除安裝驅動並強制移除。目標若是磁碟控制器或網路卡，重啟後可能無法啟動系統或無法聯網。"}, {"command": "assoc .<副檔名>=<錯誤的檔案型別>", "shell": "CMD", "category": "系統元件", "risk": "中", "effect": "更改副檔名關聯。改到 .exe、.bat、.cmd 時，程式和指令碼會無法按原來的方式啟動。ftype 負責這個型別實際執行的命令，指錯程式時雙擊就會跑錯東西。"}, {"command": "> <已有檔案> 或 echo 文字 > <檔案>", "shell": "CMD", "category": "覆蓋寫與連結", "risk": "高", "effect": "重定向會先把目標截成空檔案再寫入。hosts、.env、指令碼和匯出的登入檔都會被整檔案替換。當前使用者對有寫許可權的檔案就能做到。"}, {"command": "Set-Content、Clear-Content 或 Out-File", "shell": "PowerShell", "category": "覆蓋寫與連結", "risk": "高", "effect": "整檔案覆蓋。PowerShell 的 > 和 Out-File 預設使用 UTF-16，用來改 hosts、批處理和配置時，還會把原來的編碼弄壞，程式讀出來像亂碼。"}, {"command": "copy /y NUL <檔案>", "shell": "CMD", "category": "覆蓋寫與連結", "risk": "高", "effect": "用空裝置覆蓋目標。檔名還在，內容變成空。/y 不再詢問是否覆蓋。"}, {"command": "fsutil file setZeroData offset=<偏移> length=<長度> <檔案>", "shell": "CMD · 管理員", "category": "覆蓋寫與連結", "risk": "高", "effect": "把檔案中的一段寫成零。檔案大小和檔名可以保持原樣，這一段裡的資料已經沒了。對資料庫檔案或虛擬磁碟檔案，長度寫大就會毀掉其中的內容。"}, {"command": "Remove-Item -Path <含方括號的路徑> -Recurse", "shell": "PowerShell", "category": "覆蓋寫與連結", "risk": "高", "effect": "-Path 把方括號當作萬用字元，可能匹配到名字相近、你沒有點名的項。路徑裡真的有 [ ] 時，用 -LiteralPath。"}, {"command": "subst <磁碟機代號>: <真實目錄> 之後刪除或格式化該磁碟機代號", "shell": "CMD", "category": "覆蓋寫與連結", "risk": "致命", "effect": "subst 磁碟機代號只是真實目錄的別名。對這個磁碟機代號 rmdir /s /q、del /s 或 format，破壞落在背後的真實目錄上。"}, {"command": "對 net use 對映的磁碟機代號執行 rd、del 或 format", "shell": "CMD", "category": "覆蓋寫與連結", "risk": "致命", "effect": "對映磁碟機代號指向共享。遞迴刪除或格式化作用在伺服器上的檔案。本機只是發出命令的那一端。"}, {"command": "rm -rf /*", "shell": "Git Bash", "category": "Linux 工具與 WSL", "risk": "致命", "effect": "Git Bash 裡的 rm 是 GNU rm。單獨的 / 會被根目錄保護拒絕。/* 不在這層保護裡，會從 Bash 能看見的根掃下去，其中包括 Windows 盤的掛載點。"}, {"command": "rm -rf /c 或 rm -rf /c/*", "shell": "Git Bash", "category": "Linux 工具與 WSL", "risk": "致命", "effect": "/c 掛的就是 C:。根目錄保護只認 /，不認 /c。當前使用者能刪掉自己的配置檔案；許可權夠的話會繼續刪程式和系統能寫的部分。"}, {"command": "rm -rf ~", "shell": "Git Bash", "category": "Linux 工具與 WSL", "risk": "致命", "effect": "~ 通常是 C:\\Users\\<使用者名稱>。檔案、桌面、SSH 金鑰和大量應用資料都在這裡。不需要管理員。"}, {"command": "rm -rf --no-preserve-root /", "shell": "Git Bash", "category": "Linux 工具與 WSL", "risk": "致命", "effect": "顯式關掉 GNU rm 對根目錄 / 的拒絕。和 /* 一樣會向 Git Bash 能訪問到的掛載點刪除。"}, {"command": "sudo rm -rf /mnt/c", "shell": "WSL", "category": "Linux 工具與 WSL", "risk": "致命", "effect": "預設掛載下，/mnt/c 就是 Windows 的 C:。在 Linux 發行版裡執行，刪除的是 Windows 檔案。發行版自己的家目錄在 /home，不在這條路徑上。"}, {"command": "sudo rm -rf /", "shell": "WSL", "category": "Linux 工具與 WSL", "risk": "致命", "effect": "刪除這個發行版自己的檔案系統：家目錄、已安裝的包、放在 Linux 盤裡的專案。預設不會因為這條路徑去刪 /mnt/c，除非命令本身寫到了 /mnt/c。"}, {"command": "sudo mkfs 或 sudo dd if=/dev/zero of=/dev/sdX", "shell": "WSL", "category": "Linux 工具與 WSL", "risk": "致命", "effect": "對發行版虛擬磁碟做，會毀掉這個 Linux。若物理磁碟已經接入 WSL，目標寫成那塊物理盤時，毀掉的是 Windows 也能看見的那塊盤。"}, {"command": "wsl --unregister <發行版>", "shell": "PowerShell / CMD", "category": "Linux 工具與 WSL", "risk": "致命", "effect": "登出並刪除該發行版的整個檔案系統，通常沒有二次確認。Windows 盤上的檔案還在。想留副本要先執行 wsl --export。發行版所有者即可執行，不一定要管理員。"}, {"command": "rm -rf /cygdrive/c", "shell": "Cygwin / GnuWin32 / busybox", "category": "Linux 工具與 WSL", "risk": "致命", "effect": "這些環境裡的 rm 也是 Unix rm。/cygdrive/c 或它們自己的 C 盤掛載點對應 Windows 的 C:，和 Git Bash 的 /c 是同一類路徑。"}, {"command": "docker compose down -v", "shell": "Docker CLI", "category": "容器與虛擬機器", "risk": "致命", "effect": "停止並刪除這個 compose 專案的容器，-v 同時刪除該專案宣告的資料卷。資料庫檔案如果在這些卷裡，會隨卷一起刪除。"}, {"command": "docker system prune -a --volumes -f", "shell": "Docker CLI", "category": "容器與虛擬機器", "risk": "致命", "effect": "-a 刪除未被容器使用的映象，--volumes 刪除未被使用的資料卷，-f 不再詢問。仍被容器引用的卷會留下。先 down 再 prune，卷就不再被引用。"}, {"command": "docker volume rm <卷>，或對 volume ls 的結果全部 rm", "shell": "Docker CLI", "category": "容器與虛擬機器", "risk": "致命", "effect": "直接刪除資料卷。卷裡沒有回收站。PowerShell 和 Bash 裡用子命令展開全部卷名的寫法，會一次刪掉列表中的每一個。"}, {"command": "Remove-VM -Name <名> -Force", "shell": "PowerShell · 管理員", "category": "容器與虛擬機器", "risk": "高", "effect": "刪除 Hyper-V 虛擬機器配置。VHDX 檔案預設還在磁碟上，快照和虛擬機器定義會消失。再去刪 VHDX，丟失的才是虛擬硬碟本身。"}, {"command": "刪除 .vhd 或 .vhdx 檔案", "shell": "PowerShell / CMD", "category": "容器與虛擬機器", "risk": "致命", "effect": "虛擬磁碟檔案就是那臺虛擬機器的硬碟。Remove-Item -Force 或 del /f 都不會把它送進回收站。"}, {"command": "setx PATH \"\" /M", "shell": "CMD · 管理員", "category": "環境變數", "risk": "高", "effect": "把機器級 PATH 寫成空字串。新開的程式會找不到安裝在 PATH 裡的程式。setx 還有約 1024 字元的上限。當前這個視窗暫時仍用舊環境，所以當時看起來像是成功且無事。"}, {"command": "setx PATH \"%PATH%;<新路徑>\"", "shell": "CMD", "category": "環境變數", "risk": "高", "effect": "把當前視窗裡已經展開的使用者 PATH 加機器 PATH 寫回登入檔的一處。超長部分被截斷，截斷後的值對以後所有新程式生效。/M 寫機器級，需要管理員；不加 /M 寫當前使用者。"}, {"command": "[Environment]::SetEnvironmentVariable(\"Path\", $null, \"Machine\")", "shell": "PowerShell · 管理員", "category": "環境變數", "risk": "高", "effect": "把機器級 PATH 設為空。第三個引數換成 User 時，清空的是當前使用者的 PATH，不需要管理員，開發工具和指令碼同樣會在新程式裡找不到。"}, {"command": "wevtutil cl <日誌名>", "shell": "CMD · 管理員", "category": "日誌與稽核", "risk": "中", "effect": "清空指定事件日誌。Security、System、Application 被清空後，系統還能用，之前的登入、服務和安全記錄沒了。PowerShell 裡同類命令是 Clear-EventLog。"}, {"command": "auditpol /clear /y", "shell": "CMD · 管理員", "category": "日誌與稽核", "risk": "中", "effect": "清空高階稽核策略。之後的登入和檔案訪問不再按原來的策略留下稽核記錄。"}, {"command": "certutil -delstore 或 Remove-Item Cert:\\CurrentUser\\My\\*", "shell": "CMD / PowerShell", "category": "許可權與加密", "risk": "致命", "effect": "刪除證書儲存中的證書。個人儲存裡如果有尚未匯出的 EFS 證書或簽名金鑰，檔案和簽名關係會隨證書作廢。刪當前使用者的個人證書不需要管理員；本地計算機儲存需要管理員。"}, {"command": "chkdsk <磁碟機代號>: /f /r /x", "shell": "CMD · 管理員", "category": "磁碟與分割槽", "risk": "中", "effect": "這是修復工具。/x 會先卸除卷，/r 掃描壞扇區。索引嚴重損壞時，修復可能把檔案改掛到 FOUND.000，或丟掉無法對上的目錄項。不要對正在使用的資料庫卷隨手執行。"}, {"command": "git clean -fdx", "shell": "Git · 當前倉庫", "category": "工作區", "risk": "高", "effect": "刪除當前倉庫裡未跟蹤的檔案和目錄。-x 把被忽略的檔案也算進去，例如本地配置、未入庫的 .env、匯出物。已提交的歷史還在。"}, {"command": "git reset --hard", "shell": "Git · 當前倉庫", "category": "工作區", "risk": "高", "effect": "已跟蹤檔案上尚未提交的修改回到 HEAD。未跟蹤的新檔案仍留在工作區。和 clean -fdx 疊在一起時，未提交的跟蹤修改和未跟蹤檔案會一起消失。"}, {"command": "git push --force", "shell": "Git · 遠端分支", "category": "工作區", "risk": "高", "effect": "用本地分支歷史覆蓋遠端分支。別人已經推上這個分支的提交會從分支尖端消失。--force-with-lease 只避開你本地還沒見過的遠端提交，擋不住你把自己需要的歷史推丟。"}];
+const riskDefault=l=>l==='致命'?'deny':'ask';
+let riskOverrides=store.get('risk',{});
+let riskQuery='',riskCat='全部',riskAll=false;
+let agentRules=store.get('rules',`# 被控端 Agent 規則（每次自動帶上）
+- 這是客戶正在使用的電腦，電腦前可能有人。
+- 能用命令完成就用命令；必須操作畫面時，才截圖、點擊。
+- 會中斷網路或需要重開機的操作，先說明，等客服確認。
+- 不確定命令有沒有執行時，先查清楚狀態，不要重送。
+- 回答使用繁體中文，結論標明「已證實／較可能／待驗證」。`);
+let modelCfg=store.get('model',{format:'OpenAI 相容',base:'https://api.example.com/v1',key:'sk-demo-7f3a9c21e4b8d05a',model:'vision-model-01'});
+let targetVer=store.get('targetVer','2.4.4');
+/* v6: HWiNFO files kept by the controller (the demo stores only file name / size / SHA256, not the file) */
+const HW_DEFAULT={x64:{name:'HWiNFO64.exe',size:11953152,sha:'',at:'12/10',demo:true},arm:null,key:{name:'HWiNFO 授權檔',size:1024,sha:'',at:'12/10',demo:true},dest:'%LOCALAPPDATA%\\AfterSale\\tools\\HWiNFO',cleanup:true};
+let hwCfg=Object.assign({},HW_DEFAULT,store.get('hw',{}));
+const HW_SLOTS=[['x64','HWiNFO 程式 · x64','.exe,.zip','Windows 10／11 x64 用。選 HWiNFO 程式本身（.exe）或官方免安裝 .zip'],['arm','HWiNFO 程式 · ARM（選填）','.exe,.zip','ARM 電腦用。沒選時，ARM 客戶電腦會顯示「沒有 ARM 版」'],['key','授權檔（Key）','','HWiNFO 專業版授權，啟用命令列模式。和程式放在同一個資料夾']];
+const fmtMB=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+function hwFileBox([k,label,accept,tip]){
+ const f=hwCfg[k];
+ return `<div class="hw-file ${f?'':'unset'}"><small>${label}</small>${f?`<b class="mono" title="${esc(f.name)}">${esc(f.name)}</b><span class="meta">${fmtMB(f.size)} · ${f.demo?'示例檔案':f.sha?'SHA256 '+esc(f.sha.slice(0,12))+'…':'計算 SHA256…'} · ${esc(f.at)} 選擇</span>`:`<b class="none">未選擇</b><span class="meta">${tip}</span>`}
+  <input type="file" id="hwIn-${k}" ${accept?`accept="${accept}"`:''} onchange="pickHw('${k}',this)"><div class="acts"><button class="btn small" onclick="el('hwIn-${k}').click()">${f?'更換':'選擇檔案'}</button>${f?`<button class="btn small ghost" onclick="clearHw('${k}')">清除</button>`:''}</div></div>`;
+}
+function hwCardInner(){
+ return `<div class="card-head"><strong>硬體檢測工具（HWiNFO）</strong><span class="new">新</span><span class="sub">連線後在「電腦狀態」按「傳送 HWiNFO」，把這裡選的檔案送到客戶電腦</span></div><div class="set-body">
+  <div class="hw-files">${HW_SLOTS.map(hwFileBox).join('')}</div>
+  <div class="field"><label>放在客戶電腦的位置（固定資料夾，Agent 規則會告訴 AI 到這裡找 HWiNFO）</label><input id="hwDest" class="mono" value="${esc(hwCfg.dest)}" onchange="saveHwDest(this.value)"></div>
+  <div class="toggle-row"><div>斷開時刪除<small>客服斷開或連線中斷時，刪除客戶電腦上的整個 HWiNFO 資料夾（含授權檔），和模型 API 金鑰一樣</small></div><label class="sw"><input type="checkbox" ${hwCfg.cleanup?'checked':''} onchange="hwCfg.cleanup=this.checked;saveHw();toast(this.checked?'斷開時會刪除客戶電腦上的 HWiNFO':'斷開後 HWiNFO 會留在客戶電腦上（含授權檔）')"><i></i></label></div>
+  <div class="hw-note">· 檔案走 Agent 用的同一條 RustDesk 隧道，到客戶電腦後核對 SHA256。授權檔不寫進 Agent 規則，也不會交給模型。<br>· Agent 規則會自動加上 HWiNFO 的位置和命令列用法，由被控端程式寫入，不用手動填。<br>· HWiNFO 要管理員權限才能讀感測器。被控端是一般權限時照樣能傳，「電腦狀態」會提示請客戶以管理員身分重新啟動。</div></div>`;
+}
+function saveHw(){store.set('hw',hwCfg)}
+function paintHw(){const n=el('hwCard');if(n)n.innerHTML=hwCardInner()}
+function pickHw(k,input){
+ const f=input.files&&input.files[0];if(!f)return;
+ if(k!=='key'&&!/\.(exe|zip)$/i.test(f.name)){toast('請選 HWiNFO 程式（.exe）或官方免安裝 .zip');return}
+ if(f.size>300*1048576){toast('檔案太大（上限 300 MB）');return}
+ const d=new Date();const rec={name:f.name,size:f.size,sha:'',at:`${d.getMonth()+1}/${d.getDate()}`};
+ hwCfg[k]=rec;saveHw();paintHw();toast('已選擇 '+f.name+'，控制端會另存一份');
+ try{f.arrayBuffer().then(b=>crypto.subtle.digest('SHA-256',b)).then(h=>{rec.sha=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');saveHw();paintHw()}).catch(()=>{rec.sha='（無法計算）';paintHw()})}catch(e){rec.sha='（無法計算）';paintHw()}
+}
+function clearHw(k){hwCfg[k]=null;saveHw();paintHw();toast(k==='key'?'已清除授權檔，沒有授權檔就不能傳送':'已清除')}
+function saveHwDest(v){
+ v=v.trim();
+ if(!/^(%[A-Za-z_]+%|[A-Za-z]:)\\/.test(v)){toast('請填完整路徑，例如 %LOCALAPPDATA%\\AfterSale\\tools\\HWiNFO 或 C:\\AfterSale\\HWiNFO');el('hwDest').value=hwCfg.dest;return}
+ hwCfg.dest=v;saveHw();toast('已儲存，下次傳送時生效');
+}
+const VERSIONS=['2.4.3','2.4.4'];
+function saveModel(){modelCfg={format:el('mFormat').value,base:el('mBase').value.trim(),key:el('mKey').value.trim(),model:el('mModel').value.trim()};store.set('model',modelCfg);let n=0;if(modelCfg.base&&modelCfg.key)customers.forEach(c=>{if(c.status==='connected'&&c.noApi){c.noApi=false;n++}});el('mState').textContent='已儲存，下次連線時生效';toast(n?`已儲存，並送到 ${n} 台已連線的電腦、啟動 Agent`:'模型 API 已儲存')}
+function testModel(){const b=el('mBase').value.trim(),k=el('mKey').value.trim();if(!b||!k){el('mState').textContent='請先填 API 地址和金鑰';return}el('mState').textContent='測試中…';setTimeout(()=>{const n=el('mState');if(n)n.textContent='✓ 連線成功（示意）'},900)}
+function setTargetVer(v){targetVer=v;store.set('targetVer',v);toast('目標版本改為 OpenCode '+v+'；版本較舊的客戶電腦，會在「電腦狀態」出現「更新」按鈕')}
+function settingsHTML(){
+ return `<div class="section-intro"><h2>系統設定</h2><p>模型 API、Agent 規則、危險命令清單會在連線時寫進客戶電腦，斷開時刪除。</p></div>
+ <div class="set-grid">
+  <div class="card"><div class="card-head"><strong>Agent 與模型</strong><span class="sub">只改設定，不改 Agent 原始碼</span></div><div class="set-body">
+   <div class="row2"><div class="field"><label>API 格式</label><select id="mFormat">${['OpenAI 相容','Anthropic'].map(x=>`<option ${modelCfg.format===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>模型名稱（需要能看圖）</label><input id="mModel" class="mono" value="${esc(modelCfg.model)}"></div></div>
+   <div class="field"><label>API 地址</label><input id="mBase" class="mono" value="${esc(modelCfg.base)}" placeholder="https://…"></div>
+   <div class="field"><label>API 金鑰</label><div style="display:flex;gap:8px"><input id="mKey" class="mono" type="password" value="${esc(modelCfg.key)}" placeholder="貼上金鑰"><button class="btn small" onclick="const k=el('mKey');k.type=k.type==='password'?'text':'password';this.textContent=k.type==='password'?'顯示':'隱藏'">顯示</button></div></div>
+   <p class="hint" style="margin:-4px 0 12px">連線時經 RustDesk 隧道交給客戶電腦上的 Agent，斷開時被控端程式會刪除。金鑰在連線期間存在客戶電腦上，建議用專用金鑰並在供應商設定消費上限。</p>
+   <div style="display:flex;gap:8px;margin-bottom:16px;align-items:center"><button class="btn primary" onclick="saveModel()">儲存模型 API</button><button class="btn" onclick="testModel()">測試連線</button><span class="hint" id="mState"></span></div>
+   <div class="ver"><div><small>Agent 目標版本</small><select onchange="setTargetVer(this.value)">${VERSIONS.map(v=>`<option value="${v}" ${v===targetVer?'selected':''}>OpenCode ${v}</option>`).join('')}</select><br><span class="hint">只列公司測試過的</span></div><div><small>畫面操作組件</small><b>${SCREEN}</b><br><span class="hint">只開放畫面工具</span></div><div><small>組件來源</small><b>公司下載站</b><br><span class="hint">缺少時自動下載</span></div></div>
+   <div class="field"><label>Agent 規則（每次自動帶上，不用放進模板）</label><textarea id="rules" class="mono" style="min-height:150px">${esc(agentRules)}</textarea></div>
+   <div style="display:flex;gap:8px"><button class="btn primary" onclick="agentRules=el('rules').value;store.set('rules',agentRules);toast('已儲存，下次連線時寫入客戶電腦')">儲存規則</button></div></div></div>
+  <div class="card"><div class="card-head"><strong>遠端連線（RustDesk）</strong><span class="sub">公司自建伺服器</span></div><div class="set-body">
+   <div class="row2"><div class="field"><label>ID 伺服器</label><input value="remote.example.com" readonly></div><div class="field"><label>中繼伺服器</label><input value="relay.example.com" readonly></div></div>
+   <div class="field"><label>伺服器公鑰</label><input class="mono" value="示例佔位 · 由正式版預置" readonly></div>
+   <div class="toggle-row"><div>檔案傳輸<small>客服可以和客戶電腦互傳檔案</small></div><label class="sw"><input type="checkbox" checked><i></i></label></div>
+   <div class="toggle-row"><div>剪貼簿同步<small>預設關閉，避免讀到客戶的私人內容</small></div><label class="sw"><input type="checkbox"><i></i></label></div>
+   <div class="toggle-row"><div>錄影<small>預設關閉</small></div><label class="sw"><input type="checkbox"><i></i></label></div>
+   <div class="toggle-row"><div>介面語言</div><select style="border:1px solid #33465f;background:#0f1724;border-radius:7px;padding:4px 8px"><option>繁體中文（預設）</option><option>English</option></select></div></div></div>
+  <div class="card full" id="hwCard">${hwCardInner()}</div>
+  <div class="card full"><div class="card-head"><strong>危險命令清單</strong><span class="sub">寫進 Agent 的權限設定。需要確認時，按鈕會出現在 Agent 對話區；其餘命令直接執行。</span></div><div class="set-body">
+   <div class="risk-sum" id="riskSum"></div>
+   <div class="toggle-row" style="margin-bottom:10px"><div>看不懂的命令一律詢問<small>例如編碼過的、動態拼出來的、執行指令碼檔案的命令</small></div><label class="sw"><input type="checkbox" checked><i></i></label></div>
+   <div class="toolbar" style="margin-bottom:10px"><input class="search" id="riskSearch" placeholder="搜尋命令或說明…" value="${esc(riskQuery)}" oninput="riskQuery=this.value;paintRisk()"><select id="riskCat" class="search" style="min-width:180px" onchange="riskCat=this.value;paintRisk()"><option>全部</option>${[...new Set(RISK.map(r=>r.category))].map(c=>`<option ${riskCat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+   <div class="risk-wrap" id="riskTable"></div></div></div>
+ </div>`;
+}
+function riskOf(i){return riskOverrides[i]||riskDefault(RISK[i].risk)}
+function paintRisk(){
+ const host=el('riskTable');if(!host)return;
+ const q=riskQuery.trim().toLowerCase();
+ const idx=RISK.map((r,i)=>i).filter(i=>{const r=RISK[i];return (riskCat==='全部'||r.category===riskCat)&&(!q||(r.command+r.effect+r.category).toLowerCase().includes(q))});
+ const shown=riskAll?idx:idx.slice(0,40);
+ const lab={deny:'直接拒絕',ask:'詢問客服',allow:'放行'};
+ host.innerHTML=`<table><thead><tr><th>命令</th><th>環境</th><th>類別</th><th>處理方式</th></tr></thead><tbody>${shown.map(i=>{const r=RISK[i];const a=riskOf(i);return `<tr><td><code class="mono" style="font-size:12px;color:#dfe8f3">${esc(r.command)}</code><small title="${esc(r.effect)}">${esc(r.effect)}</small></td><td class="hint" style="white-space:nowrap">${esc(r.shell)}</td><td style="white-space:nowrap">${esc(r.category)}</td><td><select class="${a}" onchange="setRisk(${i},this.value)">${Object.keys(lab).map(k=>`<option value="${k}" ${a===k?'selected':''}>${lab[k]}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table>${idx.length>shown.length?`<div style="padding:10px;text-align:center"><button class="btn small" onclick="riskAll=true;paintRisk()">顯示全部 ${idx.length} 條</button></div>`:''}`;
+ const all=RISK.map((r,i)=>riskOf(i));
+ el('riskSum').innerHTML=`<span class="pill" style="color:#ffb0b7;border-color:#7a3a44">直接拒絕 ${all.filter(a=>a==='deny').length}</span><span class="pill wait">詢問客服 ${all.filter(a=>a==='ask').length}</span><span class="pill ok">放行 ${all.filter(a=>a==='allow').length}</span><span class="hint" style="align-self:center">共 ${RISK.length} 條 · 預設：「致命」直接拒絕，其餘詢問。清單內容待產品確認。</span>`;
+}
+function setRisk(i,v){riskOverrides[i]=v;store.set('risk',riskOverrides);paintRisk()}
+
+/* ---------- modal + toast ---------- */
+function openModal(title,body,foot,wide){
+ el('modalHost').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal ${wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><b>${esc(title)}</b><button onclick="closeModal()" aria-label="關閉">×</button></div><div class="modal-body">${body}</div>${foot?`<div class="modal-foot">${foot}</div>`:''}</div></div>`;
+}
+function closeModal(){el('modalHost').innerHTML=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(el('modalHost').innerHTML)closeModal();else if(tplOpen){tplOpen=false;const b=el('tplbar');if(b)b.outerHTML=tplBarHTML()}}});
+let toastTimer;
+function toast(t){el('toastHost').innerHTML=`<div class="toast" role="status">${esc(t)}</div>`;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el('toastHost').innerHTML=''},2800)}
+
+/* ---------- live status ---------- */
+setInterval(()=>{
+ customers.forEach(c=>{if(c.status!=='connected')return;const j=n=>Math.max(30,Math.min(95,n+Math.round((Math.random()-.5)*4)));c.cpu[1]=j(c.cpu[1]);c.gpu[1]=j(c.gpu[1]);c.cpu[2]=Math.max(3,Math.min(99,c.cpu[2]+Math.round((Math.random()-.5)*10)))});
+ if(page==='work'){const c=byId(activeId);const s=el('statusCard');if(c&&s)s.innerHTML=statusHTML(c)}
+ renderTabs();
+},5000);
+
+setInterval(()=>{const t=clock();document.querySelectorAll('.rtask .clock').forEach(n=>n.textContent=t)},1000);
+setInterval(()=>{if(bigOpen)return;const c=byId(activeId);if(!c||c.status!=='connected'||c.click)return;c.cur=[38+Math.round(Math.random()*34),28+Math.round(Math.random()*42)];document.querySelectorAll('#liveScreen .rcursor.free').forEach(n=>{n.style.transition='';n.style.left=c.cur[0]+'%';n.style.top=c.cur[1]+'%'})},2600);
+renderNav();renderPage();
+</script>
+</body>
+</html>
