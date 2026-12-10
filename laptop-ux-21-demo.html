@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 筆電選購助手 · 體驗優化 21 項 Demo</title>
+<style>
+:root{
+  --ground:#C6CDDC; --panel:#EDF0F5; --chatbg:#E1E5EE; --card:#fff; --group:#EBEEF4; --group2:#E2E7F0; --inner:#F2F4F8;
+  --edge:#2A2F3A; --bedge:#C3CADB; --signal:#F0602A; --signal-ink:#A8401A;
+  --ink:#12151C; --ink2:#454C5D; --ink3:#5A6174; --line:#D7DCE6; --line2:#E4E8EF;
+  --accent:#2340C4; --accent-soft:#DDE4F7; --good:#1D7349; --warn:#9A5B0B; --warn-soft:#FBEFD9;
+  --sh:0 1px 2px rgba(22,30,52,.05),0 12px 32px -10px rgba(22,30,52,.16);
+  --sh-hi:0 1px 2px rgba(22,30,52,.05),0 18px 40px -12px rgba(22,30,52,.24);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang TC",monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--ground);font-size:14px;line-height:1.6;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.root{display:grid;grid-template-columns:316px minmax(0,1fr);gap:14px;height:100vh;padding:14px}
+
+/* ───── 左：Demo 控制台 ───── */
+.ctl{background:var(--panel);border-radius:26px;display:flex;flex-direction:column;min-height:0;box-shadow:var(--sh)}
+.ctl-head{padding:16px 16px 10px}
+.ctl-head h1{font-size:16px;margin:0 0 2px}
+.ctl-head p{margin:0;font-size:12px;color:var(--ink3);line-height:1.5}
+.ctl-row{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 8px}
+.btn{border:1.5px solid var(--edge);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600}
+.btn:hover{background:var(--inner)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.dark:hover{background:#2a2f3a}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.clock{margin:0 16px 8px;padding:8px 12px;background:#fff;border-radius:14px;font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.clock b{font-family:var(--mono);font-size:17px;color:var(--ink);min-width:54px}
+.clock select{margin-left:auto;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:2px 4px;background:#fff}
+.ctl-list{flex:1;overflow:auto;padding:0 10px 8px}
+.grp{font-size:11px;font-family:var(--mono);letter-spacing:.08em;color:var(--signal-ink);margin:12px 6px 4px;display:flex;align-items:center;gap:6px}
+.grp::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--signal)}
+.it{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:6px;border-radius:12px}
+.it:hover{background:#fff}
+.sw{width:34px;height:20px;border-radius:999px;border:1.5px solid var(--edge);background:#fff;position:relative;padding:0;flex:none}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:var(--ink);transition:transform .2s var(--ease)}
+.sw[aria-checked=true]{background:var(--accent);border-color:var(--accent)}
+.sw[aria-checked=true]::after{transform:translateX(14px);background:#fff}
+.it-t{font-size:12.5px;line-height:1.4}
+.it-t small{display:block;color:var(--ink3);font-size:11px}
+.vd{border:1px solid var(--line);background:#fff;border-radius:8px;font-size:11px;padding:2px 6px;min-width:38px;color:var(--ink3)}
+.vd[data-v=yes]{background:#E3F3EA;border-color:var(--good);color:var(--good);font-weight:700}
+.vd[data-v=no]{background:#F8E4E0;border-color:#AE3626;color:#AE3626;font-weight:700}
+.ctl-foot{padding:10px 16px 14px;border-top:1px solid var(--line)}
+.ctl-foot textarea{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit;font-size:12px;resize:vertical;margin-bottom:6px}
+.saved{font-size:11px;color:var(--good);margin-left:6px}
+
+/* ───── 右：舞台 ───── */
+.stage{min-width:0;min-height:0;display:flex;justify-content:center}
+.app{display:grid;grid-template-columns:minmax(340px,38%) minmax(0,1fr);gap:14px;width:100%;min-height:0;height:100%}
+.tabs{display:none}
+.chat{background:var(--chatbg);border-radius:26px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.res{background:var(--panel);border-radius:26px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.meter{margin:12px 18px 0;padding:7px 12px;border-radius:999px;background:#fff;font-size:12.5px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh)}
+.meter i{flex:1;height:6px;border-radius:3px;background:var(--group2);overflow:hidden;display:block}
+.meter i b{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .6s var(--ease)}
+.msgs{flex:1;overflow:auto;padding:16px 18px 8px;scroll-behavior:auto}
+.turn{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.umsg{align-self:flex-end;background:var(--accent);color:#fff;padding:9px 15px;border-radius:18px 18px 4px 18px;max-width:86%;font-weight:500}
+.bub{align-self:flex-start;background:#fff;border-radius:18px 18px 18px 4px;padding:14px 16px;max-width:96%;width:96%;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
+.bub p{margin:0}
+.bub .blk{animation:fadeUp .35s var(--ease) both}
+body.instant .bub .blk, body.instant .pl{animation:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.box{background:var(--group);border-radius:14px;padding:12px 14px}
+.box-h{font-size:12px;color:var(--ink3);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.box-h::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--signal)}
+.tag{display:inline-block;background:#fff;border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:600;margin:2px 4px 2px 0}
+.flat .box{background:none;padding:0}
+.flat .box .tag{background:var(--group)}
+.key{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:4px 14px 14px 4px;padding:10px 14px;font-size:15px;font-weight:600;line-height:1.65}
+.lap{font-weight:700}
+.lap.link{border-bottom:1.5px dashed var(--accent);color:var(--accent);cursor:pointer}
+.lap.hl,.mini.hl{background:#FFF1C9;outline:2px solid #E8B93A;border-radius:4px}
+.mini{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;width:100%;transition:border-color .15s,box-shadow .15s}
+.mini:hover{border-color:var(--edge);box-shadow:var(--sh)}
+.mini.hl{border-radius:14px}
+.mini .th{width:64px;height:46px;border-radius:10px}
+.mini b{display:block;font-size:13px;line-height:1.35}
+.mini small{color:var(--ink2);font-size:12px}
+.mini em{font-style:normal;font-family:var(--mono);font-weight:700;font-size:13px;white-space:nowrap}
+.minis{display:flex;flex-direction:column;gap:8px}
+.sub{color:var(--ink3);font-size:12.5px}
+/* 權重卡（現在） */
+.wcard{background:var(--group);border-radius:14px;padding:12px 14px;font-size:12px}
+.wbar{display:flex;gap:3px;align-items:center;margin:6px 0 10px}
+.wbar>span:first-child{width:34px;color:var(--ink2);flex:none}
+.wbar div{height:44px;border-radius:7px;background:var(--hist,#CDD3DF);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;line-height:1.2;overflow:hidden;transition:flex-grow .9s var(--ease),background .5s;min-width:8px;flex-basis:0}
+.wbar div b{font-family:var(--mono);font-size:12px}
+.wbar div.up{background:var(--accent);color:#fff}
+.wbar div.dn{background:repeating-linear-gradient(135deg,#DDE4F7 0 4px,#fff 4px 8px);outline:1.5px solid var(--accent);outline-offset:-1.5px}
+.wrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.wrow b{width:38px}.wrow span{font-family:var(--mono);font-size:11px;border-radius:999px;padding:1px 8px}
+.wrow .u{background:var(--accent);color:#fff}.wrow .d{border:1.5px dashed var(--accent);color:var(--accent)}
+.wrow em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:12px}
+.wleg{color:var(--ink3);margin:8px 0 6px;line-height:1.7}
+.wgap{height:150px}
+/* 權重（改後） */
+.wline{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pill{font-size:12px;border-radius:999px;padding:2px 10px;font-weight:600}
+.pill.u{background:var(--accent);color:#fff}.pill.d{border:1.5px dashed var(--accent);color:var(--accent)}
+.lk{color:var(--accent);text-decoration:underline;font-size:12.5px;background:none;border:0;padding:0}
+/* 符合卡 */
+.fit-h{font-weight:700;margin-bottom:6px}.fit-h small{font-weight:400;color:var(--ink3);margin-left:6px}
+.fit-r{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.fit-r::before{content:"✓";color:var(--accent);font-weight:700}
+.fit-r.tri::before{content:"△";color:var(--warn)}
+.fit-r em{margin-left:auto;font-style:normal;font-family:var(--mono)}
+/* 選項卡 */
+.q-t{font-weight:700;font-size:15px;margin-bottom:8px}
+.opts{display:grid;gap:8px}
+.opt{background:#fff;border:0;border-radius:12px;padding:10px 12px;text-align:left;font-weight:600;display:flex;align-items:center;gap:8px}
+.opt::after{content:"→";margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--inner);display:grid;place-items:center;font-size:12px;flex:none}
+.opt:hover{outline:1.5px solid var(--edge)}
+.opt:disabled{opacity:.5;cursor:default;outline:0}
+/* 決定卡 */
+.decide{border:2px solid var(--edge);border-radius:16px;padding:14px;background:#fff}
+.decide-top{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin-bottom:8px}
+.decide-top .th{width:96px;height:68px;border-radius:12px}
+.decide-top small{font-family:var(--mono);font-size:11px;color:var(--signal-ink);letter-spacing:.06em}
+.decide-top b{display:block;font-size:16px;line-height:1.35}
+.decide-top em{font-style:normal;font-family:var(--mono);font-weight:700;font-size:15px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+/* 進度行 */
+.prog{align-self:stretch;font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:3px;padding:0 4px}
+.pl{display:flex;gap:8px;animation:fadeUp .3s var(--ease) both}
+.pl::before{content:"●";color:var(--accent);font-size:9px;line-height:21px;animation:blink 1s infinite;flex:none;width:12px}
+.pl.ok::before{content:"✓";font-size:13px;animation:none;color:var(--ink2)}
+@keyframes blink{50%{opacity:.25}}
+.caret::after{content:"▍";color:var(--accent);animation:blink .8s infinite}
+/* 首頁 */
+.home{display:flex;flex-direction:column;gap:10px}
+.home .kick{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--signal-ink)}
+.home h2{margin:0;font-size:25px;line-height:1.3}
+.home p{margin:0;color:var(--ink2)}
+.ex{background:#fff;border:0;border-radius:12px;padding:10px 14px;text-align:left;font-weight:600;display:flex;align-items:center}
+.ex::after{content:"→";margin-left:auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none}
+.ex.main{background:var(--ink);color:#fff;padding:14px 16px;font-size:15px;border-radius:16px}
+.ex.main::after{border-color:#555}
+.qg{background:var(--group);border-radius:14px;padding:10px 14px}
+.qg b{display:block;margin-bottom:6px}
+.chip{border:1.5px solid var(--edge);background:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600;margin:0 4px 4px 0}
+/* 輸入框 */
+.peek{margin:0 14px 8px;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:var(--sh);display:flex;align-items:center;gap:8px;font-size:12px;border:0;text-align:left}
+.peek .th{width:40px;height:30px;border-radius:7px;flex:none}
+.peek b{font-size:12.5px}.peek span{margin-left:auto;color:var(--accent);font-weight:700}
+.comp{margin:0 14px 14px;background:#fff;border-radius:20px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh)}
+.comp.glow{outline:2px solid var(--accent)}
+.comp div{flex:1;color:var(--ink3);font-size:13.5px;min-width:0}
+.comp div b{color:var(--ink);font-weight:500}
+.send{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:700;white-space:nowrap}
+.send:disabled{background:#A9B0C0;cursor:default}
+/* 結果欄 */
+.res-head{display:flex;align-items:flex-start;gap:8px;padding:18px 22px 8px}
+.res-head h2{margin:0;font-size:21px;font-family:var(--mono);letter-spacing:.02em;line-height:1.25;flex:1}
+.res-head h2 small{display:block;font-family:var(--sans);font-size:12px;font-weight:400;color:var(--ink2);margin-top:2px}
+.res-head.narrow h2{max-width:210px}
+.tb{border:1.5px solid var(--edge);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap}
+.tb.dark{background:var(--ink);color:#fff}
+.res-body{flex:1;overflow:auto;padding:4px 22px 22px}
+.req{background:#fff;border-radius:18px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;box-shadow:var(--sh);overflow:hidden;transition:max-height .4s var(--ease),opacity .3s,margin .4s,padding .4s;max-height:140px}
+.req.empty{max-height:0;opacity:0;margin-bottom:0;padding-block:0}
+.req>span{color:var(--ink3);font-size:12.5px;margin-right:4px}
+.rtag{background:var(--group);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600}
+.rtag.flash{animation:flash .8s}
+@keyframes flash{0%{background:#FFE08A}100%{background:var(--group)}}
+.sec-l{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink3);margin:2px 0}
+.sec-t{font-size:20px;font-weight:700;margin:0 0 10px}
+.picks{border:2px solid var(--edge);border-radius:22px;padding:12px;margin-bottom:16px;background:#fff}
+.picks-h{display:flex;align-items:baseline;gap:8px;margin:0 4px 10px}
+.picks-h b{font-size:16px}.picks-h small{color:var(--ink3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.picks .grid{gap:10px}
+.card{background:#fff;border-radius:20px;padding:10px;box-shadow:var(--sh);position:relative;display:flex;flex-direction:column;gap:6px;transition:box-shadow .2s,outline-color .2s;outline:2.5px solid transparent}
+.picks .card{box-shadow:none;background:var(--inner)}
+.card.hl{outline-color:#E8B93A;box-shadow:var(--sh-hi)}
+.card.first{outline-color:var(--accent)}
+.card .th{height:96px;border-radius:14px}
+.badge{position:absolute;left:18px;top:18px;background:var(--ink);color:#fff;border-radius:999px;padding:1px 10px;font-family:var(--mono);font-weight:700;font-size:12.5px}
+.badge.say{background:var(--signal);font-family:var(--sans);font-size:12px}
+.card small{color:var(--ink3);font-size:11px}
+.card h3{margin:0;font-size:14.5px;line-height:1.35}
+.cs{display:flex;flex-wrap:wrap;gap:4px}
+.cs span{background:var(--accent-soft);border-radius:6px;padding:0 7px;font-size:11.5px}
+.cs span.why{background:#E3F3EA;color:var(--good);font-weight:700}
+.cs span.tri{background:var(--warn-soft);color:var(--warn);font-weight:700}
+.cs span.g{background:var(--group);color:var(--ink2)}
+.price{font-size:18px;font-weight:800;margin-top:auto}
+.ask{border:1.5px solid var(--edge);background:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:3px 10px;align-self:flex-start;opacity:0;transition:opacity .15s}
+.card:hover .ask,.card.hl .ask{opacity:1}
+.th{background:linear-gradient(160deg,#EEF1F7,#DDE3EF);display:grid;place-items:center}
+.th svg{width:62%;height:70%}
+.more-line{margin:16px 4px 0;color:var(--ink2);font-size:13px}
+.secb{position:absolute;left:12px;right:12px;bottom:12px;height:172px;background:#fff;border-radius:24px;box-shadow:0 -10px 40px -10px rgba(22,30,52,.3);padding:14px 20px;overflow:hidden}
+.secb h3{margin:0;font-size:20px;display:flex}.secb h3 button{margin-left:auto}
+.secb p{margin:4px 0 10px;font-size:12px;color:var(--ink2)}
+.secb .ghost{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.secb .ghost div{height:90px;border-radius:16px;background:var(--inner);opacity:.7}
+.fly{position:fixed;z-index:50;background:#fff;border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:600;box-shadow:var(--sh-hi);pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:80vw}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+
+/* ───── 手機模式 ───── */
+body.phone .app{grid-template-columns:1fr;grid-template-rows:auto 1fr;width:400px;height:min(100%,820px);background:var(--ground);border:8px solid var(--ink);border-radius:44px;padding:8px;gap:8px;position:relative;align-self:center}
+body.phone .tabs{display:flex;gap:6px;background:var(--panel);border-radius:999px;padding:4px;align-items:center}
+body.phone .tabs button{flex:1;border:0;background:none;border-radius:999px;padding:6px;font-weight:700}
+body.phone .tabs button.on{background:#fff}
+body.phone .tabs .wbtn{flex:none;background:var(--ink);color:#fff;padding:8px 16px;margin:-6px -4px -6px 0}
+body.phone .app[data-tab=chat] .res, body.phone .app[data-tab=res] .chat{display:none}
+body.phone .res-head{flex-wrap:wrap;padding:14px 14px 6px}
+body.phone .res-body{padding:4px 12px 16px}
+body.phone .grid{grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:900px){
+  body{overflow:auto}
+  .root{grid-template-columns:1fr;height:auto}
+  .ctl{max-height:60vh}
+  .stage{height:860px}
+}
+</style>
+</head>
+<body>
+<div class="root">
+  <aside class="ctl">
+    <div class="ctl-head">
+      <h1>體驗優化 21 項 Demo</h1>
+      <p>每一項都是開關：關＝現在的系統，開＝改後。切開關畫面立刻換；按「重播」看動畫。劇本固定，不是真的聊天。</p>
+    </div>
+    <div class="ctl-row">
+      <button class="btn" id="allOff">全部現在</button>
+      <button class="btn dark" id="allOn">全部改後</button>
+      <button class="btn" id="phoneBtn">手機</button>
+    </div>
+    <div class="ctl-row">
+      <button class="btn" id="restart">↺ 從頭</button>
+      <button class="btn" id="replay">▶ 重播這一輪</button>
+    </div>
+    <div class="clock"><span>真實系統<br>第幾秒</span><b id="clk">0:00</b>
+      <select id="spd" title="Demo 快轉倍數"><option value="5">快轉 5 倍</option><option value="10">快轉 10 倍</option><option value="2">快轉 2 倍</option><option value="1">真實速度</option></select>
+    </div>
+    <div class="ctl-list" id="list"></div>
+    <div class="ctl-foot">
+      <textarea id="note" placeholder="備註（想改的地方、想到的點子）"></textarea>
+      <button class="btn dark" id="save">儲存</button>
+      <button class="btn" id="copy">複製給 Lumi</button><span class="saved" id="saved"></span>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="app" id="app" data-tab="chat">
+      <div class="tabs"><button data-tab="chat" class="on">對話</button><button data-tab="res">機型</button><button class="wbtn" id="wbtnPhone">⚖ 權重</button></div>
+      <section class="chat">
+        <div class="meter" id="meter" hidden><span id="meterT"></span><i><b id="meterB"></b></i></div>
+        <div class="msgs" id="msgs"></div>
+        <button class="peek" id="peek" hidden></button>
+        <div class="comp" id="comp"><div id="compT"></div><button class="send" id="send">送出</button></div>
+      </section>
+      <section class="res">
+        <div class="res-head" id="resHead">
+          <h2 id="resT"></h2>
+          <button class="tb">🔍</button><button class="tb">按合適程度 ⌄</button><button class="tb">篩選</button><button class="tb dark" id="wbtnDesk">⚖ 權重</button>
+        </div>
+        <div class="res-body" id="resBody">
+          <div class="req empty" id="req"><span>需求匯總</span></div>
+          <div class="picks" id="picks" hidden><div class="picks-h"><b>這輪幫你挑的</b><small>和左邊對話說的是同一批、同一個順序</small></div><div class="grid" id="picksGrid"></div></div>
+          <div id="poolHead"></div>
+          <div class="grid" id="grid"></div>
+          <div class="more-line" id="moreLine" hidden></div>
+        </div>
+        <div class="secb" id="secb" hidden><h3>不符合需求：<span id="secN">208</span> 台<button class="tb" style="font-size:12px;padding:4px 12px">點開看 ▴</button></h3><p>沒有完全符合你的條件，每台都列出原因；條件改了可能會回到「符合你的需求」。</p><div class="ghost"><div></div><div></div><div></div></div></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════ 21 項開關 ════════ */
+const ITEMS = [
+  ["用戶的角度",[
+    ["u1","提到的機型變成小卡","有圖、有價格、可以點"],
+    ["u2","右邊最上面一排「這輪幫你挑的」","AI 說的第一名＝右邊第一張"],
+    ["u3","第 3 秒先回「聽到了」","現在要等到第 30 秒"],
+    ["u4","先講結論，理由在後",""],
+    ["u5","追問用選項卡，不重複問",""],
+    ["u6","權重變化講人話","不用懂百分比"],
+    ["u7","有終點","決定進度＋「就這台」"]]],
+  ["視覺設計師的角度",[
+    ["v1","結論最顯眼，其他退後","現在每一塊都一樣重"],
+    ["v2","卡片先寫「為什麼適合你」","現在第一格都是處理器"],
+    ["v3","分數角標換成一句話","73 → 剪片最順"],
+    ["v4","「不符合需求」收成一行","現在常駐佔右欄下面"],
+    ["v5","拿掉內部用語和重複標題","MAIN POOL、回覆用戶…"],
+    ["v6","首頁只留一個主入口","要按「從頭」才看得到"],
+    ["v7","手機：對話裡就看得到機型","先按上面的「手機」"]]],
+  ["交互與動效設計師的角度",[
+    ["i1","右邊卡片重新排隊","滑動換位，看得到結果變了"],
+    ["i2","等待時就先動右邊","需求一聽懂就飛過去、台數先變"],
+    ["i3","每輪只留一個主角動畫","不逐字打、權重條不動"],
+    ["i4","你的話頂到上方","回覆往下長，不拖著你往下捲"],
+    ["i5","對話和右邊互相連動","滑鼠移上去兩邊一起亮"],
+    ["i6","權重卡先有內容再動","現在先撐出一塊空白"],
+    ["i7","第二輪起動畫自動縮短","要開著「權重卡」那類動畫才明顯"]]]
+];
+const KEYS = ITEMS.flatMap(g=>g[1].map(i=>i[0]));
+const LS = "laptop-ux21-demo";
+let saved = {}; try{ saved = JSON.parse(localStorage.getItem(LS)||"{}") }catch(e){}
+const F = Object.fromEntries(KEYS.map(k=>[k, saved.flags ? !!saved.flags[k] : true]));
+const V = Object.fromEntries(KEYS.map(k=>[k, (saved.verdict||{})[k] || ""]));
+const $ = s=>document.querySelector(s);
+const el = (tag, cls, html)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
+
+function buildList(){
+  const list=$("#list"); list.innerHTML="";
+  for(const [g,items] of ITEMS){
+    list.append(el("div","grp",g));
+    for(const [k,t,s] of items){
+      const row=el("div","it");
+      const sw=el("button","sw"); sw.setAttribute("role","switch"); sw.setAttribute("aria-checked",F[k]); sw.title="關＝現在，開＝改後";
+      sw.onclick=()=>{ F[k]=!F[k]; sw.setAttribute("aria-checked",F[k]); rerender(); };
+      const tx=el("div","it-t",`${t}${s?`<small>${s}</small>`:""}`);
+      const vd=el("button","vd"); const show=()=>{ vd.dataset.v=V[k]; vd.textContent=V[k]==="yes"?"要":V[k]==="no"?"不要":"—"; };
+      vd.title="點一下標記：要／不要／沒意見"; vd.onclick=()=>{ V[k]=V[k]===""?"yes":V[k]==="yes"?"no":""; show(); }; show();
+      row.append(sw,tx,vd); list.append(row);
+    }
+  }
+}
+$("#note").value = saved.note||"";
+function persist(){ try{ localStorage.setItem(LS, JSON.stringify({flags:F,verdict:V,note:$("#note").value})); }catch(e){} }
+function report(){
+  const lines=["【體驗優化 21 項 Demo】M 的選擇"];
+  for(const [g,items] of ITEMS){ lines.push("", g+"："); for(const [k,t] of items) lines.push(`- ${k.toUpperCase()} ${t}：${V[k]==="yes"?"要":V[k]==="no"?"不要":"沒標"}（Demo 裡${F[k]?"開著":"關著"}）`); }
+  if($("#note").value.trim()) lines.push("", "備註："+$("#note").value.trim());
+  return lines.join("\n");
+}
+$("#save").onclick=()=>{ persist(); $("#saved").textContent="已儲存"; setTimeout(()=>$("#saved").textContent="",1800); };
+$("#copy").onclick=async()=>{ persist(); const t=report(); try{ await navigator.clipboard.writeText(t); toast("已複製，貼給 Lumi 就可以"); }catch(e){ $("#note").value=t; toast("瀏覽器不讓複製，內容放進備註框了，請自己全選複製"); } };
+$("#allOn").onclick=()=>{ KEYS.forEach(k=>F[k]=true); buildList(); rerender(); };
+$("#allOff").onclick=()=>{ KEYS.forEach(k=>F[k]=false); buildList(); rerender(); };
+$("#phoneBtn").onclick=()=>{ document.body.classList.toggle("phone"); $("#phoneBtn").classList.toggle("on"); setTab("chat"); rerender(); };
+$("#restart").onclick=()=>{ stage=0; rerender(); };
+$("#replay").onclick=()=>{ if(stage===0){ toast("先按下面的「送出」開始第一句"); return; } play(stage); };
+let toastT; function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove("show"),2600); }
+function setTab(t){ $("#app").dataset.tab=t; document.querySelectorAll(".tabs [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===t)); $("#wbtnPhone").hidden=F.v7&&t==="chat"; }
+document.querySelectorAll(".tabs [data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$("#wbtnDesk").onclick=$("#wbtnPhone").onclick=()=>toast("Demo 沒做權重抽屜");
+
+/* ════════ 機型（示範用） ════════ */
+const L = [
+  {id:"pa128",brand:"华硕",name:"ProArt创13 2026 款 · 锐龙版",cpu:"锐龙 AI Max+ 395",gpu:"內顯 Radeon 8060S",ram:"128 GB",size:"13.3 吋",kg:1.39,hr:10.5,price:23999,s0:71,s1:66},
+  {id:"pa64",brand:"华硕",name:"ProArt创13 2026 款 · 锐龙版",cpu:"锐龙 AI Max+ 395",gpu:"內顯 Radeon 8060S",ram:"64 GB",size:"13.3 吋",kg:1.39,hr:10.5,price:14999,s0:71,s1:70},
+  {id:"z128",brand:"惠普",name:"战99 Ultra 14 英寸 锐龙版",cpu:"锐龙 AI Max+ 395",gpu:"內顯 Radeon 8060S",ram:"128 GB",size:"14 吋",kg:1.48,hr:9.8,price:10400,s0:70,s1:71},
+  {id:"z64",brand:"惠普",name:"战99 Ultra 14 英寸 锐龙版",short:"战99 Ultra 14（64GB）",cpu:"锐龙 AI Max+ 395",gpu:"內顯 Radeon 8060S",ram:"64 GB",size:"14 吋",kg:1.48,hr:9.8,price:9500,s0:69,s1:74,say:"剪片最順"},
+  {id:"hv1",brand:"联想",name:"拯救者 Y9000P 2026",cpu:"酷睿 Ultra 9 275HX",gpu:"RTX 5070",ram:"32 GB",size:"16 吋",kg:2.5,hr:5.1,price:13999,s0:67,heavy:1},
+  {id:"k64",brand:"COLORFIRE",name:"灵创K16 锐龙版",cpu:"锐龙 AI Max+ 395",gpu:"內顯 Radeon 8060S",ram:"64 GB",size:"16 吋",kg:1.66,hr:8.9,price:11100,s0:65,s1:63},
+  {id:"hv2",brand:"ROG",name:"魔霸 9 Plus",cpu:"酷睿 Ultra 9 275HX",gpu:"RTX 5080",ram:"32 GB",size:"18 吋",kg:2.8,hr:4.2,price:19999,s0:64,heavy:1},
+  {id:"mb",brand:"荣耀",name:"MagicBook Pro 14 焕新版",short:"MagicBook Pro 14",cpu:"酷睿 Ultra 5 225H",gpu:"內顯 Arc 130T",ram:"32 GB",size:"14 吋",kg:1.37,hr:12.1,price:6700,s0:62,s1:72,say:"最划算"},
+  {id:"x1",brand:"ThinkPad",name:"X1 Carbon Aura · 酷睿版",short:"X1 Carbon Aura",cpu:"酷睿 Ultra 9 288V",gpu:"內顯 Arc 140V",ram:"32 GB",size:"14 吋",kg:1.06,hr:9.4,price:11500,s0:61,s1:73,say:"最輕"},
+  {id:"hv3",brand:"机械革命",name:"蛟龙16 Pro",cpu:"锐龙 9 9955HX",gpu:"RTX 5060",ram:"32 GB",size:"16 吋",kg:2.3,hr:5.6,price:7999,s0:60,heavy:1},
+  {id:"xb",brand:"惠普",name:"星Book Pro Air 14 酷睿版",cpu:"酷睿 Ultra 7 258V",gpu:"內顯 Arc 140V",ram:"16 GB",size:"14 吋",kg:1.09,hr:11.2,price:8999,s0:58,s1:69},
+  {id:"k128",brand:"COLORFIRE",name:"灵创K16 锐龙版",cpu:"锐龙 AI Max+ 395",gpu:"內顯 Radeon 8060S",ram:"128 GB",size:"16 吋",kg:1.66,hr:8.9,price:12300,s0:57,s1:60},
+];
+const byId = Object.fromEntries(L.map(l=>[l.id,l]));
+const PICKS = ["z64","x1","mb"];
+const nt = n=>"NT$ "+n.toLocaleString("en-US");
+const thumb = l=>`<div class="th"><svg viewBox="0 0 64 44"><rect x="12" y="4" width="40" height="27" rx="3" fill="hsl(${(l.id.charCodeAt(0)*37+l.id.length*50)%360} 45% 62%)" stroke="#2A2F3A" stroke-width="1.6"/><path d="M5 36h54l-3 5H8z" fill="#C9CFDB" stroke="#2A2F3A" stroke-width="1.6" stroke-linejoin="round"/></svg></div>`;
+
+/* ════════ 執行控制 ════════ */
+let stage=0, runId=0, INSTANT=false, K=5, turnStart=0, clockT=null, clockCap=0, animScale=1;
+let S; // 右邊的狀態
+$("#spd").onchange=e=>{ K=+e.target.value; };
+const W = ms=>{ if(INSTANT) return Promise.resolve(); const my=runId; return new Promise((res,rej)=>setTimeout(()=>my===runId?res():rej("cancel"), ms)); };
+const until = sec=>{ if(INSTANT) return Promise.resolve(); const left=sec*1000/K-(performance.now()-turnStart); return W(Math.max(0,left)); };
+function startClock(cap){ turnStart=performance.now(); clockCap=cap; clearInterval(clockT); const show=s=>$("#clk").textContent=`0:${String(Math.floor(s)).padStart(2,"0")}`; if(INSTANT){ show(cap); return; }
+  clockT=setInterval(()=>{ const s=Math.min(clockCap,(performance.now()-turnStart)*K/1000); show(s); if(s>=clockCap) clearInterval(clockT); },100); }
+async function rerender(){ runId++; INSTANT=true; document.body.classList.add("instant"); try{ await run(stage); }catch(e){ if(e!=="cancel") console.error(e); } INSTANT=false; document.body.classList.remove("instant"); }
+async function play(target){ runId++; INSTANT=true; document.body.classList.add("instant"); stage=target; try{ await run(target-1); INSTANT=false; document.body.classList.remove("instant"); await (target===1?turn1():turn2()); }catch(e){ if(e!=="cancel") console.error(e); INSTANT=false; document.body.classList.remove("instant"); } }
+async function run(to){
+  clearInterval(clockT); $("#clk").textContent="0:00";
+  S={needs:[],weights:false,picks:false,decided:false};
+  cards.forEach(c=>c.remove()); $("#msgs").innerHTML=""; $("#peek").hidden=true;
+  document.querySelectorAll(".fly").forEach(f=>f.remove());
+  renderRes(false); renderMeter(); renderHome(); renderComp(); setTab($("#app").dataset.tab);
+  if(to>=1){ $("#msgs").innerHTML=""; await turn1(); }
+  if(to>=2){ await turn2(); }
+  renderComp();
+}
+
+/* ════════ 右邊 ════════ */
+const cards = new Map();
+function cardEl(id){ let c=cards.get(id); if(!c){ c=el("div","card"); c.dataset.lap=id; cards.set(id,c);
+    c.onmouseenter=()=>{ if(F.i5) hlChat(id,true); }; c.onmouseleave=()=>hlChat(id,false); } return c; }
+function cardHtml(l){
+  const hasNeeds=S.needs.length>0, isPick=S.picks&&PICKS.includes(l.id);
+  const score=S.weights?(F.u2?l.s1:l.s0+2):l.s0;
+  let badge="";
+  if(!F.v3) badge=`<span class="badge">${score}</span>`;
+  else if(isPick) badge=`<span class="badge say">${l.say}</span>`;
+  let chips;
+  if(F.v2&&hasNeeds){
+    const w=l.kg<=1.45?`<span class="why">✓ ${l.kg} kg</span>`:`<span class="tri">△ ${l.kg} kg</span>`;
+    const h=l.hr>=9?`<span class="why">✓ 續航 ${l.hr} 小時</span>`:`<span class="tri">△ 續航 ${l.hr} 小時</span>`;
+    const r=parseInt(l.ram)>=32?`<span class="why">✓ 剪片 ${l.ram}</span>`:`<span class="tri">△ 剪片 ${l.ram}</span>`;
+    chips=w+h+r+`<span class="g">${l.cpu}</span>`;
+  } else chips=[l.cpu,l.gpu,l.ram,l.size,l.kg+" kg"].map(x=>`<span>${x}</span>`).join("");
+  const ask=F.i5&&hasNeeds?`<button class="ask" data-ask="${l.id}">問 AI 這台</button>`:"";
+  return `${thumb(l)}${badge}<small>${l.brand}</small><h3>${l.name}</h3><div class="cs">${chips}</div><div class="price">${nt(l.price)}</div>${ask}`;
+}
+function renderRes(anim){
+  const first=new Map(); cards.forEach((c,id)=>{ if(c.isConnected) first.set(id,c.getBoundingClientRect()); });
+  const hasNeeds=S.needs.length>0;
+  const pool=L.filter(l=>!hasNeeds||!l.heavy);
+  const pickIds=S.picks&&F.u2?PICKS:[];
+  const sc=l=>S.weights&&F.u2?l.s1:l.s0;
+  const rest=pool.filter(l=>!pickIds.includes(l.id)).slice().sort((a,b)=>sc(b)-sc(a));
+  $("#picks").hidden=!pickIds.length;
+  pickIds.forEach(id=>$("#picksGrid").append(cardEl(id)));
+  rest.forEach(l=>$("#grid").append(cardEl(l.id)));
+  L.forEach(l=>{ if(!pool.includes(l)) cardEl(l.id).remove(); });
+  L.forEach(l=>{ const c=cardEl(l.id); c.innerHTML=cardHtml(l); c.classList.toggle("first",S.decided&&F.u2&&l.id==="z64"); });
+  // 標題
+  const n=hasNeeds?512:720;
+  $("#resT").innerHTML=hasNeeds?`符合你的需求：<span id="cnt">${n}</span> 台${F.v4?"":`<small>不符合需求：208 台</small>`}`:`機型總數：<span id="cnt">720</span> 台`;
+  $("#resHead").classList.toggle("narrow",!F.v5&&hasNeeds);
+  $("#poolHead").innerHTML=hasNeeds&&!F.v5?`<div class="sec-l">MAIN POOL · 主候選池</div><div class="sec-t">符合你的需求：512 台</div>`:(pickIds.length?`<div class="sec-t" style="font-size:16px">其他符合的 ${n-3} 台</div>`:"");
+  $("#secb").hidden=!(hasNeeds&&!F.v4);
+  $("#resBody").style.paddingBottom=hasNeeds&&!F.v4?"200px":"";
+  $("#moreLine").hidden=!(hasNeeds&&F.v4); $("#moreLine").innerHTML=`另有 208 台不符合你的條件 · <button class="lk">看看是哪些、差在哪 ›</button>`;
+  // 需求列
+  const req=$("#req"); req.classList.toggle("empty",!hasNeeds);
+  req.querySelectorAll(".rtag").forEach(t=>t.remove());
+  S.needs.forEach(t=>req.append(el("span","rtag",t)));
+  // 換位動畫
+  if(anim&&F.i1&&!INSTANT) cards.forEach((c,id)=>{ if(!c.isConnected) return; const a=first.get(id), b=c.getBoundingClientRect();
+    if(a&&(Math.abs(a.left-b.left)>1||Math.abs(a.top-b.top)>1)) c.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`,zIndex:3},{transform:"none",zIndex:3}],{duration:900*animScale,easing:"cubic-bezier(.2,.7,.2,1)"});
+    else if(!a) c.animate([{opacity:0},{opacity:1}],{duration:400}); });
+  renderPeek();
+}
+function tickCount(from,to){ const c=$("#cnt"); if(!c||INSTANT) return; const t0=performance.now(), d=700; (function f(){ const p=Math.min(1,(performance.now()-t0)/d); const cc=$("#cnt"); if(cc) cc.textContent=Math.round(from+(to-from)*p); if(p<1) requestAnimationFrame(f); })(); }
+function renderPeek(){ const p=$("#peek"); const show=document.body.classList.contains("phone")&&F.v7&&S.picks; p.hidden=!show; if(!show) return;
+  p.innerHTML=PICKS.map(id=>thumb(byId[id])).join("")+`<b>這輪挑的 3 台</b><span>看機型 ›</span>`; p.onclick=()=>setTab("res"); }
+function renderMeter(){ const m=$("#meter"); const n=S?S.needs.length:0; m.hidden=!(F.u7&&n>0); if(m.hidden) return;
+  const done=n>=4; $("#meterT").innerHTML=done?"<b>4／4</b> 可以決定了":`已了解 <b>${n}</b> 件事 · 還差 1 題就能幫你定`; $("#meterB").style.width=(done?100:n*25)+"%"; }
+
+/* ════════ 首頁、輸入框 ════════ */
+const T1="主要寫報告、偶爾剪片，預算 3 萬左右，不要太重";
+const T2a="前兩台差在哪？哪台比較適合我", T2b="手機拍的短影片為主";
+function renderHome(){
+  const m=$("#msgs"); const h=el("div","home");
+  if(F.v6){
+    h.innerHTML=`<h2>想找什麼樣的筆電？</h2><p>用你自己的話說就好，一句也可以。</p>
+      <button class="ex main" data-go>${T1}</button>
+      <p class="sub" style="margin-top:6px">還不知道怎麼說？先點一個：</p>
+      <div><button class="chip" data-go>上課報告</button><button class="chip" data-go>剪片修圖</button><button class="chip" data-go>打遊戲</button><button class="chip" data-go>我也不確定</button></div>`;
+  } else {
+    h.innerHTML=`<div class="kick">START · 開始選購</div><h2>你想買什麼樣的筆電呢？<br>買來玩遊戲or辦公呢？</h2><p>可以告訴我你的需求，我會給你推薦最適合你的筆電。有其他問題也可以和我說～</p>
+      <button class="ex" data-go>${T1}</button><button class="ex" data-go>我要剪 4K 影片，常用 Premiere Pro，預算 7 萬以內</button><button class="ex" data-go>想買一台打遊戲的筆電，3 萬 5 左右</button>
+      <div class="qg"><b>預算大概多少？</b><button class="chip" data-go>7 千以下</button><button class="chip" data-go>7 千–1 萬</button><button class="chip" data-go>1–1.5 萬</button><button class="chip" data-go>1.5 萬以上</button></div>
+      <div class="qg"><b>這台筆電主要拿來做什麼？</b><button class="chip" data-go>辦公學習</button><button class="chip" data-go>設計</button><button class="chip" data-go>剪輯</button><button class="chip" data-go>遊戲</button><button class="chip" data-go>程式開發</button></div>
+      <div class="qg"><b>你多常帶著它出門？</b><button class="chip" data-go>每天背著走</button><button class="chip" data-go>偶爾帶出門</button><button class="chip" data-go>幾乎都放桌上</button></div>`;
+  }
+  m.append(h);
+  h.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>play(1));
+}
+function renderComp(){
+  const next=stage===0?T1:stage===1?(F.u5?T2b:T2a):null;
+  $("#compT").innerHTML=next?`劇本的下一句：<b>${next}</b>`:"劇本演完了。按左邊「↺ 從頭」再看一次。";
+  $("#send").disabled=!next; $("#comp").classList.toggle("glow",stage===0&&F.v6);
+}
+$("#send").onclick=()=>play(stage+1);
+
+/* ════════ 對話積木 ════════ */
+const msgs=$("#msgs");
+function follow(){ if(!F.i4) msgs.scrollTop=msgs.scrollHeight; }
+function newTurn(text){
+  msgs.querySelectorAll(".turn").forEach(t=>t.style.minHeight="");
+  const t=el("div","turn"); t.append(el("div","umsg",text)); msgs.append(t);
+  if(F.i4){ t.style.minHeight=(msgs.clientHeight-30)+"px"; msgs.scrollTo({top:t.offsetTop-10,behavior:INSTANT?"auto":"smooth"}); } else follow();
+  return t;
+}
+function addBubble(turn,before){ const b=el("div","bub"+(F.v1?" flat":"")); before?turn.insertBefore(b,before):turn.append(b); follow(); return b; }
+function addProg(turn){ const p=el("div","prog"); turn.append(p); return p; }
+function progLine(p,text){ if(!p.isConnected) return; const last=p.lastElementChild; if(last) last.classList.add("ok"); const l=el("div","pl",text); p.append(l); follow(); return l; }
+function understand(bub,head,tags){ const b=el("div","box blk",`<div class="box-h">${head}</div>`+tags.map(t=>`<span class="tag">${t}</span>`).join("")); bub.append(b); follow(); return b; }
+async function flyTags(src,tags){
+  const before=S.needs.length;
+  if(INSTANT||!src){ S.needs.push(...tags); renderRes(false); renderMeter(); return; }
+  const from=[...src.querySelectorAll(".tag")]; const dur=650*animScale;
+  if(document.body.classList.contains("phone")){ S.needs.push(...tags); renderRes(true); renderMeter(); return; }
+  for(let i=0;i<tags.length;i++){
+    const a=(from[i]||src).getBoundingClientRect();
+    S.needs.push(tags[i]); renderRes(i===0); renderMeter(); if(i===0&&before===0) tickCount(720,512);
+    const target=$("#req").querySelectorAll(".rtag")[before+i]; target.style.visibility="hidden";
+    await W(before===0&&i===0?120:0);
+    const b=target.getBoundingClientRect();
+    const f=el("div","fly",tags[i]); f.style.left=a.left+"px"; f.style.top=a.top+"px"; document.body.append(f);
+    f.animate([{transform:"none"},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px)`,borderRadius:"999px"}],{duration:dur,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"});
+    await W(dur); f.remove(); target.style.visibility=""; target.classList.add("flash");
+    await W(120*animScale);
+  }
+}
+/* 文字：segs 是字串或 {lap:id} */
+function lapSpan(id){ const l=byId[id]; const s=el("span","lap"+(F.i5?" link":""),l.short||l.name); s.dataset.lap=id; return s; }
+async function para(bub,segs,cls){
+  const p=el("p",(cls||"")+" blk"); bub.append(p);
+  const typing=!F.i3&&!INSTANT;
+  if(typing) p.classList.add("caret");
+  for(const s of segs){
+    if(typeof s!=="string"){ p.append(lapSpan(s.lap)); follow(); if(typing) await W(60); continue; }
+    if(!typing){ p.append(s); continue; }
+    const node=document.createTextNode(""); p.append(node);
+    for(let i=0;i<s.length;i+=2){ node.data=s.slice(0,i+2); follow(); await W(16*animScale); }
+  }
+  p.classList.remove("caret"); follow(); if(!typing) await W(220*animScale);
+  return p;
+}
+function mini(id,why){ const l=byId[id]; const b=el("button","mini",`${thumb(l)}<span><b>${l.short||l.name}</b><small>${why}</small></span><em>${nt(l.price)}</em>`); b.dataset.lap=id; return b; }
+async function minis(bub,list){ const box=el("div","minis blk"); bub.append(box); for(const [id,why] of list){ box.append(mini(id,why)); follow(); await W(160*animScale); } }
+function hlChat(id,on){ msgs.querySelectorAll(`[data-lap="${id}"]`).forEach(e=>e.classList.toggle("hl",on)); }
+function hlCard(id,on,scroll){ const c=cards.get(id); if(!c||!c.isConnected) return; c.classList.toggle("hl",on); if(on&&scroll) c.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+msgs.addEventListener("mouseover",e=>{ const t=e.target.closest("[data-lap]"); if(t&&F.i5) hlCard(t.dataset.lap,true,true); });
+msgs.addEventListener("mouseout",e=>{ const t=e.target.closest("[data-lap]"); if(t) hlCard(t.dataset.lap,false); });
+msgs.addEventListener("click",e=>{ const t=e.target.closest("[data-lap]"); if(!t) return;
+  if(document.body.classList.contains("phone")){ setTab("res"); } hlCard(t.dataset.lap,true,true); setTimeout(()=>hlCard(t.dataset.lap,false),1600);
+  if(!F.i5&&!t.classList.contains("mini")) return; });
+$("#resBody").addEventListener("click",e=>{ const a=e.target.closest("[data-ask]"); if(a){ const l=byId[a.dataset.ask]; $("#compT").innerHTML=`<b>${l.short||l.name} 這台有什麼缺點？</b>`; toast("真的系統會把這句帶進輸入框；Demo 不真的聊天"); }
+  else if(e.target.closest(".lk")) toast("真的系統會展開這 208 台和各自的原因"); });
+
+/* 權重 */
+const W0=[["性能",33],["螢幕",21],["便攜",14],["續航",12],["散熱",10],["",6],["",4]];
+const W1=[["性能",30,"dn"],["螢幕",20],["便攜",22,"up"],["續航",15,"up"],["散熱",8],["",3,"dn"],["",2]];
+const bar=(lab,arr,mark)=>`<div class="wbar"><span>${lab}</span>${arr.map(([n,v,c])=>`<div class="${mark&&c||""}" style="flex-grow:${v}">${v>=8?n:""}<b>${v}</b></div>`).join("")}</div>`;
+async function weightBlock(bub){
+  if(F.u6){
+    const b=el("div","wline blk",`<span>我把<b>好帶</b>和<b>續航</b>看得更重了，性能略降一點。</span><span class="pill u">便攜 ▲</span><span class="pill u">續航 ▲</span><span class="pill d">性能 ▼</span><button class="lk">自己調整</button>`);
+    bub.append(b); b.querySelector(".lk").onclick=()=>toast("Demo 沒做權重抽屜"); follow();
+    S.weights=true; renderRes(true); await W(300*animScale); return;
+  }
+  await para(bub,["依照你的需求，我把便攜和續航調高、性能略降一點（報告為主，不需要衝頂規），安靜和擴充則往後放。"]);
+  const c=el("div","wcard blk"); bub.append(c);
+  const rows=`<div class="wrow"><b>便攜</b><span class="u">▲ ＋8</span><em>14% → 22%</em></div><div class="wrow"><b>性能</b><span class="d">▼ －3</span><em>33% → 30%</em></div><div class="wrow"><b>續航</b><span class="u">▲ ＋3</span><em>12% → 15%</em></div><div class="wrow"><b>安靜</b><span class="d">▼ －3</span><em>6% → 3%</em></div>`;
+  const tail=`<div class="wleg">▢ 沒動　■ 調高　▨ 調低　整條＝你的全部考量 100%<br>％＝這一項占你所有考量的比重（全部加起來是 100%）。<br>大學生常帶去上課，便攜和續航要顧；報告為主、偶爾剪片，性能還是要有基本水準</div><button class="btn">自己調整比重</button>`;
+  const animate=!F.i3&&!INSTANT;
+  if(!animate){ c.innerHTML=bar("之前",W0)+bar("現在",W1,true)+rows+tail; follow(); S.weights=true; renderRes(true); await W(300*animScale); return; }
+  if(F.i6){ c.innerHTML=bar("之前",W0)+bar("現在",W0)+rows+tail; follow(); await W(500*animScale); }
+  else { c.innerHTML=bar("之前",W0)+bar("現在",W0)+`<div class="wgap"></div>`+tail; follow(); await W(1500*animScale); }
+  const cur=c.querySelectorAll(".wbar")[1]; cur.outerHTML=bar("現在",W0); // 重新取得節點
+  const segs=c.querySelectorAll(".wbar")[1].querySelectorAll("div");
+  await W(30); W1.forEach(([n,v,cl],i)=>{ segs[i].style.flexGrow=v; segs[i].querySelector("b").textContent=v; if(cl) segs[i].classList.add(cl); });
+  await W(950*animScale);
+  if(!F.i6){ const g=c.querySelector(".wgap"); if(g) g.outerHTML=rows; follow(); }
+  S.weights=true; renderRes(true); await W(300*animScale);
+}
+function fitCard(bub){
+  const extra=F.u2?`這台是右邊「這輪幫你挑的」第 1 台。`:`另外「寫報告為主，偶爾剪片」看整體分數：這台在符合你的需求的機型中排第 4／512`;
+  const b=el("div","box blk",`<div class="fit-h">惠普 战99 Ultra 14 英寸 锐龙版<small>符合 2／2</small></div><div class="fit-r">預算 3 萬左右<em>9,500 元</em></div><div class="fit-r">不要太重、希望好帶</div><div class="sub" style="margin-top:6px">${extra}</div>`);
+  bub.append(b); follow();
+}
+function showPicks(){ if(S.picks) return; S.picks=true; renderRes(true); }
+
+/* ════════ 第一輪：送出到第一個字 30 秒、整輪 70 秒（實測） ════════ */
+const NEEDS1=["寫報告為主，偶爾剪片","預算 3 萬左右","不要太重、希望好帶"];
+const R = {
+  z64:[{lap:"z64"},"（64GB，9,500 元）是這批裡剪片最不吃力的，多核很強、內顯也夠力；代價是 1.48 公斤，比另外幾台重一點。"],
+  x1:["想更輕就看 ",{lap:"x1"},"，只有 1.06 公斤、續航 9.4 小時，打字和文書體驗最好；但它是省電款處理器，剪片會慢一些。"],
+  mb:[{lap:"mb"}," 很超值，1.37 公斤、續航 12.1 小時、32GB 記憶體，6,700 元。"],
+};
+async function turn1(){
+  animScale=1; startClock(70); msgs.querySelectorAll(".home").forEach(h=>h.remove());
+  const t=newTurn(T1); const prog=addProg(t);
+  let bub=null, box=null, flown=false;
+  const fly=async src=>{ if(flown) return; flown=true; await flyTags(src,NEEDS1); };
+  await until(1); progLine(prog,"正在理解你的話");
+  await until(3);
+  if(F.u3){ bub=addBubble(t,prog); box=understand(bub,"聽到了：",NEEDS1); if(F.i2) await fly(box); }
+  await until(6); const l2=progLine(prog,"提取關鍵信息：寫報告為主，偶爾剪片、預算 3 萬左右、不要太重");
+  if(F.i2&&!F.u3) await fly(l2);
+  await until(9); progLine(prog,F.i2?"符合的有 512 台，右邊已經先篩好了":"檢索到符合條件數量：512 台");
+  await until(10); progLine(prog,F.v5?"正在整理給你的建議…":"瘋狂整理所有數據，準備回覆用戶！請稍等.");
+  await until(30); prog.remove();
+  if(!bub){ bub=addBubble(t); box=understand(bub,"從你的消息中，我理解到了這些：",NEEDS1); }
+  await fly(box);
+  const concl=async()=>{
+    await para(bub,["先說結論：我會先看 ",{lap:"z64"},"。偶爾剪片它最不吃力，9,500 元也在預算內；代價是 1.48 公斤，比另外兩台重一點。"],F.v1?"key":"");
+    showPicks();
+    if(F.u1){ await minis(bub,[["z64","剪片最不吃力 · 1.48 公斤稍重"]]); await para(bub,["另外兩台各有長處："],"sub"); await minis(bub,[["x1","最輕 1.06 公斤 · 剪片會慢一些"],["mb","最划算 · 續航 12.1 小時"]]); }
+    else { await para(bub,R.x1); await para(bub,R.mb); }
+  };
+  const recsOld=async()=>{
+    await para(bub,["3 萬的預算其實很寬裕，下面這幾台我挑過："]); showPicks();
+    if(F.u1) await minis(bub,[["z64","剪片最不吃力 · 1.48 公斤稍重"],["x1","最輕 1.06 公斤 · 剪片會慢一些"],["mb","最划算 · 續航 12.1 小時"]]);
+    else { const p=await para(bub,R.z64); if(F.v1) p.classList.add("key"); await para(bub,R.x1); await para(bub,R.mb); }
+    fitCard(bub);
+  };
+  const question=async()=>{
+    if(F.u5){ await para(bub,["最後一題，答完就能幫你定："]); optionCard(bub); }
+    else await para(bub,["想再幫你收斂一台：你平常剪的是手機拍的短影片，還是會剪到 4K 的長片？這會決定記憶體要不要直接抓 32GB 以上。"]);
+  };
+  if(F.u4){ await concl(); await until(48); await weightBlock(bub); await until(60); await question(); }
+  else {
+    await para(bub,["寫報告為主、偶爾剪片，其實不用特別去追獨立顯卡——單純剪接主要吃 CPU 跟記憶體，記憶體 16GB 以上就夠用。所以我把重點放在好帶、螢幕順眼、續航撐得過一天上課，性能抓中上就好。"]);
+    await until(38); await weightBlock(bub); await until(46); await recsOld(); await until(62); await question();
+  }
+  await until(70); renderComp();
+}
+function optionCard(bub){
+  const b=el("div","box blk",`<div class="q-t">你平常剪的影片是哪一種？</div><div class="opts"><button class="opt">手機拍的短影片為主</button><button class="opt">會剪到 4K 的長片</button><button class="opt">還不確定</button></div>`);
+  bub.append(b); follow();
+  const os=b.querySelectorAll(".opt");
+  if(stage>=2){ os.forEach(o=>o.disabled=true); os[0].style.opacity=1; os[0].style.outline="1.5px solid var(--accent)"; return; }
+  os[0].onclick=()=>play(2); os[1].onclick=os[2].onclick=()=>toast("Demo 的劇本只演第一個選項");
+}
+
+/* ════════ 第二輪：第一個字 11 秒、整輪 31 秒（實測） ════════ */
+async function turn2(){
+  animScale=F.i7?.4:1; startClock(31);
+  const short=F.u5; const t=newTurn(short?T2b:T2a); const prog=addProg(t);
+  const need=short?["手機短片為主"]:[];
+  let bub=null, box=null, flown=!short;
+  const fly=async src=>{ if(flown) return; flown=true; await flyTags(src,need); };
+  await until(1); progLine(prog,"正在理解你的話");
+  await until(3);
+  if(F.u3&&short){ bub=addBubble(t,prog); box=understand(bub,"聽到了：",need); if(F.i2) await fly(box); }
+  if(!F.i7||INSTANT){ await until(6); progLine(prog,short?"提取關鍵信息：手機短片為主":"在對比：战99 Ultra 14、X1 Carbon Aura"); }
+  await until(8); progLine(prog,F.v5?"正在整理給你的建議…":"瘋狂整理所有數據，準備回覆用戶！請稍等.");
+  await until(11); prog.remove();
+  if(!bub){ bub=addBubble(t); if(short) box=understand(bub,"從你的消息中，我理解到了這些：",need); }
+  await fly(box);
+  const pick=async()=>{ await para(bub,short
+      ?["那就這台：",{lap:"z64"},"。手機短片 32GB 就夠，它 64GB 綽綽有餘，以後想剪長一點也不用換；9,500 元離 3 萬還很遠。唯一要接受的是 1.48 公斤。"]
+      :["以「寫報告為主、偶爾剪片」來說，我會選 ",{lap:"z64"},"：它輸的只有重量，便宜 2,000 元、性能卻是壓倒性贏。除非你幾乎不剪片、又很確定不想背超過 1.1 公斤，",{lap:"x1"}," 才值得讓性能退讓。"],F.v1?"key":"");
+    S.decided=true; renderRes(false); };
+  const detail=async()=>{
+    await para(bub,["差最多的是性能。",{lap:"z64"}," 多核和內顯都很猛，偶爾剪片、轉檔會順很多，記憶體直接給到 64GB；代價是 1.48 公斤，上課背一整天會有感。"]);
+    await para(bub,[{lap:"x1"}," 則是 1.06 公斤、續航也更長，打字和文書體驗是這批最好的；但它是省電款處理器，剪片會明顯慢一截，記憶體 32GB。"]);
+  };
+  if(short){ await pick(); if(!F.u7){ await para(bub,["如果你最後更在意重量，",{lap:"x1"}," 是備選。"]); } }
+  else if(F.u4){ await pick(); await detail(); fitCard(bub); }
+  else { await detail(); fitCard(bub); await pick(); }
+  if(F.u7) decideCard(bub, short);
+  if(!short){ await until(26); await para(bub,["你平常剪的是手機短影片、還是會剪到 4K 長片？如果只是短片，其實 32GB 就很夠，預算還能再省一點。"]); }
+  await until(31); renderComp();
+}
+function decideCard(bub,done){
+  const l=byId.z64;
+  const b=el("div","decide blk",`<div class="decide-top">${thumb(l)}<div><small>${done?"就這台":"目前最適合你的"}</small><b>${l.brand} ${l.name}</b><em>${nt(l.price)}</em></div></div>
+    <div class="fit-r">預算 3 萬左右<em>9,500 元</em></div><div class="fit-r">偶爾剪片<em>64 GB</em></div><div class="fit-r tri">不要太重<em>1.48 公斤</em></div>
+    <div class="acts"><button class="btn dark">☆ 收藏這台</button><button class="btn">和 X1 Carbon 對比</button><button class="btn">看完整規格</button></div>
+    <div class="sub" style="margin-top:8px">${done?"備選：":"還沒完全確定，備選："}<span class="lap${F.i5?" link":""}" data-lap="x1">X1 Carbon Aura</span>（最輕）</div>`);
+  bub.append(b); b.dataset.lap="z64"; follow();
+  b.querySelectorAll(".btn").forEach(x=>x.onclick=e=>{ e.stopPropagation(); toast("Demo 沒做這個按鈕之後的畫面"); });
+}
+
+buildList(); rerender();
+</script>
+</body>
+</html>
