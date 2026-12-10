@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 审美模板渠道目录</title>
+<style>
+:root{
+  --bg:#f5f1e8; --card:#fffdf8; --ink:#1d1b17; --mute:#6f695d; --line:#ddd5c4;
+  --accent:#b93a22; --accent-soft:#f4dcd3; --chip:#ebe5d7; --ok:#2f6b4a; --warn:#8a6a12;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#16150f; --card:#1f1d16; --ink:#ece6d8; --mute:#a39c8c; --line:#38342a;
+    --accent:#f0775c; --accent-soft:#45221a; --chip:#2b2820; --ok:#7cc79e; --warn:#d9b653; color-scheme:dark; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:600}
+h1{font:700 clamp(30px,5vw,48px)/1.2 var(--serif);margin:10px 0 14px;letter-spacing:.01em;text-wrap:balance}
+.lede{max-width:46em;color:var(--mute);font-size:16px;margin:0}
+.lede b{color:var(--ink)}
+nav.jump{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:14px}
+nav.jump a{text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:1px}
+h2{font:700 26px/1.3 var(--serif);margin:0 0 6px}
+section{padding:40px 0 8px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:48em}
+
+/* 起步组合 */
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.kit{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:4px;padding:18px 20px}
+.kit h3{font:700 19px var(--serif);margin:0 0 10px}
+.kit ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.kit li{counter-increment:s;padding:8px 0 8px 30px;position:relative;border-top:1px dashed var(--line)}
+.kit li:first-child{border-top:0}
+.kit li::before{content:counter(s);position:absolute;left:0;top:9px;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 12px/20px var(--sans);text-align:center}
+.kit .role{display:block;font-size:12px;color:var(--mute)}
+.kit a{font-weight:600;text-decoration-color:var(--accent);text-underline-offset:3px}
+
+/* 筛选条 */
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 0;margin-top:14px}
+.frow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.flabel{font-size:12px;color:var(--mute);width:3em;flex:none}
+.chip{font:13px var(--sans);padding:4px 11px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.search:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.search{flex:1 1 220px;max-width:360px;font:14px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+.count{font-size:13px;color:var(--mute)}
+.reset{font-size:13px;background:none;border:0;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
+
+/* 分组与卡片 */
+.group{padding-top:30px}
+.group h3{font:700 21px var(--serif);margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+.group h3 small{font:400 13px var(--sans);color:var(--mute)}
+.group p.intro{color:var(--mute);margin:0 0 14px;max-width:52em;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card.pick{border-left:3px solid var(--accent)}
+.chead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.name{font:700 17px/1.35 var(--serif);text-decoration:none;overflow-wrap:anywhere}
+.name:hover{color:var(--accent)}
+.name::after{content:" ↗";font:400 12px var(--sans);color:var(--mute)}
+.tag{flex:none;font-size:11.5px;padding:2px 8px;border-radius:3px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.pick .tag{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.desc{margin:0;font-size:14px}
+dl{margin:0;display:grid;grid-template-columns:3.2em 1fr;gap:3px 8px;font-size:13px;color:var(--mute)}
+dt{color:var(--mute);opacity:.8}
+dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+dd.unk{color:var(--warn)}
+dd.free{color:var(--ok)}
+.more{font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
+.more a{color:var(--mute)}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+
+/* 已关闭 */
+.dead{width:100%;border-collapse:collapse;font-size:14px}
+.dead th{text-align:left;font-weight:600;font-size:12px;color:var(--mute);border-bottom:1px solid var(--ink);padding:6px 10px 6px 0}
+.dead td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+.dead td:first-child{font-weight:600;min-width:9em}
+.dead td:nth-child(3){white-space:nowrap;color:var(--mute)}
+.tablewrap{overflow-x:auto}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:22px}
+.note{border-top:2px solid var(--warn);padding-top:10px;font-size:14px}
+.note b{display:block;margin-bottom:2px}
+footer{margin-top:48px;padding:24px 0 60px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media (max-width:560px){ header{padding-top:36px} .flabel{width:100%} .bar{position:static} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">渠道目录 · 2026-12-10 快照</div>
+  <h1>找审美模板，先看有没有人把关</h1>
+  <p class="lede">想让 AI 做的网页、图片、视频更好看，值得用的渠道不多。判断标准只有一条：<b>有没有懂设计的人在挑、在比</b>，而不是收了多少条。下面把查到的渠道分成「精选」和「海量」，可以按类型、地区、费用筛。</p>
+  <nav class="jump">
+    <a href="#start">先看这几个</a>
+    <a href="#dir">全部渠道</a>
+    <a href="#dead">已关闭 / 停更</a>
+    <a href="#caveat">没核实的地方</a>
+  </nav>
+</header>
+
+<section id="start">
+  <h2>先看这几个</h2>
+  <p class="sub">每种产出配齐「一个方法 + 一个目标 + 一个人工精选的参照」就够了。不想翻全表，从这里开始。</p>
+  <div class="start">
+    <div class="kit"><h3>网页</h3><ol>
+      <li><span class="role">打底的设计技能</span><a href="https://github.com/anthropics/skills/tree/main/skills/frontend-design" target="_blank" rel="noopener">Anthropic frontend-design</a></li>
+      <li><span class="role">美术指导（二选一）</span><a href="https://impeccable.style/" target="_blank" rel="noopener">Impeccable</a> 或 <a href="https://www.tasteskill.dev/" target="_blank" rel="noopener">taste-skill</a></li>
+      <li><span class="role">目标：自家品牌的 DESIGN.md</span><a href="https://github.com/google-labs-code/design.md" target="_blank" rel="noopener">格式规范</a> · <a href="https://styles.refero.design/" target="_blank" rel="noopener">Refero Styles</a></li>
+      <li><span class="role">参照：真实产品截图</span><a href="https://mobbin.com" target="_blank" rel="noopener">Mobbin</a> 或 <a href="https://refero.design" target="_blank" rel="noopener">Refero</a></li>
+      <li><span class="role">面向中文用户时补排版</span><a href="https://oh-my-design.kr/" target="_blank" rel="noopener">oh-my-design</a> · <a href="https://github.com/kzhrknt/awesome-design-md-jp" target="_blank" rel="noopener">awesome-design-md-jp</a></li>
+    </ol></div>
+    <div class="kit"><h3>图片</h3><ol>
+      <li><span class="role">官方风格码浏览</span><a href="https://www.midjourney.com/explore" target="_blank" rel="noopener">Midjourney Explore · Styles</a></li>
+      <li><span class="role">小而精：不到 100 个署名风格码</span><a href="https://www.lummi.ai/sref-codes" target="_blank" rel="noopener">Lummi</a></li>
+      <li><span class="role">大而有编辑：1 万多种风格</span><a href="https://midlibrary.io/" target="_blank" rel="noopener">Midlibrary</a></li>
+      <li><span class="role">想要结构化模板</span><a href="https://prompts.vigocreativeai.com/site/" target="_blank" rel="noopener">AI-Visual-Prompt-Cookbook</a></li>
+    </ol></div>
+    <div class="kit"><h3>视频</h3><ol>
+      <li><span class="role">养眼光：能看到提示词的电影人作品</span><a href="https://labs.google/flow/tv/faq" target="_blank" rel="noopener">Google Flow TV</a></li>
+      <li><span class="role">学镜头语言（换模型也管用）</span><a href="https://higgsfield.ai/camera-controls" target="_blank" rel="noopener">Higgsfield 运镜预设</a> · <a href="https://opendirector.co/learn/camera-movements-for-ai-video-prompts/" target="_blank" rel="noopener">OpenDirector</a></li>
+      <li><span class="role">用代码做视频</span><a href="https://www.remotion.dev/templates" target="_blank" rel="noopener">Remotion</a> 或 <a href="https://hyperframes.heygen.com/examples" target="_blank" rel="noopener">HyperFrames</a></li>
+    </ol></div>
+  </div>
+</section>
+
+<section id="dir">
+  <h2>全部渠道</h2>
+  <p class="sub">默认只显示「精选」。「精选」指至少做到一条：有懂设计的人署名把关、收录数量克制、注明原作者、用统一方式渲染对比。星数（★）只反映热度，不反映品味。</p>
+</section>
+</div>
+
+<div class="bar"><div class="wrap">
+  <div class="top">
+    <input class="search" id="q" type="search" placeholder="搜名称、制作者、内容…" aria-label="搜索渠道">
+    <span class="count" id="count"></span>
+    <button class="reset" id="reset" type="button">清除筛选</button>
+  </div>
+  <div class="frow" data-f="type"><span class="flabel">类型</span></div>
+  <div class="frow" data-f="pos"><span class="flabel">定位</span></div>
+  <div class="frow" data-f="region"><span class="flabel">地区</span></div>
+  <div class="frow" data-f="fee"><span class="flabel">费用</span></div>
+</div></div>
+
+<div class="wrap">
+<div id="list"></div>
+
+<section id="dead">
+  <h2>已关闭 / 改名 / 停更</h2>
+  <p class="sub">2026 年变动很大，2025 年流传的不少清单已经过时。判定依据：网站报错或跳转、官方公告、GitHub 仓库 5 个月以上没有更新。</p>
+  <div class="tablewrap"><table class="dead"><thead><tr><th>渠道</th><th>现状</th><th>时间</th></tr></thead><tbody id="deadrows"></tbody></table></div>
+</section>
+
+<section id="caveat">
+  <h2>没核实的地方</h2>
+  <p class="sub">引用下面这些信息时要留余地。</p>
+  <div class="notes">
+    <div class="note"><b>网站拦截抓取</b>Awwwards、Land-book、Uiverse、PromptBase、Leonardo、Freepik 等的数量和价格来自二手来源。</div>
+    <div class="note"><b>社区人数</b>Reddit 拦截了访问；r/midjourney 各家统计在 110 万到 160 万之间。X、小红书、公众号里的合集没有抓取。</div>
+    <div class="note"><b>所在地</b>卡片上写「未核实」「未写明」的，都没有一手来源，没有替它补。</div>
+    <div class="note"><b>数字前后矛盾</b>YouMind 同一页写着 10,000+、30,000+、15,866；getdesign.md 称 500+ 份，仓库里只有 134 份。</div>
+    <div class="note"><b>没有中立盲评</b>现有「哪个更好看」的测评多出自卖设计工具的公司；星数有没有刷过也没有审计。</div>
+  </div>
+</section>
+
+<footer>数据为 2026-12-10 的快照：星数和更新日期取自 GitHub，网址当天逐个打开确认。没写年份的日期都在 2026 年。</footer>
+</div>
+
+<script>
+// [组, 名称, 网址, 制作者·所在地, 地区, 内容, 规模·活跃度, 费用, 费用类, 定位(p精选/b海量/o其他), 标签, 其他链接]
+const D=[
+// —— 设计技能
+['sk','Impeccable','https://impeccable.style/','Paul Bakaus · 美国旧金山','us','润色、调大胆、评审、拦截「AI 味」的设计技能','124,697★，12-10 仍有更新；安装 47.5 万','免费开源','free','p','精选 · 测试中改变长相',[['GitHub','https://github.com/pbakaus/impeccable']]],
+['sk','taste-skill','https://www.tasteskill.dev/','Leon Lin · 德国慕尼黑','eu','美术指导 + 参考图 + 浏览器自检','127,722★，最后更新 12-04；安装 88.6 万','免费开源','free','p','精选 · 多数测试中改变长相',[['GitHub','https://github.com/Leonxlnx/taste-skill']]],
+['sk','frontend-design','https://github.com/anthropics/skills/tree/main/skills/frontend-design','Anthropic 官方 · 美国','us','官方审美技能，便宜稳妥的基准线','所在仓库 206,492★；安装约 120 万','免费','free','p','精选 · 基准线',[]],
+['sk','Hallmark','https://www.usehallmark.com/','Hassan El Mghari · 美国纽约','us','从 50 套主题中选一套、用真实照片、自查','69,033★，最后更新 11-11','免费开源','free','p','',[['GitHub','https://github.com/Nutlope/hallmark']]],
+['sk','Emil Kowalski skills','https://aiforui.dev/skills','Emil Kowalski · 未公开','unk','20+ 个动效、手势、「学品味」技能','64,224★，最后更新 12-09','免费开源','free','p','精选 · 动效细节',[['GitHub','https://github.com/emilkowalski/skills']]],
+['sk','web-design-guidelines','https://vercel.com/design/guidelines','Vercel 官方 · 美国','us','上线前的设计检查清单','所在仓库 35,755★；安装约 96.5 万','免费','free','p','精选 · 检查用',[['GitHub','https://github.com/vercel-labs/agent-skills']]],
+['sk','UI Skills','https://www.ui-skills.com/','Julien Thibeaut · 法国巴黎','eu','无障碍、动效、前端工艺技能','12,019★，最后更新 12-07','免费开源','free','p','',[['GitHub','https://github.com/ibelick/ui-skills']]],
+['sk','oil-ui','https://ui.oiloil.org/en/','Zhihuang Lin · 未公开','unk','反 AI 味技能，附 151 个可盲评的在线 demo','4,513★，最后更新 12-07','免费开源','free','p','精选 · 可盲评',[['GitHub','https://github.com/oil-oil/oil-ui']]],
+['sk','designer-skills','https://github.com/Owl-Listener/designer-skills','MC Dean · 英国伦敦','eu','从调研到界面的 111 个设计技能','3,663★，最后更新 11-30','免费开源','free','p','',[]],
+['sk','huashu-design','https://github.com/alchaincyf/huashu-design','花叔 · 中国','cn','网页、App 原型、PPT、信息图；先出候选方向再做，带 92 种风格样张','32,021★，最后更新 12-08','免费（含商用）','free','p','',[]],
+['sk','guizang-ppt-skill','https://github.com/op7418/guizang-ppt-skill','歸藏 · 北京','cn','杂志风、瑞士排版的 HTML 幻灯片','31,156★，最后更新 10-30','免费开源','free','p','',[]],
+['sk','guizang-social-card-skill','https://github.com/op7418/guizang-social-card-skill','歸藏 · 北京','cn','小红书轮播图、公众号封面','8,472★','免费（AGPL）','free','p','',[]],
+['sk','garden-skills','https://github.com/ConardLi/garden-skills','ConardLi · 北京','cn','网页设计、代码短视频等技能','16,512★，最后更新 12-09','免费开源','free','p','',[]],
+['sk','qiaomu-design','https://github.com/joeseesun/qiaomu-design','向阳乔木 · 未写明','unk','反 AI 味设计 + 58 个网站的设计系统库；海报版以 20 位海报大师为风格来源','704★；海报版 1,449★','免费','free','p','',[['海报版','https://github.com/joeseesun/qiaomu-mondo-poster-design']]],
+['sk','stitch-skills','https://github.com/google-labs-code/stitch-skills','Google Labs 官方','us','配合 Google Stitch 的设计技能（含 taste-design）','17,619★，12-10 仍有更新','免费','free','o','官方',[]],
+['sk','ui-ux-pro-max','https://www.uupm.cc/','Next Level Builder · 越南','other','风格、配色、字体搭配、UX 规则数据库','161,864★（全类最高）；安装 50.3 万','免费开源','free','o','参考库 · 测试中没明显改变长相',[['GitHub','https://github.com/nextlevelbuilder/ui-ux-pro-max-skill']]],
+['sk','skills.sh','https://www.skills.sh/','Vercel · 美国','us','技能目录 + 安装量排行，星数之外的第二个人气信号','有历史累计安装榜','免费','free','o','目录',[]],
+['sk','SkillsMP','https://skillsmp.com/','运营方不明','unk','自动抓取 GitHub 上所有技能','约 443 万条、63 类','免费','free','b','',[]],
+['sk','AgentSkillsHub','https://agentskillshub.top/','未写明','unk','技能目录，带安全评级和「AI 设计」榜单','29.9 万+','未写明','unk','b','',[]],
+['sk','Claude Code Templates','https://www.aitmpl.com/','Daniel Avila · 美国','us','agent、命令、技能合集','2,130+ 条；34,933★','免费开源','free','b','',[]],
+// —— DESIGN.md
+['dm','DESIGN.md 规范','https://github.com/google-labs-code/design.md','Google Labs 官方','us','定义文件格式；因为格式统一，各家合集可以互换','29,854★，最后更新 12-09','免费','free','o','标准',[]],
+['dm','Refero Styles','https://styles.refero.design/','Refero · 未核实','unk','真实网站截图 + 对应 DESIGN.md，可直接比颜色、字体、间距','二手来源称 2,000+ 种风格','测试期免费','free','p','精选 · 带截图',[]],
+['dm','Awesome Design MD Gallery','https://design.hagicode.com/','第三方 · 未写明','unk','给 DESIGN.md 做实时预览','58 份','未写明','unk','p','精选 · 可视化',[]],
+['dm','awesome-design-md-jp','https://github.com/kzhrknt/awesome-design-md-jp','kuzzken · 东京（Droga5 创意总监）','jk','日文排版正确的 DESIGN.md，补上欧美技能没管的排版规则','1,050★，12-10 仍有更新','免费','free','p','精选 · 中日韩排版',[]],
+['dm','oh-my-design','https://oh-my-design.kr/','곽성재（Kwak Seongjae）· 首尔','jk','按数值可信度分级的 DESIGN.md，中日韩公司优先，无法确认的数值留空','621 份；667★，最后更新 12-07','免费','free','p','精选 · 中日韩排版',[['GitHub','https://github.com/kwakseongjae/oh-my-design']]],
+['dm','awesome-design-md','https://github.com/VoltAgent/awesome-design-md','VoltAgent · 美国','us','Apple、Stripe、Notion 等品牌设计系统拆解；只有文字，没有效果图','138,323★；仓库 134 份，网站称 500+','目录免费；高级版收费，价格未公开','mix','b','',[['getdesign.md','https://getdesign.md/']]],
+['dm','designmd.app','https://designmd.app/','未写明','unk','DESIGN.md 文件库','759+ 份','未写明','unk','b','',[]],
+// —— 成品代码
+['cd','shadcn/ui','https://ui.shadcn.com/docs/directory','shadcn（GitHub 资料写公司为 Vercel）','unk','开源组件 + 第三方组件库总目录，AI 通过一个接口就能安装其中任意一家','130,396★；内置 653 个第三方库','免费','free','o','底座',[['GitHub','https://github.com/shadcn-ui/ui']]],
+['cd','21st.dev','https://21st.dev','创始人 serafimcloud · 英国伦敦','eu','设计工程师手做的组件、模板、主题市场，面向 AI 编程工具','12,000+ 组件','免费版每天 2 次；付费每月 6 美元起','mix','p','精选 · 社区',[['MCP','https://github.com/21st-dev/magic-mcp'],['定价','https://21st.dev/pricing']]],
+['cd','Aura','https://www.aura.build','Meng To（Design+Code 创始人）· 未核实','unk','模板可混改，有提示词生成器，能导出 HTML 和 Figma','首页称 18.9 万用户','生成功能要 Pro 版','mix','p','精选 · 可迁移的审美',[]],
+['cd','React Bits','https://github.com/DavidHDev/react-bits','David Haz · 罗马尼亚','eu','动效组件','53,906★，最后更新 12-06','免费开源','free','p','精选 · 动效',[]],
+['cd','Magic UI','https://github.com/magicuidesign/magicui','Dillion Verma · 未公开','unk','150+ 动效组件','24,144★，12-10 仍有更新','核心免费；模板 199 美元起','mix','p','精选 · 动效',[]],
+['cd','Aceternity UI','https://ui.aceternity.com','Manu Arora · 未核实','unk','200+ 组件、区块、落地页模板','未公开星数','核心免费；Pro 付费','mix','p','',[['Pro','https://ui.aceternity.com/pro']]],
+['cd','Cult UI','https://github.com/nolly-studio/cult-ui','Nolly Studio · 美国','us','150+ 个 shadcn 组件','7,952★，最后更新 10-29','免费','free','p','',[]],
+['cd','Motion Primitives','https://github.com/ibelick/motion-primitives','Julien Thibeaut · 法国巴黎','eu','动效组件','7,164★，最后更新 09-28','免费','free','p','精选 · 动效',[]],
+['cd','Shadcnblocks','https://www.shadcnblocks.com','未核实','unk','整块页面区块和模板','二手来源称 2,000+ 区块','有免费档；终身版 149 美元起','mix','o','付费区块',[]],
+['cd','Untitled UI React','https://www.untitledui.com/react','未核实','unk','React 组件和页面（自家测评把自己排第一，有偏向）','厂商自称 5,000+ 组件','终身版 349 美元起','paid','o','付费',[]],
+['cd','Framer 模板市场','https://www.framer.com/marketplace/templates/','Framer · 未核实','unk','创作者付费模板，质量被市场推高','未写明总数','单个 19–149 美元','paid','o','平台模板库',[]],
+['cd','Webflow 模板','https://webflow.com/templates','Webflow · 未核实','unk','建站模板','7,000+','未写明','unk','o','平台模板库',[]],
+['cd','Lovable 模板','https://lovable.dev/templates','Lovable · 未核实','unk','社区模板，没有公开的审核流程','227 个（网站 146、应用 81）','未写明','unk','o','平台模板库',[]],
+['cd','v0 模板','https://v0.app/templates','v0 · 未核实','unk','按热度排序的社区信息流，分 13 类','不显示总数','未写明','unk','o','平台模板库',[]],
+['cd','Bolt 模板市场','https://bolt.new/resources/templates','Bolt · 未核实','unk','2026-08 上线，取代原来的 Gallery','未写明','免费','free','o','平台模板库',[]],
+['cd','awesome-shadcn-ui','https://github.com/birobirobiro/awesome-shadcn-ui','João Inácio Neto · 巴西圣保罗','other','shadcn 生态资源索引','20,931★，每天更新','免费','free','o','目录',[]],
+['cd','Uiverse','https://uiverse.io/','社区 · 未核实','unk','CSS / Tailwind 小元素','7,484 个；网站活跃','免费商用','free','b','',[]],
+// —— 灵感画廊
+['gl','Mobbin','https://mobbin.com','GitHub 组织地区写新加坡','sg','真实 App 和网页截图库，可通过付费接口直接交给 AI','60 万+ 张截图','Pro / Team 付费','paid','p','精选 · 真实产品',[['MCP','https://mobbin.com/mcp']]],
+['gl','Refero','https://refero.design','未核实','unk','截图、交互流程、Styles，另有付费 AI 接口','14.5 万+ 截图、1.2 万+ 流程','付费，各来源价格不一（约每月 10–17，终身约 250）','paid','p','精选 · 真实产品',[]],
+['gl','One Page Love','https://onepagelove.com/mcp','未核实','unk','2008 年起人工精选的单页网站，AI 接口免注册','未公开总数','接口测试期免费','free','p','',[]],
+['gl','A1 Gallery','https://www.a1.gallery','Bryn · 英国（按域名推断）','eu','几乎每天更新的网站精选；接口能返回颜色、字体、间距的实测值','未公开总数','免费账号每周 30 次；Pro 每天 2,000 次','mix','p','',[]],
+['gl','regards.design','https://www.regards.design','未写明','unk','按「长相」搜索网页区块','3,070+ 个区块，来自 330+ 个网站','未写明','unk','p','',[]],
+['gl','Awwwards','https://www.awwwards.com','官方无 AI 接口','unk','评审制获奖网站；社区做了接口，只给颜色和字体，不给代码','社区接口 1,173★，最后更新 12-07','投稿 65 欧元；社区接口免费','mix','p','精选 · 评审制',[['社区 MCP','https://github.com/INSANE0777/Awwwards-mcp']]],
+['gl','Recent（原 Godly）','https://recent.design/info','System','unk','网页、界面、品牌、动效精选流','godly.website 已跳转到这里','免费','free','p','',[]],
+['gl','The FWA','https://thefwa.com','未核实','unk','2000 年起的数字设计奖，独立评审 + 书面点评','未公开总数','未写明','unk','p','',[]],
+['gl','SiteInspire','https://www.siteinspire.com','未核实','unk','网站精选','仅「Agencies」一类就有 2,415 个','未写明','unk','p','',[]],
+['gl','Land-book','https://land-book.com','未核实（网站拦截抓取）','unk','落地页，Pro 可复制到 Figma','二手来源称 20 万+ 个区块','Pro 每月 9 美元','mix','p','精选兼量大',[]],
+['gl','Jiro','https://jiro.build/','未写明','unk','看真实设计 → 复制提示词 → 贴进 AI 建站工具','二手来源称 1,464+ 条','未写明','unk','p','精选 · 提示词化',[]],
+['gl','DesignPrompts','https://designprompts.dev/','未署名','unk','12 种页面模板 × 48 种风格的提示词，带预览','未写明','免注册免费；Pro 附 1,200 个 React 区块','mix','p','精选 · 提示词化',[]],
+// —— 图片
+['im','Midjourney Explore','https://www.midjourney.com/explore','Midjourney 官方','unk','在 Styles 标签浏览风格码，一键 Copy / Try Style','官方 Discord 约 1,810 万人','未写明','unk','p','精选 · 官方',[['Discord','https://discord.com/invite/midjourney']]],
+['im','Ideogram Styles','https://docs.ideogram.ai/using-ideogram/generation-settings/styles','Ideogram 官方','unk','精选风格菜单 + 8 位风格码；Remix 沿用原图提示词和设置','未公开','未写明','unk','p','精选 · 官方',[]],
+['im','Lummi 风格码','https://www.lummi.ai/sref-codes','Lummi · 未核实','unk','从数千个里手挑、署名艺术家的风格码','不到 100 个','永久免费，另有 Pro','mix','p','',[]],
+['im','Midlibrary','https://midlibrary.io/','团队未署名','unk','编辑型风格库 + 教程','10,137 种风格、4,638 个风格码、2,636 种 ChatGPT 风格；12 月仍在更新','会员每月 5 美元起','paid','p','精选 · 编辑型',[['Substack','https://midlibrary.substack.com/']]],
+['im','MetAI Sref Explorer','https://www.met-ai.tech/en/sref/','未写明','unk','用同一组测试提示词渲染每个风格码，方便横向比较','未写明','未写明','unk','p','精选 · 可横向比较',[]],
+['im','AI-Visual-Prompt-Cookbook','https://prompts.vigocreativeai.com/site/','VigoZhao · 美国','us','JSON 风格模板：换变量、保留画风','351 种风格；966★，最后更新 12-09','免费','free','p','精选 · 结构化',[['GitHub','https://github.com/VigoZhao/AI-Visual-Prompt-Cookbook']]],
+['im','Tatiana Tsiguleva','https://ciguleva.substack.com/','设计师 · 未核实','unk','风格码混搭等教程','自称数千订阅','未写明','unk','p','精选 · 个人',[]],
+['im','awesome-gpt-image-2','https://github.com/freestylefly/awesome-gpt-image-2','苍何 · 中国武汉','cn','案例 + 20+ 套结构化模板（主体、光线、材质、版式）','36,554★；530+ 个案例；最后更新 12-07','免费','free','b','海量 · 结构较好',[['画廊','https://gpt-image2.canghe.ai/']]],
+['im','awesome-nanobanana-pro','https://github.com/ZeroLu/awesome-nanobanana-pro','ZeroLu · 中国杭州','cn','每条标注 X 或公众号原作者','10,447★；12-09 仍有更新','免费','free','b','海量 · 出处清楚',[]],
+['im','YouMind 图片提示词','https://youmind.com/nano-banana-pro-prompts','玉伯团队 · 公司在杭州，GitHub 组织写新加坡',['cn','sg'],'画廊 + 仓库，主要收集 X 公开帖','两个仓库 13,983★、10,379★；网站称 1 万+ / 1.8 万+','免费','free','b','',[['GitHub','https://github.com/YouMind-OpenLab/awesome-nano-banana-pro-prompts'],['GPT Image 版','https://youmind.com/gpt-image-2-prompts']]],
+['im','Awesome-Nano-Banana-images','https://github.com/PicoTrex/Awesome-Nano-Banana-images','PicoTrex · 未确认（贡献者在广东珠海）','unk','案例 + 六种语言说明','24,213★；09-03 后没有更新','免费','free','b','海量 · 放缓',[]],
+['im','awesome-gpt-image-2-API-Prompts','https://github.com/Evolink-AI/awesome-gpt-image-2-API-Prompts','EvoLink · 中国香港','cn','提示词，引流到 API 转售','17,464★；07-18 后没有更新','免费','free','b','海量 · 接近停更',[]],
+['im','PromptsRef','https://promptsref.com/','underwood · 未核实','unk','提示词 + 风格码 + 生图；midjourneysref.com 已并入','12,490+ 条提示词、2,012 个风格码；社区 11 万+','大部分免费，部分会员专享','mix','b','',[]],
+['im','OpenNana','https://opennana.com/awesome-prompt-gallery','未署名（中文界面）','unk','提示词画廊','25,981 条','免费 + 付费会员','mix','b','',[]],
+['im','PromptHero','https://prompthero.com/','ElevenYellow · 未核实','unk','多模型提示词、模型目录','未显示总数','有付费计划','mix','b','',[]],
+['im','PromptBase','https://promptbase.com/','未核实','unk','付费提示词市场','35 万条、54 万+ 用户','单条 2.99–9.99 美元；订阅每月 19 美元','paid','b','海量 · 付费',[]],
+['im','Civitai','https://civitai.com/','未核实','unk','模型、LoRA 和作品社区；作者决定是否公开提示词','Discord 120,356 人','免费','free','b','',[]],
+['im','LiblibAI','https://www.liblib.art/','北京演语科技','cn','国内最大的模型与风格 LoRA 社区','2024 年官方称近 1000 万创作者、10 万+ 模型','免费下载','free','b','',[['海外版 Shakker','https://www.shakker.ai/']]],
+['im','即梦「灵感」','https://jimeng.jianying.com','字节跳动','cn','作品流，点开显示完整提示词（图片和视频）','未知','未写明','unk','b','量大 · 官方',[['海外版 Dreamina','https://dreamina.capcut.com/']]],
+['im','Aipictors','https://www.aipictors.com/','Aipictors Co.,Ltd. · 日本','jk','动漫风投稿 + 生成，作品附提示词','自述 70 万+ 作品、20 万+ 用户','每天免费 10 张；有付费会员','mix','b','量大 · 社区',[]],
+['im','AICU','https://aicu.ai/mag','AICU · 日本','jk','月刊 Kindle 杂志 + note 专栏','最新一期 V29（2026-10）','note 会员每月 500 日元起','paid','o','媒体',[]],
+['im','nanobanana.jp','https://nanobanana.jp/','运营者未署名（日文站）','jk','日文提示词站，16 个用途分类','页面写 169，图鉴页写 159','免费','free','o','小而杂',[]],
+// —— 视频
+['vd','Google Flow TV','https://labs.google/flow/tv/faq','Google 官方','us','电影人用 Veo 做的片段，每段都能看到提示词','持续增加','免费观看','free','p','精选 · 官方',[]],
+['vd','Higgsfield 运镜预设','https://higgsfield.ai/camera-controls','Higgsfield · 未核实','unk','65 个命名运镜预设，每个附 10 秒示范','Discord 333,807 人','在平台内生成，价格未核实','unk','p','精选 · 镜头语言',[]],
+['vd','OpenDirector','https://opendirector.co/learn/camera-movements-for-ai-video-prompts/','未写明','unk','运镜说明 + 示例提示词 + 片段','92 种','未写明','unk','p','精选 · 镜头语言',[]],
+['vd','HeyDreaming','https://heydreaming.com/prompts','未写明','unk','原创广告视频提示词','52 条','免费','free','p','',[['GitHub','https://github.com/LichAmnesia/awesome-ad-video-prompts']]],
+['vd','影展与 AI 导演','https://aif.runwayml.com/','Runway、Civitai；PJ Ace、TechHalla、Dave Clark 等导演','unk','评审选片；导演在 X 上公开完整提示词','videomakers.io 收录 346 位创作者','免费观看','free','p','精选 · 人工',[['Project Odyssey','https://www.projectodyssey.ai/'],['videomakers.io','https://videomakers.io/']]],
+['vd','Curious Refuge','https://curiousrefuge.com/','现属工作室 Promise','unk','AI 电影课程社区 + 每周免费 AI Film News','未公开','新闻免费；全站会员每月 199 美元','mix','p','精选 · 教育',[['AI Film News','https://curiousrefuge.com/ai-film-news']]],
+['vd','Remotion','https://www.remotion.dev/templates','Remotion AG · 未核实','unk','用代码做视频：官方技能、20 个免费 + 3 个付费模板、社区作品展','78,718★；官方技能 9,080★','大部分免费','mix','p','精选 · 代码视频',[['GitHub','https://github.com/remotion-dev/remotion'],['官方技能','https://github.com/remotion-dev/skills'],['作品展','https://www.remotion.dev/prompts']]],
+['vd','HyperFrames','https://hyperframes.heygen.com/examples','HeyGen · 未核实','unk','写 HTML 生成 MP4；可「翻拍你喜欢的视频」；9 个项目模板','98,095★（2026-03 创建）','免费开源','free','p','精选 · 代码视频',[['GitHub','https://github.com/heygen-com/hyperframes']]],
+['vd','AgentCraft','https://agentcraft.dev/en/prompts/','ai-boost · 未写明','unk','每条提示词都附真实输出和出处','3,141 条（视频 1,259）；3,689★','免费','free','b','海量 · 附输出对照',[['GitHub','https://github.com/ai-boost/awesome-image-video-prompts']]],
+['vd','vflow.live','https://vflow.live/','HODDAT TECHNOLOGIES LIMITED · 未写明','unk','抓取创作者帖子，从原平台加载预览；自称不保证效果','14,046 条，覆盖 9 个模型，约 69% 是 Seedance','未写明','unk','b','',[]],
+['vd','YouMind Seedance','https://youmind.com/seedance-2-0-prompts','YouMind · 公司在杭州，GitHub 组织写新加坡',['cn','sg'],'视频提示词 + 自动播放样片','全站图像加视频 30,000+，每天更新；仓库 2,286★','免费浏览','free','b','',[['GitHub','https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts']]],
+['vd','awesome-seedance','https://github.com/ZeroLu/awesome-seedance','ZeroLu · 杭州','cn','电影感、短剧、广告类 Seedance 提示词','2,917★，12-10 仍有更新','免费','free','b','',[]],
+['vd','GokuScraper PromptHub','https://huggingface.co/datasets/GokuScraper/seedance-2-prompts-datasets','悟空爬虫 · 未写明','unk','结构化的 Seedance 提示词 + 视频预览','2,110+ 条；数据集下载 126,003 次','免费','free','b','',[]],
+['vd','PromptBase 视频','https://promptbase.com/video-prompts','未核实','unk','付费视频提示词','10,100+ 条','可灵类 4.79–6.99 美元，Veo 类 9.99–13.99 美元','paid','b','海量 · 付费',[]],
+['vd','可灵特效','https://kling.ai/topics/ai-video-effects','可灵 · 公司归属未核实','unk','一键特效：只要一张照片，不用写提示词，也看不到配方','228 个','平台内使用','unk','b','海量 · 封装，偏爆款',[]],
+['vd','Comfy Hub','https://comfy.org/hub/workflows/','Comfy Org','unk','开源视频模型工作流','848 个模板，约 319 个与视频有关','免费下载；云端运行付费','mix','b','量大 · 官方',[['官方模板库','https://github.com/Comfy-Org/workflow_templates']]],
+['vd','RunComfy','https://www.runcomfy.com/comfyui-workflows','未核实','unk','托管可运行的工作流','按模型分类，如 WAN 51 个、LTX 36 个','付费算力','paid','b','量大',[]],
+];
+
+const G={
+ sk:['网页 · 设计技能','web','装进 Claude Code、Cursor 等工具的设计说明书，改变 AI 的做事方法。几篇测评里真正改变页面长相的只有 Impeccable 和 taste-skill；星数第一的 ui-ux-pro-max 更适合当配色、字体手册。'],
+ dm:['网页 · DESIGN.md','web','把一个品牌的颜色、字体、间距写成 AI 读得懂的文件，给 AI 一个具体目标。格式由 Google 定；想判断审美，优先看带截图或预览的。日、韩两个库专门解决中日韩排版。'],
+ cd:['网页 · 成品代码','web','现成的组件和整页模板，AI 可以直接装进项目再改。中心是 shadcn/ui，免费动效库负责出彩的细节。AI 建站平台自带的模板库量不小，但都没有公开的审核流程。'],
+ gl:['网页 · 参考画廊','web','人工精选的真实网站和 App 截图，让 AI 看到「好设计长什么样」。2026 年的变化是它们开始通过接口把截图直接交给 AI。'],
+ im:['图片','img','审美集中在 Midjourney 的风格码（一串数字代表一整套画风）。GitHub 上万星级的提示词库量大，多用来给自家生图或 API 生意引流；另有一批随机用户名、几十星的刷星仓库要避开。'],
+ vd:['视频','vid','品味来自把关的人（Flow TV、影展、公开提示词的导演）和换模型也管用的镜头语言；数量堆在聚合站。平台的一键特效只能换照片，看不到配方。']
+};
+const F={
+ type:[['all','全部'],['web','网页'],['img','图片'],['vid','视频']],
+ pos:[['all','全部'],['p','精选'],['b','海量'],['o','其他（官方、目录、平台）']],
+ region:[['all','全部'],['us','美国'],['eu','英国与欧洲'],['cn','中国'],['jk','日本 / 韩国'],['sg','新加坡'],['other','其他'],['unk','未核实']],
+ fee:[['all','全部'],['free','免费'],['mix','免费 + 付费'],['paid','付费'],['unk','未写明']]
+};
+const DEF={type:'all',pos:'p',region:'all',fee:'all'};
+let S={...DEF}, Q='';
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const link=(t,u)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+
+document.querySelectorAll('.frow').forEach(row=>{
+  const k=row.dataset.f;
+  F[k].forEach(([v,t])=>{
+    const b=document.createElement('button');
+    b.className='chip';b.type='button';b.textContent=t;b.dataset.v=v;
+    b.onclick=()=>{S[k]=v;render()};
+    row.appendChild(b);
+  });
+});
+document.getElementById('q').oninput=e=>{Q=e.target.value.trim().toLowerCase();render()};
+document.getElementById('reset').onclick=()=>{S={type:'all',pos:'all',region:'all',fee:'all'};Q='';document.getElementById('q').value='';render()};
+
+function card(r){
+  const [g,n,u,m,rg,d,sc,fee,fc,p,tag,ex]=r;
+  const tagText=tag||({p:'精选',b:'海量',o:'其他'}[p]);
+  const unk=/未核实|未写明|未公开|不明|未署名|未确认/.test(m);
+  return `<article class="card ${p==='p'?'pick':''}">
+    <div class="chead"><a class="name" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a><span class="tag">${esc(tagText)}</span></div>
+    <p class="desc">${esc(d)}</p>
+    <dl><dt>谁做的</dt><dd class="${unk?'unk':''}">${esc(m)}</dd>
+    <dt>规模</dt><dd>${esc(sc)}</dd>
+    <dt>费用</dt><dd class="${fc==='free'?'free':''}">${esc(fee)}</dd></dl>
+    ${ex.length?`<div class="more">${ex.map(e=>link(e[0],e[1])).join('')}</div>`:''}
+  </article>`;
+}
+function render(){
+  document.querySelectorAll('.frow').forEach(row=>{
+    row.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',S[row.dataset.f]===b.dataset.v));
+  });
+  const hit=D.filter(r=>{
+    const rg=[].concat(r[4]);
+    if(S.type!=='all'&&G[r[0]][1]!==S.type)return false;
+    if(S.pos!=='all'&&r[9]!==S.pos)return false;
+    if(S.region!=='all'&&!rg.includes(S.region))return false;
+    if(S.fee!=='all'&&r[8]!==S.fee)return false;
+    if(Q&&!(r[1]+r[3]+r[5]+r[6]+r[10]).toLowerCase().includes(Q))return false;
+    return true;
+  });
+  document.getElementById('count').textContent=`显示 ${hit.length} / ${D.length} 个`;
+  let h='';
+  for(const g in G){
+    const rows=hit.filter(r=>r[0]===g);
+    if(!rows.length)continue;
+    h+=`<div class="group"><h3>${G[g][0]} <small>${rows.length} 个</small></h3><p class="intro">${G[g][2]}</p><div class="grid">${rows.map(card).join('')}</div></div>`;
+  }
+  document.getElementById('list').innerHTML=h||'<p class="empty">没有符合条件的渠道。试试「清除筛选」。</p>';
+}
+render();
+
+const DEAD=[
+['Sora（OpenAI）','App 和网页关闭，API 下线；以 Sora 为主的提示词库全部过时','2026-04-26 / 09-24','https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation'],
+['Tailwind Plus','Tailwind Labs 加入 Shopify 后停止接受新客户','2026-09-09','https://tailwindcss.com/plus'],
+['OpenArt Workflows','已关闭，网址跳回首页；仍有文章称它「最大」，已过时','2026-01-18','https://openart.ai/workflows/home?sort=latest'],
+['Godly','改名并迁到 Recent，原域名跳转','—','https://recent.design/info'],
+['Sref Vault','停止新购，只为老会员维护','—','https://srefcodes.com/'],
+['Bolt Gallery','页面 404，被模板市场取代','12-10 检查','https://bolt.new/resources/templates'],
+['Replit 画廊','/gallery 跳回首页，/templates 返回 404','12-10 检查','https://replit.com/gallery'],
+['Websim','转型做互动世界和游戏','12-10 检查','https://websim.com'],
+['Lexica / Playground / NightCafe','Lexica 疑似休眠；Playground 转做设计模板；NightCafe 浏览页 404','12-10 检查','https://lexica.art/'],
+['Google Whisk','跳转到 Google Flow','12-10 检查','https://labs.google/fx/tools/whisk'],
+['comfyworkflows.com','永久跳转到 RunComfy','12-10 检查','https://comfyworkflows.com/'],
+['CSS Design Awards 等','cssdesignawards.com 返回 502；webinteractions.gallery 404；sitesee.co 连不上','12-10 检查','https://cssdesignawards.com'],
+['nanobananaprompts.com','域名待售','12-10 检查','https://nanobananaprompts.com/'],
+['awesome-cursorrules','最早的 Cursor 规则合集（41,227★），大家已转向「技能 + DESIGN.md」','停在 2026-05-30','https://github.com/PatrickJS/awesome-cursorrules'],
+['经典设计清单','Awesome-Design-Tools（42,168★）、gztchan/awesome-design（17,886★）停在 2024-07；awesome-web-design 停在 2023-10','停更','https://github.com/goabstract/Awesome-Design-Tools'],
+['上半年的 DESIGN.md 跟风清单','VoltAgent/awesome-claude-design、bergside/awesome-design-skills、rohitg00、Meliwat 都没再更新','停在 04 至 06 月','https://github.com/VoltAgent/awesome-claude-design'],
+['旧模型图像库','willwulfken 的 Midjourney 风格库（12,329★）停在 2025-04；ZHO、JimmyLv 停在 2025-09；jamez-bondos 停在 2025-05','停更','https://github.com/willwulfken/MidJourney-Styles-and-Keywords-Reference'],
+['旧视频库','songguoxs/awesome-video-prompts、hr98w/awesome-sora-prompts 停在 2025-10；SoraEase 停在 2026-03','停更','https://github.com/songguoxs/awesome-video-prompts'],
+['Tremor / Kibo UI','仓库停更，网站还在：Tremor 停在 2025-10；Kibo UI 迁到 shadcnblocks 名下后很少更新','半停更','https://github.com/tremorlabs/tremor'],
+['jsontovideo.org 等','jsontovideo.org 返回 500；launchui.design 超时；MidLearning、Promptrr 连不上','12-10 检查','https://jsontovideo.org/json-prompt'],
+['Hedra / Luma','平台转向：Hedra 首页改讲「推理与自我改进」；Luma 改称「创意工作 AI 助手」','12-10 检查','https://lumalabs.ai/'],
+];
+document.getElementById('deadrows').innerHTML=DEAD.map(r=>`<tr><td>${link(r[0],r[3])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+</script>
+</body>
+</html>
