@@ -1,0 +1,1701 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>需求單與櫃台</title>
+<style>
+:root{
+  --bg:#ECEFF3; --surface:#FFFFFF; --surface-2:#F5F7FA;
+  --ink:#162030; --ink-2:#4C5868; --ink-3:#7A8494;
+  --line:#C9D0D9; --line-2:#E1E6EC;
+  --focus:#2F5BD3; --select:#2F5BD3; --select-soft:#E8EEFC;
+  --ai:#5A3FCF; --ai-soft:#F0ECFD;
+  --marker:#FFE34F;
+  --good:#11734B; --bad:#B42318;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+  --serif:"Songti TC","Noto Serif TC","Source Han Serif TC","PMingLiU","MingLiU",serif;
+  --dock-h:180px;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);font-variant-numeric:tabular-nums;overflow-x:hidden}
+body.noscroll{overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:5px 12px;border:1px solid var(--line);border-bottom-color:#AEB7C3;border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer;font-size:14px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 0 rgba(22,32,48,.06)}
+.btn:hover{background:var(--surface-2);border-color:#AEB7C3}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#26344A}
+.btn.small{min-height:30px;padding:3px 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;box-shadow:none;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;padding-inline:6px}
+.btn.ghost:hover{color:var(--ink);background:var(--surface-2)}
+.btn.ai{border-color:#C9BEF3;color:var(--ai);background:#fff}
+.btn.ai:hover{background:var(--ai-soft)}
+.btn.toggle[aria-pressed="true"]{background:var(--select-soft);border-color:var(--select);color:var(--select);font-weight:600}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ---------- top bar (demo chrome, intentionally quiet) ---------- */
+.topbar{background:var(--surface);border-bottom:1px solid var(--line-2)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;flex-wrap:wrap;padding-block:6px}
+.brandmark{display:flex;align-items:baseline;gap:10px;font-weight:700;font-size:16px;letter-spacing:.02em}
+.brandmark small{font-weight:400;color:var(--ink-3);font-size:12px}
+.democtl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.democtl .lbl{color:var(--ink-3)}
+.democtl select{font:inherit;font-size:13px;min-height:30px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px 6px}
+.democtl .btn{min-height:30px;font-size:13px;padding:3px 10px}
+
+/* ---------- needs bar (the understanding) ---------- */
+.needs{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);box-shadow:0 6px 18px -14px rgba(22,32,48,.45)}
+.needs-inner{padding-block:12px 10px}
+.needs-head{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:baseline}
+.needs-title{margin:0;font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.portrait{margin:0;font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink);position:relative;isolation:isolate;max-width:62em}
+.portrait.empty{color:var(--ink-2)}
+.portrait.draft{font-family:var(--sans);font-size:15px;color:var(--ink-2)}
+.portrait .fix{font-family:var(--sans);font-size:13px;margin-left:6px;vertical-align:2px}
+.needs-tools{display:flex;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:stretch}
+.needs-empty{color:var(--ink-3);font-size:14px;align-self:center}
+.needs-foot{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--ink-2)}
+.unsure{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.unsure b{font-weight:600;color:var(--ink)}
+.count{font-weight:600;color:var(--ink)}
+.count span{font-weight:400;color:var(--ink-2)}
+
+.need{position:relative;isolation:isolate;display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:5px 6px 5px 10px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;min-height:52px}
+.need-main{grid-row:1;grid-column:1;border:0;background:none;padding:0;cursor:pointer;text-align:left;font-weight:700;font-size:14px;display:flex;gap:6px;align-items:baseline;border-radius:4px}
+.need-main:hover .need-dim{text-decoration:underline;text-underline-offset:3px}
+.need-val{font-weight:600}
+.need-sub{grid-row:2;grid-column:1/-1;font-size:12px;color:var(--ink-2);display:flex;gap:6px;align-items:center;white-space:nowrap;max-width:22em;overflow:hidden;text-overflow:ellipsis}
+.need-sub q{quotes:"「" "」";overflow:hidden;text-overflow:ellipsis}
+.need .src{color:var(--ink-3)}
+.dots{grid-row:1;grid-column:2;display:inline-flex}
+.dot{width:22px;height:24px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;border-radius:6px}
+.dot::before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink-2);background:#fff}
+.dot.on::before{background:var(--ink);border-color:var(--ink)}
+.dot:hover::before{border-color:var(--ink);box-shadow:0 0 0 3px var(--select-soft)}
+.need-acts{grid-row:1;grid-column:3;display:inline-flex;gap:2px}
+.mini{width:26px;height:26px;border:1px solid transparent;border-radius:6px;background:none;cursor:pointer;color:var(--ink-2);font-size:15px;line-height:1;display:grid;place-items:center}
+.mini:hover{background:var(--surface-2);border-color:var(--line)}
+.mini.ok{color:var(--good);border-color:#B9DCCB;background:#F1FAF5}
+.mini.no{color:var(--bad);border-color:#EBC3BF;background:#FDF3F2}
+.tag{font-size:11px;line-height:1;padding:3px 5px;border-radius:4px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line-2)}
+.tag.ai{background:var(--ai-soft);color:var(--ai);border-color:#D8CFF8}
+.need.draft{border-style:dashed;border-color:var(--ink-3)}
+.need.guess{border-style:dashed;border-color:var(--ai);background:#FBFAFF}
+.need.guess .need-main{color:var(--ai)}
+.need.cons,.need.excl{min-height:40px;grid-template-rows:auto}
+.need.excl{border-color:var(--line);color:var(--ink-2);border-style:solid;border-width:1px}
+.need.excl .need-main{font-weight:500}
+.need.add{border:1px dashed var(--line);min-height:40px;align-self:center;display:flex;padding:0}
+.need.add .btn{border:0;box-shadow:none;background:none;min-height:38px;color:var(--ink-2)}
+.need.marked::before,.portrait.marked::before{content:"";position:absolute;inset:2px;border-radius:8px;background:var(--marker);z-index:-1;transform-origin:left center;animation:marker 4.2s cubic-bezier(.3,.7,.2,1) forwards}
+.portrait.marked::before{inset:-2px -6px;border-radius:4px}
+@keyframes marker{0%{transform:scaleX(0);opacity:1}12%{transform:scaleX(1);opacity:1}72%{opacity:1}100%{transform:scaleX(1);opacity:0}}
+
+.strip{display:none}
+
+/* ---------- counter ---------- */
+main{padding-bottom:calc(var(--dock-h) + 24px)}
+.counter-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:22px 0 12px}
+.counter-head h2{margin:0;font-size:15px;font-weight:700}
+.counter-head p{margin:0;color:var(--ink-2);font-size:13px}
+.cards{display:grid;grid-template-columns:1fr 1.16fr 1fr;gap:16px;align-items:start}
+.cards.n1{grid-template-columns:minmax(0,460px)}
+.cards.n2{grid-template-columns:1.16fr 1fr}
+.card{position:relative;background:var(--surface);border:2px solid var(--line-2);border-radius:14px;padding:14px 16px 14px;display:flex;flex-direction:column;min-width:0}
+.card.best{border-color:var(--ink);box-shadow:0 18px 36px -22px rgba(22,32,48,.55)}
+.card.sel{outline:3px solid var(--select);outline-offset:2px}
+.card-top{display:flex;justify-content:space-between;align-items:center;height:24px;gap:8px}
+.role{font-size:13px;font-weight:600;color:var(--ink-2)}
+.card.best .role{color:var(--ink);font-size:14px}
+.mk{font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;animation:mkfade 5s linear forwards;white-space:nowrap}
+.mk.up{background:#E3F4EC;color:var(--good)}
+.mk.down{background:#F1F3F6;color:var(--ink-2)}
+.mk.new{background:var(--select-soft);color:var(--select)}
+@keyframes mkfade{0%,78%{opacity:1}100%{opacity:0}}
+.card-id{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center;height:72px;margin-top:4px}
+.lap{display:block}
+.brand{font-size:12px;color:var(--ink-2);line-height:1.2}
+.name{margin:1px 0 2px;font-size:17px;line-height:1.25;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.price{font-size:15px;font-weight:600}
+.why{min-height:74px;margin-top:8px;font-family:var(--serif);font-size:15px;line-height:1.6;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.why.plain{font-family:var(--sans);font-size:14px;color:var(--ink-2)}
+.why .tag{vertical-align:2px;margin-right:4px}
+.delta{font-family:var(--sans);font-size:14px;line-height:1.55}
+.delta .g{color:var(--good);font-weight:600}
+.delta .b{color:var(--bad);font-weight:600}
+.rows{margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--line-2);display:grid;row-gap:2px}
+.row{display:grid;grid-template-columns:5.2em 1fr 64px;align-items:center;gap:8px;height:30px}
+.row dt{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row dd{margin:0;display:contents}
+.val{justify-self:start;border:0;background:none;padding:2px 3px;margin-left:-3px;border-radius:4px;cursor:help;font-weight:600;font-size:14px;text-decoration:underline dotted var(--ink-3);text-underline-offset:4px}
+.val:hover{background:var(--surface-2)}
+.rdelta{display:none}
+.bar{height:6px;border-radius:3px;background:var(--line-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink-2);border-radius:3px}
+.card.best .bar i{background:var(--ink)}
+.crit{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.crit-label{font-size:13px;color:var(--ink-2);margin-right:2px}
+.card-foot{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);flex-wrap:wrap}
+.card-foot .spacer{flex:1}
+.empty-counter{background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--ink-2)}
+
+/* ---------- rest of the pool ---------- */
+.rest{margin-top:22px}
+.rest-toggle{width:100%;justify-content:space-between;min-height:44px;font-size:14px}
+.rest-body{background:#fff;border:1px solid var(--line-2);border-top:0;border-radius:0 0 10px 10px;padding:14px 16px 18px}
+.scatter{width:100%;max-width:780px;height:auto;display:block}
+.scatter text{font:11px var(--sans);fill:var(--ink-2)}
+.tablewrap{overflow-x:auto;margin-top:10px}
+table.pool{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+table.pool th{font-weight:600;color:var(--ink-2);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.pool td{padding:6px 8px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+table.pool tr.top td{font-weight:600}
+table.pool tr.out td{color:var(--ink-3)}
+.fineprint{color:var(--ink-3);font-size:12px;margin:18px 0 0}
+
+/* ---------- dock (narrator + composer) ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;pointer-events:none}
+.dock-inner{pointer-events:auto;max-width:1240px;margin:0 auto;background:rgba(255,255,255,.98);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -10px 30px -18px rgba(22,32,48,.5);padding:10px 18px calc(12px + env(safe-area-inset-bottom,0px))}
+.exchange{max-height:25vh;overflow-y:auto;padding:2px 2px 6px;scroll-behavior:smooth}
+.line{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;margin:4px 0}
+.who{font-size:12px;font-weight:700;color:var(--ink-2);padding-top:3px}
+.who.ai{color:var(--ai)}
+.you p{margin:0;font-size:15px}
+.frag{background:linear-gradient(transparent 62%,var(--select-soft) 62%);border-radius:2px;padding:0 1px}
+.say{margin:0;font-family:var(--serif);font-size:16.5px;line-height:1.65}
+.say .s{display:inline}
+.say .s.fresh{animation:sentin .45s ease both}
+@keyframes sentin{from{opacity:0}to{opacity:1}}
+.work{margin:6px 0 4px 42px;border-left:2px solid #D9D1F7;padding:2px 0 2px 12px;font-size:13px;color:var(--ink-2)}
+.work-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.work-head b{color:var(--ai);font-weight:600}
+.prog{height:4px;background:var(--ai-soft);border-radius:2px;margin:6px 0 4px;max-width:420px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ai);width:0;transition:width .25s linear}
+.work ul{list-style:none;margin:4px 0 0;padding:0}
+.work li{margin:2px 0}
+.work li.prog-line::before{content:"程式　";color:var(--ink-3)}
+.work li.think{font-family:var(--serif);color:var(--ai)}
+.work li.think::before{content:"在想　";font-family:var(--sans);color:#9A8BE0}
+.work.done{border-left-color:var(--line-2);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.work details summary{cursor:pointer;color:var(--ink-3)}
+.work details[open]{flex-basis:100%}
+.work .ap{color:var(--ink)}
+.say .cf{display:inline-flex;gap:6px;margin-left:8px;vertical-align:1px;font-family:var(--sans);font-size:13px;color:var(--good)}
+.qblock{margin:6px 0 4px 42px}
+.qblock p{margin:0 0 6px;font-family:var(--serif);font-size:16px}
+.qbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.qnote{font-size:12px;color:var(--ink-3);font-family:var(--sans)}
+.note{margin:4px 0 4px 42px;font-size:13px;color:var(--ink-2)}
+.note.pending{background:var(--ai-soft);border:1px solid #D8CFF8;border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--ink)}
+.note.applied{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.starters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px}
+.starters .lbl{font-size:13px;color:var(--ink-2);margin-right:4px}
+.example{margin:0 0 6px;font-size:13px;color:var(--ink-2)}
+.example .btn{white-space:normal;text-align:left}
+.tray{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px;font-size:13px}
+.tray .pill{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--select);background:var(--select-soft);color:var(--select);border-radius:999px;padding:2px 4px 2px 10px;font-weight:600}
+.tray .pill button{border:0;background:none;cursor:pointer;color:var(--select);width:24px;height:24px;border-radius:50%}
+.composer{display:flex;gap:8px;align-items:center}
+.ctx{display:inline-flex;align-items:center;gap:2px;flex:none;max-width:40%;border:1px solid var(--select);background:var(--select-soft);color:var(--select);border-radius:8px;padding:3px 4px 3px 9px;font-size:13px;font-weight:600}
+.ctx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctx button{border:0;background:none;color:var(--select);cursor:pointer;width:24px;height:24px;border-radius:6px}
+.composer input{flex:1;min-width:0;height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px;background:#fff}
+.composer input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px var(--select-soft)}
+.composer .btn.primary{height:44px;padding-inline:18px}
+.dock-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:12px;color:var(--ink-3)}
+.dock-foot .btn{min-height:26px;font-size:12px;padding:2px 8px}
+.dock-foot .right{display:flex;gap:4px;flex:none}
+.dock.min .exchange{max-height:3.1em;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}
+.tray>span:first-child{white-space:nowrap;flex:none}
+.scripthint{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+/* ---------- floating layers ---------- */
+.pop{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -16px rgba(22,32,48,.45);padding:14px 16px;width:min(340px,calc(100vw - 24px));font-size:14px}
+.pop h4{margin:0 0 6px;font-size:15px}
+.pop p{margin:4px 0;color:var(--ink-2)}
+.pop .lv{display:flex;gap:6px;margin:10px 0 6px;flex-wrap:wrap}
+.pop .lv .btn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pop input[type=range]{width:100%;margin:12px 0 4px;accent-color:var(--ink);height:28px}
+.pop .range-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3)}
+.pop .big{font-size:20px;font-weight:700;color:var(--ink)}
+.pop-acts{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.addmenu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+.overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px}
+.overlay .backdrop{position:absolute;inset:0;background:rgba(22,32,48,.42)}
+.panel{position:relative;background:#fff;border-radius:16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);width:min(860px,100%);max-height:calc(100vh - 48px);overflow:auto;padding:22px 26px 20px}
+.panel:focus{outline:none}
+.panel-in{transform-origin:0 0}
+.ov-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.ov-head h2{margin:0;font-size:20px}
+.ov-head p{margin:2px 0 0;color:var(--ink-2);font-size:14px}
+.cmpwrap{overflow-x:auto}
+.cmp{display:grid}
+.cmp .c{padding:9px 10px;border-bottom:1px solid var(--line-2);font-size:14px}
+.cmp .c.h{font-weight:700;font-size:15px;border-bottom:1.5px solid var(--ink)}
+.cmp .c.lab{color:var(--ink-2)}
+.cmp .c.win{font-weight:700}
+.cmp .c.win::after{content:" 較好";font-size:11px;font-weight:600;color:var(--good)}
+.cmp .sec{grid-column:1/-1;padding:14px 10px 4px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.verdict{margin-top:14px;padding:12px 14px;background:var(--surface-2);border-radius:10px;font-size:14px}
+.verdict .say{font-size:16px}
+.verdict .from{font-size:12px;color:var(--ink-3)}
+.ov-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.decision h2{font-size:22px}
+.decision .sub{color:var(--ink-2)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin-top:14px}
+.dgrid section h3{margin:0 0 6px;font-size:14px;color:var(--ink-2);font-weight:600}
+.dgrid ul{margin:0;padding-left:1.2em}
+.dgrid li{margin:4px 0;line-height:1.55}
+.dgrid .serif li{font-family:var(--serif);font-size:15.5px}
+.closing{margin-top:14px;font-family:var(--serif);font-size:16px;color:var(--ink);border-left:3px solid #D9D1F7;padding-left:12px}
+
+.side{position:fixed;z-index:70;top:56px;right:16px;width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 80px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 50px -18px rgba(22,32,48,.45);padding:14px 16px}
+.side h3{margin:0 0 4px;font-size:15px}
+.side .hint{margin:0 0 10px;font-size:12px;color:var(--ink-3)}
+.side-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-2);font-size:14px}
+.steps li::before{counter-increment:st;content:counter(st);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:1px solid var(--line);color:var(--ink-2)}
+.steps li.done{color:var(--ink-3)}
+.steps li.done::before{content:"✓";background:#E3F4EC;color:var(--good);border-color:#B9DCCB}
+.steps li.cur{font-weight:600}
+.steps li.cur::before{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sugg ol{margin:0;padding-left:0;list-style:none}
+.sugg li{display:grid;grid-template-columns:30px 18px 1fr;gap:4px;padding:5px 0;border-bottom:1px solid var(--line-2);font-size:13px;line-height:1.45}
+.sugg li .no{color:var(--ink-3);font-weight:600}
+.sugg li .st{font-weight:700}
+.sugg li .st.full{color:var(--good)}
+.sugg li .st.part{color:#9A6700}
+.sugg li .st.none{color:var(--ink-3)}
+.hist li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+.hist ul{list-style:none;margin:0 0 12px;padding:0}
+.hist .old p{margin:4px 0;font-size:13px}
+
+.sheet{position:fixed;inset:0;z-index:55}
+.sheet .backdrop{position:absolute;inset:0;background:rgba(22,32,48,.4)}
+.sheet-panel{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.sheet-panel header{display:flex;justify-content:space-between;align-items:center}
+.sheet-panel header h3{margin:0;font-size:16px}
+.sheet .chips{margin-top:0}
+.sheet .need{width:100%;grid-template-columns:1fr auto auto}
+.sheet .need-sub{max-width:none}
+.budgetrow{border:1.5px solid var(--ink);border-radius:10px;padding:10px 12px}
+.budgetrow .top{display:flex;justify-content:space-between;align-items:baseline}
+.budgetrow input{width:100%;accent-color:var(--ink);height:32px}
+.sheet footer{position:sticky;bottom:0;background:#fff;padding-top:8px;display:flex;gap:8px}
+.sheet footer .btn{flex:1;min-height:46px;font-size:16px}
+
+.ghost-fly{position:fixed;z-index:90;pointer-events:none;background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:1px 6px;font-size:14px;font-weight:600;color:var(--ink);box-shadow:0 8px 18px -8px rgba(22,32,48,.5);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(var(--dock-h) + 14px);transform:translateX(-50%);z-index:80;background:var(--ink);color:#fff;border-radius:10px;padding:9px 14px;font-size:14px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- phone ---------- */
+@media (max-width:760px){
+  .wrap{padding:0 14px}
+  .topbar .wrap{min-height:44px}
+  .brandmark small{display:none}
+  .democtl .lbl{display:none}
+  .needs-inner{display:none}
+  .strip{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;padding:9px 14px;cursor:pointer;text-align:left}
+  .strip .minis{flex:1;min-width:0;display:flex;gap:6px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  .mini-chip{flex:none;display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--ink);border-radius:8px;padding:3px 7px;font-size:13px;font-weight:600;background:#fff;position:relative;isolation:isolate}
+  .mini-chip.draft{border-style:dashed;border-color:var(--ink-3)}
+  .mini-chip.guess{border-style:dashed;border-color:var(--ai);color:var(--ai)}
+  .mini-chip i{font-style:normal;font-size:9px;letter-spacing:1px;color:var(--ink-2)}
+  .mini-chip.marked::before{content:"";position:absolute;inset:2px;border-radius:6px;background:var(--marker);z-index:-1;animation:marker 4.2s ease forwards}
+  .strip .open{flex:none;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:#fff}
+  .strip .none{color:var(--ink-2);font-size:14px}
+  .counter-head{margin:14px 0 8px}
+  .cards{display:flex;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -14px;padding:10px 14px 14px;scroll-padding:0 14px;align-items:stretch}
+  .cards .card{flex:0 0 86%;scroll-snap-align:start}
+  .cards.n1 .card{flex-basis:100%}
+  .rdelta{display:inline;font-size:12px;font-weight:600;margin-left:6px}
+  .rdelta.g{color:var(--good)} .rdelta.b{color:var(--bad)}
+  .row{grid-template-columns:4.6em 1fr 44px}
+  .dock-inner{border-radius:12px 12px 0 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+  .exchange{max-height:22vh}
+    .starters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .starters .btn,.starters .lbl{flex:none;white-space:nowrap}
+  .tray{flex-wrap:nowrap;overflow-x:auto;margin:2px 0 6px}
+  .tray .pill,.tray .btn{flex:none}
+  .dock-foot{flex-wrap:nowrap;margin-top:4px}
+  .scripthint{min-width:0;flex:1;flex-wrap:nowrap}
+  .scripthint span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .scripthint .btn{flex:none}
+  .cmp .c{padding:8px 6px;font-size:13px}
+  .line{grid-template-columns:28px 1fr}
+  .work,.qblock,.note{margin-left:0}
+  .say{font-size:15.5px}
+  .composer input{height:42px}
+  .composer .btn.primary{height:42px;padding-inline:14px}
+  .ctx{max-width:36%}
+  .panel{padding:16px 16px 16px;max-height:calc(100vh - 24px)}
+  .overlay{padding:12px;align-items:end}
+  .dgrid{grid-template-columns:1fr}
+  .side{top:auto;bottom:12px;right:12px;left:12px;width:auto;max-height:70vh}
+  .needs-head{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important}
+  .need.marked::before,.portrait.marked::before,.mini-chip.marked::before{animation:markerstill 4.2s linear forwards;transform:none}
+  @keyframes markerstill{0%,75%{opacity:1}100%{opacity:0}}
+  .say .s.fresh{animation:none}
+  .prog i{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="demoBar">
+  <div class="wrap">
+    <div class="brandmark">選機助手 <small>產品架構師方案 Demo・需求單／櫃台／旁白</small></div>
+    <div class="democtl" aria-label="Demo 控制">
+      <button class="btn" id="btnScript" data-act="toggleScript" aria-expanded="false">劇本 <span id="scriptProg">0/6</span></button>
+      <button class="btn" data-act="toggleSugg" aria-expanded="false">做進了哪些建議</button>
+      <label><span class="lbl">AI 等待</span>
+        <select id="speed" aria-label="AI 等待速度">
+          <option value="1">真實速度</option>
+          <option value="3">快 3 倍</option>
+          <option value="10">快 10 倍</option>
+        </select>
+      </label>
+      <button class="btn" data-act="reset">從頭重來</button>
+    </div>
+  </div>
+</header>
+
+<section class="needs" id="needs" aria-label="我對你的理解">
+  <div class="wrap needs-inner">
+    <div class="needs-head">
+      <h2 class="needs-title">我對你的理解</h2>
+      <p class="portrait empty" id="portrait"></p>
+      <div class="needs-tools">
+        <button class="btn small" data-act="undo" id="btnUndo" disabled>回到上一版</button>
+        <button class="btn small" data-act="toggleHist" aria-expanded="false">版本與對話</button>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="needs-foot">
+      <div class="unsure" id="unsure"></div>
+      <div class="count" id="count"></div>
+    </div>
+  </div>
+  <button class="strip" id="strip" data-act="openSheet" aria-label="查看與調整我對你的理解"></button>
+</section>
+
+<main>
+  <div class="wrap">
+    <div class="counter-head">
+      <h2 id="counterTitle">櫃台</h2>
+      <p id="counterSub"></p>
+    </div>
+    <div class="cards" id="cards"></div>
+    <section class="rest" id="rest"></section>
+    <p class="fineprint">示範資料 41 台：品牌是真的，型號規格與價格是編的。筆電圖示依螢幕尺寸與重量的比例畫。所有數字都由頁面程式從這份資料算出；「AI」的話是預先寫好的劇本，用延遲模擬模型的速度。</p>
+  </div>
+</main>
+
+<section class="dock" id="dock" aria-label="對話">
+  <div class="dock-inner" id="dockInner">
+    <div class="exchange" id="exchange" aria-live="polite"></div>
+    <div class="tray" id="tray" hidden></div>
+    <form class="composer" id="composer" autocomplete="off">
+      <span class="ctx" id="ctx" hidden></span>
+      <input id="input" type="text" placeholder="隨便說說你要拿它做什麼……" aria-label="跟助手說話" enterkeyhint="send">
+      <button class="btn primary" type="submit">送出</button>
+    </form>
+    <div class="dock-foot">
+      <div class="scripthint" id="scripthint"></div>
+      <span class="right"><button class="btn ghost dock-min" data-act="toggleDock" id="btnDockMin" aria-pressed="false">收起對話</button><button class="btn ghost" data-act="toggleHist">先前的對話</button></span>
+    </div>
+  </div>
+</section>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="backdrop" data-act="closeOv"></div>
+  <div class="panel" id="panel" role="dialog" aria-modal="true" tabindex="-1"></div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="backdrop" data-act="closeSheet"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="調整需求" id="sheetPanel"></div>
+</div>
+
+<div class="pop" id="pop" hidden role="dialog"></div>
+<aside class="side" id="scriptPanel" hidden aria-label="Demo 劇本"></aside>
+<aside class="side sugg" id="suggPanel" hidden aria-label="做進了哪些建議"></aside>
+<aside class="side hist" id="histPanel" hidden aria-label="版本與對話"></aside>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   資料（示範用，規格為虛構）
+   ===================================================================== */
+const LAPTOPS = [
+  ['L01','宏碁','Swift Go 14',25900,1.32,13.5,14.0,2900,11500,100,400,14,38,'OLED','內顯'],
+  ['L02','華碩','Zenbook 14 OLED',33900,1.20,15.0,12.5,3600,13000,100,400,14,37,'OLED','內顯'],
+  ['L03','聯想','Yoga Slim 7i Aura',39900,1.22,16.5,11.8,4000,12500,100,500,14,35,'OLED','內顯'],
+  ['L04','HP','OmniBook X 14',32900,1.34,18.0,15.5,2000,13500,72,400,14,33,'IPS','內顯'],
+  ['L05','MSI','Prestige 13 AI Evo',34900,0.99,12.0,13.5,3500,11800,100,400,13.3,39,'OLED','內顯'],
+  ['L06','華碩','Vivobook S 14',27900,1.30,12.5,13.8,3100,12000,70,350,14,38,'IPS','內顯'],
+  ['L07','Dell','Inspiron 14 Plus',31900,1.45,11.0,12.9,3300,13800,72,400,14,40,'IPS','內顯'],
+  ['L08','宏碁','Aspire 14 AI',21900,1.45,10.5,18.5,1800,9000,62,300,14,40,'IPS','內顯'],
+  ['L09','聯想','IdeaPad Slim 5',23900,1.46,11.5,16.0,2400,10500,70,300,14,39,'IPS','內顯'],
+  ['L10','Apple','MacBook Air 13 (M3)',39900,1.24,15.5,9.8,5000,12000,99,500,13.6,25,'IPS','內顯'],
+  ['L11','Apple','MacBook Air 15 (M3)',46900,1.51,16.0,9.6,5000,12100,99,500,15.3,25,'IPS','內顯'],
+  ['L12','Apple','MacBook Pro 14 (M4)',54900,1.55,18.0,6.5,8000,15000,99,600,14.2,30,'IPS','內顯'],
+  ['L13','華碩','Zenbook S 14',42900,1.20,17.0,10.9,4300,12800,100,500,14,34,'OLED','內顯'],
+  ['L14','LG','gram 16',41900,1.20,14.0,12.8,3600,12600,99,350,16,37,'IPS','內顯'],
+  ['L15','技嘉','AERO 14 OLED',37900,1.36,9.5,7.4,8600,15500,100,400,14,44,'OLED','RTX 4050'],
+  ['L16','華碩','ProArt PX13',52900,1.38,10.0,6.6,9000,19000,100,500,13.3,42,'OLED','RTX 4050'],
+  ['L17','MSI','Stealth 14 AI Studio',49900,1.70,6.5,6.0,10500,17500,100,400,14,48,'OLED','RTX 4060'],
+  ['L18','聯想','Yoga Pro 7 14',34900,1.60,10.0,7.9,8200,16000,100,400,14.5,42,'IPS','RTX 4050'],
+  ['L19','宏碁','Swift X 14',35900,1.55,9.0,7.6,8400,15800,100,500,14.5,45,'OLED','RTX 4050'],
+  ['L20','HP','Envy x360 14',29900,1.40,12.0,13.2,3300,12300,100,400,14,37,'OLED','內顯'],
+  ['L21','Dell','XPS 14',62900,1.68,11.0,6.9,8500,16800,100,400,14.5,43,'OLED','RTX 4050'],
+  ['L22','微軟','Surface Laptop 13.8',39900,1.34,16.0,12.0,3700,14000,75,600,13.8,34,'IPS','內顯'],
+  ['L23','華碩','TUF Gaming A15',33900,2.20,6.0,6.8,10500,17000,48,250,15.6,50,'IPS','RTX 4060'],
+  ['L24','宏碁','Nitro V 15',27900,2.10,5.0,8.6,8200,13500,45,250,15.6,49,'IPS','RTX 4050'],
+  ['L25','MSI','Cyborg 15',29900,1.98,5.5,8.4,8000,14000,46,250,15.6,50,'IPS','RTX 4050'],
+  ['L26','聯想','LOQ 15',32900,2.38,5.5,6.9,10300,16500,70,300,15.6,48,'IPS','RTX 4060'],
+  ['L27','技嘉','G6',31900,2.20,4.5,7.2,10000,15000,47,300,16,51,'IPS','RTX 4060'],
+  ['L28','華碩','ROG Zephyrus G14',54900,1.50,9.0,5.6,11200,17800,100,500,14,46,'OLED','RTX 4060'],
+  ['L29','聯想','Legion 5',42900,2.40,6.5,5.9,11000,21000,100,500,16,47,'IPS','RTX 4060'],
+  ['L30','宏碁','Predator Helios Neo 16',39900,2.60,5.0,5.8,11000,22000,100,500,16,52,'IPS','RTX 4060'],
+  ['L31','MSI','Katana 15',38900,2.25,5.0,5.5,12000,18500,46,300,15.6,52,'IPS','RTX 4070'],
+  ['L32','HP','Victus 16',30900,2.30,6.0,8.0,8300,15500,47,300,16.1,47,'IPS','RTX 4050'],
+  ['L33','華碩','Vivobook Pro 15 OLED',30900,1.80,8.0,9.5,5200,14500,100,400,15.6,45,'OLED','RTX 3050'],
+  ['L34','華碩','Vivobook 16',19900,1.88,8.0,19.0,1700,8800,45,250,16,40,'IPS','內顯'],
+  ['L35','宏碁','Aspire Go 15',15900,1.80,7.0,26.0,900,5500,45,250,15.6,38,'IPS','內顯'],
+  ['L36','HP','15s',18900,1.69,8.0,21.0,1400,8000,45,250,15.6,39,'IPS','內顯'],
+  ['L37','聯想','ThinkPad E14',28900,1.41,10.0,14.5,2700,12000,45,300,14,38,'IPS','內顯'],
+  ['L38','聯想','ThinkPad X1 Carbon',62900,1.09,14.0,12.0,3800,12500,100,400,14,34,'OLED','內顯'],
+  ['L39','MSI','Modern 14',17900,1.40,8.0,22.0,1300,7500,45,250,14,40,'IPS','內顯'],
+  ['L40','技嘉','AERO 16 OLED',59900,2.00,8.0,5.0,12000,21000,100,400,16,47,'OLED','RTX 4070'],
+  ['L41','宏碁','Swift Edge 16',36900,1.23,11.0,11.5,4100,15000,100,500,16,38,'OLED','內顯'],
+].map(r => ({id:r[0],brand:r[1],name:r[2],price:r[3],kg:r[4],batt:r[5],edit:r[6],gpu:r[7],cpu:r[8],p3:r[9],nits:r[10],inch:r[11],noise:r[12],panel:r[13],gpuName:r[14]}));
+const BY_ID = Object.fromEntries(LAPTOPS.map(l => [l.id, l]));
+
+const nf = n => n.toLocaleString('en-US');
+const DIMS = {
+  edit:   {label:'剪片',   key:'edit',  low:true, log:true, row:'4K 匯出', better:'快', fmt:v=>v.toFixed(1)+' 分鐘', test:'把同一個 4K、10 分鐘的影片專案用 H.265 匯出，計算所需時間。越短越好。', meaning:'剪片要快：看 4K 影片匯出的時間'},
+  game:   {label:'打遊戲', key:'gpu',   row:'遊戲效能', better:'強', fmt:v=>nf(v)+' 分', test:'3DMark Time Spy 顯示卡分數。越高越好。', meaning:'遊戲順不順：看顯示卡跑分'},
+  cpu:    {label:'一般效能', key:'cpu', row:'處理器', better:'強', fmt:v=>nf(v)+' 分', test:'Cinebench 多核心分數。越高越好。', meaning:'開很多東西也不卡：看處理器多核心跑分'},
+  light:  {label:'輕',     key:'kg',    low:true, row:'重量', better:'輕', fmt:v=>v.toFixed(2)+' 公斤', test:'含電池實秤，不含充電器。', meaning:'越輕越好：看實秤重量'},
+  battery:{label:'續航',   key:'batt',  row:'續航', better:'久', fmt:v=>v.toFixed(1)+' 小時', test:'螢幕亮度 150 nits，連續播放影片到自動關機。', meaning:'沒插座也撐得住：看實測續航'},
+  color:  {label:'色準',   key:'p3',    row:'色域', better:'廣', fmt:v=>v+'%', test:'用校色器實測 DCI-P3 色域覆蓋率。', meaning:'顏色要看得準：看實測色域'},
+  quiet:  {label:'安靜',   key:'noise', low:true, row:'滿載噪音', better:'安靜', fmt:v=>v<=26?'無風扇':v+' dB', test:'滿載 30 分鐘後，在距離 30 公分處量測。', meaning:'風扇聲要小：看滿載時的噪音'},
+  big:    {label:'大螢幕', key:'inch',  row:'螢幕', better:'大', fmt:v=>v+' 吋', test:'螢幕對角線尺寸。', meaning:'螢幕要大：看尺寸'},
+  bright: {label:'亮螢幕', key:'nits',  row:'亮度', better:'亮', fmt:v=>v+' nits', test:'全白畫面中心亮度實測。', meaning:'戶外也看得清楚：看螢幕亮度'},
+  price:  {label:'省錢',   key:'price', low:true, row:'價格', better:'便宜', fmt:v=>'NT$'+nf(v), test:'示範資料的建議售價。', meaning:'越便宜越好'},
+};
+const RANGE = {};
+for (const [d, def] of Object.entries(DIMS)) {
+  const vals = LAPTOPS.map(l => def.log ? Math.log(l[def.key]) : l[def.key]);
+  RANGE[d] = [Math.min(...vals), Math.max(...vals)];
+}
+function norm(d, l){
+  const def = DIMS[d]; let v = l[def.key]; if (def.log) v = Math.log(v);
+  const [a, b] = RANGE[d]; const n = (v - a) / (b - a);
+  return def.low ? 1 - n : n;
+}
+const LW = {1:1, 2:2, 3:4};
+const LEVEL_NAME = {1:'有一點重要', 2:'重要', 3:'很重要'};
+const DEFAULT_W = {cpu:2, light:2, battery:2, price:2};
+const DEFAULT_ROWS = ['cpu','light','battery','price'];
+
+/* =====================================================================
+   狀態
+   ===================================================================== */
+function freshState(){
+  return {needs:[], budget:null, constraints:[], excluded:[], portrait:'', portraitStatus:'none',
+          questions:[], compare:[], selected:null, forcedAxis:null, seq:0, origBudgetWords:''};
+}
+let S = freshState();
+let H = [];          // 版本：{label, snap}
+let EX = [];         // 對話：每一來一回
+let MARKS = {};      // 名次變化標記 id -> {text, cls, t0}
+let SHEET = null;    // 手機抽屜裡的草稿
+let SPEED = 1;
+let CALL = null, callSeq = 0;
+let lastAct = -1e9, dragging = false, dragStart = null;
+let restOpen = false;
+const DONE = new Set();
+const clone = o => JSON.parse(JSON.stringify(o));
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const phoneMQ = matchMedia('(max-width: 760px)');
+const isPhone = () => phoneMQ.matches;
+const now = () => performance.now();
+const nid = () => 'n' + (++S.seq);
+
+/* =====================================================================
+   程式：篩選、加權、排名（毫秒級，真的算）
+   ===================================================================== */
+function weightsOf(s){
+  if (!s.needs.length) return {...DEFAULT_W};
+  const w = {};
+  for (const n of s.needs) w[n.dim] = LW[n.level];
+  return w;
+}
+function why_out(s, l){
+  if (s.excluded.includes(l.id)) return '你不要的';
+  if (s.budget && l.price > s.budget.max) return '超出預算 NT$' + nf(l.price - s.budget.max);
+  for (const c of s.constraints) if (c.dim === 'light' && l.kg >= c.max) return c.words;
+  return null;
+}
+function scoreOf(l, w){
+  let tot = 0, sum = 0;
+  for (const [d, x] of Object.entries(w)) { tot += x; sum += x * norm(d, l); }
+  return tot ? sum / tot : 0;
+}
+function ranking(s){
+  const w = weightsOf(s);
+  const all = LAPTOPS.map(l => ({l, sc: scoreOf(l, w), out: why_out(s, l)}));
+  const R = all.filter(x => !x.out).sort((a, b) => b.sc - a.sc || a.l.price - b.l.price);
+  const O = all.filter(x => x.out).sort((a, b) => b.sc - a.sc);
+  return {R, O, w};
+}
+const rankIds = s => ranking(s).R.map(x => x.l.id);
+function top3ids(s){ return rankIds(s).slice(0, 3); }
+
+const AXES = {
+  light:  {dim:'light',  label:'更輕的取捨',   ok:(a,b)=> a.kg <= b.kg - 0.15},
+  price:  {dim:'price',  label:'更省錢的取捨', ok:(a,b)=> a.price <= b.price - 2000},
+  speed:  {dim:'edit',   label:'更快的取捨',   ok:(a,b)=> a.edit <= b.edit * 0.85},
+  battery:{dim:'battery',label:'更持久的取捨', ok:(a,b)=> a.batt >= b.batt + 2},
+  color:  {dim:'color',  label:'螢幕更準的取捨', ok:(a,b)=> a.p3 >= b.p3 + 15},
+};
+function chooseAxes(s){
+  const lv = d => { const n = s.needs.find(x => x.dim === d); return n ? LW[n.level] : 0; };
+  const pri = {
+    light: lv('light') || 1,
+    price: lv('price') || (s.budget ? 1.5 : 1),
+    speed: Math.max(lv('edit'), lv('game'), lv('cpu')) || 0.9,
+    battery: lv('battery') || 0.5,
+    color: lv('color') ? lv('color') * 0.8 : 0.3,
+  };
+  const order = ['light','price','speed','battery','color'];
+  const sorted = order.slice().sort((a, b) => pri[b] - pri[a] || order.indexOf(a) - order.indexOf(b));
+  if (s.forcedAxis) { sorted.splice(sorted.indexOf(s.forcedAxis), 1); sorted.unshift(s.forcedAxis); }
+  return sorted;
+}
+function pickRoles(R, s){
+  if (!R.length) return {best:null, alts:[]};
+  const best = R[0].l; const alts = [];
+  for (const ax of chooseAxes(s)) {
+    const c = R.find(x => x.l !== best && !alts.some(a => a.l === x.l) && AXES[ax].ok(x.l, best));
+    if (c) alts.push({axis: ax, label: AXES[ax].label, l: c.l});
+    if (alts.length === 2) break;
+  }
+  for (const x of R) { if (alts.length >= 2) break; if (x.l !== best && !alts.some(a => a.l === x.l)) alts.push({axis:null, label:'第 ' + (R.indexOf(x) + 1) + ' 名', l:x.l}); }
+  return {best, alts};
+}
+function dimRank(d, l, R){
+  const arr = R.map(x => x.l).sort((a, b) => norm(d, b) - norm(d, a));
+  return arr.findIndex(x => x.id === l.id) + 1;
+}
+
+/* =====================================================================
+   程式：草稿理解（詞典＋數字規則）
+   ===================================================================== */
+const LEX = [
+  {dim:'edit',   re:/剪(輯|片|影片|接|vlog|Vlog)|後製|做影片|拍片|影片剪/, level:3},
+  {dim:'color',  re:/修圖|調色|色準|印刷|攝影/, level:3},
+  {dim:'game',   re:/遊戲|電競|打電動|3A|LOL|英雄聯盟|原神/, level:3},
+  {dim:'light',  re:/背著(跑|走)|帶著(跑|走)|帶出門|通勤|出差|很輕|要輕|輕一點|輕薄|攜帶|帶去/, level:2},
+  {dim:'battery',re:/續航|電池|沒插座|一整天/, level:2},
+  {dim:'quiet',  re:/安靜|圖書館|風扇|很吵/, level:2},
+  {dim:'big',    re:/大螢幕|螢幕大|16\s*吋|15\.6/, level:2},
+  {dim:'bright', re:/戶外|太陽底下|亮一點/, level:2},
+  {dim:'cpu',    re:/文書|報告|上網|上課|寫程式|程式設計/, level:1},
+  {dim:'price',  re:/便宜|省錢|預算有限|CP\s*值|划算/, level:2},
+];
+const CN = {'一':1,'二':2,'兩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+function parseMoney(c){
+  let m = c.match(/(\d+(?:\.\d+)?|[一二兩三四五六七八九十])\s*萬\s*(多|左右|以內|以下|內|出頭|五)?/);
+  if (m) {
+    let v = (CN[m[1]] || parseFloat(m[1])) * 10000; const suf = m[2] || '';
+    if (suf === '多' || suf === '五') v += 5000; else if (suf === '出頭') v += 2000; else if (suf === '左右') v = Math.round(v * 1.05 / 500) * 500;
+    return v;
+  }
+  m = c.match(/(\d{1,3}(?:,\d{3})+|\d{4,6})/);
+  if (m && /預算|元|塊|以內|以下|錢/.test(c)) return parseInt(m[1].replace(/,/g, ''), 10);
+  return null;
+}
+function draftParse(text){
+  const items = [];
+  const re = /[^，,。．！!？?、；;\s]+/g; let m;
+  while ((m = re.exec(text))) {
+    const clause = m[0], idx = m.index;
+    if (/預算|萬|元|塊|\d{4,}/.test(clause)) {
+      const v = parseMoney(clause);
+      if (v && v >= 8000 && v <= 200000) { items.push({kind:'budget', max:v, words:clause, idx, len:clause.length}); continue; }
+    }
+    const kg = clause.match(/(\d(?:\.\d+)?)\s*(公斤|kg|KG)/);
+    if (kg) { items.push({kind:'maxkg', max:parseFloat(kg[1]) + 0.001, words:clause, idx, len:clause.length}); continue; }
+    for (const e of LEX) {
+      const mm = clause.match(e.re); if (!mm) continue;
+      const pre = clause.slice(0, mm.index);
+      if (/(不|沒|別|不用|不需要)$/.test(pre) || /^(不|沒有)/.test(clause) && !/不只/.test(clause)) continue;
+      if (items.some(x => x.dim === e.dim)) continue;
+      let level = e.level;
+      if (/很|非常|一定|最|超|每天|天天|重度|專業|常常|經常/.test(clause) && e.level >= 2) level = Math.min(3, e.level + (e.dim === 'light' ? 0 : 1));
+      if (/偶爾|有點|稍微|輕度|一點點/.test(clause)) level = 1;
+      items.push({kind:'need', dim:e.dim, level, words:clause, idx, len:clause.length});
+      break;
+    }
+  }
+  return items;
+}
+const isQuestion = t => /嗎|？|\?|會不會|怎麼樣|如何|好不好|夠不夠|是不是/.test(t);
+
+/* =====================================================================
+   需求變更（每次變更前存一版，可回到上一版）
+   ===================================================================== */
+function snapshot(label, state){ H.push({label, snap: clone(state || S), t: new Date()}); if (H.length > 60) H.shift(); }
+function change(label, fn, opts = {}){
+  const prev = rankIds(S);
+  snapshot(label);
+  fn(S);
+  computeMarks(prev, rankIds(S));
+  renderAll({animate: opts.animate !== false, highlight: opts.highlight || []});
+}
+function computeMarks(prevIds, newIds){
+  MARKS = {}; const t0 = now();
+  newIds.slice(0, 30).forEach((id, i) => {
+    const p = prevIds.indexOf(id);
+    if (p === -1) MARKS[id] = {text:'新上來', cls:'new', t0};
+    else if (p > i) MARKS[id] = {text:'↑' + (p - i), cls:'up', t0};
+    else if (p < i) MARKS[id] = {text:'↓' + (i - p), cls:'down', t0};
+  });
+}
+function setNeed(s, dim, level, words, source, status){
+  let n = s.needs.find(x => x.dim === dim);
+  if (n) { n.level = level; n.words = words; n.source = source; n.status = status; return n; }
+  n = {id: 'n' + (++s.seq), dim, level, words, source, status}; s.needs.push(n); return n;
+}
+function applyOps(s, ops){
+  const changed = [];
+  for (const op of ops) {
+    if (op.op === 'confirmAll') {
+      s.needs.forEach(n => { if (n.status === 'draft') { n.status = 'ok'; changed.push(n.id); } });
+      if (s.budget && s.budget.status === 'draft') { s.budget.status = 'ok'; changed.push('budget'); }
+    } else if (op.op === 'addGuess') {
+      if (!s.needs.some(n => n.dim === op.dim)) { const n = setNeed(s, op.dim, op.level, op.words, 'guess', 'guess'); changed.push(n.id); }
+    } else if (op.op === 'setNeed') {
+      const n = setNeed(s, op.dim, op.level, op.words, op.source || 'answered', 'ok'); changed.push(n.id);
+    }
+  }
+  return changed;
+}
+
+/* =====================================================================
+   AI 的追問：只在答案會改變前三名時才問（程式把每個答案都算一次）
+   ===================================================================== */
+const QUESTIONS = {
+  carry: {id:'carry', text:'你說「常常背著跑」，是每天都背，還是一週幾次？', short:'多常背著跑',
+    options:[{label:'每天背', ops:[{op:'setNeed', dim:'light', level:3, words:'每天背'}]},
+             {label:'一週幾次', ops:[{op:'setNeed', dim:'light', level:2, words:'一週背幾次'}]},
+             {label:'偶爾', ops:[{op:'setNeed', dim:'light', level:1, words:'偶爾才帶出門'}]}]},
+  clip: {id:'clip', text:'你剪的多半是哪種片？', short:'剪哪種片',
+    options:[{label:'手機拍的短片', ops:[{op:'setNeed', dim:'edit', level:2, words:'剪手機短片'}]},
+             {label:'4K 長片', ops:[{op:'setNeed', dim:'edit', level:3, words:'剪 4K 長片'}]}]},
+  game: {id:'game', text:'偶爾也會玩點遊戲嗎？', short:'會不會玩遊戲',
+    options:[{label:'會，輕度玩', ops:[{op:'setNeed', dim:'game', level:1, words:'偶爾玩遊戲'}]},
+             {label:'不玩', ops:[]}]},
+};
+function questionMatters(qid, s){
+  const q = QUESTIONS[qid];
+  const tops = q.options.map(o => { const t = clone(s); applyOps(t, o.ops); return top3ids(t); });
+  return tops.some(t => t[0] !== tops[0][0] || t.slice().sort().join() !== tops[0].slice().sort().join());
+}
+function askPlan(s){
+  const matters = [], skipped = [];
+  for (const qid of s.questions) (questionMatters(qid, s) ? matters : skipped).push(qid);
+  return {ask: matters[0] || null, others: matters.slice(1), skipped};
+}
+function currentAsk(){ const ex = EX[EX.length - 1]; return ex && ex.showAsk ? askPlan(S).ask : null; }
+function answerQuestion(qid, idx){
+  const q = QUESTIONS[qid]; const o = q && q.options[idx]; if (!o) return;
+  if (!$('#sheet').hidden) closeSheet();
+  closePop();
+  const last = EX[EX.length - 1]; if (last) last.showAsk = false;
+  const prevTop = rankIds(S)[0];
+  lastAct = -1e9;
+  const ex = newEx(o.label); ex.answerTo = q.text; EX.push(ex);
+  change('你回答：' + o.label, s => { applyOps(s, o.ops.map(x => ({...x, source:'answered'}))); s.questions = s.questions.filter(x => x !== qid); });
+  ex.notes.push({cls:'', html:'程式已照你的回答重排櫃台（不用等 AI）。'});
+  renderExchange();
+  if (qid === 'carry' && idx === 0) { markStep('s2'); startScripted('carry', {prevTop}); }
+}
+
+/* =====================================================================
+   AI（慢的部分照劇本演）
+   ===================================================================== */
+function curEx(){ if (!EX.length) EX.push(newEx(null)); return EX[EX.length - 1]; }
+function newEx(you){ return {you, frags:[], work:null, say:[], fresh:0, confirm:false, showAsk:false, pending:null, applied:null, notes:[], quick:null, answered:null}; }
+function cancelCall(){ if (!CALL) return; CALL.timers.forEach(clearTimeout); clearInterval(CALL.tick); if (CALL.ex && CALL.ex.work && !CALL.ex.work.done) CALL.ex.work.cancelled = true; CALL = null; }
+function think({dur, lines, build}){
+  cancelCall();
+  const ex = curEx(); const id = ++callSeq; const real = dur / SPEED; const t0 = now();
+  ex.work = {lines: [], t0, real, done:false, secs: Math.round(dur / 1000)};
+  CALL = {id, timers:[], ex, t0, real, build};
+  for (const [at, text, who] of lines) {
+    CALL.timers.push(setTimeout(() => { ex.work.lines.push({text: typeof text === 'function' ? text(S) : text, who: who || 'think'}); renderExchange(); }, at * real));
+  }
+  CALL.timers.push(setTimeout(() => arrive(id), real));
+  CALL.tick = setInterval(updateEta, 250);
+  renderExchange();
+}
+function updateEta(){
+  if (!CALL) return; const ex = CALL.ex; if (!ex.work) return;
+  const el = document.querySelector('.work .eta'); const bar = document.querySelector('.work .prog i');
+  const left = Math.max(0, CALL.real - (now() - CALL.t0));
+  if (el) el.textContent = left > 900 ? '大約還要 ' + Math.ceil(left / 1000) + ' 秒' : '快好了';
+  if (bar) bar.style.width = Math.min(100, (now() - CALL.t0) / CALL.real * 100) + '%';
+}
+function userBusy(){
+  const inp = $('#input');
+  return dragging || (now() - lastAct < 2200) || (document.activeElement === inp && inp.value.trim().length > 0) || !$('#pop').hidden || !$('#sheet').hidden;
+}
+function arrive(id){
+  if (!CALL || CALL.id !== id) return;
+  clearInterval(CALL.tick);
+  const ex = CALL.ex; ex.work.done = true; ex.work.elapsed = Math.round((now() - CALL.t0) / 100) / 10;
+  const r = CALL.build(S); CALL = null;
+  if (r.ops && r.ops.length && userBusy()) { ex.pending = r; renderExchange(); return; }
+  applyResult(ex, r);
+}
+function applyResult(ex, r){
+  ex.pending = null;
+  let changed = [];
+  if ((r.ops && r.ops.length) || r.portrait) {
+    const prev = rankIds(S);
+    snapshot('AI 更新理解');
+    ex.undoAt = H.length - 1;
+    changed = applyOps(S, r.ops || []);
+    if (r.portrait) { S.portrait = r.portrait; S.portraitStatus = 'ok'; changed.push('portrait'); }
+    if (r.questions) S.questions = r.questions.slice();
+    computeMarks(prev, rankIds(S));
+    ex.applied = {n: changed.length};
+    renderAll({animate:true, highlight:changed});
+  }
+  speak(ex, r.say || [], () => {
+    if (r.confirm) ex.confirm = true;
+    if (r.ask) ex.showAsk = true;
+    if (r.quick) ex.quick = r.quick;
+    renderExchange();
+  });
+}
+function setDockMin(on){
+  $('#dock').classList.toggle('min', on);
+  const b = $('#btnDockMin'); b.textContent = on ? '展開對話' : '收起對話'; b.setAttribute('aria-pressed', on);
+  const x = $('#exchange'); x.scrollTop = x.scrollHeight; syncDockHeight();
+}
+function speak(ex, sentences, done){
+  if (sentences.length) setDockMin(false); // AI 開口時一定展開
+  if (!sentences.length) { done && done(); return; }
+  const gap = reduced.matches ? 0 : Math.max(120, 520 / Math.sqrt(SPEED));
+  sentences.forEach((s, i) => setTimeout(() => { ex.say.push(s); ex.fresh = ex.say.length - 1; renderExchange(); if (i === sentences.length - 1) done && done(); }, i * gap));
+}
+
+/* ---- 劇本台詞 ---- */
+const SCRIPT = [
+  {id:'s1', text:'說第一句：「我是設計系學生，要剪片，常常背著跑，預算三萬多」'},
+  {id:'s2', text:'回答 AI 的追問：「每天背」'},
+  {id:'s3', text:'把預算拉到 NT$38,000'},
+  {id:'s4', text:'對第一台按「問這台」，問「這台螢幕會不會太小？」'},
+  {id:'s5', text:'把第一台和另一台放進比較'},
+  {id:'s6', text:'在第一台按「就這台」'},
+];
+const LINE1 = '我是設計系學生，要剪片，常常背著跑，預算三萬多';
+const LINE4 = '這台螢幕會不會太小？';
+const fmtKg = l => l.kg.toFixed(2) + ' 公斤';
+const fmtEdit = l => l.edit.toFixed(1) + ' 分鐘';
+
+function startScripted(kind, ctx = {}){
+  if (kind === 'first') {
+    think({dur:15000, lines:[
+      [0.10, s => '在想：「設計系」通常要看顏色準不準……', 'think'],
+      [0.32, s => '在想：「背著跑」的時候，不一定找得到插座……', 'think'],
+      [0.55, s => '在想：「剪片」剪的是什麼？手機短片和 4K 長片差很多……', 'think'],
+      [0.78, s => '在想：哪些地方還不確定、值得問你……', 'think'],
+    ], build: s => ({
+      portrait: '你是設計系的學生，電腦要常背著跑，也要拿來剪片；預算三萬多。',
+      say: ['我理解你是設計系的學生，常要背著電腦跑來跑去，也要能剪片，預算抓三萬多。', '對嗎？還是有哪裡我聽錯了？'],
+      ops: [{op:'confirmAll'}, {op:'addGuess', dim:'color', level:2, words:'設計系常要看顏色準不準'}, {op:'addGuess', dim:'battery', level:1, words:'背著跑時不一定有插座'}],
+      questions: ['carry','clip','game'], confirm:true, ask:true,
+    })});
+  } else if (kind === 'carry') {
+    think({dur:7000, lines:[[0.3, '在想：重量變成最重要之後，你放棄了什麼……', 'think']], build: s => {
+      const R = ranking(s).R; const t = R[0] && R[0].l; const p = BY_ID[ctx.prevTop];
+      if (!t) return {say:['現在沒有符合的機型，可以把預算往右拉看看。']};
+      const out = ['那重量我會看得更重。'];
+      if (p && p.id !== t.id) {
+        out.push(`現在第一台是 ${t.name}（${fmtKg(t)}），代價是 4K 匯出要 ${fmtEdit(t)}，比剛才的 ${p.name} 多 ${(t.edit - p.edit).toFixed(1)} 分鐘。`);
+      } else out.push(`第一台還是 ${t.name}（${fmtKg(t)}）。`);
+      out.push('如果預算能再多一點，也許輕和快都能要——可以試著把預算往右拉。');
+      return {say: out};
+    }});
+  } else if (kind === 'budget') {
+    think({dur:6000, lines:[[0.35, '在想：多出來的錢換到了什麼……', 'think']], build: s => {
+      const t = ranking(s).R[0].l; const p = BY_ID[ctx.prevTop];
+      return {say:[`預算比你一開始說的多 ${nf(ctx.delta)} 元，第一台換成 ${t.name}：${fmtKg(t)}、4K 匯出 ${fmtEdit(t)}。`, p ? `比 ${p.name} 重 ${(t.kg - p.kg).toFixed(2)} 公斤，但匯出快 ${(p.edit - t.edit).toFixed(1)} 分鐘——輕和快這次都有了。` : '', '想確認細節，可以按它的「問這台」。'].filter(Boolean)};
+    }});
+  } else if (kind === 'screen') {
+    const l = BY_ID[ctx.id];
+    think({dur:9000, lines:[[0.25, '在想：你每天背，螢幕大小和重量怎麼取捨……', 'think'], [0.6, '程式：找出符合預算、15.6 吋以上的機型', 'prog-line']], build: s => {
+      const R = ranking(s).R; const bigs = R.filter(x => x.l.inch >= 15.5);
+      const b = bigs[0] && bigs[0].l;
+      const out = [`${l.name} 是 ${l.inch} 吋、${fmtKg(l)}；這個尺寸是「每天背」換來的。`,
+                   '如果你多半在系館接外接螢幕剪片，14 吋夠用；要是常在外面盯著時間軸剪長片，大一點會舒服很多。'];
+      if (b) out.push(`符合預算的大螢幕裡，${b.name} 是 ${b.inch} 吋、${fmtKg(b)}，但 4K 匯出要 ${fmtEdit(b)}。`);
+      out.push('要把「大螢幕」也算進去嗎？');
+      return {say: out, quick: [{label:'不用，14 吋可以', act:'bigNo'}, {label:'算進去（有一點重要）', act:'bigYes'}]};
+    }});
+  }
+}
+
+/* =====================================================================
+   使用者說話
+   ===================================================================== */
+const norm1 = t => t.replace(/[\s，,。．！!？?、；;「」]/g, '');
+function onSend(text){
+  text = text.trim(); if (!text) return;
+  lastAct = -1e9;
+  const ex = newEx(text); EX.push(ex);
+  $('#input').value = '';
+  if (S.selected && isQuestion(text)) { itemQuestion(ex, text); return; }
+  if (S.selected) {
+    const ax = /太重|很重|重了/.test(text) ? 'light' : /太貴|貴了/.test(text) ? 'price' : /太慢|不夠快/.test(text) ? 'speed' : null;
+    if (ax) { ex.about = S.selected; renderExchange(); critique(S.selected, ax, `程式：把「${esc(text)}」當成對 ${esc(BY_ID[S.selected].name)} 按了「${{light:'更輕', price:'更省', speed:'更快'}[ax]}」。`); return; }
+  }
+  const items = draftParse(text);
+  const scripted = norm1(text) === norm1(LINE1) || (/剪/.test(text) && /背/.test(text) && /萬/.test(text));
+  ex.frags = items.map((it, k) => ({idx:it.idx, len:it.len, k}));
+  renderExchange();
+  if (items.length) {
+    const added = [];
+    const prevCount = ranking(S).R.length;
+    change('你說：「' + text + '」', s => {
+      for (const it of items) {
+        if (it.kind === 'budget') { s.budget = {max: it.max, words: it.words, source:'said', status:'draft'}; if (!s.origBudgetWords) s.origBudgetWords = it.words; added.push({k:items.indexOf(it), target:'budget'}); }
+        else if (it.kind === 'maxkg') { const c = {id:'c' + (++s.seq), dim:'light', max:it.max, words:'要在 ' + it.max.toFixed(1) + ' 公斤以下', source:'said'}; s.constraints.push(c); added.push({k:items.indexOf(it), target:c.id}); }
+        else { const n = setNeed(s, it.dim, it.level, it.words, 'said', 'draft'); added.push({k:items.indexOf(it), target:n.id}); }
+      }
+      if (s.portraitStatus !== 'ok') s.portraitStatus = 'draft';
+    }, {animate:true});
+    flyWords(added);
+    const R = ranking(S).R;
+    const heard = items.map(it => it.kind === 'budget' ? '預算 ≤ NT$' + nf(it.max) : it.kind === 'maxkg' ? it.words : DIMS[it.dim].label + '（' + LEVEL_NAME[it.level] + '）').join('、');
+    ex.workPre = [
+      '初判聽到：' + heard,
+      S.budget ? `排除 ${LAPTOPS.length - R.length} 台超過預算或不符條件的，剩 ${R.length} 台` : `照初判重排了 ${R.length} 台`,
+      '依初判重排櫃台（不等 AI）',
+    ];
+    if (scripted) { markStep('s1'); startScripted('first'); }
+    else {
+      ex.notes.push({cls:'', html:'（Demo）這句沒有寫進劇本，上面只套用了程式的初判；真正的 AI 會再理解一次。完整流程請照「劇本」走。'});
+      renderExchange();
+    }
+  } else {
+    ex.notes.push({cls:'', html:'程式的初判規則聽不出這句裡的需求；真正的 AI 會理解它，但 Demo 只演一條劇本。可以試試上面的情境，或照「劇本」走。'});
+    renderExchange();
+  }
+}
+function itemQuestion(ex, text){
+  const l = BY_ID[S.selected];
+  ex.about = l.id;
+  ex.notes.push({cls:'', html:`程式先給你資料：${esc(l.name)} 是 ${l.inch} 吋、${l.nits} nits、${l.panel}、${fmtKg(l)}。`});
+  renderExchange();
+  if (/螢幕|太小|尺寸|吋/.test(text)) { markStep('s4'); startScripted('screen', {id:l.id}); }
+  else { ex.notes.push({cls:'', html:'（Demo）這個問題沒有寫進劇本；劇本示範的是「這台螢幕會不會太小？」。'}); renderExchange(); }
+}
+
+/* =====================================================================
+   渲染
+   ===================================================================== */
+function renderAll(opts = {}){
+  renderNeeds(opts.highlight || []);
+  renderCounter(opts.animate !== false && !dragging);
+  renderRest();
+  renderExchange();
+  renderTray();
+  renderScriptHint();
+  $('#btnUndo').disabled = !H.length;
+}
+const SRC = {said:'你說的', tapped:'你按的', answered:'你答的', guess:'我猜的', added:'你加的', dragged:'你拉的', 'guess-ok':'你確認的'};
+function needChip(n, scope, hl){
+  const def = DIMS[n.dim];
+  const cls = n.status === 'draft' ? 'draft' : n.status === 'guess' ? 'guess' : '';
+  const dots = [1,2,3].map(k => `<button class="dot ${k <= n.level ? 'on' : ''}" data-act="level" data-scope="${scope}" data-id="${n.id}" data-level="${k}" data-fk="lv-${n.id}-${k}" aria-label="${def.label}：${LEVEL_NAME[k]}" aria-pressed="${k === n.level}"></button>`).join('');
+  const acts = n.status === 'guess'
+    ? `<button class="mini ok" data-act="guessYes" data-scope="${scope}" data-id="${n.id}" aria-label="對，算進去" title="對，算進去">✓</button><button class="mini no" data-act="guessNo" data-scope="${scope}" data-id="${n.id}" aria-label="不對，拿掉" title="不對，拿掉">✕</button>`
+    : `<button class="mini" data-act="removeNeed" data-scope="${scope}" data-id="${n.id}" aria-label="拿掉「${def.label}」" title="拿掉">×</button>`;
+  const tag = n.status === 'draft' ? '<span class="tag">初判</span>' : n.status === 'guess' ? '<span class="tag ai">我猜的</span>' : '';
+  return `<div class="need ${cls} ${hl.includes(n.id) ? 'marked' : ''}" data-need="${n.id}">
+    <button class="need-main" data-act="needInfo" data-scope="${scope}" data-id="${n.id}" data-fk="ni-${n.id}"><span class="need-dim">${def.label}</span></button>
+    <span class="dots" role="group" aria-label="${def.label}的重要程度">${dots}</span>
+    <span class="need-acts">${acts}</span>
+    <span class="need-sub">${tag}<q>${esc(n.words)}</q><span class="src">${n.status === 'guess' ? '' : SRC[n.source] || ''}</span></span>
+  </div>`;
+}
+function budgetChip(b, scope, hl){
+  return `<div class="need ${b.status === 'draft' ? 'draft' : ''} ${hl.includes('budget') ? 'marked' : ''}" data-need="budget">
+    <button class="need-main" data-act="budgetOpen" data-scope="${scope}" data-fk="budget"><span class="need-dim">預算</span><span class="need-val">≤ NT$${nf(b.max)}</span></button>
+    <span></span>
+    <span class="need-acts"><button class="mini" data-act="removeBudget" data-scope="${scope}" aria-label="拿掉預算" title="拿掉">×</button></span>
+    <span class="need-sub">${b.status === 'draft' ? '<span class="tag">初判</span>' : ''}<q>${esc(b.words)}</q><span class="src">${SRC[b.source] || ''}</span></span>
+  </div>`;
+}
+function chipsHTML(s, scope, hl){
+  let h = '';
+  if (s.budget) h += budgetChip(s.budget, scope, hl);
+  h += s.needs.slice().sort((a, b) => (a.status === 'guess') - (b.status === 'guess') || b.level - a.level).map(n => needChip(n, scope, hl)).join('');
+  h += s.constraints.map(c => `<div class="need cons"><span class="need-main">${esc(c.words)}</span><span></span><span class="need-acts"><button class="mini" data-act="removeCons" data-scope="${scope}" data-id="${c.id}" aria-label="拿掉這個條件">×</button></span></div>`).join('');
+  h += s.excluded.map(id => `<div class="need excl"><span class="need-main">不要：${esc(BY_ID[id].name)}</span><span></span><span class="need-acts"><button class="mini" data-act="unexclude" data-scope="${scope}" data-id="${id}" aria-label="放回 ${esc(BY_ID[id].name)}">×</button></span></div>`).join('');
+  if (!s.budget && !s.needs.length && !s.constraints.length && !s.excluded.length) h += `<span class="needs-empty">還沒聽你說，先照大多數人的偏好排：效能、輕、續航、價格各半。</span>`;
+  h += `<div class="need add"><button class="btn" data-act="addMenu" data-scope="${scope}" data-fk="add-${scope}">＋ 自己加一項</button></div>`;
+  return h;
+}
+function portraitText(s){
+  if (s.portraitStatus === 'none') return {cls:'empty', html:'我還不認識你。櫃台上先擺三台大多數人會喜歡的——說說你要拿它做什麼，我就換成適合你的。'};
+  if (s.portraitStatus === 'draft') {
+    const w = [s.budget && s.budget.words, ...s.needs.filter(n => n.status !== 'guess').map(n => n.words)].filter(Boolean).map(x => '「' + esc(x) + '」').join('、');
+    return {cls:'draft', html:`初判：你提到${w || '一些事'}。AI 正在把它整理成一句話……`};
+  }
+  return {cls:'', html: esc(s.portrait) + ' <button class="btn ghost fix" data-act="fixPortrait">不對？直接跟我說</button>'};
+}
+function renderNeeds(hl){
+  const p = portraitText(S); const pe = $('#portrait');
+  pe.className = 'portrait ' + p.cls + (hl.includes('portrait') ? ' marked' : ''); pe.innerHTML = p.html;
+  keepFocus(() => { $('#chips').innerHTML = chipsHTML(S, 'live', hl); });
+  $('#unsure').innerHTML = unsureHTML();
+  const {R} = ranking(S);
+  $('#count').innerHTML = `${LAPTOPS.length} 台中 ${R.length} 台符合 <span>（示範資料）</span>`;
+  // 手機吸頂列
+  const minis = [];
+  if (S.budget) minis.push(`<span class="mini-chip ${S.budget.status === 'draft' ? 'draft' : ''} ${hl.includes('budget') ? 'marked' : ''}" data-mini="budget">≤${Math.round(S.budget.max / 1000) / 10}萬</span>`);
+  S.needs.slice().sort((a, b) => (a.status === 'guess') - (b.status === 'guess') || b.level - a.level).forEach(n => minis.push(`<span class="mini-chip ${n.status === 'draft' ? 'draft' : n.status === 'guess' ? 'guess' : ''} ${hl.includes(n.id) ? 'marked' : ''}" data-mini="${n.id}">${DIMS[n.dim].label}<i>${'●'.repeat(n.level)}${'○'.repeat(3 - n.level)}</i></span>`));
+  $('#strip').innerHTML = `<span class="minis">${minis.length ? minis.join('') : '<span class="none">還不認識你・先照大多數人的偏好排</span>'}</span><span class="open">調整・${R.length} 台</span>`;
+  if (SHEET && !$('#sheet').hidden) renderSheet();
+}
+function unsureHTML(){
+  const plan = askPlan(S); const asking = currentAsk(); const parts = [];
+  const qs = [plan.ask, ...plan.others].filter(Boolean);
+  if (qs.length) parts.push('<b>還不確定：</b>');
+  for (const q of qs) {
+    if (q === asking) parts.push(`<span class="tag">${esc(QUESTIONS[q].short)}（在下方問你）</span>`);
+    else parts.push(`<button class="btn small" data-act="askPop" data-q="${q}" aria-haspopup="dialog">${esc(QUESTIONS[q].short)}？</button>`);
+  }
+  if (plan.skipped.length) parts.push(`<button class="btn ghost small" data-act="skippedInfo">另 ${plan.skipped.length} 題算過不影響前三名，先不問</button>`);
+  return parts.join('');
+}
+function keepFocus(fn){
+  const a = document.activeElement; const fk = a && a.dataset ? a.dataset.fk : null;
+  fn();
+  if (fk) { const el = document.querySelector(`[data-fk="${fk}"]`); if (el) el.focus({preventScroll:true}); }
+}
+function laptopSVG(l){
+  const w = Math.round(50 + (l.inch - 13) * 10), h = Math.round(w * 0.6);
+  const t = 2 + (l.kg - 0.9) * 2.6, x = (90 - w) / 2, y = 54 - t - h;
+  const scr = l.panel === 'OLED' ? '#26344C' : '#D7DFE8';
+  return `<svg class="lap" viewBox="0 0 90 58" width="90" height="58" aria-hidden="true">
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#fff" stroke="#4C5868" stroke-width="1.2"/>
+    <rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" rx="1.5" fill="${scr}"/>
+    <path d="M${x - 5} ${(54 - t).toFixed(1)} H${x + w + 5} L${x + w + 2} 54 H${x - 2} Z" fill="#4C5868"/>
+  </svg>`;
+}
+function markHTML(id){
+  const m = MARKS[id]; if (!m) return '';
+  const el = now() - m.t0; if (el > 5000) return '';
+  return `<span class="mk ${m.cls}" style="animation-delay:-${Math.round(el)}ms">${m.text}</span>`;
+}
+function rowDims(s){
+  if (!s.needs.length) return DEFAULT_ROWS;
+  const ds = s.needs.slice().sort((a, b) => (a.status === 'guess') - (b.status === 'guess') || b.level - a.level).map(n => n.dim);
+  const out = [...new Set(ds)].slice(0, 5); if (!out.includes('price')) out.push('price');
+  return out;
+}
+function quoteNeed(n){ return n.status === 'guess' ? `我猜你在意${DIMS[n.dim].label}` : `你說「${esc(n.words)}」`; }
+function reasonHTML(l, R, s){
+  const sorted = s.needs.slice().sort((a, b) => (a.status === 'guess') - (b.status === 'guess') || b.level - a.level);
+  if (!sorted.length) return {cls:'plain', html:`還不認識你，先照大多數人的偏好挑：${DIMS.light.fmt(l.kg)}、續航 ${DIMS.battery.fmt(l.batt)}、${DIMS.price.fmt(l.price)}。`};
+  // 先舉這台在你在意的事情裡做得好的（前半段），不夠再補
+  const strong = sorted.filter(n => dimRank(n.dim, l, R) <= Math.max(3, Math.ceil(R.length / 2)));
+  const needs = [...strong, ...sorted.filter(n => !strong.includes(n))].slice(0, 2);
+  const draft = needs.some(n => n.status === 'draft');
+  const bits = needs.map(n => { const d = DIMS[n.dim]; const k = dimRank(n.dim, l, R); return `${draft ? '' : quoteNeed(n) + '：'}${d.row} ${d.fmt(l[d.key])}（${R.length} 台中第 ${k} ${d.better}）`; });
+  return draft ? {cls:'plain', html:'<span class="tag">初判</span>' + bits.join('；') + '。'} : {cls:'', html: bits.join('；') + '。'};
+}
+function deltaHTML(a, b, axis, s){
+  // a = 這台, b = 最適合的那台
+  const parts = []; const w = weightsOf(s);
+  const ax = axis ? AXES[axis].dim : null;
+  const diffTxt = (d, sign) => {
+    const k = DIMS[d].key; const v = a[k] - b[k];
+    switch (d) {
+      case 'light': return (v < 0 ? '輕 ' : '重 ') + Math.abs(v).toFixed(2) + ' 公斤';
+      case 'price': return (v < 0 ? '省 ' : '貴 ') + nf(Math.abs(v)) + ' 元';
+      case 'edit': return '4K 匯出' + (v < 0 ? '快 ' : '多 ') + Math.abs(v).toFixed(1) + ' 分鐘';
+      case 'battery': return '續航' + (v > 0 ? '多 ' : '少 ') + Math.abs(v).toFixed(1) + ' 小時';
+      case 'color': return '色域' + (v > 0 ? '多 ' : '少 ') + Math.abs(v) + '%';
+      case 'quiet': return (v < 0 ? '安靜 ' : '吵 ') + Math.abs(v) + ' dB';
+      case 'big': return '螢幕' + (v > 0 ? '大 ' : '小 ') + Math.abs(v).toFixed(1) + ' 吋';
+      case 'game': case 'cpu': return DIMS[d].row + (v > 0 ? '高 ' : '低 ') + Math.round(Math.abs(v) / b[k] * 100) + '%';
+      case 'bright': return '亮度' + (v > 0 ? '高 ' : '低 ') + Math.abs(v) + ' nits';
+    }
+    return '';
+  };
+  const gainDim = ax || Object.keys(w).sort((x, y) => (norm(y, a) - norm(y, b)) - (norm(x, a) - norm(x, b)))[0];
+  if (gainDim && norm(gainDim, a) > norm(gainDim, b)) parts.push(`<span class="g">${diffTxt(gainDim)}</span>`);
+  const loss = Object.keys(w).filter(d => d !== gainDim && norm(d, a) < norm(d, b) - 0.02).sort((x, y) => (w[y] * (norm(y, b) - norm(y, a))) - (w[x] * (norm(x, b) - norm(x, a))))[0];
+  if (loss) parts.push(`<span class="b">${diffTxt(loss)}</span>`);
+  if (!parts.length) return '和最適合的那台差不多。';
+  return (isPhone() ? '比第一台：' : '比中間那台：') + parts.join('，但 ');
+}
+function cardHTML(r, best, R, s){
+  const l = r.l, isBest = l === best;
+  const dims = rowDims(s);
+  const rows = dims.map(d => {
+    const def = DIMS[d]; const v = l[def.key];
+    let rd = '';
+    if (!isBest) { const dv = v - best[def.key]; if (Math.abs(dv) > 1e-9) { const good = (def.low ? dv < 0 : dv > 0); rd = `<span class="rdelta ${good ? 'g' : 'b'}">${dv > 0 ? '+' : '−'}${d === 'price' ? nf(Math.abs(dv)) : d === 'light' ? Math.abs(dv).toFixed(2) : (Math.round(Math.abs(dv) * 10) / 10)}</span>`; } }
+    return `<div class="row"><dt>${def.row}</dt><dd><span><button class="val" data-act="test" data-dim="${d}" data-id="${l.id}" data-fk="v-${l.id}-${d}">${def.fmt(v)}</button>${rd}</span><span class="bar" title="在全部 ${LAPTOPS.length} 台裡的位置"><i style="width:${Math.max(4, norm(d, l) * 100).toFixed(0)}%"></i></span></dd></div>`;
+  }).join('');
+  const why = isBest ? reasonHTML(l, R, s) : {cls:'plain delta', html: deltaHTML(l, best, r.axis, s)};
+  const inCmp = s.compare.includes(l.id);
+  const role = isBest ? (s.needs.length || s.budget ? '最適合你' : '大多數人的平衡選擇') : r.label;
+  return `<article class="card ${isBest ? 'best' : ''} ${s.selected === l.id ? 'sel' : ''}" data-flip="${l.id}" data-card="${l.id}" aria-label="${esc(role)}：${esc(l.brand + ' ' + l.name)}">
+    <div class="card-top"><span class="role">${esc(role)}</span>${markHTML(l.id)}</div>
+    <div class="card-id">${laptopSVG(l)}<div><div class="brand">${esc(l.brand)}・${esc(l.gpuName)}</div><h3 class="name" title="${esc(l.name)}">${esc(l.name)}</h3><div class="price">NT$${nf(l.price)}</div></div></div>
+    <div class="why ${why.cls}">${why.html}</div>
+    <dl class="rows">${rows}</dl>
+    <div class="crit"><span class="crit-label">想要</span>
+      <button class="btn small" data-act="crit" data-axis="light" data-id="${l.id}" data-fk="cl-${l.id}">更輕</button>
+      <button class="btn small" data-act="crit" data-axis="price" data-id="${l.id}" data-fk="cp-${l.id}">更省</button>
+      <button class="btn small" data-act="crit" data-axis="speed" data-id="${l.id}" data-fk="cs-${l.id}">更快</button>
+      <button class="btn ghost small" data-act="exclude" data-id="${l.id}" data-fk="ex-${l.id}">不要這台</button>
+    </div>
+    <div class="card-foot">
+      <button class="btn small toggle" aria-pressed="${inCmp}" data-act="compare" data-id="${l.id}" data-fk="cm-${l.id}">${inCmp ? '已加入比較' : '加入比較'}</button>
+      <button class="btn small" data-act="ask" data-id="${l.id}" data-fk="ak-${l.id}">問這台</button>
+      <span class="spacer"></span>
+      <button class="btn small ${isBest ? 'primary' : ''}" data-act="decide" data-id="${l.id}" data-fk="dc-${l.id}">就這台</button>
+    </div>
+  </article>`;
+}
+function renderCounter(animate){
+  const {R} = ranking(S); const box = $('#cards');
+  if (!R.length) {
+    box.className = 'cards n1';
+    box.innerHTML = `<div class="empty-counter"><p>沒有符合的機型。把預算往右拉，或拿掉一個條件。</p><button class="btn primary" data-act="undo">回到上一版</button></div>`;
+    $('#counterSub').textContent = '';
+    return;
+  }
+  const roles = pickRoles(R, S);
+  const items = [{l: roles.best}, ...roles.alts];
+  let order;
+  if (isPhone() || items.length < 3) order = items; else order = [items[1], items[0], items[2]];
+  box.className = 'cards ' + (order.length === 1 ? 'n1' : order.length === 2 ? 'n2' : '');
+  $('#counterSub').textContent = isPhone() ? '第一張最適合你；往右滑，看兩種取捨。' : '中間那台最適合你；兩邊各是一種取捨。點任何數字可以看怎麼測的。';
+  flipRender(box, order.map(r => cardHTML(r, roles.best, R, S)).join(''), animate);
+}
+function flipRender(box, html, animate){
+  const old = {}; const base = box.getBoundingClientRect();
+  if (animate) box.querySelectorAll('[data-flip]').forEach(el => { const r = el.getBoundingClientRect(); old[el.dataset.flip] = {x: r.left - base.left + box.scrollLeft, y: r.top - base.top}; });
+  keepFocus(() => { box.innerHTML = html; });
+  if (!animate || reduced.matches) return;
+  const b2 = box.getBoundingClientRect();
+  box.querySelectorAll('[data-flip]').forEach((el, i) => {
+    const o = old[el.dataset.flip]; const r = el.getBoundingClientRect();
+    const n = {x: r.left - b2.left + box.scrollLeft, y: r.top - b2.top};
+    if (o) { const dx = o.x - n.x, dy = o.y - n.y; if (Math.abs(dx) + Math.abs(dy) > 2) el.animate([{transform:`translate(${dx}px,${dy}px)`}, {transform:'none'}], {duration:560, easing:'cubic-bezier(.2,.8,.2,1)'}); }
+    else el.animate([{opacity:0, transform:'translateY(14px)'}, {opacity:1, transform:'none'}], {duration:420, delay: 60 * i, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'});
+  });
+}
+function renderRest(){
+  const {R, O, w} = ranking(S); const box = $('#rest');
+  const shown = new Set(); const roles = pickRoles(R, S); if (roles.best) { shown.add(roles.best.id); roles.alts.forEach(a => shown.add(a.l.id)); }
+  const restN = R.length - shown.size;
+  let h = `<button class="btn rest-toggle" data-act="toggleRest" aria-expanded="${restOpen}"><span>${restOpen ? '收起' : '看'}其餘 ${restN} 台符合的，和 ${O.length} 台不符合的</span><span aria-hidden="true">${restOpen ? '▴' : '▾'}</span></button>`;
+  if (restOpen) {
+    const dims = rowDims(S).filter(d => d !== 'price').slice(0, 3);
+    h += `<div class="rest-body">${scatterSVG(R, O, w)}
+      <div class="tablewrap"><table class="pool"><thead><tr><th>名次</th><th>機型</th><th>價格</th>${dims.map(d => `<th>${DIMS[d].row}</th>`).join('')}<th>變化</th></tr></thead><tbody>
+      ${R.map((x, i) => `<tr class="${shown.has(x.l.id) ? 'top' : ''}"><td>${i + 1}</td><td>${esc(x.l.brand)} ${esc(x.l.name)}${shown.has(x.l.id) ? '（在櫃台上）' : ''}</td><td>NT$${nf(x.l.price)}</td>${dims.map(d => `<td>${DIMS[d].fmt(x.l[DIMS[d].key])}</td>`).join('')}<td>${markHTML(x.l.id)}</td></tr>`).join('')}
+      ${O.map(x => `<tr class="out"><td>—</td><td>${esc(x.l.brand)} ${esc(x.l.name)}</td><td>NT$${nf(x.l.price)}</td>${dims.map(d => `<td>${DIMS[d].fmt(x.l[DIMS[d].key])}</td>`).join('')}<td>${esc(x.out)}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+  }
+  box.innerHTML = h;
+}
+function scatterSVG(R, O, w){
+  const W = 760, Hh = 230, L = 46, Rp = 16, T = 18, B = 34;
+  const xs = p => L + (p - 15000) / (65000 - 15000) * (W - L - Rp);
+  const all = [...R, ...O]; const mx = Math.max(...all.map(x => x.sc)), mn = Math.min(...all.map(x => x.sc));
+  const ys = sc => T + (1 - (sc - mn) / ((mx - mn) || 1)) * (Hh - T - B);
+  const top = R.slice(0, 3).map(x => x.l.id);
+  let g = `<svg class="scatter" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="全部 ${LAPTOPS.length} 台：橫軸價格，縱軸對你的適合度">`;
+  g += `<line x1="${L}" y1="${Hh - B}" x2="${W - Rp}" y2="${Hh - B}" stroke="#C9D0D9"/><line x1="${L}" y1="${T}" x2="${L}" y2="${Hh - B}" stroke="#C9D0D9"/>`;
+  [20000, 30000, 40000, 50000, 60000].forEach(p => g += `<text x="${xs(p)}" y="${Hh - B + 16}" text-anchor="middle">${p / 10000}萬</text>`);
+  g += `<text x="${L - 8}" y="${T + 4}" text-anchor="end">適合</text><text x="${L - 8}" y="${Hh - B}" text-anchor="end">不適合</text>`;
+  if (S.budget) g += `<line x1="${xs(S.budget.max)}" y1="${T}" x2="${xs(S.budget.max)}" y2="${Hh - B}" stroke="#162030" stroke-dasharray="4 4"/><text x="${xs(S.budget.max) + 4}" y="${T + 10}">預算</text>`;
+  O.forEach(x => g += `<circle cx="${xs(x.l.price)}" cy="${ys(x.sc)}" r="4" fill="#fff" stroke="#AEB7C3"><title>${esc(x.l.name)}：${esc(x.out)}</title></circle>`);
+  R.forEach(x => { const t = top.includes(x.l.id); g += `<circle cx="${xs(x.l.price)}" cy="${ys(x.sc)}" r="${t ? 6.5 : 4.5}" fill="${t ? '#162030' : '#7A8494'}"><title>${esc(x.l.name)}</title></circle>`; if (t) g += `<text x="${xs(x.l.price) + 9}" y="${ys(x.sc) + 4}" style="font-weight:600;fill:#162030">${esc(x.l.name)}</text>`; });
+  g += `<text x="${W - Rp}" y="${Hh - 4}" text-anchor="end">實心＝符合，空心＝不符合（滑過看原因）</text></svg>`;
+  return g;
+}
+function renderExchange(){
+  const box = $('#exchange');
+  const ex = EX[EX.length - 1];
+  const blank = !ex || (!ex.you && !ex.action && !ex.say.length && !ex.work);
+  let h = blank ? startersHTML() : '';
+  if (!ex) { box.innerHTML = h; syncDockHeight(); return; }
+  if (ex.you) {
+    let t = ex.you, out = '', pos = 0;
+    ex.frags.slice().sort((a, b) => a.idx - b.idx).forEach(f => { out += esc(t.slice(pos, f.idx)) + `<span class="frag" data-frag="${f.k}">${esc(t.substr(f.idx, f.len))}</span>`; pos = f.idx + f.len; });
+    out += esc(t.slice(pos));
+    const tag = ex.about ? `<span class="tag">問 ${esc(BY_ID[ex.about].name)}</span> ` : ex.answerTo ? `<span class="tag">回答</span> ` : '';
+    h += `<div class="line you"><span class="who">你</span><p>${tag}${out}</p></div>`;
+  } else if (ex.action) {
+    h += `<div class="line you"><span class="who">你</span><p><span class="tag">操作</span> ${esc(ex.action)}</p></div>`;
+  }
+  if (ex.work) {
+    const w = ex.work;
+    const pre = (ex.workPre || []).map(t => `<li class="prog-line">${esc(t)}</li>`).join('');
+    const lines = w.lines.map(l => `<li class="${l.who === 'prog-line' ? 'prog-line' : 'think'}">${esc(l.text.replace(/^(在想|程式)：/, ''))}</li>`).join('');
+    if (!w.done && !w.cancelled) {
+      const left = Math.max(0, w.real - (now() - w.t0));
+      h += `<div class="work"><div class="work-head"><b>AI 正在想</b><span class="eta">${left > 900 ? '大約還要 ' + Math.ceil(left / 1000) + ' 秒' : '快好了'}</span><span>先看看、先調整都可以，不用等。</span></div>
+        <div class="prog"><i style="width:${Math.min(100, (now() - w.t0) / w.real * 100)}%"></i></div><ul>${pre}${lines}</ul></div>`;
+    } else if (w.done) {
+      const ap = ex.applied && !ex.undone ? `<span class="ap">已照 AI 的理解更新 ${ex.applied.n} 處（黃色標出）</span><button class="btn small" data-act="undoAI">還原</button>` : ex.undone ? '<span class="ap">已還原成 AI 更新之前的樣子</span>' : '';
+      h += `<div class="work done"><details><summary>AI 想了 ${w.secs} 秒${SPEED > 1 ? `（Demo 快轉為 ${w.elapsed} 秒）` : ''}・看它做了什麼</summary><ul>${pre}${lines}</ul></details>${ap}</div>`;
+    }
+  } else if (ex.workPre) {
+    h += `<div class="work done"><ul>${ex.workPre.map(t => `<li class="prog-line">${esc(t)}</li>`).join('')}</ul></div>`;
+  }
+  if (ex.say.length) {
+    let tail = '';
+    if (ex.confirm) tail = ex.confirmed ? `<span class="cf">${ex.confirmed === 'yes' ? '✓ 好，我照這樣找。' : '請直接說哪裡不對。'}</span>`
+      : `<span class="cf"><button class="btn small" data-act="confirmYes">對</button><button class="btn small" data-act="confirmNo">不太對，我補充</button></span>`;
+    h += `<div class="line"><span class="who ai">AI</span><p class="say">${ex.say.map((s, i) => `<span class="s ${i === ex.fresh ? 'fresh' : ''}">${esc(s)}</span>`).join('')}${tail}</p></div>`;
+  }
+  if (ex.showAsk) {
+    const plan = askPlan(S);
+    if (plan.ask) { const q = QUESTIONS[plan.ask]; h += `<div class="qblock"><p>${esc(q.text)}</p><div class="qbtns">${q.options.map((o, i) => `<button class="btn" data-act="answer" data-q="${q.id}" data-i="${i}">${esc(o.label)}</button>`).join('')}<button class="btn ghost" data-act="focusInput">說說看</button><span class="qnote">程式算過：這題的答案會改變前三名，所以問你${plan.skipped.length ? `；另 ${plan.skipped.length} 題不會，就不問` : ''}。</span></div></div>`; }
+  }
+  if (ex.quick && !ex.quickDone) h += `<div class="qblock"><div class="qbtns">${ex.quick.map(q => `<button class="btn" data-act="${q.act}">${esc(q.label)}</button>`).join('')}</div></div>`;
+  if (ex.pending) h += `<div class="note pending"><span>AI 想好了：會更新 ${countOps(ex.pending)} 處。你正在操作，所以先等你。</span><button class="btn small primary" data-act="applyPending">套用</button><button class="btn small" data-act="dropPending">先不要</button></div>`;
+  ex.notes.forEach(n => h += `<p class="note">${n.html}</p>`);
+  box.innerHTML = h;
+  box.scrollTop = box.scrollHeight;
+  const u = $('#unsure'); if (u) u.innerHTML = unsureHTML();
+  syncDockHeight();
+}
+function countOps(r){ const s = clone(S); return applyOps(s, r.ops || []).length + (r.portrait ? 1 : 0); }
+function startersHTML(){
+  const st = [['大學新生','我是大學新生，'],['要剪影片','我要剪影片，'],['想打遊戲','我想打遊戲，'],['常出差','我常出差，'],['給長輩用','買給長輩用，'],['文書上網','主要文書上網，']];
+  return `<div class="starters"><span class="lbl">從你的情況開始：</span>${st.map(([a, b]) => `<button class="btn small" data-act="starter" data-text="${b}">${a}</button>`).join('')}</div>
+    <p class="example">或照著這句說說看：<button class="btn small" data-act="fillLine1">我是設計系學生，要剪片，常常背著跑，預算三萬多</button></p>`;
+}
+function renderTray(){
+  const t = $('#tray');
+  if (!S.compare.length) { t.hidden = true; t.innerHTML = ''; syncDockHeight(); return; }
+  t.hidden = false;
+  t.innerHTML = `<span>比較：</span>${S.compare.map(id => `<span class="pill" data-tray="${id}">${esc(BY_ID[id].name)}<button data-act="compare" data-id="${id}" aria-label="從比較拿掉 ${esc(BY_ID[id].name)}">×</button></span>`).join('')}
+    <button class="btn small ${S.compare.length >= 2 ? 'primary' : ''}" data-act="openCompare" ${S.compare.length < 2 ? 'disabled' : ''} id="btnOpenCmp">${S.compare.length < 2 ? '再選一台就能比較' : '比較這 ' + S.compare.length + ' 台'}</button>`;
+  syncDockHeight();
+}
+function renderCtx(){
+  const c = $('#ctx');
+  if (S.selected) { c.hidden = false; c.innerHTML = `<span>問：${esc(BY_ID[S.selected].name)}</span><button type="button" data-act="unselect" aria-label="不問這台了">×</button>`; }
+  else { c.hidden = true; c.innerHTML = ''; }
+}
+function syncDockHeight(){
+  const h = $('#dockInner').getBoundingClientRect().height;
+  document.documentElement.style.setProperty('--dock-h', Math.round(h) + 'px');
+}
+
+/* ---- 劇本進度 ---- */
+function markStep(id){ DONE.add(id); renderScriptHint(); if (!$('#scriptPanel').hidden) renderScriptPanel(); }
+function curStep(){ return SCRIPT.find(s => !DONE.has(s.id)); }
+function renderScriptHint(){
+  const st = curStep();
+  $('#scriptProg').textContent = DONE.size + '/' + SCRIPT.length;
+  $('#scripthint').innerHTML = st ? `<span title="${esc(st.text)}">${isPhone() ? '劇本 ' + (DONE.size + 1) + '/' + SCRIPT.length + '：' : 'Demo 劇本下一步：'}${esc(st.text)}</span><button class="btn small" data-act="doStep" data-step="${st.id}">幫我做</button>` : '<span>Demo 劇本走完了。可以「從頭重來」或自由操作。</span>';
+  syncDockHeight();
+}
+function renderScriptPanel(){
+  const st = curStep();
+  $('#scriptPanel').innerHTML = `<div class="side-head"><h3>示範劇本</h3><button class="btn small" data-act="toggleScript">關閉</button></div>
+    <p class="hint">一位設計系學生，從第一句話走到決定。可以自己操作，也可以按「幫我做」。AI 的回覆是預先寫好的，數字由程式即時填入。</p>
+    <ol class="steps">${SCRIPT.map(s => `<li class="${DONE.has(s.id) ? 'done' : st && st.id === s.id ? 'cur' : ''}"><span>${esc(s.text)}</span>${!DONE.has(s.id) ? `<button class="btn small" data-act="doStep" data-step="${s.id}">幫我做</button>` : '<span></span>'}</li>`).join('')}</ol>`;
+}
+
+/* =====================================================================
+   動效：四個時刻
+   ① 你的話飛進需求標籤 ② 需求變→櫃台換位（flipRender）③ 拿進比較／決定（容器變形）④ AI 到達（黃色標記）
+   ===================================================================== */
+function flyWords(added){
+  if (reduced.matches || !added.length) return;
+  requestAnimationFrame(() => added.forEach((a, i) => {
+    const from = document.querySelector(`.frag[data-frag="${a.k}"]`);
+    let to = isPhone() ? document.querySelector(`[data-mini="${a.target}"]`) : document.querySelector(`.needs-inner [data-need="${a.target}"]`);
+    if (!from) return;
+    if (!to || to.getBoundingClientRect().right > innerWidth) to = isPhone() ? $('#strip') : $('#chips');
+    fly(from.textContent, from.getBoundingClientRect(), to, i * 110);
+  }));
+}
+function fly(text, a, toEl, delay){
+  const b = toEl.getBoundingClientRect();
+  const g = document.createElement('span'); g.className = 'ghost-fly'; g.textContent = text;
+  g.style.left = a.left + 'px'; g.style.top = a.top + 'px'; document.body.appendChild(g);
+  toEl.style.opacity = '0.25';
+  const dx = b.left - a.left + Math.min(10, b.width / 4), dy = b.top - a.top + 4;
+  const an = g.animate([{transform:'translate(0,0) scale(1)', opacity:1}, {transform:`translate(${dx * .5}px,${dy * .5 - 30}px) scale(1.04)`, opacity:1, offset:.5}, {transform:`translate(${dx}px,${dy}px) scale(.9)`, opacity:.2}],
+                       {duration:640, delay, easing:'cubic-bezier(.35,.6,.2,1)', fill:'both'});
+  an.onfinish = () => { g.remove(); toEl.style.opacity = ''; toEl.animate([{transform:'scale(1.05)'}, {transform:'none'}], {duration:240, easing:'ease-out'}); };
+}
+function openOverlay(html, srcEl){
+  closePop();
+  const ov = $('#overlay'), panel = $('#panel');
+  panel.innerHTML = html; ov.hidden = false; document.body.classList.add('noscroll');
+  panel.scrollTop = 0;
+  const a = srcEl ? (srcEl.getBoundingClientRect ? srcEl.getBoundingClientRect() : srcEl) : null;
+  if (a && a.width > 4 && !reduced.matches) {
+    const b = panel.getBoundingClientRect();
+    const sx = a.width / b.width, sy = a.height / b.height;
+    panel.animate([{transformOrigin:'0 0', transform:`translate(${a.left - b.left}px,${a.top - b.top}px) scale(${sx},${sy})`, borderRadius:'14px'}, {transformOrigin:'0 0', transform:'none', borderRadius:'16px'}], {duration:420, easing:'cubic-bezier(.2,.75,.2,1)'});
+    [...panel.children].forEach(c => c.animate([{opacity:0}, {opacity:0, offset:.45}, {opacity:1}], {duration:420}));
+    ov.querySelector('.backdrop').animate([{opacity:0}, {opacity:1}], {duration:300});
+  }
+  panel.focus();
+}
+function closeOverlay(){ $('#overlay').hidden = true; $('#panel').innerHTML = ''; document.body.classList.remove('noscroll'); }
+
+/* =====================================================================
+   比較與決定
+   ===================================================================== */
+function compareHTML(ids, verdictHTML){
+  const ls = ids.map(id => BY_ID[id]); const n = ls.length;
+  const needDims = rowDims(S);
+  const rel = needDims.filter(d => { const vals = ls.map(l => l[DIMS[d].key]); return Math.max(...vals) !== Math.min(...vals); });
+  const extra = ['quiet','battery','big','bright','light','color'].filter(d => !needDims.includes(d)).filter(d => {
+    const vals = ls.map(l => l[DIMS[d].key]); const sp = Math.max(...vals) - Math.min(...vals);
+    return {quiet: sp >= 4, battery: sp >= 3, big: sp >= 1.5, bright: sp >= 150, light: sp >= 0.3, color: sp >= 20}[d];
+  });
+  const cell = (d, l) => { const vals = ls.map(x => norm(d, x)); const best = Math.max(...vals); return `<div class="c ${norm(d, l) === best && vals.filter(v => v === best).length === 1 ? 'win' : ''}">${DIMS[d].fmt(l[DIMS[d].key])}</div>`; };
+  let g = `<div class="cmp" style="grid-template-columns:${isPhone() ? '5.6em' : '7.5em'} repeat(${n},minmax(${isPhone() ? 108 : 130}px,1fr))">`;
+  g += `<div class="c h"></div>${ls.map(l => `<div class="c h">${esc(l.name)}</div>`).join('')}`;
+  rel.forEach(d => g += `<div class="c lab">${DIMS[d].row}</div>${ls.map(l => cell(d, l)).join('')}`);
+  const same = needDims.filter(d => !rel.includes(d));
+  if (extra.length) { g += `<div class="sec">你沒提到，但差很多</div>`; extra.forEach(d => g += `<div class="c lab">${DIMS[d].row}</div>${ls.map(l => cell(d, l)).join('')}`); }
+  g += `</div>`;
+  return `<div class="ov-head"><div><h2>比較 ${n} 台</h2><p>只列你在意、而且有差別的地方${same.length ? `；${same.map(d => '「' + DIMS[d].row + '」').join('')}一樣，就不列了` : ''}。</p></div><button class="btn" data-act="closeOv">關閉</button></div>
+    <div class="cmpwrap">${g}</div>
+    <div class="verdict" id="verdict">${verdictHTML}</div>
+    <div class="ov-foot">${ls.map(l => `<button class="btn ${l.id === rankIds(S)[0] ? 'primary' : ''}" data-act="decide" data-id="${l.id}" data-from="cmp">就這台：${esc(l.name)}</button>`).join('')}</div>`;
+}
+function programSummary(ids){
+  const [a, b] = ids.map(id => BY_ID[id]); const w = weightsOf(S);
+  const adv = (x, y) => Object.keys(w).filter(d => norm(d, x) > norm(d, y) + 0.03).sort((p, q) => w[q] * (norm(q, x) - norm(q, y)) - w[p] * (norm(p, x) - norm(p, y))).slice(0, 2).map(d => DIMS[d].row + '較' + DIMS[d].better);
+  const ta = adv(a, b), tb = adv(b, a);
+  return `<p class="from">程式整理（即時）</p><p style="margin:2px 0 0">${esc(a.name)}：${ta.join('、') || '沒有明顯優勢'}；${esc(b.name)}：${tb.join('、') || '沒有明顯優勢'}。</p>`;
+}
+function compareVerdict(ids, s){
+  const [a, b] = ids.map(id => BY_ID[id]);
+  const find = d => s.needs.find(n => n.dim === d);
+  const fast = a.edit <= b.edit ? a : b, slow = fast === a ? b : a;
+  const light = a.kg <= b.kg ? a : b, heavy = light === a ? b : a;
+  const lw = find('light'), ew = find('edit');
+  if (fast !== light) {
+    return [`如果你最在意${lw ? '的是「' + lw.words + '」' : '帶著走'}，剪的多半是短片：選 ${light.name}，少背 ${(heavy.kg - light.kg).toFixed(2)} 公斤。`,
+            `如果常剪 4K 長片、願意多背一點：選 ${fast.name}，匯出快 ${(slow.edit - fast.edit).toFixed(1)} 分鐘${ew ? '——這是你說「' + ew.words + '」時最在意的' : ''}。`];
+  }
+  return [`${fast.name} 在你最在意的兩件事上都比較好；${slow.name} 的好處主要在${slow.price < fast.price ? '便宜 ' + nf(fast.price - slow.price) + ' 元' : '其他地方'}。`];
+}
+function openCompare(srcEl){
+  const ids = S.compare.slice(0, 3);
+  if (ids.length < 2) return;
+  const verdict = programSummary(ids) + `<p class="from" style="margin-top:8px">AI 正在用你說過的話，替它們各找一個理由……</p>`;
+  openOverlay(compareHTML(ids, verdict), srcEl);
+  markStep('s5');
+  const ex = newEx(null); ex.action = '打開比較：' + ids.map(id => BY_ID[id].name).join('、'); EX.push(ex);
+  lastAct = -1e9;
+  think({dur:7000, lines:[[0.4, '在想：用你說過的話，替它們各找一個理由……', 'think']], build: s => {
+    const v = compareVerdict(ids, s); const el = $('#verdict');
+    if (el && !$('#overlay').hidden) el.innerHTML = programSummary(ids) + `<p class="from" style="margin-top:8px">AI（照你說過的話）</p><p class="say" style="margin:0">${v.map(esc).join('')}</p>`;
+    return {say: v};
+  }});
+}
+function decisionHTML(id){
+  const l = BY_ID[id]; const {R} = ranking(S); const roles = pickRoles(R, S);
+  const needs = S.needs.filter(n => n.status !== 'guess').sort((a, b) => b.level - a.level).slice(0, 3);
+  const pool = R.length ? R : [{l}];
+  const why = needs.map(n => { const d = DIMS[n.dim]; return `你說「${esc(n.words)}」：${d.row} ${d.fmt(l[d.key])}，符合的 ${pool.length} 台裡第 ${dimRank(n.dim, l, pool)} ${d.better}。`; });
+  if (!why.length) why.push(`${l.name}：${DIMS.light.fmt(l.kg)}、續航 ${DIMS.battery.fmt(l.batt)}。`);
+  const give = [];
+  Object.keys(weightsOf(S)).forEach(d => { const k = dimRank(d, l, pool); if (pool.length > 3 && k > pool.length / 2) give.push(`${DIMS[d].row} ${DIMS[d].fmt(l[DIMS[d].key])}，在符合的裡排後段。`); });
+  const ob = S.origBudgetWords ? parseMoney(S.origBudgetWords) : null;
+  if (ob && l.price > ob) give.push(`比你一開始說的「${esc(S.origBudgetWords)}」多花 NT$${nf(l.price - ob)}。`);
+  if (l.noise >= 42) give.push(`滿載時風扇 ${l.noise} dB，安靜的地方聽得到。`);
+  if (!give.length) give.push('在你說過在意的事情上，沒有明顯的短處。');
+  const tryIt = ['敲敲鍵盤：每天打報告、剪片下快捷鍵，手感比規格重要。', `單手拿起來走兩步，感受 ${fmtKg(l)}。`];
+  if (l.noise >= 42) tryIt.push('請店員開一段影片匯出，聽聽滿載時的風扇聲。');
+  if (l.panel === 'OLED') tryIt.push('在店裡的日光燈下看 OLED 螢幕的反光。');
+  const sw = roles.alts.filter(a => a.l.id !== l.id).map(a => {
+    const t = a.axis === 'light' ? '每天背還是覺得重' : a.axis === 'price' ? '想把預算守住' : a.axis === 'speed' ? '常剪 4K 長片，想更快' : '更在意' + (AXES[a.axis] ? DIMS[AXES[a.axis].dim].label : '其他');
+    return `如果你發現${t}：改選 ${esc(a.l.name)}（${deltaHTML(a.l, l, a.axis, S).replace(/^比(中間那台|第一台)：/, '')}）。`;
+  });
+  if (roles.best && roles.best.id !== l.id) sw.unshift(`程式排的第一名是 ${esc(roles.best.name)}；你選了別台也沒關係，這張卡照你的選擇寫。`);
+  return `<div class="decision"><div class="ov-head"><div><h2>就這台：${esc(l.brand)} ${esc(l.name)}</h2><p class="sub">NT$${nf(l.price)}・${l.inch} 吋・${fmtKg(l)}・${esc(l.gpuName)}</p></div><button class="btn" data-act="closeOv">關閉</button></div>
+    <div class="dgrid">
+      <section class="serif"><h3>為什麼適合你</h3><ul>${why.map(x => `<li>${x}</li>`).join('')}</ul></section>
+      <section><h3>你放棄了什麼</h3><ul>${give.map(x => `<li>${x}</li>`).join('')}</ul></section>
+      <section><h3>去店裡要試的</h3><ul>${tryIt.map(x => `<li>${x}</li>`).join('')}</ul></section>
+      <section><h3>什麼情況下改選</h3><ul>${(sw.length ? sw : ['目前沒有明顯更好的替代。']).map(x => `<li>${x}</li>`).join('')}</ul></section>
+    </div>
+    <div class="closing" id="closing"><span style="color:var(--ink-3);font-family:var(--sans);font-size:13px">AI 正在補一句你該先知道的事……</span></div>
+    <div class="ov-foot"><button class="btn" data-act="closeOv">回去再看看</button><button class="btn primary" data-act="saveCard">存下這張決定卡</button></div></div>`;
+}
+function openDecision(id, srcEl){
+  openOverlay(decisionHTML(id), srcEl);
+  markStep('s6');
+  const ex = newEx(null); ex.action = '選了 ' + BY_ID[id].name; EX.push(ex);
+  lastAct = -1e9;
+  think({dur:5000, lines:[[0.4, '在想：還有什麼是你該先知道的……', 'think']], build: s => {
+    const l = BY_ID[id]; const c = $('#closing');
+    const txt = l.noise >= 42 ? `最後一件事：期末連剪好幾天時，${l.name} 滿載的風扇聲（${l.noise} dB）在圖書館會被聽見；戴耳機剪就好，在系館工作室則不用在意。` : `最後一件事：${l.name} 夠安靜，在圖書館剪片也不用擔心。`;
+    if (c && !$('#overlay').hidden) c.textContent = txt;
+    return {say:[txt]};
+  }});
+}
+
+/* =====================================================================
+   浮層：標籤說明、預算滑桿、測法、自己加一項
+   ===================================================================== */
+function openPop(anchor, html){
+  const p = $('#pop'); p.innerHTML = html; p.hidden = false;
+  const a = anchor.getBoundingClientRect(); const pw = p.offsetWidth, ph = p.offsetHeight;
+  let x = Math.min(Math.max(12, a.left), innerWidth - pw - 12);
+  let y = a.bottom + 8; if (y + ph > innerHeight - 12) y = Math.max(12, a.top - ph - 8);
+  p.style.left = x + 'px'; p.style.top = y + 'px';
+  p.dataset.anchor = anchor.dataset.fk || '';
+  const f = p.querySelector('input,button'); if (f) f.focus({preventScroll:true});
+}
+function closePop(){ const p = $('#pop'); if (!p.hidden) { p.hidden = true; p.innerHTML = ''; } }
+function needInfoHTML(n, scope){
+  const def = DIMS[n.dim];
+  const src = n.status === 'guess' ? `AI 猜的：${esc(n.words)}` : n.source === 'said' ? `你說的：「${esc(n.words)}」` : n.source === 'answered' ? `你回答的：「${esc(n.words)}」` : n.source === 'guess-ok' ? `AI 猜的、你確認了：${esc(n.words)}` : esc(n.words);
+  return `<h4>${def.label}</h4><p>${def.meaning}。</p><p>來源：${src}${n.status === 'draft' ? '（程式初判，AI 還在確認）' : ''}</p>
+    <div class="lv" role="group" aria-label="重要程度">${[1,2,3].map(k => `<button class="btn small" aria-pressed="${k === n.level}" data-act="level" data-scope="${scope}" data-id="${n.id}" data-level="${k}" data-keep="1">${'●'.repeat(k)}${'○'.repeat(3 - k)} ${LEVEL_NAME[k]}</button>`).join('')}</div>
+    <div class="pop-acts"><button class="btn small" data-act="removeNeed" data-scope="${scope}" data-id="${n.id}">拿掉這項</button><button class="btn small" data-act="closePop">好</button></div>`;
+}
+function budgetPopHTML(){
+  const v = S.budget ? S.budget.max : 35000;
+  return `<h4>預算上限</h4><p>拖動時櫃台會即時重排。</p><div class="big" id="bval">NT$${nf(v)}</div>
+    <input type="range" id="brange" min="15000" max="70000" step="500" value="${v}" aria-label="預算上限">
+    <div class="range-ends"><span>1.5 萬</span><span id="bcount">${ranking(S).R.length} 台符合</span><span>7 萬</span></div>
+    <div class="pop-acts"><span></span><button class="btn small" data-act="closePop">好</button></div>`;
+}
+function testPopHTML(d, id){
+  const def = DIMS[d], l = BY_ID[id];
+  return `<h4>${esc(l.name)}・${def.row} ${def.fmt(l[def.key])}</h4><p>怎麼測：${def.test}</p><p>這個數字直接來自實測資料庫（示範資料），不是 AI 寫的。</p><div class="pop-acts"><span></span><button class="btn small" data-act="closePop">好</button></div>`;
+}
+function addMenuHTML(scope){
+  const ds = ['edit','game','light','battery','color','quiet','big','bright','cpu','price'];
+  const st = scope === 'sheet' ? SHEET : S;
+  return `<h4>自己加一項</h4><p>加進來的會先算「重要」，之後可以改。</p><div class="addmenu">${!st.budget ? `<button class="btn small" data-act="addBudget" data-scope="${scope}">預算</button>` : ''}${ds.filter(d => !st.needs.some(n => n.dim === d)).map(d => `<button class="btn small" data-act="addNeed" data-scope="${scope}" data-dim="${d}">${DIMS[d].label}</button>`).join('')}</div><div class="pop-acts"><span></span><button class="btn small" data-act="closePop">取消</button></div>`;
+}
+
+/* =====================================================================
+   手機抽屜：草稿＋「顯示 N 台」
+   ===================================================================== */
+function openSheet(){
+  SHEET = clone(S); $('#sheet').hidden = false; document.body.classList.add('noscroll'); renderSheet();
+  if (!reduced.matches) $('#sheetPanel').animate([{transform:'translateY(40px)', opacity:.3}, {transform:'none', opacity:1}], {duration:260, easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function renderSheet(){
+  if (!SHEET) return;
+  const n = ranking(SHEET).R.length; const p = portraitText(SHEET);
+  const v = SHEET.budget ? SHEET.budget.max : null;
+  const uns = unsureHTML();
+  keepFocus(() => { $('#sheetPanel').innerHTML = `<header><h3>我對你的理解</h3><span style="display:flex;gap:6px"><button class="btn small" data-act="undo" ${H.length ? '' : 'disabled'}>回到上一版</button><button class="btn small" data-act="closeSheet">關閉</button></span></header>
+    <p class="portrait ${p.cls}" style="font-size:16px">${p.html}</p>
+    ${uns ? `<div class="unsure" style="font-size:13px">${uns}</div>` : ''}
+    ${v ? `<div class="budgetrow"><div class="top"><b>預算上限</b><b id="sval">NT$${nf(v)}</b></div><input type="range" id="srange" min="15000" max="70000" step="500" value="${v}" aria-label="預算上限"><div class="need-sub"><q>${esc(SHEET.budget.words)}</q><button class="btn ghost small" data-act="removeBudget" data-scope="sheet">拿掉預算</button></div></div>` : ''}
+    <div class="chips">${chipsHTML({...SHEET, budget:null}, 'sheet', [])}</div>
+    <footer><button class="btn" data-act="closeSheet">取消</button><button class="btn primary" data-act="applySheet" ${n ? '' : 'disabled'}>${n ? '顯示 ' + n + ' 台' : '沒有符合的'}</button></footer>`; });
+}
+function applySheet(){
+  const draft = SHEET; SHEET = null; $('#sheet').hidden = true; document.body.classList.remove('noscroll');
+  if (JSON.stringify(draft) === JSON.stringify(S)) return;
+  const prevTop = rankIds(S)[0]; const oldB = S.budget ? S.budget.max : null;
+  const budgetChanged = (draft.budget ? draft.budget.max : null) !== oldB;
+  change(budgetChanged && draft.budget ? `你把預算拉到 NT$${nf(draft.budget.max)}` : '你在抽屜裡調整了需求', s => { Object.assign(s, draft); });
+  if (budgetChanged) afterBudget(prevTop, oldB);
+}
+function closeSheet(){ SHEET = null; $('#sheet').hidden = true; document.body.classList.remove('noscroll'); }
+
+/* =====================================================================
+   動作
+   ===================================================================== */
+function mutate(scope, label, fn){
+  if (scope === 'sheet') { fn(SHEET); renderSheet(); return; }
+  change(label, fn);
+}
+function critique(id, axis, noteHTML){
+  const l = BY_ID[id];
+  const dim = axis === 'light' ? 'light' : axis === 'price' ? 'price' : (S.needs.find(n => n.dim === 'game') && !S.needs.find(n => n.dim === 'edit') ? 'game' : S.needs.find(n => n.dim === 'edit') ? 'edit' : 'cpu');
+  const word = {light:'更輕', price:'更省', speed:'更快'}[axis];
+  change(`你在 ${l.name} 按了「${word}」`, s => {
+    const n = s.needs.find(x => x.dim === dim);
+    if (n && n.level === 3) {
+      if (axis === 'light') s.constraints = s.constraints.filter(c => c.dim !== 'light').concat([{id:'c' + (++s.seq), dim:'light', max:l.kg, words:`比 ${l.name} 輕`, source:'tapped'}]);
+      else if (axis === 'price' && s.budget) s.budget = {...s.budget, max: Math.min(s.budget.max, l.price - 500), words:`比 ${l.name} 便宜`, source:'tapped', status:'ok'};
+    } else if (n) { n.level = Math.min(3, n.level + 1); n.source = 'tapped'; n.status = 'ok'; n.words = `你按了「${word}」`; }
+    else setNeed(s, dim, 2, `你按了「${word}」`, 'tapped', 'ok');
+    s.forcedAxis = axis;
+  }, {highlight: []});
+  const ex = curEx();
+  if (noteHTML) ex.notes.push({cls:'', html: noteHTML});
+  ex.notes.push({cls:'', html:`程式：「${DIMS[dim].label}」在需求單上調高了，櫃台已重排（不用等 AI）。`}); renderExchange();
+}
+const handlers = {
+  level(b){ const sc = b.dataset.scope, id = b.dataset.id, k = +b.dataset.level; const st = sc === 'sheet' ? SHEET : S; const n = st.needs.find(x => x.id === id); if (!n || n.level === k) { if (b.dataset.keep) closePop(); return; }
+    mutate(sc, `你把「${DIMS[n.dim].label}」改成${LEVEL_NAME[k]}`, s => { const m = s.needs.find(x => x.id === id); m.level = k; if (m.status === 'guess') m.status = 'ok', m.source = 'tapped'; });
+    if (b.dataset.keep && sc !== 'sheet') { const nn = S.needs.find(x => x.id === id); const anchor = document.querySelector(`[data-fk="ni-${id}"]`); if (nn && anchor) openPop(anchor, needInfoHTML(nn, sc)); } },
+  removeNeed(b){ const sc = b.dataset.scope, id = b.dataset.id; closePop(); const st = sc === 'sheet' ? SHEET : S; const n = st.needs.find(x => x.id === id); if (!n) return; mutate(sc, `你拿掉了「${DIMS[n.dim].label}」`, s => { s.needs = s.needs.filter(x => x.id !== id); }); },
+  guessYes(b){ const sc = b.dataset.scope, id = b.dataset.id; mutate(sc, '你確認了 AI 猜的一項', s => { const n = s.needs.find(x => x.id === id); if (n) { n.status = 'ok'; n.source = 'guess-ok'; } }); },
+  guessNo(b){ const sc = b.dataset.scope, id = b.dataset.id; mutate(sc, '你拿掉了 AI 猜的一項', s => { s.needs = s.needs.filter(x => x.id !== id); }); },
+  removeBudget(b){ closePop(); mutate(b.dataset.scope, '你拿掉了預算', s => { s.budget = null; }); },
+  removeCons(b){ mutate(b.dataset.scope, '你拿掉了一個條件', s => { s.constraints = s.constraints.filter(c => c.id !== b.dataset.id); }); },
+  unexclude(b){ mutate(b.dataset.scope, `你把 ${BY_ID[b.dataset.id].name} 放回來`, s => { s.excluded = s.excluded.filter(x => x !== b.dataset.id); }); },
+  needInfo(b){ const sc = b.dataset.scope; const st = sc === 'sheet' ? SHEET : S; const n = st.needs.find(x => x.id === b.dataset.id); if (n) openPop(b, needInfoHTML(n, sc)); },
+  budgetOpen(b){ if (isPhone()) { openSheet(); return; } openPop(b, budgetPopHTML()); },
+  addMenu(b){ openPop(b, addMenuHTML(b.dataset.scope)); },
+  addNeed(b){ closePop(); const d = b.dataset.dim; mutate(b.dataset.scope, `你加了「${DIMS[d].label}」`, s => { setNeed(s, d, 2, '你自己加的', 'added', 'ok'); }); },
+  addBudget(b){ closePop(); mutate(b.dataset.scope, '你加了預算', s => { s.budget = {max:35000, words:'你自己設的', source:'added', status:'ok'}; }); },
+  test(b){ openPop(b, testPopHTML(b.dataset.dim, b.dataset.id)); },
+  closePop(){ closePop(); },
+  crit(b){ critique(b.dataset.id, b.dataset.axis); },
+  exclude(b){ const l = BY_ID[b.dataset.id]; change(`你不要 ${l.name}`, s => { s.excluded.push(l.id); s.compare = s.compare.filter(x => x !== l.id); if (s.selected === l.id) s.selected = null; }); renderCtx(); toast(`已拿掉 ${l.name}。需求單上可以放回來。`); },
+  compare(b){
+    const id = b.dataset.id; const adding = !S.compare.includes(id);
+    if (adding && S.compare.length >= 3) { toast('最多比較 3 台。'); return; }
+    const card = document.querySelector(`[data-card="${id}"] .name`);
+    const from = card ? card.getBoundingClientRect() : null;
+    S.compare = adding ? [...S.compare, id] : S.compare.filter(x => x !== id);
+    renderCounter(false); renderTray();
+    if (adding && from && !reduced.matches) { const to = document.querySelector(`[data-tray="${id}"]`); if (to) fly(BY_ID[id].name, from, to, 0); }
+  },
+  openCompare(b){ openCompare(b); },
+  ask(b){ S.selected = b.dataset.id; renderCtx(); renderCounter(false); const i = $('#input'); i.placeholder = `問 ${BY_ID[b.dataset.id].name} 的事，例如：${LINE4}`; i.focus(); },
+  unselect(){ S.selected = null; renderCtx(); renderCounter(false); $('#input').placeholder = '隨便說說你要拿它做什麼……'; },
+  decide(b){ const id = b.dataset.id; let src;
+    if (b.dataset.from === 'cmp') { src = b.getBoundingClientRect(); closeOverlay(); } else src = document.querySelector(`[data-card="${id}"]`);
+    openDecision(id, src); },
+  closeOv(){ closeOverlay(); },
+  saveCard(){ toast('已存下決定卡（Demo 不會真的存檔）。'); },
+  toggleRest(){ restOpen = !restOpen; renderRest(); },
+  undo(){ undo(); },
+  undoAI(){ const ex = curEx(); if (ex.undoAt == null) return; const prev = rankIds(S); S = clone(H[ex.undoAt].snap); H = H.slice(0, ex.undoAt); ex.undone = true; computeMarks(prev, rankIds(S)); renderAll({animate:true}); },
+  applyPending(){ const ex = curEx(); if (ex.pending) applyResult(ex, ex.pending); },
+  dropPending(){ const ex = curEx(); ex.pending = null; ex.notes.push({cls:'', html:'好，先不套用。想要時可以再說一次。'}); renderExchange(); },
+  confirmYes(){ const ex = curEx(); ex.confirmed = 'yes'; renderExchange(); },
+  confirmNo(){ const ex = curEx(); ex.confirmed = 'no'; renderExchange(); const i = $('#input'); i.placeholder = '哪裡不對？例如：其實我不常帶出門'; i.focus(); },
+  fixPortrait(){ const i = $('#input'); i.placeholder = '哪裡不對？直接說，例如：其實我不常帶出門'; i.focus(); },
+  focusInput(){ $('#input').focus(); },
+  answer(b){ answerQuestion(b.dataset.q, +b.dataset.i); },
+  toggleDock(){ setDockMin(!$('#dock').classList.contains('min')); },
+  askPop(b){ const q = QUESTIONS[b.dataset.q]; openPop(b, `<h4>${esc(q.text)}</h4><p>程式算過：這題的答案會改變前三名。想答再答。</p><div class="lv">${q.options.map((o, i) => `<button class="btn small" data-act="answer" data-q="${q.id}" data-i="${i}">${esc(o.label)}</button>`).join('')}</div><div class="pop-acts"><span></span><button class="btn small" data-act="closePop">先不答</button></div>`); },
+  skippedInfo(b){ const plan = askPlan(S); openPop(b, `<h4>算過、先不問的題目</h4><p>程式把每個答案都套進去算了一次，前三名都一樣，所以不打擾你：</p><ul>${plan.skipped.map(q => `<li>${esc(QUESTIONS[q].text)}</li>`).join('')}</ul><div class="pop-acts"><span></span><button class="btn small" data-act="closePop">好</button></div>`); },
+  bigNo(){ const ex = curEx(); ex.quickDone = true; ex.notes.push({cls:'', html:'好，螢幕大小先不算進去。'}); renderExchange(); },
+  bigYes(){ const ex = curEx(); ex.quickDone = true; change('你回答：大螢幕算進去', s => setNeed(s, 'big', 1, '螢幕大一點比較好', 'answered', 'ok')); ex.notes.push({cls:'', html:'程式已把「大螢幕（有一點重要）」算進去並重排。'}); renderExchange(); },
+  starter(b){ const i = $('#input'); i.value = (i.value + b.dataset.text); i.focus(); },
+  fillLine1(){ const i = $('#input'); i.value = LINE1; i.focus(); },
+  openSheet(){ openSheet(); },
+  closeSheet(){ closeSheet(); },
+  applySheet(){ applySheet(); },
+  toggleScript(b){ togglePanel('#scriptPanel', '[data-act="toggleScript"]', renderScriptPanel); },
+  toggleSugg(){ togglePanel('#suggPanel', '[data-act="toggleSugg"]', renderSugg); },
+  toggleHist(){ togglePanel('#histPanel', '[data-act="toggleHist"]', renderHist); },
+  restore(b){ const i = +b.dataset.i; const prev = rankIds(S); snapshot('回到先前的版本前'); S = clone(H[i].snap); computeMarks(prev, rankIds(S)); renderAll({animate:true}); renderCtx(); renderHist(); },
+  doStep(b){ doStep(b.dataset.step); },
+  reset(){ resetAll(); },
+};
+function undo(){
+  if (!H.length) return;
+  if (!$('#sheet').hidden) closeSheet();
+  const prev = rankIds(S); const h = H.pop(); S = clone(h.snap);
+  computeMarks(prev, rankIds(S)); renderAll({animate:true}); renderCtx();
+  toast('回到上一版：' + h.label.replace(/^你/, '你') + ' 之前');
+}
+function togglePanel(sel, btnSel, render){
+  const p = $(sel); const open = p.hidden;
+  ['#scriptPanel', '#suggPanel', '#histPanel'].forEach(s => $(s).hidden = true);
+  document.querySelectorAll('[aria-expanded]').forEach(b => { if (b.dataset.act && b.dataset.act.startsWith('toggle') && b.dataset.act !== 'toggleRest') b.setAttribute('aria-expanded', 'false'); });
+  if (open) { render(); p.hidden = false; document.querySelectorAll(btnSel).forEach(b => b.setAttribute('aria-expanded', 'true')); }
+}
+function renderHist(){
+  const vers = H.map((h, i) => `<li><span>${esc(h.label)} 之前<br><small style="color:var(--ink-3)">${h.t.toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit', second:'2-digit'})}</small></span><button class="btn small" data-act="restore" data-i="${i}">回到這一版</button></li>`).reverse().join('');
+  const talk = EX.filter(e => e.you || e.say.length).map(e => `<div class="old">${e.you ? `<p><b>你：</b>${esc(e.you)}</p>` : ''}${e.say.length ? `<p><b>AI：</b>${esc(e.say.join(''))}</p>` : ''}</div>`).join('');
+  $('#histPanel').innerHTML = `<div class="side-head"><h3>版本與對話</h3><button class="btn small" data-act="toggleHist">關閉</button></div>
+    <p class="hint">畫面平常只留最近一來一回；你對系統的每次改動都存成一版，可以回到任何一版。</p>
+    <h3 style="font-size:14px;margin-top:8px">理解的版本</h3><ul>${vers || '<li>還沒有改動。</li>'}</ul>
+    <h3 style="font-size:14px">先前的對話</h3>${talk || '<p class="hint">還沒有對話。</p>'}`;
+}
+const SUGG = [
+  [1,'full','需求條常駐頂部：一句畫像＋可點可拖的標籤，對話結論都落在這裡'],
+  [2,'full','手動操作（拖、點、刪、改檔位）只走程式，即時重排，不等 AI'],
+  [3,'full','程式 1 秒內初判並重排；AI 晚到時以差異修正需求條'],
+  [4,'full','AI 回來第一句是「複述＋邀請」，附［對］［不太對］'],
+  [5,'full','最適合的那台，理由引用你的原話（AI 確認後）'],
+  [6,'full','只擺三台，各有角色，寫出和最適合那台的得失；其餘折疊'],
+  [7,'full','電腦版中間那台是程式算出的真正最佳，兩邊是取捨'],
+  [8,'full','每台都有更輕／更省／更快／不要這台，立刻換，需求條同步變'],
+  [9,'full','「問這台」：指著一台再說話，話帶上這台的脈絡'],
+  [10,'full','權重只有三檔'],
+  [11,'full','只在答案會改變前三名時才追問（程式把每個答案都算一次）'],
+  [12,'full','追問附可點的答案＋「說說看」'],
+  [13,'full','AI 猜的用虛線「我猜的」標籤，✓✕ 一點即改，不彈窗'],
+  [14,'full','每個標籤標來源（你說的／你按的／你答的／我猜的），點開看是哪句話'],
+  [15,'full','數字只來自資料庫，點數字看怎麼測；AI 句子裡的數字由程式填入'],
+  [16,'full','你正在操作時，AI 的結果先等你［套用］；套用後可［還原］'],
+  [17,'full','等待時顯示程式真實做的事、AI 在想什麼、預估秒數，不用轉圈'],
+  [18,'full','換位用位移動畫＋停留幾秒的名次標記（↑2／新上來）'],
+  [19,'full','只在四個時刻動，拖動時不動；尊重「減少動態效果」'],
+  [20,'full','比較只列在意且有差別的；另列「你沒提到，但差很多」'],
+  [21,'full','手機：吸頂一行需求、底部抽屜、一次一張卡、和第一台比的差值'],
+  [22,'full','手機改條件用草稿＋「顯示 N 台」；電腦即時更新'],
+  [23,'full','開場：情境起點＋示範句，櫃台上已有三台'],
+  [24,'full','決定卡：為什麼適合你、放棄了什麼、去店裡試什麼、何時改選'],
+  [25,'part','只留最近一來一回；版本可回到任一版（版本列表是簡化版，未做視覺時間軸）'],
+  [26,'part','全庫視圖：價格×適合度散點＋列表（點散點不能直接操作）'],
+];
+function renderSugg(){
+  $('#suggPanel').innerHTML = `<div class="side-head"><h3>這個 Demo 做進了哪些建議</h3><button class="btn small" data-act="toggleSugg">關閉</button></div>
+    <p class="hint">編號對應報告「具體建議」。✓ 做進去，◐ 部分做進去。</p>
+    <ol>${SUGG.map(([n, st, t]) => `<li><span class="no">${n}</span><span class="st ${st}">${st === 'full' ? '✓' : st === 'part' ? '◐' : '—'}</span><span>${esc(t)}</span></li>`).join('')}</ol>`;
+}
+function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => el.hidden = true, 2600); }
+
+/* ---- 劇本「幫我做」 ---- */
+function doStep(id){
+  ['#scriptPanel', '#suggPanel', '#histPanel'].forEach(s => $(s).hidden = true);
+  closePop(); if (!$('#overlay').hidden && id !== 's6') closeOverlay(); if (!$('#sheet').hidden) closeSheet();
+  if (id === 's1') { onSend(LINE1); return; }
+  if (id === 's2') {
+    if (!S.questions.includes('carry')) {
+      if (CALL) { toast('等 AI 想完第一句再回答（或把等待速度調快）。'); return; }
+      toast('AI 還沒問這題，先做第 1 步。'); return;
+    }
+    answerQuestion('carry', 0); return;
+  }
+  if (id === 's3') { setBudgetTo(38000); return; }
+  if (id === 's4') { const t = rankIds(S)[0]; S.selected = t; renderCtx(); renderCounter(false); onSend(LINE4); return; }
+  if (id === 's5') {
+    const {R} = ranking(S); const roles = pickRoles(R, S); if (!roles.best) return;
+    const other = (roles.alts.find(a => a.axis === 'light') || roles.alts[0]);
+    S.compare = [roles.best.id, other.l.id]; renderCounter(false); renderTray();
+    openCompare($('#btnOpenCmp')); return;
+  }
+  if (id === 's6') { const t = rankIds(S)[0]; closeOverlay(); openDecision(t, document.querySelector(`[data-card="${t}"]`)); }
+}
+function setBudgetTo(v){
+  const prevTop = rankIds(S)[0];
+  const old = S.budget ? S.budget.max : null;
+  change(`你把預算拉到 NT$${nf(v)}`, s => { s.budget = {max:v, words:'你把預算拉到 NT$' + nf(v), source:'dragged', status:'ok'}; });
+  afterBudget(prevTop, old);
+}
+function afterBudget(prevTop, old){
+  const t = rankIds(S)[0];
+  if (S.budget && S.budget.max >= 37900 && !DONE.has('s3') && DONE.has('s1')) markStep('s3');
+  if (t && t !== prevTop && DONE.has('s2') && S.budget && old != null && S.budget.max > old) {
+    lastAct = -1e9;
+    const ex = newEx(null); ex.action = '把預算拉到 NT$' + nf(S.budget.max); EX.push(ex);
+    const base = (S.origBudgetWords && parseMoney(S.origBudgetWords)) || old;
+    startScripted('budget', {prevTop, delta: S.budget.max - base});
+  }
+}
+function resetAll(){
+  cancelCall(); closeOverlay(); closePop(); closeSheet();
+  ['#scriptPanel', '#suggPanel', '#histPanel'].forEach(s => $(s).hidden = true);
+  S = freshState(); H = []; EX = []; MARKS = {}; DONE.clear(); restOpen = false;
+  const i = $('#input'); i.value = ''; i.placeholder = '隨便說說你要拿它做什麼……';
+  setDockMin(false); renderCtx(); renderAll({animate:false}); scrollTo({top:0});
+}
+
+/* =====================================================================
+   事件
+   ===================================================================== */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  const pop = $('#pop');
+  if (!pop.hidden && !e.target.closest('#pop') && (!b || !['test','needInfo','budgetOpen','addMenu','skippedInfo','askPop'].includes(b.dataset.act))) closePop();
+  if (!b || b.disabled) return;
+  const fn = handlers[b.dataset.act]; if (fn) { e.preventDefault(); fn(b, e); }
+});
+['pointerdown','keydown','input'].forEach(ev => document.addEventListener(ev, e => { if (!e.target.closest || !e.target.closest('#demoBar, .side, .scripthint')) lastAct = now(); }, true));
+$('#composer').addEventListener('submit', e => { e.preventDefault(); onSend($('#input').value); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#pop').hidden) return closePop();
+  if (!$('#overlay').hidden) return closeOverlay();
+  if (!$('#sheet').hidden) return closeSheet();
+  ['#scriptPanel', '#suggPanel', '#histPanel'].forEach(s => $(s).hidden = true);
+});
+// 預算滑桿（電腦浮層：即時；手機抽屜：草稿）
+document.addEventListener('pointerdown', e => { if (e.target.id === 'brange') { dragging = true; } });
+document.addEventListener('pointerup', () => { dragging = false; });
+document.addEventListener('input', e => {
+  if (e.target.id === 'brange') {
+    const v = +e.target.value;
+    if (!dragStart) dragStart = {ids: rankIds(S), top: rankIds(S)[0], old: S.budget ? S.budget.max : null, snap: clone(S)};
+    S.budget = {max:v, words:'你把預算拉到 NT$' + nf(v), source:'dragged', status:'ok'};
+    $('#bval').textContent = 'NT$' + nf(v); $('#bcount').textContent = ranking(S).R.length + ' 台符合';
+    renderNeeds([]); renderCounter(false); renderRest(); $('#btnUndo').disabled = false;
+  } else if (e.target.id === 'srange') {
+    const v = +e.target.value; SHEET.budget = {max:v, words:'你把預算拉到 NT$' + nf(v), source:'dragged', status:'ok'};
+    $('#sval').textContent = 'NT$' + nf(v);
+    const n = ranking(SHEET).R.length; const ap = document.querySelector('[data-act="applySheet"]'); ap.textContent = n ? '顯示 ' + n + ' 台' : '沒有符合的'; ap.disabled = !n;
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'brange' && dragStart) {
+    dragging = false;
+    H.push({label:`你把預算拉到 NT$${nf(S.budget.max)}`, snap: dragStart.snap, t:new Date()});
+    computeMarks(dragStart.ids, rankIds(S));
+    const d = dragStart; dragStart = null;
+    renderAll({animate:false});
+    afterBudget(d.top, d.old);
+  }
+});
+$('#speed').addEventListener('change', e => { SPEED = +e.target.value; });
+phoneMQ.addEventListener('change', () => { closePop(); renderAll({animate:false}); });
+addEventListener('resize', () => { syncDockHeight(); closePop(); });
+new ResizeObserver(syncDockHeight).observe($('#dockInner'));
+setInterval(() => { // 名次標記到時間後清掉（不重排）
+  const t = now(); let any = false;
+  for (const [id, m] of Object.entries(MARKS)) if (t - m.t0 > 5200) { delete MARKS[id]; any = true; }
+  if (any) document.querySelectorAll('.mk').forEach(el => { if (getComputedStyle(el).opacity === '0') el.remove(); });
+}, 1000);
+
+resetAll();
+</script>
+</body>
+</html>
