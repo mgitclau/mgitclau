@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>好細節清單</title>
+<style>
+/* 外觀照 White A：底灰藍漸層 → 面板霧白 → 卡片純白 → 卡內冷灰 */
+:root{
+  --ground:#C6CDDC; --ground2:#BAC3D5; --panel:#EDF0F5; --card:#fff; --group:#EBEEF4; --inner:#F2F4F8;
+  --edge:#2A2F3A; --ink:#12151C; --ink2:#454C5D; --ink3:#5A6174; --line:#D7DCE6; --line2:#E4E8EF;
+  --accent:#2340C4; --accent-soft:#DDE4F7; --signal:#F0602A; --signal-ink:#A8401A;
+  --good:#1D7349; --good-soft:#E3F3EA; --warn:#9A5B0B; --warn-soft:#FBEFD9; --bad:#AE3626; --bad-soft:#F8E4E0;
+  --sh:0 1px 2px rgba(22,30,52,.05),0 12px 32px -10px rgba(22,30,52,.16);
+  --sh-hi:0 1px 2px rgba(22,30,52,.05),0 18px 40px -12px rgba(22,30,52,.24);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang TC","Noto Sans TC",monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.65 var(--sans);color:var(--ink);
+  background:radial-gradient(1200px 700px at 80% -10%,#D3D9E6 0%,transparent 60%),linear-gradient(180deg,var(--ground),var(--ground2)) fixed;
+  padding:16px 16px calc(110px + env(safe-area-inset-bottom,0px))}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.groups{display:flex;flex-direction:column;gap:18px;min-width:0}
+.grp,.items,.item,.media{min-width:0}
+
+/* 眉標 */
+.kick{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--signal-ink);display:flex;align-items:center;gap:7px;text-transform:uppercase}
+.kick::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--signal);flex:none}
+
+/* 面板 */
+.panel{background:var(--panel);border-radius:30px;padding:22px;box-shadow:0 30px 60px -30px rgba(30,40,70,.35)}
+.top h1{margin:6px 0 6px;font-size:30px;line-height:1.25;letter-spacing:.01em}
+.top p{margin:0 0 6px;color:var(--ink2);max-width:46em}
+.top p b{color:var(--ink)}
+.how{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.how span{background:var(--card);border-radius:12px;padding:6px 12px;font-size:13px;color:var(--ink2)}
+.how b{color:var(--ink)}
+
+/* 統計與篩選 */
+.bar1{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.stat{font-family:var(--mono);font-size:13px;background:var(--card);border-radius:999px;padding:4px 12px;color:var(--ink2)}
+.stat b{color:var(--ink);font-size:15px}
+.stat.yes b{color:var(--good)} .stat.later b{color:var(--warn)} .stat.no b{color:var(--bad)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.pill{border:1.5px solid var(--edge);background:#fff;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:600;cursor:pointer;line-height:1.3}
+.pill:hover{background:var(--inner)}
+.pill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.nav a{font-size:13px;color:var(--accent);text-decoration:none;background:var(--card);border-radius:999px;padding:3px 11px}
+.nav a:hover{text-decoration:underline}
+.nav a i{font-style:normal;font-family:var(--mono);color:var(--ink3);margin-left:4px;font-size:12px}
+
+/* 組 */
+.grp-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 4px 14px}
+.grp-h h2{margin:0;font-size:22px;line-height:1.3}
+.grp-h p{margin:0;color:var(--ink3);font-size:13.5px}
+.items{display:flex;flex-direction:column;gap:14px}
+
+/* 一條細節 */
+.item{background:var(--card);border-radius:22px;padding:16px 18px 16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px;border:2px solid transparent;transition:border-color .2s}
+.item[data-v="yes"]{border-color:#9FD2B4}
+.item[data-v="later"]{border-color:#EBCB95}
+.item[data-v="no"]{border-color:#E7B7AE}
+.item[data-v="no"] .media{opacity:.55}
+.i-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+.num{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--signal-ink);background:#FCE7DD;border-radius:8px;padding:2px 7px;margin-top:3px}
+.i-head h3{margin:0;font-size:17px;line-height:1.45}
+.src{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.src a{font-size:12.5px;color:var(--ink2);text-decoration:none;background:var(--group);border-radius:7px;padding:1px 8px;white-space:nowrap}
+.src a:hover{color:var(--accent);text-decoration:underline}
+.src a::after{content:" ↗";color:var(--ink3)}
+.src span{font-size:12px;color:var(--ink3)}
+
+/* 要／以後／不要 */
+.vd{grid-column:3;grid-row:1/span 2;display:flex;gap:6px}
+.vd button{border:1.5px solid var(--edge);background:#fff;border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:700;cursor:pointer;line-height:1.2;white-space:nowrap}
+.vd button:hover{background:var(--inner)}
+.vd button[data-k="yes"][aria-pressed="true"]{background:var(--good);border-color:var(--good);color:#fff}
+.vd button[data-k="later"][aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:#fff}
+.vd button[data-k="no"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* 實際樣子 */
+.media{background:var(--group);border-radius:16px;padding:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;overflow:hidden}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;max-width:100%;min-width:0}
+.shot{display:block;border:0;padding:0;background:none;cursor:zoom-in;max-width:100%;border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(22,30,52,.08),0 6px 18px -8px rgba(22,30,52,.22)}
+.shot img,.shot video{display:block;max-width:100%;height:auto;background:#fff}
+.shot video{cursor:default}
+figcaption{font-size:12.5px;color:var(--ink3);line-height:1.45;max-width:520px}
+figcaption .tag{font-family:var(--mono);font-size:11px;color:#fff;background:var(--accent);border-radius:5px;padding:0 5px;margin-right:5px}
+.fig-html{background:#fff;border-radius:12px;padding:14px 16px;font-size:14px;max-width:560px}
+.moments{margin:0;padding-left:1.4em;display:grid;gap:6px}
+.moments li::marker{font-family:var(--mono);color:var(--signal-ink);font-weight:700}
+.copyfix{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.copyfix .old{text-decoration:line-through;color:var(--ink3)}
+.copyfix .lab{font-family:var(--mono);font-size:11.5px;color:var(--ink3)}
+.speed{display:flex;flex-direction:column;gap:8px}
+.speed div{display:flex;align-items:center;gap:10px;font-size:13px}
+.speed i{display:block;height:10px;border-radius:5px;background:var(--accent)}
+
+/* 好在哪 */
+.why{margin:0;font-size:15px;line-height:1.7}
+.why b{font-weight:700}
+.lbl{display:inline-block;font-size:12px;font-weight:700;color:var(--good);background:var(--good-soft);border-radius:6px;padding:0 7px;margin-right:8px;vertical-align:1px}
+.heed{margin:0;font-size:13.5px;background:var(--warn-soft);color:#6E4207;border-radius:10px;padding:7px 12px;line-height:1.6}
+.heed b{color:var(--warn)}
+.i-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.notebtn{border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:13px;cursor:pointer;padding:2px 0}
+.note{width:100%;min-height:58px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;resize:vertical;background:var(--inner)}
+.note:focus{border-color:var(--accent);outline:none;background:#fff}
+
+.endnote h2{margin:4px 0 8px;font-size:18px}
+.endnote textarea{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;resize:vertical;background:#fff}
+.empty{color:var(--ink3);text-align:center;padding:30px 10px}
+
+/* 底部固定列 */
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;
+  width:min(1040px,calc(100% - 24px));background:#fff;border-radius:999px;box-shadow:var(--sh-hi);padding:8px 8px 8px 18px;
+  display:flex;align-items:center;gap:10px}
+.dock .cnt{font-size:13px;color:var(--ink2);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock .cnt b{font-family:var(--mono)}
+.dock .cnt .y{color:var(--good)} .dock .cnt .l{color:var(--warn)} .dock .cnt .n{color:var(--bad)}
+.btn{border:1.5px solid var(--edge);background:#fff;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--inner)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.dark:hover{background:#2a2f3a}
+.status{font-size:12.5px;color:var(--good);white-space:nowrap}
+.status.dirty{color:var(--warn)}
+
+/* 放大看 */
+.lb{position:fixed;inset:0;z-index:60;background:rgba(18,21,28,.72);overflow:auto;padding:24px 16px;cursor:zoom-out}
+.lb img{display:block;margin:0 auto;max-width:none;background:#fff;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.lb p{color:#fff;text-align:center;font-size:13px;margin:0 0 12px}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(18,21,28,.5);display:grid;place-items:center;padding:16px}
+.modal>div{background:#fff;border-radius:22px;padding:18px;width:min(640px,100%);display:flex;flex-direction:column;gap:10px}
+.modal textarea{width:100%;height:300px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:13px;font-family:var(--mono)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:999px;font-size:13.5px;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
+.toast.show{opacity:1}
+
+@media (max-width:720px){
+  body{padding-inline:12px}
+  .panel{padding:16px;border-radius:24px}
+  .top h1{font-size:24px}
+  .i-head{grid-template-columns:auto minmax(0,1fr)}
+  .vd{grid-column:1/-1;grid-row:auto}
+  .vd button{flex:1}
+  .filters{margin-left:0}
+  .dock{border-radius:22px;flex-wrap:wrap;padding:8px 10px}
+  .dock .cnt{flex-basis:100%;text-align:center}
+  .dock .btn{flex:1}
+  .status{flex-basis:100%;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="panel top">
+    <div class="kick">Good details · 2026-12-13</div>
+    <h1>好細節清單</h1>
+    <p>從 <b>體驗優化 21 項 Demo</b> 和 <b>三個角色 Demo</b>（買家心理、門市顧問、產品架構師）拆出來的好細節。Demo 整體不好，但這些小地方值得留。</p>
+    <p>每條有<b>實際樣子</b>（從原 Demo 直接截的圖或錄的動畫，點圖可放大）、<b>出自哪個 Demo</b>（點了開原 Demo）、<b>一句話說好在哪</b>。分組是照「之後會落在系統哪一塊」排的，標完「要」的那些，我再按組分到不同版本。</p>
+    <div class="how"><span>① 每條點 <b>要／以後／不要</b></span><span>② 想補充就點「寫備註」</span><span>③ 按 <b>儲存</b>，再按 <b>複製給 Lumi</b> 貼回來</span></div>
+    <div class="bar1">
+      <span class="stat">共 <b id="sAll">0</b> 條</span>
+      <span class="stat yes">要 <b id="sYes">0</b></span>
+      <span class="stat later">以後 <b id="sLater">0</b></span>
+      <span class="stat no">不要 <b id="sNo">0</b></span>
+      <span class="stat">沒標 <b id="sNone">0</b></span>
+      <div class="filters" role="group" aria-label="只看">
+        <button class="pill" data-f="all" aria-pressed="true">全部</button>
+        <button class="pill" data-f="none" aria-pressed="false">沒標的</button>
+        <button class="pill" data-f="yes" aria-pressed="false">要</button>
+        <button class="pill" data-f="later" aria-pressed="false">以後</button>
+        <button class="pill" data-f="no" aria-pressed="false">不要</button>
+      </div>
+    </div>
+    <nav class="nav" id="nav" aria-label="跳到分組"></nav>
+  </header>
+
+  <main id="groups" class="groups"></main>
+  <p class="empty" id="empty" hidden>這個篩選下沒有細節。</p>
+
+  <section class="panel endnote">
+    <div class="kick">Note</div>
+    <h2>整體備註</h2>
+    <textarea id="endNote" placeholder="整體想法、想合併的、想到的新點子……"></textarea>
+  </section>
+</div>
+
+<div class="dock" role="region" aria-label="儲存與複製">
+  <span class="cnt" id="dockCnt"></span>
+  <span class="status" id="status"></span>
+  <button class="btn dark" id="save">儲存</button>
+  <button class="btn" id="copy">複製給 Lumi</button>
+</div>
+<div class="lb" id="lb" hidden><p>點任何地方關閉</p><img id="lbImg" alt="" hidden></div>
+<div class="modal" id="modal" hidden><div><b>瀏覽器不讓自動複製，請全選後自己複製：</b><textarea id="modalText" readonly></textarea><button class="btn dark" id="modalClose">好</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const IMG = 'laptop-good-details/';
+const SRC = {
+  u21:  {name:'21 項 Demo',      url:'https://mgitclau.github.io/mgitclau/laptop-ux-21-demo.html'},
+  buyer:{name:'買家心理 Demo',    url:'https://mgitclau.github.io/mgitclau/laptop-fp-demo-buyer.html'},
+  sales:{name:'門市顧問 Demo',    url:'https://mgitclau.github.io/mgitclau/laptop-fp-demo-sales.html'},
+  arch: {name:'產品架構師 Demo',  url:'https://mgitclau.github.io/mgitclau/laptop-fp-demo-arch.html'},
+};
+/* 自製示意（沒有現成畫面可截的規則類細節） */
+const FIG = {
+  moments:`<ol class="moments"><li>你的話一送出：被聽懂的詞飛進需求區</li><li>需求變了：右邊卡片滑動換位</li><li>拿進比較／按「就這台」：卡片長成比較視窗或決定卡</li><li>AI 回來：改到的地方閃一下黃色</li></ol><p style="margin:10px 0 0;color:var(--ink3);font-size:13px">其他時候畫面不動；用戶拖滑桿時也不動；系統設了「減少動態效果」就全部改成直接切換。</p>`,
+  speed:`<div class="speed"><div><span style="width:5.5em">第 1 輪</span><i style="width:220px"></i><span>0.9 秒</span></div><div><span style="width:5.5em">第 2 輪起</span><i style="width:88px"></i><span>0.36 秒（× 0.4）</span></div></div><p style="margin:10px 0 0;color:var(--ink3);font-size:13px">21 項 Demo 的 I7：換位、飛標籤、權重條這類動畫，第二輪開始自動縮短。</p>`,
+  copy:`<div class="copyfix"><span class="lab">原本</span><span class="old">瘋狂整理所有數據，準備回覆用戶！請稍等.</span><span class="lab">改成</span><span>正在整理給你的建議…</span><span class="lab">原本</span><span class="old">MAIN POOL · 主候選池　符合你的需求：512 台（標題重複兩次）</span><span class="lab">改成</span><span>其他符合的 509 台</span></div>`,
+};
+/* g：分組；t：標題；s：出處 [來源, 編號]；m：實際樣子 [檔名, 說明]；w：好在哪；h：留意 */
+const GROUPS = [
+ {id:'open', t:'開場', d:'用戶還沒開口時'},
+ {id:'hear', t:'聽懂你', d:'回覆的第一句、複述、說法'},
+ {id:'ask', t:'追問', d:'問什麼、怎麼問、問幾題'},
+ {id:'need', t:'需求區', d:'「我對你的理解」怎麼呈現、怎麼改'},
+ {id:'wait', t:'等待時', d:'等模型的 10～30 秒，左右兩邊做什麼'},
+ {id:'card', t:'機型卡片', d:'一張卡上寫什麼'},
+ {id:'link', t:'左右連動', d:'對話和右邊講同一件事'},
+ {id:'cmp', t:'比較與取捨', d:'主推、對照、差別、調整'},
+ {id:'close', t:'收尾', d:'快決定了以後'},
+ {id:'anim', t:'動畫', d:'什麼時候動、動多久'},
+ {id:'look', t:'外觀與易用', d:''},
+ {id:'phone', t:'手機', d:''},
+ {id:'admin', t:'後台分析', d:'給你看的，不給用戶看'},
+];
+const D = [
+ // 開場
+ {g:'open', t:'首頁只留一個主入口，外加「我也不確定」', s:[['u21','V6']], m:[['u21-home','改後的首頁']], w:'第一眼只有一件事要做；說不出需求的人點「我也不確定」，也有路可走。'},
+ {g:'open', t:'開場先問用途和場合，並說「規格由我來翻譯」', s:[['buyer'],['sales']], m:[['b-opening','買家心理'],['s-opening','門市顧問：只問「這次為什麼想買」']], w:'不逼用戶講規格，讓他用生活語言開口；「說得亂也沒關係」降低開口的壓力。'},
+ {g:'open', t:'問「你現在用的是哪台」，之後都拿它來比', s:[['sales']], m:[['s-heard','聽到後立刻報出舊電腦的重量、續航'],['s-exp','卡片上：比你現在那台輕 0.60 公斤（大約 1 瓶礦泉水）']], w:'用戶最有感的是「比現在好多少」，不是絕對數字；資料庫沒有的舊機，改問「它哪裡最讓你受不了」。'},
+ {g:'open', t:'「不想回答問題？說一句，直接推薦一台」', s:[['sales']], m:[['s-opening','開場最下面那行連結']], w:'給沒耐心被追問的人一個出口；先給一台，想比較再叫出另外兩台對照。'},
+ {g:'open', t:'還沒開口，右邊先擺三台「大多數人的平衡選擇」', s:[['arch']], m:[['a-needs-empty','需求區：「我還不認識你……說說你要拿它做什麼，我就換成適合你的」'],['a-cards-default','櫃台上預設的三台']], w:'右邊一開始就有東西可看，也先告訴用戶：說了之後會換成適合你的。'},
+ // 聽懂你
+ {g:'hear', t:'第 3 秒先回「聽到了：」', s:[['u21','U3'],['sales']], m:[['u21-heard','21 項 Demo'],['s-heard','門市顧問']], w:'用戶馬上知道被聽到了，不用乾等 30 秒才看到第一個字。'},
+ {g:'hear', t:'你的話裡被聽懂的詞先劃螢光，再飛進需求區', s:[['sales'],['arch'],['u21','I2']], m:[['s-user','門市顧問：用戶自己的泡泡裡劃黃'],['a-fly.mp4','產品架構師：詞從你的話飛進需求標籤'],['u21-turn1.mp4','21 項 Demo：需求飛到右邊、台數 720→512 滾動（10 倍速）']], w:'用戶親眼看到自己哪幾個字被記下、記到哪裡；左邊的話和右邊的需求靠這一下接起來。'},
+ {g:'hear', t:'複述＋多想一步＋問「對嗎？」', s:[['sales'],['arch']], m:[['s-reflect','門市顧問：「遊戲是放鬆用的，不值得為它每天多背一公斤」'],['a-x-ai','產品架構師：［對］［不太對，我補充］']], w:'先證明聽懂了，再補一件用戶沒說、但多半在意的事（標成「我猜」），最後把修正權交回用戶。'},
+ {g:'hear', t:'第一句說出「這對你代表什麼」，不是複讀', s:[['buyer']], m:[['b-reply1','第一段']], w:'「每天背去上課的話，重量會比你現在想的更要緊……差不多是包包裡多放一瓶半 600ml 的水，而且是天天背。」把用戶的話往前推一步，他會覺得被懂。'},
+ {g:'hear', t:'先認可擔心，再用數字回應', s:[['buyer']], m:[['b-reply1','第二段']], w:'「『我怕買了兩年就卡』是很合理的擔心。不過……29 台裡有 24 台性能撐得過 4 年。」共情句一定綁著關於他的具體事實，不是空安慰。'},
+ {g:'hear', t:'先講結論，結論句最顯眼', s:[['u21','U4・V1']], m:[['u21-key','藍色左邊條的結論句']], w:'用戶第一眼就看到答案和代價，其他說明退到後面。'},
+ {g:'hear', t:'權重變化講人話', s:[['u21','U6']], m:[['u21-wline','一句話＋三個箭頭']], w:'「我把好帶和續航看得更重了，性能略降一點」——不懂百分比也知道系統怎麼理解他的取捨；想細調再點「自己調整」。'},
+ {g:'hear', t:'先問「要不要我說一個你可能沒想到的點？」', s:[['sales']], m:[['s-recs-msg','推薦說完後問一句'],['s-insight','用戶點「好，說吧」之後']], w:'先徵得同意再提醒，像真人顧問；說的是跟他情境有關的事（宿舍夜裡的風扇聲），不是泛泛的建議。'},
+ {g:'hear', t:'用戶改主意時：先複述、不評判，並給「改回來」', s:[['sales']], m:[['s-change','「所以比起輕，你更在意螢幕……對嗎？」'],['s-change-ok','確認後']], w:'「改主意很正常」讓用戶不尷尬；一鍵改回，敢試。'},
+ // 追問
+ {g:'ask', t:'只問會改變結果的題，並說出為什麼問', s:[['sales'],['arch'],['buyer']], m:[['s-qcard','門市顧問：「這題決定推 A 還是 B」'],['s-skipq','不影響前三名的題，直接說不問了'],['a-skipped-pop','產品架構師：點開看是哪幾題']], w:'每一題都有理由，用戶不覺得被盤問；程式把每個答案都算一次，不影響結果的題自己吞掉，還會說一聲。'},
+ {g:'ask', t:'還不確定的事攤在需求區，想答再答', s:[['arch']], m:[['a-unsure','需求區最下面一行']], w:'系統把自己不確定的地方公開；用戶可以主動點來回答，不被一題一題追著問。'},
+ {g:'ask', t:'答不出來時，改成「兩台真機選一台」', s:[['buyer'],['sales']], m:[['b-pair1','第一組：差在重量和速度'],['b-pair2','第二組：差在螢幕和電池']], w:'說不出偏好的人，看兩台真機憑直覺就能選；系統從選擇推回偏好，並標成「推測」讓他確認。'},
+ {g:'ask', t:'等待時順便問一題，可以跳過', s:[['buyer']], m:[['b-think-micro','回答「很少」之後：記下了，排序已經跟著調整']], w:'等模型的空檔變成有用的時間；答了排序立刻跟著動，不答也不影響。'},
+ {g:'ask', t:'問一次「你最擔心什麼」，之後內容跟著變', s:[['sales']], m:[['s-reflect','複述下面的四個選項'],['s-concern','選了「怕買錯」之後']], w:'選「怕買錯」之後，卡片和決定卡都多寫「到店要試的地方」和第二選擇——擔心被聽見，也落到了實處。'},
+ {g:'ask', t:'有終點：還差幾題、可以決定了', s:[['u21','U5・U7']], m:[['u21-meter','對話最上面的進度'],['u21-option','「最後一題，答完就能幫你定」'],['u21-meter-done','答完後']], w:'用戶知道終點在哪，比較願意回答；答完就有「可以決定了」。'},
+ // 需求區
+ {g:'need', t:'一句話畫像：「你是……」', s:[['arch']], m:[['a-portrait','AI 確認後的一句話']], w:'把零散的標籤收成一句「你是誰」，最直接讓人覺得被理解；不對就點「直接跟我說」。'},
+ {g:'need', t:'每條用用戶原話（螢光）＋「所以：……」', s:[['buyer']], m:[['b-panel1','右欄「我目前的理解」']], w:'上面是他自己說的話，下面是系統怎麼解讀，對錯一眼看得出來。'},
+ {g:'need', t:'系統猜的用虛線，一點就確認或拿掉', s:[['buyer'],['arch'],['sales']], m:[['b-guess','買家心理：［對］［不對］'],['a-chips','產品架構師：✓ ✕'],['s-strip3','門市顧問：虛線＋「我猜的」']], w:'猜的和說的分得清楚；猜錯不用打字解釋，點「不對」就好。'},
+ {g:'need', t:'每條標來源：你說的／你按的／你答的／我猜的', s:[['arch'],['buyer']], m:[['a-chips','標籤下面一行：原話＋來源']], w:'用戶知道每條從哪來，點開還能看到是哪句話。'},
+ {g:'need', t:'重要程度只分三檔圓點', s:[['arch']], m:[['a-need-pop','點標籤：說明＋三檔']], w:'●●○ 比百分比好懂，點一下就改；說明裡還寫著「剪片要快：看 4K 影片匯出的時間」。'},
+ {g:'need', t:'需求排順序＋「必須／加分」', s:[['sales']], m:[['s-strip3','編號＝重要順序'],['s-chip-menu','點一項：往前、往後、改成加分、刪掉']], w:'用戶自己決定誰最重要；「必須＝不符合就不推，加分＝越好越前面」的說明直接寫在選單裡。'},
+ {g:'need', t:'理解卡直接改：點「改」出選項', s:[['buyer']], m:[['b-edit','預算那條點「改」']], w:'改預算不用打字，點「3 萬／3.5 萬」就好，排序立刻跟著動。'},
+ {g:'need', t:'改過幾次看得到，也回得去', s:[['sales'],['arch']], m:[['s-hist','門市顧問：「改過 4 次」'],['a-hist','產品架構師：每次改動存一版']], w:'改主意不怕亂；想回到之前哪一版，點一下就回去。'},
+ // 等待時
+ {g:'wait', t:'等待框寫真的在做的事，含真數字和秒數', s:[['buyer'],['sales'],['arch']], m:[['b-think','買家心理'],['s-wait','門市顧問'],['a-x-work','產品架構師：程式做的和 AI 在想的分開寫']], w:'「看 3 萬左右的 29 台……有 24 台」是真的計算；「已 7 秒，這一步通常 14 秒內」讓用戶知道還要等多久。'},
+ {g:'wait', t:'想完收成一行，可以展開看過程', s:[['buyer'],['arch'],['sales']], m:[['b-think-done','買家心理'],['s-wait-done','門市顧問']], w:'過程不刪掉，也不佔版面；想看的人再展開。'},
+ {g:'wait', t:'程式先「初判」，AI 晚到再確認', s:[['arch']], m:[['a-portrait-draft','需求區先寫「初判：你提到……」'],['a-chips-draft','標籤先標「初判」']], w:'需求區和右邊不用空等 AI；初判和確認分開標，不會假裝已經懂了。', h:'和 v2.1.18「右邊不等回覆」同方向；那次你覺得兩邊各演各的，要搭配「一次只演一件事」一起看。'},
+ {g:'wait', t:'AI 改了哪裡用黃色標出，可以一鍵還原', s:[['arch']], m:[['a-x-ai','「已照 AI 的理解更新 6 處（黃色標出）［還原］」']], w:'變化看得到，不喜歡就撤回。'},
+ {g:'wait', t:'你正在操作時，AI 的結果先等你', s:[['arch'],['sales']], m:[['a-pending','產品架構師：先等你按「套用」']], w:'用戶手上的操作不會被 AI 突然蓋掉；門市顧問版是多送的訊息會排隊：「收到，等上一句說完接著回你」。'},
+ {g:'wait', t:'提問時右邊先給「目前的方向」', s:[['sales']], m:[['s-preview','還在問的時候，右邊的樣子']], w:'問題和右邊講同一件事：「你的回答可能會讓它們換人，所以先不細講」。'},
+ {g:'wait', t:'看題目時就先準備好回覆', s:[['sales']], m:[['s-wait-spec','想完那一行的說明']], w:'用戶答完馬上有回覆，等待藏在他看題目的時間裡。'},
+ // 機型卡片
+ {g:'card', t:'小標籤用顏色分：綠 ✓ 合你、橘 △ 勉強、灰＝其他規格', s:[['u21','V2']], m:[['u21-card','一張卡'],['u21-picks','三張並排看']], w:'不用讀字，掃一眼顏色就知道這台哪裡合、哪裡要注意；標籤內容也跟著用戶的需求走（剪片 64 GB、續航 9.8 小時）。', h:'你說「小標籤用顏色區分很好看」——如果指的是這個或下面第 38 條，告訴我，顏色規則的建議會另外給你挑。'},
+ {g:'card', t:'分數角標換成一句話', s:[['u21','V3']], m:[['u21-picks','左上角的橘色角標']], w:'「73 分」沒有意義；「剪片最順／最輕／最划算」一看就懂這台的角色。'},
+ {g:'card', t:'三色螢光：黃＝合你的、綠＝換到的、粉＝代價', s:[['sales']], m:[['s-card-main','主推：合你的地方（黃）'],['s-card-alt','對照：換到（綠）、代價（粉）']], w:'同一套顏色貫穿卡片、差別尺和決定卡，看熟一次就到處都懂。'},
+ {g:'card', t:'規格翻成生活感受', s:[['buyer'],['sales']], m:[['s-exp','門市顧問：重量、續航、遊戲、螢幕、聲音'],['b-pair1','買家心理：「跟一本厚課本差不多重」「圖書館裡幾乎聽不到風扇」']], w:'用戶不懂尼特、分貝，但懂課本、圖書館、原神、幾點要找插座。'},
+ {g:'card', t:'礦泉水瓶圖示＋一天電量條', s:[['sales']], m:[['s-exp','重量後面的水瓶、續航下面的電量條']], w:'重量和續航直接畫出來；電量條中間的白線是「滿課 8 小時」。'},
+ {g:'card', t:'「她的一天」電量時間軸', s:[['buyer']], m:[['b-day','主推卡裡']], w:'把續航、重量、風扇聲放進用戶真實的一天：8:00 出門、10:00 圖書館、17:00 下課還剩 40% 電。'},
+ {g:'card', t:'每台寫一個真缺點，並說對你影響大不大', s:[['sales'],['buyer']], m:[['s-cost','門市顧問：粉色「要先知道」'],['b-facts','買家心理：「它最弱的一點」']], w:'主動講缺點反而讓人信；「對你：你沒提到這件事，應該影響不大」把缺點和用戶連起來。'},
+ {g:'card', t:'理由引用用戶原話＋名次', s:[['arch'],['buyer']], m:[['a-card-best','產品架構師'],['b-rec-why','買家心理']], w:'「你說『要剪片』：4K 匯出 7.9 分鐘（22 台中第 4 快）」——理由是他自己的話，名次是程式算的。'},
+ {g:'card', t:'數值旁加全庫位置條＋和主推的差值', s:[['arch']], m:[['a-card-alt','對照卡']], w:'看條的長短就知道好不好；對照卡第一行直接寫「比中間那台：輕 0.40 公斤，但 4K 匯出多 4.6 分鐘」。'},
+ {g:'card', t:'點數字看怎麼測', s:[['arch']], m:[['a-test-pop','點卡片上任何一個數字']], w:'「這個數字直接來自實測資料庫，不是 AI 寫的」——建立信任，也凸顯實測這個賣點。'},
+ {g:'card', t:'「在 40 台實測裡排第 10」＋「到店摸一下」', s:[['sales']], m:[['s-card-main','卡片缺點框下面兩行']], w:'一句話給出全庫位置；再告訴用戶實測給不了、要親手試的事。'},
+ {g:'card', t:'「為什麼這樣排」可以展開，並寫明不收廠商的錢', s:[['sales']], m:[['s-why','點「為什麼這樣排」']], w:'排序透明，用戶可以自己驗證；中立聲明直接回應「怕被推銷」。'},
+ {g:'card', t:'卡片上直接按「更輕／更省／更快／不要這台」', s:[['arch']], m:[['a-card-best','「想要」那一排']], w:'對一台不滿意，直接說想往哪個方向換，右邊立刻重排，需求區同步改。'},
+ {g:'card', t:'「問這台」：指著一台說話', s:[['arch'],['u21','I5']], m:[['a-ctx','輸入框前面帶著「問：哪一台」'],['a-x-ask','回答只講這台'],['u21-link-card','21 項 Demo：卡片上的「問 AI 這台」']], w:'問題自動帶上是哪一台，不用打型號；回答也只講這台。'},
+ // 左右連動
+ {g:'link', t:'對話裡提到的機型變成小卡', s:[['u21','U1']], m:[['u21-minis-all','結論下面的小卡']], w:'有圖、有價格、可以點；點了右邊那張卡會亮起來。'},
+ {g:'link', t:'右邊最上面「這輪幫你挑的」', s:[['u21','U2']], m:[['u21-picks','右欄最上面一排']], w:'「和左邊對話說的是同一批、同一個順序」——左邊說第一名，右邊第一張就是它。'},
+ {g:'link', t:'滑過機型名，兩邊一起亮', s:[['u21','I5']], m:[['u21-link-chat','滑過左邊的機型名，右邊那張卡亮黃框']], w:'左邊的字和右邊的卡互相指認，兩邊不再是兩個世界。'},
+ {g:'link', t:'每次變化都寫「因為你說了 X → 結果」', s:[['buyer']], m:[['b-sysline','對話裡：理解 +5 條、先看 43 台變成 14 台、第一名換成誰'],['b-changes','右欄「最近的變化」']], w:'用戶看得到自己的每句話造成了什麼：幾台放後面、第一名換成誰。'},
+ {g:'link', t:'換位動畫＋名次標記 ↑2／新上來', s:[['arch'],['u21','I1']], m:[['a-reorder.mp4','答完「每天背」：卡片滑動換位'],['a-cards-marks','換位後的 ↑2 ↓2 標記']], w:'看得到結果變了、往哪變；標記停 5 秒就自己消失，不吵。'},
+ {g:'link', t:'全庫圓點：每台一個點，前三名標號', s:[['buyer']], m:[['b-dots','右欄「所以，候選變成」']], w:'一眼看到「14 台先看、29 台放後面」；點任何一點，看它為什麼在前面或後面。'},
+ {g:'link', t:'全部機型地圖：標出你現在那台', s:[['sales'],['arch']], m:[['s-scatter','門市顧問：重量 × 續航，紅框是你現在那台'],['a-rest','產品架構師：價格 × 適合度，空心＝不符合（滑過看原因）']], w:'一張圖看完全部機型；「你現在那台」讓差距一目了然。'},
+ {g:'link', t:'「不符合需求」收成一行', s:[['u21','V4']], m:[['u21-moreline','原本常駐右欄下方的大塊，收成這一行']], w:'不常用的東西不佔版面，想看再點「看看是哪些、差在哪」。'},
+ // 比較與取捨
+ {g:'cmp', t:'一台主推＋兩台各換一樣東西', s:[['sales'],['arch'],['buyer']], m:[['s-cards','門市顧問：主推放中間'],['b-alts','買家心理：「如果想省錢」「如果更在乎螢幕」']], w:'不給排行榜，給三個方向清楚的選擇：「省 NT$4,000 的對照」「多花 NT$3,000 的對照」「更輕的取捨」。'},
+ {g:'cmp', t:'「它們真正的差別」差別尺', s:[['sales']], m:[['s-ruler','主推和兩台對照，每一項畫在全部 40 台的尺上']], w:'灰帶＝日常感覺不出來；落在灰帶裡的差別收到最下面一行，用戶只需要看感覺得到的。'},
+ {g:'cmp', t:'比較表只列感覺得到的差別', s:[['buyer'],['arch']], m:[['b-compare','買家心理：感覺不到的收進最下面'],['a-compare','產品架構師：另列「你沒提到，但差很多」']], w:'用戶不用自己判斷哪些差別重要；沒提到但差很多的也會提醒。'},
+ {g:'cmp', t:'「可以停了嗎？」', s:[['buyer']], m:[['b-facts','中間綠色那格']], w:'「在你們最在乎的三件事上，3 萬左右的 29 台裡沒有一台同時比它更好。不用再擔心漏看了。」直接處理「怕漏看」的焦慮。'},
+ {g:'cmp', t:'「要不要多花 X？」：多花的錢換到什麼、哪些感覺不到', s:[['buyer'],['sales']], m:[['b-facts','買家心理：右邊那格'],['s-budget-msg','門市顧問：用戶把預算拉高後']], w:'處理「多花的錢值不值」；門市顧問版還附「改回 3 萬左右／就用 NT$36,000」兩個按鈕。'},
+ {g:'cmp', t:'「推一下」按鈕：馬上重排，並說明換了什麼', s:[['buyer']], m:[['b-tune','推薦卡下面'],['b-push-note','按「再便宜一點」之後']], w:'「再便宜一點」「其實她偶爾會玩英雄聯盟」——不用打字就能調，結果還附一句為什麼換、或為什麼沒換。'},
+ {g:'cmp', t:'朋友推薦的機型，用同一套實測擺上來比', s:[['sales']], m:[['s-friend-msg','先認同，再問朋友平常怎麼用'],['s-friend-card','虛線框的第四張卡']], w:'不爭辯，只比數字；最後把選擇交還給用戶。'},
+ // 收尾
+ {g:'close', t:'決定卡：為什麼適合你／放棄了什麼／到店試什麼／什麼情況改選', s:[['arch'],['sales'],['u21','U7']], m:[['a-decision','產品架構師'],['s-decision','門市顧問'],['u21-decide','21 項 Demo：對話裡的「就這台」']], w:'把決定說完整：理由、代價、要親手確認的事、第二選擇；用戶選了別台，也照他的選擇寫。'},
+ {g:'close', t:'可以截圖給家人的理由卡＋複製成文字', s:[['buyer']], m:[['b-share','按「就選這台」之後']], w:'幫用戶說服家人；附「兩週後問我用起來怎樣」。'},
+ {g:'close', t:'問「去哪買」＝快決定了，不再推新機', s:[['sales']], m:[['s-close-msg','用戶問「去哪裡買比較便宜？」之後']], w:'抓到收尾信號就換成確認模式：「它不會因為你晚幾天買就變得不適合你，不用急。」'},
+ {g:'close', t:'「我再想想」不催促，這時才提退貨', s:[['buyer']], m:[['b-hesitate','按「我再想想」之後']], w:'尊重猶豫；退貨資訊只在需要安心時出現，不拿來推銷。'},
+ {g:'close', t:'下次打開，從上次的清單接著聊', s:[['sales']], m:[['s-resume','重新打開頁面時']], w:'需求不用重講一遍。'},
+ // 動畫
+ {g:'anim', t:'動畫只在四個時刻動', s:[['arch'],['u21','I3']], m:[['#moments','四個時刻']], w:'每個動畫都在說一件事，其他時候畫面安靜——和你說的「一次只演一件事」同一個方向。'},
+ {g:'anim', t:'第二輪起動畫自動縮短', s:[['u21','I7']], m:[['#speed','時間對比']], w:'第一次看動畫是說明，之後就變成等待；第二輪起縮到 0.4 倍，不拖時間。'},
+ {g:'anim', t:'你的話頂到上方，回覆往下長', s:[['u21','I4']], m:[['u21-topturn','第二輪：你的話在最上面，下面留空給回覆']], w:'不會被拖著一直往下捲；問題和回覆的開頭一直在眼前。'},
+ {g:'anim', t:'比較托盤：名字飛進托盤，比較視窗從按鈕長出來', s:[['arch']], m:[['a-tray.mp4','按「加入比較」：名字飛到底部托盤'],['a-cmp-open.mp4','按「比較這 2 台」：視窗從按鈕長出來']], w:'動畫告訴用戶東西去了哪裡、從哪裡來，不會憑空出現。'},
+ // 外觀與易用
+ {g:'look', t:'按鈕像鍵帽，資訊是平貼的灰標籤', s:[['sales']], m:[['s-strip3','上排有厚底邊的能按；下排「情境／擔心／現在用」是灰色平貼，不能按']], w:'可點和不可點一眼分開，正是你說的「按鈕要像按鈕」。'},
+ {g:'look', t:'AI 說的話用明體，程式算的用黑體', s:[['sales'],['buyer'],['arch']], m:[['b-reply1','買家心理：明體是 AI 的話，下面黑體的選項和「為什麼問」是程式的'],['a-card-best','產品架構師：卡片上只有理由那句是明體']], w:'用戶分得出哪句是 AI 的話、哪個數字是程式算的事實。'},
+ {g:'look', t:'進度文案說人話，拿掉內部用語', s:[['u21','V5']], m:[['#copy','改前改後']], w:'用戶看不懂「MAIN POOL」，也不需要知道系統在「瘋狂整理數據」。'},
+ // 手機
+ {g:'phone', t:'手機：對話裡就看得到這輪挑的機型', s:[['u21','V7']], m:[['u21-phone','輸入框上面那一條「這輪挑的 3 台　看機型 ›」']], w:'不用切到機型分頁就知道挑了哪幾台，想看再點過去。'},
+ {g:'phone', t:'手機：吸頂一行需求，抽屜改完按「顯示 N 台」', s:[['arch'],['buyer']], m:[['a-phone','產品架構師：吸頂的需求小標籤'],['a-phone-sheet','點開的抽屜'],['b-phone-bar','買家心理：「我目前的理解（5 條）先看 14 台」']], w:'需求一直看得到；抽屜裡改的是草稿，按「顯示 22 台」才生效。'},
+ {g:'phone', t:'手機：比較檯有更新就亮紅點，卡片左右滑', s:[['sales']], m:[['s-phone-chat','在對話頁，「比較檯」分頁亮紅點'],['s-phone-counter','比較檯：最推薦的在第一張，左右滑']], w:'在對話頁也知道右邊變了；最推薦的永遠在第一張。'},
+ // 後台分析
+ {g:'admin', t:'「誤解訊號」計數', s:[['buyer']], m:[['b-mis','Demo 面板裡的數字']], w:'改理解卡、按「不對」、說了系統聽不懂的話，各算一次——第一次有個數字能量「被理解」，也就是你自評「不知道」的那一項。'},
+];
+D.forEach((d, i) => { d.id = 'd' + String(i + 1).padStart(2, '0'); d.no = i + 1; });
+
+/* ===== 狀態：按「儲存」才寫進瀏覽器 ===== */
+const LS = 'laptop-good-details-v1';
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) {}
+const V = Object.assign({}, saved.v || {});
+const N = Object.assign({}, saved.n || {});
+let filter = 'all', dirty = false;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#endNote').value = saved.note || '';
+
+function mediaHTML(m){
+  const [f, cap] = m;
+  if (f.startsWith('#')) return `<figure><div class="fig-html">${FIG[f.slice(1)]}</div>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  if (f.endsWith('.mp4')) return `<figure><div class="shot"><video src="${IMG}${f}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(cap || '')}"></video></div><figcaption><span class="tag">動畫</span>${esc(cap || '')}</figcaption></figure>`;
+  return `<figure><button class="shot" data-zoom="${IMG}${f}.jpg" aria-label="放大看：${esc(cap || '')}"><img srcset="${IMG}${f}.jpg 2x" alt="${esc(cap || '')}" loading="lazy"></button>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+}
+function srcHTML(s){ return s.map(([k, code]) => `<a href="${SRC[k].url}" target="_blank" rel="noopener">${SRC[k].name}${code ? ' · ' + code : ''}</a>`).join(''); }
+function itemHTML(d){
+  const v = V[d.id] || '';
+  return `<article class="item" id="${d.id}" data-v="${v}">
+    <div class="i-head">
+      <span class="num">${String(d.no).padStart(2, '0')}</span>
+      <h3>${esc(d.t)}</h3>
+      <div class="vd" role="group" aria-label="第 ${d.no} 條：要不要">
+        ${[['yes','要'],['later','以後'],['no','不要']].map(([k, l]) => `<button data-id="${d.id}" data-k="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}
+      </div>
+      <div class="src"><span>出自</span>${srcHTML(d.s)}</div>
+    </div>
+    <div class="media">${d.m.map(mediaHTML).join('')}</div>
+    <p class="why"><span class="lbl">好在哪</span>${esc(d.w)}</p>
+    ${d.h ? `<p class="heed"><b>留意：</b>${esc(d.h)}</p>` : ''}
+    <div class="i-foot"><button class="notebtn" data-note="${d.id}">${N[d.id] ? '備註（已寫）' : '寫備註'}</button></div>
+    <textarea class="note" data-noteta="${d.id}" placeholder="例如：要，但改成……" ${N[d.id] ? '' : 'hidden'}>${esc(N[d.id] || '')}</textarea>
+  </article>`;
+}
+function render(){
+  const main = $('#groups'); main.innerHTML = '';
+  GROUPS.forEach(g => {
+    const list = D.filter(d => d.g === g.id);
+    const sec = document.createElement('section'); sec.className = 'panel grp'; sec.id = 'g-' + g.id;
+    sec.innerHTML = `<div class="kick">${list[0] ? String(list[0].no).padStart(2, '0') + '–' + String(list[list.length - 1].no).padStart(2, '0') : ''}</div>
+      <div class="grp-h"><h2>${esc(g.t)}</h2>${g.d ? `<p>${esc(g.d)}</p>` : ''}</div><div class="items">${list.map(itemHTML).join('')}</div>`;
+    main.appendChild(sec);
+  });
+  $('#nav').innerHTML = GROUPS.map(g => `<a href="#g-${g.id}">${esc(g.t)}<i>${D.filter(d => d.g === g.id).length}</i></a>`).join('');
+  applyFilter(); counts();
+}
+function applyFilter(){
+  let any = false;
+  document.querySelectorAll('.item').forEach(el => {
+    const v = V[el.id] || '';
+    const show = filter === 'all' || (filter === 'none' ? !v : v === filter);
+    el.hidden = !show; if (show) any = true;
+  });
+  document.querySelectorAll('.grp').forEach(s => { s.hidden = !s.querySelector('.item:not([hidden])'); });
+  $('#empty').hidden = any;
+}
+function counts(){
+  const c = {yes:0, later:0, no:0};
+  D.forEach(d => { if (V[d.id]) c[V[d.id]]++; });
+  const none = D.length - c.yes - c.later - c.no;
+  $('#sAll').textContent = D.length; $('#sYes').textContent = c.yes; $('#sLater').textContent = c.later; $('#sNo').textContent = c.no; $('#sNone').textContent = none;
+  $('#dockCnt').innerHTML = `<span class="y">要 <b>${c.yes}</b></span>　<span class="l">以後 <b>${c.later}</b></span>　<span class="n">不要 <b>${c.no}</b></span>　沒標 <b>${none}</b>`;
+}
+function setDirty(on){
+  dirty = on;
+  const s = $('#status'); s.className = 'status' + (on ? ' dirty' : '');
+  s.textContent = on ? '還沒儲存' : '';
+}
+
+document.addEventListener('click', e => {
+  const vb = e.target.closest('.vd button');
+  if (vb) {
+    const id = vb.dataset.id, k = vb.dataset.k;
+    V[id] = V[id] === k ? '' : k; if (!V[id]) delete V[id];
+    const art = document.getElementById(id); art.dataset.v = V[id] || '';
+    art.querySelectorAll('.vd button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === V[id])));
+    counts(); setDirty(true);
+    if (filter !== 'all') setTimeout(applyFilter, 450);
+    return;
+  }
+  const nb = e.target.closest('[data-note]');
+  if (nb) { const ta = document.querySelector(`[data-noteta="${nb.dataset.note}"]`); ta.hidden = !ta.hidden; if (!ta.hidden) ta.focus(); return; }
+  const z = e.target.closest('[data-zoom]');
+  if (z) { $('#lbImg').hidden = false; $('#lbImg').src = z.dataset.zoom; $('#lbImg').onload = () => { $('#lbImg').style.width = ($('#lbImg').naturalWidth / 2) + 'px'; }; $('#lb').hidden = false; document.body.style.overflow = 'hidden'; return; }
+  if (e.target.closest('#lb')) { $('#lb').hidden = true; document.body.style.overflow = ''; return; }
+  const f = e.target.closest('[data-f]');
+  if (f) { filter = f.dataset.f; document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', String(b === f))); applyFilter(); }
+});
+document.addEventListener('input', e => {
+  const ta = e.target.closest('[data-noteta]');
+  if (ta) { const id = ta.dataset.noteta; const t = ta.value.trim(); if (t) N[id] = ta.value; else delete N[id];
+    document.querySelector(`[data-note="${id}"]`).textContent = t ? '備註（已寫）' : '寫備註'; setDirty(true); }
+  if (e.target.id === 'endNote') setDirty(true);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#lb').hidden = true; $('#modal').hidden = true; document.body.style.overflow = ''; } });
+function persist(){
+  try { localStorage.setItem(LS, JSON.stringify({v:V, n:N, note:$('#endNote').value, at:new Date().toISOString()})); setDirty(false); $('#status').textContent = '已儲存'; return true; }
+  catch (e) { toast('這個瀏覽器不讓儲存，請直接按「複製給 Lumi」'); return false; }
+}
+$('#save').onclick = () => { if (persist()) setTimeout(() => { if (!dirty) $('#status').textContent = ''; }, 2000); };
+function report(){
+  const line = d => `- ${String(d.no).padStart(2, '0')} ${d.t}（${d.s.map(([k, c]) => SRC[k].name.replace(' Demo', '') + (c ? ' ' + c : '')).join('、')}）${N[d.id] && N[d.id].trim() ? '｜備註：' + N[d.id].trim().replace(/\n+/g, ' ') : ''}`;
+  const out = ['【好細節清單】M 的標記'];
+  [['yes','要'],['later','以後'],['no','不要']].forEach(([k, l]) => {
+    const list = D.filter(d => V[d.id] === k);
+    out.push('', `${l}（${list.length} 條）：`); list.forEach(d => out.push(line(d)));
+  });
+  const none = D.filter(d => !V[d.id]);
+  if (none.length) { out.push('', `沒標（${none.length} 條）：${none.map(d => String(d.no).padStart(2, '0')).join('、')}`);
+    none.filter(d => N[d.id] && N[d.id].trim()).forEach(d => out.push(line(d))); }
+  const en = $('#endNote').value.trim(); if (en) out.push('', '整體備註：' + en);
+  return out.join('\n');
+}
+$('#copy').onclick = async () => {
+  persist();
+  const t = report();
+  try { await navigator.clipboard.writeText(t); toast('已複製，貼給 Lumi 就可以'); }
+  catch (e) { $('#modalText').value = t; $('#modal').hidden = false; $('#modalText').select(); }
+};
+$('#modalClose').onclick = () => { $('#modal').hidden = true; };
+addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+let tt; function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2600); }
+render();
+</script>
+</body>
+</html>
