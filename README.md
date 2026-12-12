@@ -84,3 +84,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · Lumi 選購體驗 Demo（四種購機情境、對話與推薦同步更新、一款首選與兩款備選、規格比較與收藏、動效開關及自動示範） | https://mgitclau.github.io/mgitclau/laptop-lumi-guide.html | 2026-12-13 |
 | AI 筆電選購助手 · Lumi 晴空版（彩色三欄介面、出差選購對話、偏好排序、收藏與三機比較、手機版） | https://mgitclau.github.io/mgitclau/laptop-lumi-sky.html | 2026-12-13 |
 | AI 筆電選購助手 · 晨霧外觀預覽（直接使用 v2.1.18 用戶端元件，可切換 White A、四款桌布、霧面與清透；採離線示範資料） | https://mgitclau.github.io/mgitclau/laptop-style-morning.html | 2026-12-13 |
+| AI 筆電選購助手 · Lumi 回覆卡片 Demo（9 種新增、9 種改版，含價差取捨、預算試算、放寬條件；可切換文字版、試用手機寬度、勾選並複製清單） | https://mgitclau.github.io/mgitclau/laptop-reply-cards-lab.html | 2026-12-13 |
