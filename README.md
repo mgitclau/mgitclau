@@ -83,3 +83,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 後台排法 Demo（方案三畫面地圖為主：547 項全部改寫成「名稱＋開／關各看到什麼」；播放順序改成一整輪的時間線 66 項；改動畫設定時畫面地圖當場播；起始值＝開發庫 12/13 的設定；另附方案二、舊排法對照；示範用不會存） | https://mgitclau.github.io/mgitclau/laptop-admin-layout-demo.html | 2026-12-13 |
 | AI 筆電選購助手 · Lumi 選購體驗 Demo（四種購機情境、對話與推薦同步更新、一款首選與兩款備選、規格比較與收藏、動效開關及自動示範） | https://mgitclau.github.io/mgitclau/laptop-lumi-guide.html | 2026-12-13 |
 | AI 筆電選購助手 · Lumi 晴空版（彩色三欄介面、出差選購對話、偏好排序、收藏與三機比較、手機版） | https://mgitclau.github.io/mgitclau/laptop-lumi-sky.html | 2026-12-13 |
+| AI 筆電選購助手 · 晨霧外觀預覽（直接使用 v2.1.18 用戶端元件，可切換 White A、四款桌布、霧面與清透；採離線示範資料） | https://mgitclau.github.io/mgitclau/laptop-style-morning.html | 2026-12-13 |
