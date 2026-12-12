@@ -81,3 +81,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 第一性原理 Demo ③產品架構師（沒有聊天欄：需求單→三台櫃台→一行旁白；三檔圓點權重、我猜的 ✓✕；更輕／更省／更快／不要這台；程式先回、AI 後到以差異修正；四個動效時刻；決定卡；劇本 6 步） | https://mgitclau.github.io/mgitclau/laptop-fp-demo-arch.html | 2026-12-10 |
 | AI 筆電選購助手 · 好細節清單（從體驗優化 21 項 Demo 和三個角色 Demo 拆出 80 條好細節，分 13 組；每條有原 Demo 截圖或動畫、出處連結、一句話好在哪；可標要／以後／不要、寫備註、儲存、複製給 Lumi） | https://mgitclau.github.io/mgitclau/laptop-good-details.html | 2026-12-13 |
 | AI 筆電選購助手 · 後台排法 Demo（方案三畫面地圖為主：547 項全部改寫成「名稱＋開／關各看到什麼」；播放順序改成一整輪的時間線 66 項；改動畫設定時畫面地圖當場播；起始值＝開發庫 12/13 的設定；另附方案二、舊排法對照；示範用不會存） | https://mgitclau.github.io/mgitclau/laptop-admin-layout-demo.html | 2026-12-13 |
+| AI 筆電選購助手 · Lumi 選購體驗 Demo（四種購機情境、對話與推薦同步更新、一款首選與兩款備選、規格比較與收藏、動效開關及自動示範） | https://mgitclau.github.io/mgitclau/laptop-lumi-guide.html | 2026-12-13 |
