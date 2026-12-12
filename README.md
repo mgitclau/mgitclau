@@ -80,4 +80,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 第一性原理 Demo ②頂尖門市顧問（頂部「我對你的理解」可拖動排序＋左對話＋右比較台；程式算「這題會不會改變前三名」才問；主推居中兩邊對照＋差別尺；朋友說 MacBook 擺成第四張卡；改主意；決定卡；劇本 14 步） | https://mgitclau.github.io/mgitclau/laptop-fp-demo-sales.html | 2026-12-10 |
 | AI 筆電選購助手 · 第一性原理 Demo ③產品架構師（沒有聊天欄：需求單→三台櫃台→一行旁白；三檔圓點權重、我猜的 ✓✕；更輕／更省／更快／不要這台；程式先回、AI 後到以差異修正；四個動效時刻；決定卡；劇本 6 步） | https://mgitclau.github.io/mgitclau/laptop-fp-demo-arch.html | 2026-12-10 |
 | AI 筆電選購助手 · 好細節清單（從體驗優化 21 項 Demo 和三個角色 Demo 拆出 80 條好細節，分 13 組；每條有原 Demo 截圖或動畫、出處連結、一句話好在哪；可標要／以後／不要、寫備註、儲存、複製給 Lumi） | https://mgitclau.github.io/mgitclau/laptop-good-details.html | 2026-12-13 |
-| AI 筆電選購助手 · 後台排法 Demo（方案二按使用順序、方案三畫面地圖、舊排法對照；v2.1.18 全部 424 個開關＋68 個門檻值＋動效方案＋原本頁面內容都分好；待定 11 項標出；搜尋框；示範用不會存） | https://mgitclau.github.io/mgitclau/laptop-admin-layout-demo.html | 2026-12-13 |
+| AI 筆電選購助手 · 後台排法 Demo（方案三畫面地圖為主：547 項全部改寫成「名稱＋開／關各看到什麼」；播放順序改成一整輪的時間線 66 項；改動畫設定時畫面地圖當場播；起始值＝開發庫 12/13 的設定；另附方案二、舊排法對照；示範用不會存） | https://mgitclau.github.io/mgitclau/laptop-admin-layout-demo.html | 2026-12-13 |
