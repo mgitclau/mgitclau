@@ -89,3 +89,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 三款原創風格（快樂派、柔和花園、設計工作室，使用 v2.1.18 用戶端元件，切換保留同一段對話及篩選） | https://mgitclau.github.io/mgitclau/laptop-style-trio.html | 2026-12-13 |
 | AI 筆電選購助手 · 軟體負載卡（A 一台看多項任務、B 一項任務比多台，六款示範機型，可點選長條切換比較） | https://mgitclau.github.io/mgitclau/laptop-software-fit-demo.html | 2026-12-13 |
 | AI 筆電選購助手 · 開關效果盤點（548 項設定現在哪裡看得到開前開後、30 項現在撥了沒效果、可篩選全表） | https://mgitclau.github.io/mgitclau/laptop-switch-audit.html | 2026-12-13 |
+| AI 筆電選購助手 · 開關對照台（撥一個開關，左右兩邊跑真的 v2.1.20 用戶端程式看前後差別；畫面樣子 183 項、一輪對話的過程 64 項可慢放、停在差別那一刻） | https://mgitclau.github.io/mgitclau/laptop-switch-compare.html | 2026-12-13 |
