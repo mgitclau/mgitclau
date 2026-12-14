@@ -52,7 +52,7 @@ h1 { font: 700 22px/1.25 var(--display); margin: 4px 0 6px; letter-spacing: -.01
 .desc { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--card); color: var(--ink-2); font-size: 13px; }
 .desc b { color: var(--ink); }
 .custom { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--group); }
-.custom .row > .lab { min-width: 5.5em; }
+.custom .row > .lab, .row > .lab.w { min-width: 10.5em; }
 .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); cursor: pointer; user-select: none; }
 .chk input { accent-color: var(--accent); width: 16px; height: 16px; }
 .timeline { display: flex; align-items: center; gap: 10px; flex: 1 1 320px; min-width: 0; }
@@ -97,6 +97,26 @@ body.nodock .dock { display: none; }
 .from { position: absolute; top: 7px; right: 7px; height: 20px; padding: 0 7px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--signal-ink); font: 600 10.5px/20px var(--mono); display: none; }
 .card.moved .from { display: block; }
 body.noranks .rk, body.noranks .from { display: none !important; }
+
+/* 顯示畫面外：整塊縮小，把畫面以下（用戶看不到的部分）也畫出來，蓋一層斜紋；虛線框＝補位卡的出發處 */
+body.xray .pane { overflow: visible; }
+body.xray .pbody { transform: scale(var(--z, 1)); transform-origin: 50% 0; }
+body.xray .vp { overflow: visible; z-index: 0; }
+body.xray .content { overflow: visible; }
+body.xray .dock { opacity: .6; }
+.xmask, .xmarks { display: none; position: absolute; left: 0; right: 0; pointer-events: none; }
+body.xray .xmask, body.xray .xmarks { display: block; }
+.xmask { z-index: 4; background: repeating-linear-gradient(135deg, rgba(200,207,221,.6) 0 12px, rgba(237,240,245,.6) 12px 24px); border-top: 2px dashed var(--signal); }
+.xmarks { top: 0; height: 0; z-index: 6; }
+.xm { position: absolute; left: 0; top: 0; border: 2px dashed var(--signal); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; transform-origin: 50% 50%; transition: opacity .2s; }
+.xm b, .xm span { border-radius: 999px; padding: 0 .6em; font: 600 calc(11px * var(--inv, 1))/1.55 var(--mono); white-space: nowrap; }
+.xm b { background: var(--signal); color: #fff; }
+.xm span { background: #fff; color: var(--signal-ink); box-shadow: 0 0 0 1px rgba(240,96,42,.35); }
+.xm.gone { opacity: .4; }
+.xedge { position: absolute; left: 10px; transform: translateY(-50%); background: var(--signal); color: #fff; border-radius: 999px; padding: .15em .8em; font: 600 calc(12px * var(--inv, 1))/1.45 var(--sans); white-space: nowrap; }
+.xzone { position: absolute; right: 12px; transform: translateY(-115%); background: rgba(255,255,255,.9); color: var(--ink-2); border-radius: 999px; padding: .15em .8em; font: 600 calc(13px * var(--inv, 1))/1.45 var(--sans); white-space: nowrap; }
+body.xray .rk { transform: scale(var(--inv, 1)); transform-origin: 0 0; }
+body.xray .from { transform: scale(var(--inv, 1)); transform-origin: 100% 0; }
 .bd { padding: 8px 3px 4px; display: grid; gap: 5px; }
 .nm { font: 600 12.5px/1.3 var(--display); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.6em; }
 .chips { display: flex; gap: 4px; overflow: hidden; height: 19px; flex-wrap: wrap; }
@@ -131,17 +151,18 @@ body.noranks .rk, body.noranks .from { display: none !important; }
     <div class="row"><span class="lab">右邊方案</span><div class="seg" id="preset"></div></div>
     <p class="desc" id="pdesc"></p>
     <div class="custom" aria-label="自己混搭">
-      <div class="row"><span class="lab">起點多遠</span><div class="seg small" id="dist"></div></div>
-      <div class="row"><span class="lab">路徑</span><div class="seg small" id="path"></div></div>
-      <div class="row"><span class="lab">節奏</span><div class="seg small" id="rhythm"></div></div>
-      <div class="row"><span class="lab">起步</span><div class="seg small" id="ease"></div></div>
-      <div class="row"><span class="lab">離開與補位</span><div class="seg small" id="order"></div></div>
+      <div class="row"><span class="lab">從多遠飛來</span><div class="seg small" id="dist"></div></div>
+      <div class="row"><span class="lab">飛行路線</span><div class="seg small" id="path"></div></div>
+      <div class="row"><span class="lab">誰先出發</span><div class="seg small" id="rhythm"></div></div>
+      <div class="row"><span class="lab">剛開始動的那一下</span><div class="seg small" id="ease"></div></div>
+      <div class="row"><span class="lab">被篩掉的和補位的</span><div class="seg small" id="order"></div></div>
     </div>
-    <div class="row"><span class="lab">次候選池在哪</span><div class="seg small" id="pool"></div><span style="color:var(--ink-3);font-size:12.5px">兩邊一起換；開發庫現在是泡泡</span></div>
+    <div class="row"><span class="lab w">被篩掉的飛去哪</span><div class="seg small" id="pool"></div><span style="color:var(--ink-3);font-size:12.5px">兩邊一起換；開發庫現在是泡泡</span></div>
     <div class="row">
       <button type="button" class="btn primary" id="play">播放</button>
       <button type="button" class="btn" id="replay">重播</button>
       <div class="timeline"><input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="拖動時間"><span class="tnum" id="tnum">0.00 / 0.00 秒</span></div>
+      <label class="chk"><input type="checkbox" id="xray"> <b>顯示畫面外</b>（看每張卡從哪裡飛來）</label>
     </div>
     <div class="row">
       <span class="lab">速度</span><div class="seg small" id="speed"></div>
@@ -156,13 +177,13 @@ body.noranks .rk, body.noranks .from { display: none !important; }
   <main class="stage">
     <section class="pane" id="paneL" aria-label="現在的做法">
       <div class="phead"><span class="ptitle">現在<small>CURRENT</small></span><span class="pcount">符合你的需求：<b class="cnt">0</b> 台　不符合需求：<b class="cnt2">0</b> 台</span></div>
-      <div class="pbody"><div class="vp"><div class="content"></div></div>
+      <div class="pbody"><div class="vp"><div class="content"></div></div><div class="xmask"></div><div class="xmarks"></div>
         <div class="dock"><div class="dock-head"><h3>不符合需求：<b class="dcnt">0</b> 台</h3><span class="dock-btn">點開看 ▴</span></div><p class="dock-note">沒有完全符合你的條件，每台都列出原因；條件改了可能會回到「符合你的需求」。</p><div class="dock-peek"></div></div>
       </div>
     </section>
     <section class="pane" id="paneR" aria-label="新方案">
       <div class="phead"><span class="ptitle" id="rtitle">新方案</span><span class="pcount">符合你的需求：<b class="cnt">0</b> 台　不符合需求：<b class="cnt2">0</b> 台</span></div>
-      <div class="pbody"><div class="vp"><div class="content"></div></div>
+      <div class="pbody"><div class="vp"><div class="content"></div></div><div class="xmask"></div><div class="xmarks"></div>
         <div class="dock"><div class="dock-head"><h3>不符合需求：<b class="dcnt">0</b> 台</h3><span class="dock-btn">點開看 ▴</span></div><p class="dock-note">沒有完全符合你的條件，每台都列出原因；條件改了可能會回到「符合你的需求」。</p><div class="dock-peek"></div></div>
       </div>
     </section>
@@ -179,14 +200,14 @@ body.noranks .rk, body.noranks .from { display: none !important; }
       <ol>
         <li>被篩掉的卡不是刪掉，是搬去「不符合需求」：保持淡色往下飛，越靠近泡泡的越先走，碰到泡泡上緣就被擋住；每落進一台，泡泡台數跳一下。</li>
         <li>本來看得到的卡，從原位置出發（不跳、不淡入）。</li>
-        <li>畫面外來的卡（包括還沒畫出來的），用舊名次算出原位置，再照「起點多遠」決定從多遠飛來。</li>
+        <li>畫面外來的卡（包括還沒畫出來的），用舊名次算出原位置，再照「從多遠飛來」決定起點；不管選哪一種，<b>起點一定在畫面外</b>，不會在畫面裡冒出來。勾「顯示畫面外」可以看到每張卡從哪裡出發。</li>
         <li>看得到、但要排到畫面外的卡，也飛出去，不會憑空消失。</li>
         <li>名次越前面的卡疊在越上層。</li>
       </ol>
     </div>
     <div class="note">
       <span class="eyebrow">每一項是什麼</span>
-      <p><b>起點多遠</b>：近＝最多一排；比例＝越遠起點越低、但壓縮到一屏內；遠＝從畫面底邊以外排隊飛來。<b>路徑</b>：直線、弧線、縱深（遠的從後面來、略小）。<b>節奏</b>：誰先出發。<b>起步</b>：按來處＝畫面外進來的卡本來就在飛，不做起步加速；統一＝全部同一條曲線。<b>離開與補位</b>：被篩掉的往下飛、補位的往上飛，可以同時，或讓被篩掉的先走。<b>次候選池在哪</b>：泡泡＝飛進右欄底部的泡泡；列表最下面＝關掉泡泡時，往下飛出畫面（朝列表最後面的「不符合需求」）。</p>
+      <p><b>從多遠飛來</b>：原本排很後面的卡，起點要拉多遠。近＝整批從畫面底邊外一點點往上推，隊形不變；按原本遠近＝原本越後面、起點越低，但最遠約一屏；遠＝在畫面外排隊，原本越後面排越後。<b>飛行路線</b>：直線、弧線，或像從畫面深處浮上來。<b>誰先出發</b>：全部一起、從第 1 名一張接一張、分三批，或畫面裡的先挪。<b>剛開始動的那一下</b>：像停著的車慢慢加速，還是一出現就已經在飛。<b>被篩掉的和補位的</b>：被篩掉的往下飛進泡泡、補位的往上飛，哪邊先動。<b>被篩掉的飛去哪</b>：泡泡＝右欄底部的泡泡；列表最下面＝沒有泡泡時，往下飛出畫面。</p>
     </div>
   </section>
 </div>
@@ -221,24 +242,24 @@ const E = {
 
 /* ---------------- 選項 ---------------- */
 const PRESETS = {
-  A: { name: "近處補位", dist: "near", path: "line",  rhythm: "rank",     desc: "<b>很近</b>：不管原本多遠，都只從下方約一排高的地方飛上來；按新名次從上往下一波，前 5 名一張一張先落定，後面越來越快跟上。" },
+  A: { name: "近處補位", dist: "near", path: "line",  rhythm: "rank",     desc: "<b>很近</b>：不管原本多遠，補位的卡整批從畫面底邊外一點點往上推進來，隊形不變；按新名次從上往下一波，前 5 名一張一張先落定，後面越來越快跟上。" },
   B: { name: "按遠近比例", dist: "prop", path: "line",  rhythm: "together", desc: "<b>合理距離</b>：原本越遠、起點越低，但壓縮到一屏左右；全部同時出發，飛得遠的時間長一點，看起來速度一致、路線不交叉。" },
   C: { name: "遠方飛來", dist: "far",  path: "line",  rhythm: "together", desc: "<b>很遠</b>：畫面外來的卡全部從畫面底邊以外飛進來，越遠的排得越後面，像整個清單被快速往上捲；同時出發、越遠越晚到。" },
   D: { name: "弧線",     dist: "prop", path: "arc",   rhythm: "tiers",    desc: "<b>合理距離＋弧線</b>：飛行路線微微彎曲，換欄的卡先往上、再彎進自己的格子；分三批出發：前 5 名 → 前 10 名 → 其餘。" },
   E: { name: "縱深",     dist: "near", path: "depth", rhythm: "rank",     desc: "<b>用大小表示遠近</b>：遠處來的卡像從畫面後面浮上來，起飛時略小、落地變回原大小；本來看得到的卡移動時微微抬起。按新名次一波。" },
 };
 const OPTS = {
-  dist:   [["near", "近（最多一排）"], ["prop", "比例（壓縮到一屏）"], ["far", "遠（從底邊以外排隊）"]],
-  path:   [["line", "直線"], ["arc", "弧線"], ["depth", "縱深（遠的略小）"]],
-  rhythm: [["together", "同時出發"], ["rank", "按新名次一波"], ["tiers", "分三批（前5→前10→其餘）"], ["nearFirst", "近的先動、遠的後到"]],
-  ease:   [["split", "按來處（畫面外進來的不起步）"], ["same", "統一曲線"]],
-  order:  [["lead", "被篩掉的先走 0.3 秒再補位"], ["together", "同時出發"], ["after", "全部離開後才補位"]],
-  pool:   [["dock", "泡泡（右欄底部）"], ["list", "列表最下面（沒有泡泡）"]],
+  dist:   [["near", "近：整批從畫面底邊外往上推"], ["prop", "按原本遠近（最遠約一屏）"], ["far", "遠：畫面外排隊，越遠排越後"]],
+  path:   [["line", "直線"], ["arc", "弧線（換欄的先上再彎）"], ["depth", "從畫面深處浮上來（起飛時略小）"]],
+  rhythm: [["together", "全部一起出發"], ["rank", "從第 1 名開始一張接一張"], ["tiers", "分三批：前 5 → 前 10 → 其餘"], ["nearFirst", "畫面裡的先挪，畫面外的後到"]],
+  ease:   [["split", "畫面裡的慢慢起步，畫面外來的一出現就在飛"], ["same", "全部一樣：一出發就快，到了慢慢停"]],
+  order:  [["lead", "被篩掉的先走 0.3 秒，補位的再跟上"], ["together", "兩邊同時出發"], ["after", "被篩掉的全部飛走，補位的才出發"]],
+  pool:   [["dock", "右欄底部的泡泡"], ["list", "列表最下面（沒有泡泡）"]],
   speed:  [[0.25, "0.25×"], [0.5, "0.5×"], [1, "1×"]],
   cols:   [[3, "3 張"], [4, "4 張"]],
 };
 
-const DEF = { scen: 0, preset: "B", dist: "prop", path: "line", rhythm: "together", ease: "split", order: "lead", pool: "dock", speed: 1, fly: 0.9, cols: 4, pre: true, ranks: true };
+const DEF = { scen: 0, preset: "B", dist: "prop", path: "line", rhythm: "together", ease: "split", order: "lead", pool: "dock", speed: 1, fly: 0.9, cols: 4, pre: true, ranks: true, xray: false };
 let S = { ...DEF };
 try { const saved = JSON.parse(localStorage.getItem("reflow-demo") || "null"); if (saved) S = { ...DEF, ...saved }; } catch { /* 沒有就用預設 */ }
 const save = () => { try { localStorage.setItem("reflow-demo", JSON.stringify(S)); } catch { /* 存不了也沒關係 */ } };
@@ -375,6 +396,10 @@ function planNew(pane, sn) {
     return sat(Lr) * g.R;
   };
 
+  // 「近」：補位的卡整批往上推，每張推一樣的距離，最上面那張剛好從畫面底邊外出發（隊形不變、不會疊在同一點）
+  const inBelow = items.filter((c) => !c.sOld && c.sNew && c.O.y >= c.N.y);
+  const nearD = inBelow.length ? bottom + 0.15 * g.R - Math.min(...inBelow.map((c) => c.N.y)) : 0;
+
   // 誰先誰後：先算進場卡的順序（近的先動用）
   const incoming = items.filter((c) => !c.sOld && c.sNew).sort((a, b) => a.bi - b.bi);
   const inOrder = new Map(incoming.map((c, k) => [c.id, k]));
@@ -388,7 +413,9 @@ function planNew(pane, sn) {
     else if (!c.sOld && c.sNew) {
       kind = "in"; P1 = c.N;
       const vx = c.O.x - c.N.x, vy = c.O.y - c.N.y, Lp = Math.hypot(vx, vy) || 1;
-      if (S.dist === "far") {
+      if (S.dist === "near" && c.O.y >= c.N.y) {
+        P0 = { x: c.N.x, y: c.N.y + nearD };
+      } else if (S.dist === "far") {
         const below = c.O.y >= c.N.y;
         const edge = below ? bottom + 0.15 * g.R : top - g.ch - 0.15 * g.R;
         const beyond = Math.max(0, below ? (c.O.y - bottom) / g.R : (top - c.O.y) / g.R);
@@ -397,6 +424,15 @@ function planNew(pane, sn) {
       } else {
         const Lm = mapLen(Lp);
         P0 = { x: c.N.x + (vx / Lp) * Lm, y: c.N.y + (vy / Lp) * Lm };
+        // 原本看不到的卡，起點一定在畫面外：壓縮後還在畫面裡，就沿同一方向拉到剛好出畫面（多留 0.15 排）
+        if (overlaps(P0.y, g, top)) {
+          const uy = vy / Lp, m = 0.15 * g.R;
+          if (Math.abs(uy) < 0.3) P0 = { x: c.N.x, y: vy >= 0 ? bottom + m : top - g.ch - m };
+          else {
+            const need = uy > 0 ? (bottom + m - c.N.y) / uy : (c.N.y + g.ch + m - top) / -uy;
+            P0 = { x: c.N.x + (vx / Lp) * need, y: c.N.y + uy * need };
+          }
+        }
       }
     } else {
       // 看得到、要排到畫面外：飛出去（飛到剛好出畫面的地方，之後就在真正的位置、看不到）
@@ -438,7 +474,7 @@ function planNew(pane, sn) {
     const s0 = kind === "in" ? 0.96 - 0.14 * Math.min(1, trueRows / 10) : 1;
     const s1 = kind === "out" ? 0.9 : 1;
     const z = kind === "move" ? 300 - c.ai : kind === "in" ? (S.path === "depth" ? 100 - Math.min(90, Math.round(trueRows * 4)) : 300 - c.ai) : 150 - c.ai;
-    const tr = { kind, P0, P1, N: c.N, ctrl, delay, dur, ease, s0, s1, z, ai: c.ai, sNew: c.sNew };
+    const tr = { kind, P0, P1, N: c.N, ctrl, delay, dur, ease, s0, s1, z, ai: c.ai, sNew: c.sNew, bi: sn.bIdx.get(c.id) };
     if (kind === "out") outs.set(c.id, tr); else tracks.set(c.id, tr);
   }
   // 被篩掉的先走：補位的卡整批往後延
@@ -463,6 +499,9 @@ for (const p of panes) {
   p.cnt2 = p.root.querySelector(".cnt2");
   p.dock = p.root.querySelector(".dock");
   p.dcnt = p.root.querySelector(".dcnt");
+  p.pbody = p.root.querySelector(".pbody");
+  p.xmask = p.root.querySelector(".xmask");
+  p.xmarks = p.root.querySelector(".xmarks");
   p.cards = new Map();
   // 泡泡裡露出的前幾張（次候選池原本就有的機型）
   const peek = p.root.querySelector(".dock-peek");
@@ -504,7 +543,53 @@ function build() {
     p.content.style.height = `${Math.max(g.H, g.pad * 2 + rows * g.R - g.gap)}px`;
   }
   TOTAL = PRE.Tc + Math.max(...panes.map((p) => p.plan.end)) + 0.5;
+  layoutXray();
   render();
+}
+
+/* 顯示畫面外：算出要往下畫多深，整塊縮小到大約一屏；右邊每張補位卡的出發處畫虛線框 */
+function layoutXray() {
+  document.body.classList.toggle("xray", !!S.xray);
+  for (const p of panes) { p.xmarks.innerHTML = ""; p.marks = []; }
+  if (!S.xray) {
+    for (const p of panes) { const st = p.pbody.style; st.removeProperty("--z"); st.removeProperty("--inv"); st.marginBottom = ""; st.clipPath = ""; }
+    return;
+  }
+  const pbH = panes[0].pbody.clientHeight;
+  const H = panes[1].plan.g.H;
+  let total = Math.max(pbH, H + 1.2 * panes[1].plan.g.R);
+  for (const p of panes) if (p.mode === "new") for (const tr of p.plan.tracks.values())
+    if (tr.kind === "in") total = Math.max(total, tr.P0.y + p.plan.g.ch + 0.45 * p.plan.g.R);
+  const z = clamp(760 / total, 0.42, 1);
+  for (const p of panes) {
+    const g = p.plan.g, st = p.pbody.style;
+    st.setProperty("--z", z.toFixed(4));
+    // 縮小後字太小就放大回來；卡片本來就窄（手機）就少放大，免得名次牌蓋住卡片
+    st.setProperty("--inv", clamp(1 / z, 1, Math.min(1.9, g.cw / 72)).toFixed(4));
+    st.marginBottom = `${(total * z - pbH).toFixed(1)}px`;
+    st.clipPath = `inset(-1px -40px ${(pbH - total).toFixed(1)}px -40px)`;
+    p.xmask.style.top = `${g.H}px`;
+    p.xmask.style.height = `${total - g.H}px`;
+    const edge = document.createElement("div");
+    edge.className = "xedge"; edge.style.top = `${g.H}px`;
+    edge.textContent = S.pool === "dock" ? "↑ 用戶看得到的到這裡（泡泡上緣）" : "↑ 用戶看得到的到這裡（畫面底邊）";
+    const zone = document.createElement("div");
+    zone.className = "xzone"; zone.style.top = `${total}px`;
+    zone.textContent = "斜紋區＝畫面外，用戶看不到";
+    p.xmarks.append(edge, zone);
+    if (p.mode !== "new") continue;
+    for (const tr of p.plan.tracks.values()) {
+      if (tr.kind !== "in") continue;
+      const m = document.createElement("div");
+      m.className = "xm";
+      m.style.width = `${g.cw}px`; m.style.height = `${g.ch}px`;
+      const s = S.path === "depth" ? tr.s0 : 1;
+      m.style.transform = `translate(${tr.P0.x.toFixed(1)}px, ${tr.P0.y.toFixed(1)}px)${s !== 1 ? ` scale(${s.toFixed(3)})` : ""}`;
+      m.innerHTML = `<b>→ 第 ${tr.ai + 1} 名</b><span>${tr.bi === undefined ? "原本不在名單" : `原第 ${tr.bi + 1} 名`}</span>`;
+      p.xmarks.appendChild(m);
+      p.marks.push({ m, tr });
+    }
+  }
 }
 
 const fmtT = (t) => t.toFixed(2);
@@ -520,6 +605,8 @@ function render() {
     p.cnt.textContent = String(n);
     renderSecondary(p, t);
     if (t < PRE.Tc) renderBefore(p, t); else renderAfter(p, t - PRE.Tc);
+    // 卡出發後，它的虛線框變淡（還留著，方便對照）
+    for (const { m, tr } of p.marks || []) m.classList.toggle("gone", t >= PRE.Tc + tr.delay);
   }
 }
 
@@ -602,7 +689,7 @@ function renderAfter(p, t) {
     if (p.mode === "current") {
       const tr = p.plan.tracks.get(id);
       el.style.zIndex = String(200 - ai);
-      if (!tr) { place(el, N.x, N.y); continue; }
+      if (!tr) { place(el, N.x, N.y); if (S.xray && N.y >= g.H) el.style.opacity = ".3"; continue; }
       const k = clamp((t - tr.delay) / tr.dur, 0, 1), e = E.p2out(k);
       if (tr.kind === "fade") {
         el.style.opacity = String(e);
@@ -613,7 +700,7 @@ function renderAfter(p, t) {
       continue;
     }
     const tr = out || p.plan.tracks.get(id);
-    if (!tr) { el.style.zIndex = String(200 - ai); place(el, N.x, N.y); continue; }
+    if (!tr) { el.style.zIndex = String(200 - ai); place(el, N.x, N.y); if (S.xray && N.y >= g.H) el.style.opacity = ".3"; continue; }
     el.style.zIndex = String(tr.z);
     const k = clamp((t - tr.delay) / tr.dur, 0, 1);
     if (tr.kind === "out" && k >= 1) {
@@ -695,6 +782,9 @@ function presetMatch() {
   return null;
 }
 function label(key, v) { return (OPTS[key].find((x) => x[0] === v) || [, v])[1]; }
+function comboText() {
+  return `從多遠飛來：${label("dist", S.dist)}；飛行路線：${label("path", S.path)}；誰先出發：${label("rhythm", S.rhythm)}；剛開始動的那一下：${label("ease", S.ease)}；被篩掉的和補位的：${label("order", S.order)}；被篩掉的飛去哪：${label("pool", S.pool)}`;
+}
 function drawControls() {
   seg("scen", DATA.scenarios.map((s, i) => [i, s.title]), "scen", (v) => { S.scen = v; changed(); });
   const m = presetMatch();
@@ -713,12 +803,13 @@ function drawControls() {
   const name = m ? `${m} ${PRESETS[m].name}` : "自己混搭";
   document.getElementById("rtitle").innerHTML = `${name}<small>NEW</small>`;
   document.getElementById("rtitle").className = "ptitle";
-  const combo = `起點：${label("dist", S.dist)}；路徑：${label("path", S.path)}；節奏：${label("rhythm", S.rhythm)}；起步：${label("ease", S.ease)}；離開與補位：${label("order", S.order)}；次候選池：${label("pool", S.pool)}。`;
+  const combo = comboText() + "。";
   document.getElementById("pdesc").innerHTML = `<b>${sc.title}</b>：${sc.desc}。<br>${m ? PRESETS[m].desc : "自己混搭："}<br><span style="color:var(--ink-3)">${combo}</span>`;
   document.getElementById("fly").value = String(S.fly);
   document.getElementById("flyv").textContent = `${S.fly.toFixed(2)} 秒`;
   document.getElementById("pre").checked = S.pre;
   document.getElementById("ranks").checked = S.ranks;
+  document.getElementById("xray").checked = !!S.xray;
   document.body.classList.toggle("noranks", !S.ranks);
 }
 function changed() { save(); drawControls(); replay(); }
@@ -726,9 +817,14 @@ document.getElementById("fly").addEventListener("input", (e) => { S.fly = Number
 document.getElementById("fly").addEventListener("change", () => changed());
 document.getElementById("pre").addEventListener("change", (e) => { S.pre = e.target.checked; changed(); });
 document.getElementById("ranks").addEventListener("change", (e) => { S.ranks = e.target.checked; save(); drawControls(); });
+document.getElementById("xray").addEventListener("change", (e) => {
+  S.xray = e.target.checked; save();
+  for (const p of panes) p.vp.scrollTop = 0;
+  const t = T; build(); T = Math.min(t, TOTAL); render();
+});
 document.getElementById("copy").addEventListener("click", async () => {
   const m = presetMatch();
-  const txt = `補位飛入 Demo：右邊選「${m ? `${m} ${PRESETS[m].name}` : "自己混搭"}」— 起點：${label("dist", S.dist)}；路徑：${label("path", S.path)}；節奏：${label("rhythm", S.rhythm)}；起步：${label("ease", S.ease)}；離開與補位：${label("order", S.order)}；次候選池：${label("pool", S.pool)}；飛行時長 ${S.fly.toFixed(2)} 秒（看的情境：${DATA.scenarios[S.scen].title}）`;
+  const txt = `補位飛入 Demo：右邊選「${m ? `${m} ${PRESETS[m].name}` : "自己混搭"}」— ${comboText()}；飛行時長 ${S.fly.toFixed(2)} 秒（看的情境：${DATA.scenarios[S.scen].title}）`;
   const msg = document.getElementById("copied");
   try { await navigator.clipboard.writeText(txt); msg.textContent = "已複製，貼給 Lumi 就好"; }
   catch { msg.textContent = txt; }
