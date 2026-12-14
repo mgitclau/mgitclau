@@ -6,7 +6,8 @@
 <title>常規對比頁第二版</title>
 <link rel="stylesheet" href="base.css">
 <style>
-/* 第二版：在第一版（classic.html）上加 ⑦ 在全部機型的位置（三種說法）、⑧ 預算內有沒有更好的、⑨ 看不懂點 ⓘ、⑩ 按你在意的排序，③ 再加表頭「符合幾個條件」。
+/* 第二版（再加 ⑪ 有沒有全面比它好的、⑫ 貴在哪、⑬ 一樣的不一樣的、⑭ 只看你在意的、⑮ 設一台為基準、⑯ 續航畫成一天、⑰ 接口畫成圖示）。
+ * 第二版：在第一版（classic.html）上加 ⑦ 在全部機型的位置（三種說法）、⑧ 預算內有沒有更好的、⑨ 看不懂點 ⓘ、⑩ 按你在意的排序，③ 再加表頭「符合幾個條件」。
  * 常規圖文對比頁：照 Apple／Best Buy／京東對比頁的版式（大照片表頭、規格分組、同一行最好的標綠、只看不同、表頭吸頂）。
  * 上面再疊 6 個特別優化，每個都能單獨開關（Demo 上方的開關列；系統裡會變成後台開關）。 */
 
@@ -52,7 +53,7 @@
 .ph img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .pname { display: flex; gap: 7px; align-items: flex-start; }
 .pname .dot { margin-top: 6px; }
-.nm { font: 600 15px/1.35 var(--display); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
+.nm { overflow-wrap: anywhere; font: 600 15px/1.35 var(--display); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
 .pr { font: 680 21px/1.2 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .pr small { font-size: 13px; font-weight: 500; margin-left: 2px; }
 .over { font-size: 12px; }
@@ -175,6 +176,62 @@
 /* ⑩ 按你在意的排序 */
 .g-head .care { font-size: 11.5px; font-weight: 650; padding: 1px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-ink); }
 
+/* ⑪ 有沒有全面比它好的、⑫ 貴在哪（表頭卡片裡） */
+.dom, .prem { font-size: 12.5px; line-height: 1.5; padding-top: 7px; border-top: 1px dashed var(--line); }
+.dom small, .prem small { display: block; color: var(--ink-3); font-size: 11.5px; }
+.dom.ok { color: var(--good); }
+.dom.bad { color: var(--warn); }
+.dom.bad b { font-variant-numeric: tabular-nums; }
+.dom .link { font-size: 12.5px; }
+.dom ol { margin: 5px 0 0; padding: 6px 8px 6px 22px; background: var(--inner); border-radius: 8px; font-size: 12px; color: var(--ink); }
+.dom li { margin: 2px 0; }
+.prem { color: var(--ink-2); }
+.prem .g { color: var(--good); }
+.prem .l { color: var(--bad); }
+/* ⑬ 一樣的、不一樣的 */
+.sumbox { margin-top: 14px; background: var(--card); border-radius: var(--r-xl); box-shadow: var(--sh-card); padding: 13px 20px; display: grid; gap: 5px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.sumbox p { margin: 0; }
+.sumbox b { color: var(--ink); }
+/* ⑭ 只看你在意的 */
+.hidden-groups { margin-top: 14px; padding: 12px 18px; border-radius: var(--r-xl); border: 1.5px dashed #B4BBC9; font-size: 13px; color: var(--ink-2); }
+/* ⑮ 設一台為基準 */
+.dl { display: inline-block; margin-left: 7px; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dl.good { color: var(--good); }
+.dl.bad { color: var(--bad); }
+.dl.same { color: var(--ink-3); font-weight: 500; }
+.dl.base { color: var(--accent-ink); background: var(--accent-soft); padding: 0 7px; border-radius: 99px; font-weight: 600; }
+.pcard.isbase { box-shadow: 0 0 0 2px var(--accent), var(--sh-card); }
+.basepill { position: absolute; top: -10px; left: 12px; font-size: 12px; font-weight: 650; padding: 2px 10px; border-radius: 99px; background: var(--accent); color: #fff; }
+/* ⑯ 續航畫成一天 */
+.day { --dl: 150px; }
+.day h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.day-axis { position: relative; height: 16px; margin-left: var(--dl); font-size: 11px; color: var(--ink-3); }
+.day-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.day-axis span:first-child { transform: none; }
+.day-axis i { font-style: normal; }
+.day-axis .tk-short { display: none; }
+.day-axis span:last-child { transform: translateX(-100%); }
+.day-body { position: relative; }
+.day-row { display: grid; grid-template-columns: var(--dl) minmax(0, 1fr); align-items: center; margin: 7px 0; }
+.day-row .nm3 { font-size: 12.5px; line-height: 1.3; padding-right: 10px; }
+.day-track { position: relative; height: 24px; border-radius: 7px; background: repeating-linear-gradient(90deg, var(--inner) 0 calc(20% - 1px), var(--line-2) calc(20% - 1px) 20%); }
+.day-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; background: var(--c); }
+.day-end { position: absolute; top: 50%; transform: translateY(-50%); margin-left: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 0 5px; border-radius: 5px; background: var(--card); color: var(--ink); z-index: 2; }
+.day-end.in { background: none; color: #fff; margin-left: -6px; padding: 0; transform: translate(-100%, -50%); }
+.day-req { position: absolute; top: -6px; bottom: 14px; border-left: 2px dashed var(--ink); pointer-events: none; z-index: 1; }
+.day-req span { position: absolute; top: 100%; margin-top: 3px; left: -1px; transform: translateX(-50%); font-size: 11.5px; white-space: nowrap; color: var(--ink); background: var(--card); padding: 0 4px; }
+.day-body { padding-bottom: 20px; }
+.day-reqwrap { position: absolute; left: var(--dl); right: 0; top: 0; bottom: 0; pointer-events: none; }
+.day .gap-top { height: 14px; }
+/* ⑰ 接口畫成圖示 */
+.ports { display: flex; flex-wrap: wrap; gap: 5px; }
+.pt { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 42px; padding: 5px 4px 4px; border-radius: 9px; background: var(--inner); color: var(--ink); }
+.pt svg { width: 26px; height: 15px; display: block; }
+.pt small { font-size: 10.5px; color: var(--ink-3); line-height: 1.25; }
+.pt b { font-size: 12px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.pt.zero { opacity: .38; }
+.pt.zero b { font-weight: 500; }
+
 /* ---------- 手機（≤640px）：列名改到格子上方整行，欄位才夠寬 ---------- */
 @media (max-width: 640px) {
   .demo-top { padding: 0 8px; margin-top: 8px; }
@@ -220,6 +277,22 @@
   .lib .rk { padding: 1px 6px; }
   .fit { font-size: 11px; }
   .info-pop { font-size: 12.5px; }
+  .dom, .prem { font-size: 11.5px; }
+  .dom small, .prem small { font-size: 10.5px; }
+  .dl { display: block; margin-left: 0; font-size: 11px; }
+  .basepill { left: 6px; font-size: 10.5px; padding: 1px 7px; }
+  .sumbox { padding: 11px 13px; font-size: 12.5px; }
+  .day { --dl: 78px; }
+  .day-axis { font-size: 10px; }
+  .day-axis .tk-full { display: none; }
+  .day-axis .tk-short { display: inline; }
+  .day-row .nm3 { font-size: 11px; padding-right: 6px; }
+  .day-end { font-size: 11px; }
+  .day-req span { font-size: 10.5px; }
+  .pt { min-width: 36px; padding: 4px 3px 3px; }
+  .pt svg { width: 22px; height: 13px; }
+  .pt small { font-size: 9.5px; }
+  .pt b { font-size: 11px; }
 }
 </style>
 </head>
@@ -244,10 +317,17 @@
     { id: "plain", name: "④ 數字配白話" },
     { id: "close", name: "⑤ 差不多不分輸贏" },
     { id: "size", name: "⑥ 實際大小" },
-    { id: "lib", name: "⑦ 在全部機型的位置", isNew: true },
-    { id: "alt", name: "⑧ 預算內有沒有更好的", isNew: true },
-    { id: "info", name: "⑨ 看不懂點 ⓘ", isNew: true },
-    { id: "care", name: "⑩ 按你在意的排序", isNew: true },
+    { id: "lib", name: "⑦ 在全部機型的位置" },
+    { id: "alt", name: "⑧ 預算內有沒有更好的" },
+    { id: "info", name: "⑨ 看不懂點 ⓘ" },
+    { id: "care", name: "⑩ 按你在意的排序" },
+    { id: "dom", name: "⑪ 有沒有全面比它好的", isNew: true },
+    { id: "prem", name: "⑫ 貴在哪", isNew: true },
+    { id: "sum", name: "⑬ 一樣的、不一樣的", isNew: true },
+    { id: "careonly", name: "⑭ 只看你在意的", isNew: true },
+    { id: "base", name: "⑮ 設一台為基準", isNew: true },
+    { id: "day", name: "⑯ 續航畫成一天", isNew: true },
+    { id: "ports", name: "⑰ 接口畫成圖示", isNew: true },
   ];
   /** ⑦ 同一件事的三種說法。 */
   const LIB_MODES = [
@@ -256,7 +336,7 @@
     { id: "bars", name: "五格信號", legend: "五格：和我們收錄的 721 台筆電比，滿格＝頂尖、一格＝很弱" },
   ];
   const KEY = "laptop-compare-classic2-v1";
-  const st = { opts: {}, libMode: "rank", onlyDiff: false, collapsed: {}, removed: [], chosen: null, info: null, alt: null };
+  const st = { opts: {}, libMode: "rank", onlyDiff: false, careOnly: false, collapsed: {}, removed: [], chosen: null, info: null, alt: null, base: null, dom: null };
   try { const sv = JSON.parse(localStorage.getItem(KEY) || "{}"); st.opts = sv.opts || {}; if (LIB_MODES.some((x) => x.id === sv.libMode)) st.libMode = sv.libMode; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ opts: st.opts, libMode: st.libMode })); } catch (e) {} };
   const on = (id) => !!st.opts[id];
@@ -620,6 +700,154 @@
     shell_a_material: "外殼的材料。金屬比較堅固、質感好；塑膠比較輕、比較便宜。",
   };
 
+  /* ================= ⑪ 有沒有全面比它好的 ================= */
+  /** 比的事＝用戶說過的需求。全面比它好＝每件都不輸（CS2 看順不順的等級），而且至少一件明顯更好（超過感覺門檻）；同名的其他配置不算。 */
+  const DOM_KEYS = [
+    { k: "price", word: "價格", notWorse: (x, v) => x <= v, gain: (x, v) => v - x >= JND.price },
+    { k: "body_weight_kg", word: "重量", notWorse: (x, v) => x <= v, gain: (x, v) => v - x >= JND.body_weight_kg },
+    { k: "battery_life_hours", word: "電池", notWorse: (x, v) => x >= v, gain: (x, v) => x - v >= JND.battery_life_hours },
+    { k: "fps_avg_1080p_cs2", word: "CS2", notWorse: (x, v) => lvl(x) >= lvl(v), gain: (x, v) => lvl(x) > lvl(v) },
+  ].filter((d) => C.scenario.requirements.some((q) => q.field === d.k));
+  function dominators(m) {
+    return LIB.rows
+      .filter((r) => r[0] !== m.id && r[1] !== m.l.name
+        && DOM_KEYS.every((d) => r[LI[d.k]] !== null && d.notWorse(r[LI[d.k]], m.s[d.k]))
+        && DOM_KEYS.some((d) => d.gain(r[LI[d.k]], m.s[d.k])))
+      .sort((a, b) => a[LI.price] - b[LI.price])
+      .filter((r, i, arr) => arr.findIndex((x) => x[1] === r[1]) === i);
+  }
+  function domHtml(m) {
+    if (!on("dom") || !DOM_KEYS.length) return "";
+    const ds = dominators(m);
+    if (!ds.length) return `<div class="dom ok">✓ 找不到全面比它好的</div>`;
+    const open = st.dom === m.id;
+    return `<div class="dom bad">⚠ 有 <b>${n0(ds.length)}</b> 台全面比它好 <button class="link" type="button" data-dom="${m.id}" aria-expanded="${open}">${open ? "收起" : "看看"}</button>
+      ${open ? `<ol>${ds.slice(0, 3).map((r) => `<li>${esc(r[1])}<small>${n0(r[LI.price])} 元 · ${n2(r[LI.body_weight_kg])} 公斤 · 電池 ${n1(r[LI.battery_life_hours])} 小時 · CS2 ${LVL_WORD[lvl(r[LI.fps_avg_1080p_cs2])]}</small></li>`).join("")}</ol>` : ""}</div>`;
+  }
+
+  /* ================= ⑫ 貴在哪：和這幾台裡最便宜的比，多花的錢換來什麼、少了什麼 ================= */
+  const PREM = [
+    { k: "body_weight_kg", low: true, gain: (d) => `輕 ${n2(d)} 公斤`, loss: (d) => `重 ${n2(d)} 公斤` },
+    { k: "battery_life_hours", gain: (d) => `電池多撐 ${n1(d)} 小時`, loss: (d) => `電池少撐 ${n1(d)} 小時` },
+    { k: "fps_avg_1080p_cs2", level: true, gain: (a, b) => `玩 CS2 從${LVL_WORD[lvl(b)]}變${LVL_WORD[lvl(a)]}`, loss: (a, b) => `玩 CS2 從${LVL_WORD[lvl(b)]}變${LVL_WORD[lvl(a)]}` },
+    { k: "dual_load_noise_db", low: true, gain: () => "比較安靜", loss: () => "比較吵" },
+    { k: "rated_brightness_nits", gain: (d) => `螢幕亮 ${n0(d)} nits`, loss: (d) => `螢幕暗 ${n0(d)} nits` },
+    { k: "memory_gb", gain: (d) => `記憶體多 ${n0(d)} GB`, loss: (d) => `記憶體少 ${n0(d)} GB` },
+    { k: "storage_gb", gain: (d) => `SSD 多 ${d >= 1024 ? n0(d / 1024) + " TB" : n0(d) + " GB"}`, loss: (d) => `SSD 少 ${d >= 1024 ? n0(d / 1024) + " TB" : n0(d) + " GB"}` },
+  ];
+  function premHtml(m, M) {
+    if (!on("prem")) return "";
+    const c = M.reduce((x, y) => (y.price < x.price ? y : x));
+    if (c === m || m.price === c.price) return `<div class="prem">這幾台裡最便宜</div>`;
+    const gains = [], losses = [];
+    for (const q of PREM) {
+      const a = m.s[q.k], b = c.s[q.k];
+      if (q.level) { if (lvl(a) > lvl(b)) gains.push(q.gain(a, b)); else if (lvl(a) < lvl(b)) losses.push(q.loss(a, b)); continue; }
+      if (closeTo(q.k, a, b)) continue;
+      const better = q.low ? a < b : a > b;
+      (better ? gains : losses).push((better ? q.gain : q.loss)(Math.abs(a - b)));
+    }
+    return `<div class="prem">比<span class="nm-full"> ${esc(c.name)} </span><span class="nm-short">最便宜那台</span>貴 <b>${n0(m.price - c.price)}</b> 元
+      <small>換來：<span class="g">${gains.length ? esc(gains.slice(0, 3).join("、")) : "常看的幾項都沒有明顯更好"}</span></small>
+      ${losses.length ? `<small>但：<span class="l">${esc(losses.slice(0, 2).join("、"))}</span></small>` : ""}</div>`;
+  }
+
+  /* ================= ⑬ 一樣的、不一樣的 ================= */
+  const strip = (html) => html.replace(/<span class="u">/g, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  function sumHtml(M) {
+    const rows = GROUPS.flatMap((g) => g.rows).filter((r) => !r.full);
+    const same = rows.filter((r) => r.k !== "price" && rowState(r, M).same).map((r) => `${r.label} ${strip(r.show(M[0].s))}`);
+    const span = (r) => { const vs = M.map((m) => ({ m, v: r.get(m.s) })).sort((a, b) => a.v - b.v); return { lo: vs[0], hi: vs[vs.length - 1] }; };
+    const differs = (r) => { const { lo, hi } = span(r); return !closeTo(r.k, lo.v, hi.v); };
+    const said = C.scenario.requirements.map((q) => SAID_ROW[q.field]).filter((k) => k && ROW[k] && differs(ROW[k])).map((k) => ROW[k]);
+    const extra = Object.keys(LIBROW).filter((k) => !said.some((r) => r.k === k) && ROW[k] && differs(ROW[k]))
+      .map((k) => { const { lo, hi } = span(ROW[k]); return { r: ROW[k], ratio: hi.v / Math.max(1e-9, lo.v) }; })
+      .sort((a, b) => b.ratio - a.ratio).slice(0, 2).map((x) => x.r);
+    const main = [...said, ...extra].map((r) => { const { lo, hi } = span(r); return `${r.label}（${strip(r.show(lo.m.s))}～${strip(r.show(hi.m.s))}）`; });
+    const sameTxt = same.length ? same.slice(0, 6).join("、") + (same.length > 6 ? ` 等 ${same.length} 項` : "") : "沒有完全一樣的規格";
+    return `<div class="sumbox"><p><b>都一樣：</b>${esc(sameTxt)}。</p><p><b>主要差在：</b>${esc(main.join("、") || "這幾台差不多")}。</p></div>`;
+  }
+
+  /* ================= ⑮ 設一台為基準：其他台寫和它差多少 ================= */
+  const DELTA = {
+    price: { f: n0, u: "元" }, memory_gb: { f: n0, u: "GB" }, storage_gb: { f: n0, u: "GB" },
+    r23_multi_score: { rel: true }, r23_single_score: { rel: true }, gpu_timespy_score: { rel: true },
+    fps_avg_1080p_cs2: { f: n0, u: "幀" }, refresh_rate_hz: { f: n0, u: "Hz" }, rated_brightness_nits: { f: n0, u: "nits" },
+    p3_coverage: { f: n1, u: "%" }, srgb_avg_delta_e: { f: n1, u: "" }, body_weight_kg: { f: n2, u: "公斤" }, travel_weight_kg: { f: n2, u: "公斤" },
+    max_thickness_mm: { f: n1, u: "公釐" }, battery_life_hours: { f: n1, u: "小時" }, battery_wh: { f: n0, u: "Wh" }, charge_time_hours: { f: n1, u: "小時" },
+    dual_load_noise_db: { f: n1, u: "dB" }, keyboard_hotspot_temp_c: { f: n1, u: "°C" }, right_palmrest_max_temp_c: { f: n1, u: "°C" },
+    r23_loop_ratio: { f: (d) => n0(d * 100), u: "%" }, thunderbolt_usb4_count: { f: n0, u: "個" }, usb_a: { f: n0, u: "個" }, hdmi_count: { f: n0, u: "個" },
+    warranty_months: { f: n0, u: "個月" },
+  };
+  function deltaHtml(r, m, rs, i, M) {
+    if (!on("base") || !st.base || !DELTA[r.k] || !rs.vals) return "";
+    const bi = M.findIndex((x) => x.id === st.base);
+    if (bi < 0) return "";
+    if (i === bi) return `<span class="dl base">基準</span>`;
+    const v = rs.vals[i], b = rs.vals[bi], d = v - b;
+    if (d === 0) return `<span class="dl same">一樣</span>`;
+    const D = DELTA[r.k], sign = d > 0 ? "+" : "−";
+    // 跑分：差到 1.5 倍以上寫「3.9 倍」，其餘寫 ±%；四捨五入後是 0 的寫「差不多」。
+    const mag = D.rel ? (v / b >= 1.5 ? null : Math.round((Math.abs(d) / b) * 100)) : D.f(Math.abs(d));
+    if (mag === 0 || /^0(\.0+)?$/.test(String(mag))) return `<span class="dl same">差不多</span>`;
+    const txt = D.rel ? (mag === null ? `${n1(v / b)} 倍` : `${sign}${mag}%`) : `${sign}${mag}${D.u ? " " + D.u : ""}`;
+    const good = r.better === "high" ? d > 0 : r.better === "low" ? d < 0 : null;
+    const cls = good === null || closeTo(r.k, v, b) ? "same" : good ? "good" : "bad";
+    return `<span class="dl ${cls}">${txt}</span>`;
+  }
+
+  /* ================= ⑯ 續航畫成一天 ================= */
+  function tickWord(t) {
+    if (t >= 24) return "半夜 12 點";
+    if (t < 12) return `早上 ${t} 點`;
+    if (t === 12) return "中午 12 點";
+    if (t < 18) return `下午 ${t - 12} 點`;
+    if (t === 18) return "傍晚 6 點";
+    return `晚上 ${t - 12} 點`;
+  }
+  function dayHtml(M) {
+    const start = LEAVE_AT, end = Math.max(24, Math.ceil(start + Math.max(...M.map((m) => m.h)))), span = end - start;
+    const pct = (h) => Math.min(100, (h / span) * 100);
+    const ticks = []; for (let t = start; t <= end; t += 3) ticks.push(t);
+    const req = C.scenario.requirements.find((q) => q.field === "battery_life_hours");
+    let h = `<div class="day"><h4>早上 ${start} 點出門、不插電，每台撐到幾點</h4>
+      <div class="day-axis">${ticks.map((t) => `<span style="left:${pct(t - start)}%"><i class="tk-full">${tickWord(t)}</i><i class="tk-short">${t}:00</i></span>`).join("")}</div><div class="day-body">`;
+    for (const m of M) {
+      const p = pct(m.h), inside = p > 72;
+      h += `<div class="day-row"><div class="nm3">${esc(m.name)}</div><div class="day-track"><div class="day-bar" style="--c:${m.color};width:${p}%"></div>
+        <span class="day-end ${inside ? "in" : ""}" style="left:${p}%">撐到${clock(m.h)}</span></div></div>`;
+    }
+    if (req) h += `<div class="day-reqwrap"><div class="day-req" style="left:${pct(req.value)}%"><span>你要撐得久：${n0(req.value)} 小時以上</span></div></div>`;
+    return h + `</div></div>`;
+  }
+
+  /* ================= ⑰ 接口畫成圖示 ================= */
+  const PORT_SVG = {
+    tb: '<rect x="2.5" y="3.5" width="19" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12.8 4.6 10.6 7.2h2.4l-1.4 2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    usbc: '<rect x="2.5" y="3.5" width="19" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="7" y="6.3" width="10" height="1.4" rx=".7" fill="currentColor"/>',
+    usba: '<rect x="2.5" y="2.5" width="19" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="5" y="4.8" width="14" height="2.6" fill="currentColor"/>',
+    hdmi: '<path d="M2.5 3h19v4.8l-3 3.2h-13l-3-3.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+    rj45: '<path d="M5.5 2.5h13v7.5h-3v2.5h-7V10h-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+    sd: '<path d="M7 2h8.5L18.5 5v7.5H7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+    jack: '<circle cx="12" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="7" r="1.6" fill="currentColor"/>',
+  };
+  const PORTS = [
+    { id: "tb", label: "雷電", title: "Thunderbolt／USB4", n: (s) => s.thunderbolt_usb4_count },
+    { id: "usbc", label: "USB-C", title: "其他 USB-C", n: (s) => s.usb_c_usb4_count + s.usb_c_10gbps_dp_count },
+    { id: "usba", label: "USB-A", title: "USB-A", n: (s) => s.usb_a_10gbps_count + s.usb_a_5gbps_count },
+    { id: "hdmi", label: "HDMI", title: "HDMI", n: (s) => s.hdmi_count },
+    { id: "rj45", label: "網路", title: "網路孔", n: (s) => s.rj45_count },
+    { id: "sd", label: "讀卡", title: "讀卡器", n: (s) => s.sd_card_reader_count + s.micro_sd_card_reader_count },
+    { id: "jack", label: "耳機", title: "耳機孔", n: (s) => s.audio_jack_count },
+  ];
+  function portsHtml(M) {
+    const types = PORTS.filter((p) => M.some((m) => p.n(m.s) > 0));
+    return `<div class="grid row"><div class="lab"><b>一眼看接口</b><small>灰色＝沒有</small></div>${M.map((m) => `<div class="cell"><div class="ports">${types.map((p) => {
+      const c = p.n(m.s);
+      return `<span class="pt ${c ? "" : "zero"}" title="${esc(p.title)}"><svg viewBox="0 0 24 14" aria-hidden="true">${PORT_SVG[p.id]}</svg><small>${p.label}</small><b>${c ? "×" + n0(c) : "沒有"}</b></span>`;
+    }).join("")}</div></div>`).join("")}</div>`;
+  }
+
   /* ================= ⑩ 每組對應的維度 ================= */
   const GROUP_DIMS = { perf: ["performance"], screen: ["display"], port: ["portability"], batt: ["battery"], thermal: ["thermal", "noise"], io: ["expandability"], misc: [] };
   const groupWeight = (id, w) => Math.max(0, ...(GROUP_DIMS[id] || []).map((k) => w[k] || 0));
@@ -632,7 +860,7 @@
 
   function renderDemoBar() {
     const dt = document.getElementById("dt");
-    dt.innerHTML = `<div class="dt-title"><b>常規對比頁・第二版</b><span>全關＝常規版；⑦～⑩ 是這次新加的（標「新」）。機型、規格、全庫 721 台都從開發庫取，對話是示範。</span></div>
+    dt.innerHTML = `<div class="dt-title"><b>常規對比頁・第二版</b><span>全關＝常規版；⑪～⑰ 是這次新加的（標「新」）。機型、規格、全庫 721 台都從開發庫取，對話是示範。</span></div>
       <div class="dt-row"><span class="dt-lab">示範對話</span><div class="said">${C.scenario.said.map((x) => `<span>${esc(x)}</span>`).join("")}</div></div>
       <div class="dt-row"><span class="dt-lab">台數</span>${[2, 3, 4].map((n) => `<a href="?n=${n}" aria-current="${C.N === n}">${n} 台</a>`).join("")}</div>
       <div class="dt-row"><span class="dt-lab">特別優化</span>${OPTS.map((o) => `<button type="button" data-opt="${o.id}" aria-pressed="${on(o.id)}">${o.name}${o.isNew ? `<span class="new">新</span>` : ""}</button>`).join("")}
@@ -651,13 +879,16 @@
 
     let h = `<div class="tools">
       <button class="sw" type="button" data-only aria-pressed="${st.onlyDiff}"><i></i>只看不同</button>
+      ${on("careonly") ? `<button class="sw" type="button" data-careonly aria-pressed="${st.careOnly}"><i></i>只看你在意的</button>` : ""}
       <button class="link" type="button" data-fold>${Object.values(st.collapsed).some(Boolean) ? "全部展開" : "全部收起"}</button>
       <span class="sp"></span>
       ${st.removed.length ? `<button class="link" type="button" data-restore>把移除的 ${st.removed.length} 台加回來</button>` : ""}
     </div>`;
     const libLegend = on("lib") ? `<div class="lg"><span>${esc(LIB_MODES.find((x) => x.id === st.libMode).legend)}</span></div>` : "";
     const legend = `<div class="lg"><i class="sw-best"></i><span>綠色＝這一行最好</span></div>
-      ${on("close") ? `<div class="lg"><i class="sw-close">差不多</i><span>差別感覺不出來，不分輸贏</span></div>` : ""}${libLegend}`;
+      ${on("close") ? `<div class="lg"><i class="sw-close">差不多</i><span>差別感覺不出來，不分輸贏</span></div>` : ""}${libLegend}
+      ${on("dom") && DOM_KEYS.length ? `<div class="lg"><span>全面比它好＝${DOM_KEYS.map((x) => x.word).join("、")}都不輸它，還至少一項明顯更好（全庫找）</span></div>` : ""}
+      ${on("base") ? `<div class="lg"><span>${st.base ? "＋／－＝和「基準」那台比，綠＝比它好、紅＝比它差" : "按「設為基準」，其他台會寫和它差多少"}</span></div>` : ""}`;
     h += `<div class="legend-m">${legend}</div>`;
     h += `<div class="ct" style="--n:${n}">`;
 
@@ -666,15 +897,20 @@
     for (const m of M) {
       const rec = recIds.includes(m.id);
       const tags = on("identity") ? identity(m, M) : [];
-      h += `<div class="pcard ${rec ? "rec" : ""}">
+      const isBase = on("base") && st.base === m.id;
+      h += `<div class="pcard ${rec ? "rec" : ""} ${isBase ? "isbase" : ""}">
+        ${isBase ? `<span class="basepill">基準</span>` : ""}
         ${rec ? `<span class="pick ${d.mode === "tie" ? "soft" : ""}">${d.mode === "tie" ? "都適合你" : "推薦你"}</span>` : ""}
         ${on("identity") ? `<div class="ident">${tags.map((t) => `<span>${t.tag}</span>`).join("")}</div>` : ""}
         <div class="ph"><img src="${esc(m.l.photo)}" alt="${esc(m.l.name)}"></div>
-        <div class="pname">${on("size") ? `<span class="dot" style="--c:${m.color}"></span>` : ""}<div class="nm" title="${esc(m.l.name)}"><span class="nm-full">${esc(m.l.name)}</span><span class="nm-short">${esc(m.name)}</span></div></div>
+        <div class="pname">${on("size") || on("day") ? `<span class="dot" style="--c:${m.color}"></span>` : ""}<div class="nm" title="${esc(m.l.name)}"><span class="nm-full">${esc(m.l.name)}</span><span class="nm-short">${esc(m.name)}</span></div></div>
         <div class="pr">${n0(m.price)}<small>元</small></div>
         ${said && m.over ? `<div class="over"><span class="tag bad">超出預算 ${n0(m.over)} 元</span></div>` : ""}
         ${said ? fitHtml(m) : ""}
+        ${premHtml(m, M)}
+        ${domHtml(m)}
         <div class="acts"><button class="btn-secondary" type="button" title="Demo 裡不作用">看詳情</button>
+          ${on("base") ? `<button class="link" type="button" data-base="${m.id}">${isBase ? "取消基準" : "設為基準"}</button>` : ""}
           <button class="link" type="button" data-rm="${m.id}" ${n <= 2 ? "disabled title=\"至少要留 2 台\"" : ""}>移除</button></div>
       </div>`;
     }
@@ -686,6 +922,8 @@
 
     // ① 一句話結論
     if (d) h += verdictHtml(d, M);
+    // ⑬ 一樣的、不一樣的
+    if (on("sum")) h += sumHtml(M);
 
     // ③ 你說過的
     if (said && saidReqs.length) {
@@ -693,11 +931,14 @@
     }
     const w = C.getWeights();
     const groups = !on("care") ? GROUPS : [GROUPS[0], ...GROUPS.slice(1).map((g, i) => ({ g, i, wt: groupWeight(g.id, w) })).sort((a, b) => b.wt - a.wt || a.i - b.i).map((x) => x.g)];
+    const careOnly = on("careonly") && st.careOnly, skipped = [];
     for (const g of groups) {
       const rows = g.rows.filter((r) => !moved.has(r.k) && (!r.opt || on(r.opt)));
       if (!rows.length) continue;
+      if (careOnly && g.id !== "price" && groupWeight(g.id, w) < CARE_AT) { skipped.push(g.name); continue; }
       h += groupHtml({ ...g, rows, care: on("care") && groupWeight(g.id, w) >= CARE_AT }, M, false);
     }
+    if (skipped.length) h += `<div class="hidden-groups">還有 ${skipped.length} 組你沒特別提：${esc(skipped.join("、"))}。<button class="link" type="button" data-careonly>全部顯示</button></div>`;
     // 優點與缺點
     h += pcHtml(M);
     h += `</div>`;
@@ -708,11 +949,13 @@
   function groupHtml(g, M, isSaid) {
     const open = !st.collapsed[g.id];
     let inner = "", hidden = 0;
+    if (g.id === "io" && on("ports")) inner += portsHtml(M);
     for (const r of g.rows) {
       if (r.full) { inner += `<div class="row full">${sizeHtml(M)}</div>`; continue; }
       const rs = rowState(r, M);
       if (st.onlyDiff && !isSaid && (rs.same || rs.close)) { hidden++; continue; }
       inner += rowHtml(r, M, rs);
+      if (r.k === "battery_life_hours" && on("day")) inner += `<div class="row full">${dayHtml(M)}</div>`;
     }
     const note = g.note || (st.onlyDiff && hidden ? `${hidden} 項${on("close") ? "一樣或差不多" : "都一樣"}，已藏起來` : "");
     if (!inner) inner = `<div class="g-empty">這一組${on("close") ? "都一樣或差不多" : "都一樣"}。</div>`;
@@ -733,7 +976,7 @@
     h += `</div>`;
     M.forEach((m, i) => {
       const best = rs.bestIds.includes(m.id);
-      h += `<div class="cell"><span class="v ${best ? "best" : ""}">${r.show(m.s)}</span>`;
+      h += `<div class="cell"><span class="v ${best ? "best" : ""}">${r.show(m.s)}</span>${deltaHtml(r, m, rs, i, M)}`;
       if (r.note) h += `<div class="note-c">${r.note(m.s)}</div>`;
       if (on("plain") && r.plain) {
         const p = r.plain(m.s, rs.vals ? rs.vals[i] : null, rs);
@@ -866,7 +1109,10 @@
     if (t.closest("[data-only]")) { st.onlyDiff = !st.onlyDiff; render(); return; }
     if (t.closest("[data-fold]")) { const any = Object.values(st.collapsed).some(Boolean); const ids = ["said", "pc", ...GROUPS.map((g) => g.id)]; st.collapsed = any ? {} : Object.fromEntries(ids.map((id) => [id, true])); render(); return; }
     const g = t.closest("[data-g]"); if (g) { st.collapsed[g.dataset.g] = !st.collapsed[g.dataset.g]; render(); return; }
-    const rm = t.closest("[data-rm]"); if (rm && !rm.disabled) { st.removed.push(rm.dataset.rm); if (st.chosen === rm.dataset.rm) st.chosen = null; render(); return; }
+    const rm = t.closest("[data-rm]"); if (rm && !rm.disabled) { const id = rm.dataset.rm; st.removed.push(id); if (st.chosen === id) st.chosen = null; if (st.base === id) st.base = null; if (st.dom === id) st.dom = null; render(); return; }
+    if (t.closest("[data-careonly]")) { st.careOnly = !st.careOnly; render(); return; }
+    const bs = t.closest("[data-base]"); if (bs) { st.base = st.base === bs.dataset.base ? null : bs.dataset.base; render(); return; }
+    const dm = t.closest("[data-dom]"); if (dm) { st.dom = st.dom === dm.dataset.dom ? null : dm.dataset.dom; render(); return; }
     if (t.closest("[data-restore]")) { st.removed = []; render(); return; }
     const c = t.closest("[data-choose]"); if (c) { st.chosen = st.chosen === c.dataset.choose ? null : c.dataset.choose; render(); return; }
     if (t.closest("[data-reset]")) { st.chosen = null; render(); return; }
