@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>② 全庫位置圖</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* 方向 ②「全庫位置圖」：回答「它們客觀上多好？差距大嗎？」
+ * 每一項畫一條橫軸：背景是全庫 721 台的分布，要比的機型一台一排（順序同上方表頭），越好一律在右邊。
+ * 數字全部從 window.CMP 算或取，頁面裡不寫死任何機型數字、百分位或結論。 */
+
+[hidden] { display: none !important; }
+
+/* ---------- Demo 開關（在產品畫面外，虛線框；系統裡不會出現） ---------- */
+.demo-bar { max-width: 1240px; margin: 0 auto 12px; }
+.demo-bar > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.demo-bar > summary::-webkit-details-marker { display: none; }
+.demo-bar > summary::before { content: "▸"; font-size: 11px; color: var(--ink-3); transition: transform .15s; }
+.demo-bar[open] > summary::before { transform: rotate(90deg); }
+.demo-bar .sub { color: var(--ink-3); }
+.sw-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; }
+.sw { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; user-select: none; min-height: 26px; }
+.sw input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 28px; height: 16px; border-radius: 99px; background: #B8C0CF; position: relative; margin: 0; flex: none; cursor: pointer; transition: background .15s; }
+.sw input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
+.sw input[type=checkbox]:checked { background: var(--ink-2); }
+.sw input[type=checkbox]:checked::after { transform: translateX(12px); }
+.sw-th input[type=range] { width: 96px; accent-color: var(--ink-2); }
+.sw-th output { font: 600 12px/1 var(--mono); min-width: 2ch; text-align: right; color: var(--ink); }
+.sw-seg { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+.sw-seg button { font-size: 12px; min-height: 24px; padding: 0 9px; border-radius: 6px; border: 1px dashed var(--hist-2); background: rgba(255, 255, 255, .6); color: var(--ink-2); }
+.sw-seg button[aria-pressed="true"] { background: var(--ink-2); color: #fff; border: 1px solid var(--ink-2); }
+.sw-reset { font-size: 12px; }
+@media (max-width: 560px) { .demo-bar { margin: 10px 14px 12px; } }
+
+/* ---------- 版面 ---------- */
+.body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 4px; }
+.body > * { min-width: 0; }
+.card { --halo: #fff; }
+.group { --halo: var(--group); }
+.headline { font: 650 17px/1.55 var(--display); margin: 8px 0 4px; letter-spacing: -.005em; text-wrap: pretty; }
+.headline b { font-weight: 700; }
+.subline { margin: 0 0 14px; color: var(--ink-2); font-size: 13.5px; text-wrap: pretty; }
+
+/* 總覽：每台一塊（欄位和上方表頭對齊） */
+.lcs { display: grid; gap: 10px; }
+.lcs.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lcs.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lcs.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lc { background: var(--group); border-radius: var(--r-l); padding: 11px 14px 12px 16px; position: relative; min-width: 0; }
+.lc::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
+.lc .nm { font: 600 13px/1.3 var(--display); color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.lc .cnt { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
+.lc .cnt b { font: 700 26px/1 var(--display); letter-spacing: -.02em; }
+.lc .cnt span { font-size: 12.5px; color: var(--ink-2); }
+.lc p { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink); text-wrap: pretty; }
+.lc .g { color: var(--good); font-weight: 600; }
+.lc .r { color: var(--bad); font-weight: 600; }
+
+/* 總覽點圖：7 個維度在全庫的百分位 */
+.mini { margin-top: 16px; }
+.mini-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.mini-h h4 { margin: 0; font: 650 14px/1.4 var(--display); }
+.mini-h span { font-size: 12px; color: var(--ink-3); }
+.mrow { display: grid; grid-template-columns: 118px minmax(0, 1fr) 14px; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 3px 6px; border-radius: 10px; text-align: left; }
+.mrow:hover { background: var(--inner); }
+.mrow .ml { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.mrow .ml b { font: 600 13.5px/1.3 var(--display); white-space: nowrap; }
+.mrow .ml small { font: 500 11px/1 var(--mono); color: var(--ink-3); white-space: nowrap; }
+.mrow .mt { min-width: 0; }
+.mrow .mt svg { display: block; width: 100%; }
+.mrow .chev { color: var(--ink-3); font-size: 15px; line-height: 1; }
+.mrow.same .mt { opacity: .4; }
+.mrow.same .ml b { color: var(--ink-3); font-weight: 500; }
+.maxis { display: grid; grid-template-columns: 118px minmax(0, 1fr) 14px; gap: 10px; padding: 2px 6px 0; }
+.maxis .ax { position: relative; height: 16px; font-size: 11.5px; color: var(--ink-3); }
+.maxis .ax span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+
+/* 工具列：圖例＋排序 */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 2px 4px; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); flex: 1 1 520px; }
+.legend .li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.legend svg { display: block; flex: none; }
+.legend .bands { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-3); }
+.legend .bands span { display: inline-flex; align-items: center; gap: 5px; }
+.sortctl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sortctl > span { font-size: 12.5px; color: var(--ink-3); }
+.sortctl .btn-secondary { min-height: 32px; padding: 0 13px; font-size: 13px; }
+
+/* 維度卡 */
+.dim { scroll-margin-top: 96px; transition: box-shadow .25s; }
+.dim.flash { box-shadow: 0 0 0 2.5px var(--accent), var(--sh-card); }
+.row { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 18px; align-items: start; }
+.lab { min-width: 0; padding-top: 2px; }
+.lab .ttl { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.lab h3 { margin: 0; font: 650 17px/1.35 var(--display); }
+.lab h4 { margin: 0; font: 600 13.5px/1.4 var(--display); }
+.lab .wt { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.lab .wt b { font: 650 12.5px/1 var(--mono); color: var(--ink); }
+.lab .why, .lab .hint { font-size: 12px; color: var(--ink-3); margin-top: 2px; line-height: 1.5; }
+.lab .gap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; }
+/* 差距小標：只是標示、不可點（無框淡底，和黑色膠囊按鈕分開） */
+.tag.big { background: var(--group-2); color: var(--ink); font-weight: 650; }
+.tag.big i { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); display: inline-block; }
+.tag.same { background: transparent; color: var(--ink-3); border: 1px dashed var(--hist-2); }
+.group .tag.neutral, .group .tag.big { background: #fff; }
+.cl { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.cl i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); display: inline-block; box-shadow: 0 0 0 1.5px var(--halo); }
+.cl i + i { margin-left: -4px; }
+.row.same .pb { opacity: .36; }
+.row.same h3, .row.same h4 { color: var(--ink-3); font-weight: 500; }
+.row.big h3 { font-weight: 750; }
+.row.big h4 { font-weight: 700; }
+
+.more { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; text-align: left; line-height: 1.5; text-decoration: none; padding: 4px 0; font-size: 13.5px; }
+.more .mt1 { text-decoration: underline; text-underline-offset: 3px; }
+.more .chev { flex: none; transition: transform .15s; }
+.more[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.more .cnt { color: var(--ink-3); white-space: nowrap; flex: none; }
+.items { margin-top: 10px; display: grid; gap: 14px; }
+.items .row { grid-template-columns: 178px minmax(0, 1fr); }
+.items .row + .row { border-top: 1px solid #fff; padding-top: 12px; }
+
+/* 位置條（SVG） */
+.pb { min-width: 0; touch-action: pan-y; }
+.pb svg { display: block; width: 100%; overflow: visible; }
+.pb .trk { stroke: var(--line-2); stroke-width: 1; }
+.group .pb .trk { stroke: #fff; }
+.pb .h { fill: var(--hist); }
+.group .pb .h { fill: var(--hist-2); }
+.pb .base { stroke: var(--line); stroke-width: 1; }
+.group .pb .base { stroke: var(--hist-2); }
+.pb .r-best { stroke: var(--ink); stroke-width: 1.5; }
+.pb .r-band { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.pb .r-budget { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 3; }
+.pb .gh-l { stroke-width: 2; stroke-opacity: .38; stroke-linecap: round; }
+.pb .gh { fill: var(--halo); stroke-width: 1.6; }
+.pb .rl { font-size: 11px; fill: var(--ink-2); paint-order: stroke; stroke: var(--halo); stroke-width: 3px; stroke-linejoin: round; }
+.pb .rl.budget { fill: var(--accent-ink); }
+.pb .lb { font-size: 12px; paint-order: stroke; stroke: var(--halo); stroke-width: 3.5px; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
+.pb .lb .p { font-weight: 650; fill: var(--ink); }
+.pb .lb .p.good { fill: var(--good); }
+.pb .lb .p.bad { fill: var(--bad); }
+.pb .lb .v { fill: var(--ink-3); }
+.pb .dot { stroke: var(--halo); stroke-width: 2; }
+.pb .ax { font-size: 11.5px; fill: var(--ink-3); }
+.pb .vals { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pb .vals span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.pb .vals i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; }
+
+.foot { font-size: 12px; color: var(--ink-3); margin: 4px 4px 0; line-height: 1.6; }
+
+/* 滑過說明 */
+.tip { position: fixed; z-index: 100; pointer-events: none; max-width: 280px; background: var(--ink); color: #fff; border-radius: 10px; padding: 7px 10px; font-size: 12.5px; line-height: 1.5; box-shadow: 0 10px 24px -8px rgba(18, 21, 28, .5); }
+.tip b { font-weight: 650; }
+.tip .t2 { color: rgba(255, 255, 255, .72); display: block; }
+.tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; box-shadow: 0 0 0 1.5px #fff; }
+
+@media (max-width: 760px) {
+  .lcs.n3, .lcs.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .row, .items .row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .lab .gap { margin-top: 4px; }
+  .card { padding: 14px 14px; }
+  .lcs.n2, .lcs.n3, .lcs.n4 { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lc { padding: 9px 12px 10px 15px; }
+  .lc-h { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; }
+  .lc .cnt { margin-top: 0; gap: 4px; }
+  .lc .cnt b { font-size: 18px; }
+  .lc p { margin-top: 3px; }
+  .headline { font-size: 16px; }
+  .mrow, .maxis { grid-template-columns: 74px minmax(0, 1fr) 10px; gap: 6px; padding-left: 2px; padding-right: 2px; }
+  .mrow .ml { flex-direction: column; gap: 1px; }
+  .group { padding: 10px 10px; }
+  .toolbar { padding: 0; }
+  .legend { flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  "use strict";
+  const C = window.CMP;
+  const L = C.laptops, N = L.length;
+  const esc = C.esc;
+
+  /* ================= 設定（只有欄位鍵與白話文案；沒有任何機型數字） ================= */
+  /** 每個維度底下用戶感覺得到的實測項。 */
+  const ITEMS = {
+    performance: ["r23_multi_score", "gpu_timespy_score", "fps_avg_1080p_cs2"],
+    display: ["max_brightness_nits", "p3_coverage", "refresh_rate_hz"],
+    portability: ["body_weight_kg", "travel_weight_kg", "max_thickness_mm"],
+    battery: ["battery_life_hours", "charge_time_hours"],
+    thermal: ["keyboard_hotspot_temp_c", "right_palmrest_max_temp_c", "r23_loop_ratio"],
+    noise: ["dual_load_noise_db"],
+    expandability: ["thunderbolt_usb4_count", "full_function_usb_c_count"],
+  };
+  /** 軸兩端的白話：左＝較差、右＝較好。 */
+  const ENDS = {
+    price: ["較貴", "較便宜"], battery_life_hours: ["撐得短", "撐得久"], charge_time_hours: ["充得慢", "充得快"],
+    body_weight_kg: ["較重", "較輕"], travel_weight_kg: ["較重", "較輕"], max_thickness_mm: ["較厚", "較薄"],
+    r23_single_score: ["較慢", "較快"], r23_multi_score: ["較慢", "較快"], gpu_timespy_score: ["較弱", "較強"],
+    fps_avg_1080p_cs2: ["較卡", "較順"], max_brightness_nits: ["較暗", "較亮"], p3_coverage: ["顏色較淡", "顏色較廣"],
+    refresh_rate_hz: ["較低", "較高"], dual_load_noise_db: ["較吵", "較安靜"], keyboard_hotspot_temp_c: ["較燙", "較涼"],
+    right_palmrest_max_temp_c: ["較燙", "較涼"], r23_loop_ratio: ["掉速多", "掉速少"],
+    thunderbolt_usb4_count: ["較少", "較多"], full_function_usb_c_count: ["較少", "較多"],
+  };
+  /** 實測項的白話說明（需求的語言）。 */
+  const HINT = {
+    price: "", r23_multi_score: "多工、轉檔、算圖快不快", gpu_timespy_score: "遊戲、剪片靠的顯卡實力", fps_avg_1080p_cs2: "1080p 玩 CS2 順不順",
+    max_brightness_nits: "窗邊、戶外看不看得清", p3_coverage: "顏色鮮不鮮豔", refresh_rate_hz: "捲動、遊戲畫面順不順",
+    body_weight_kg: "只算電腦本身", travel_weight_kg: "電腦＋充電器一起背", max_thickness_mm: "放不放得進包包",
+    battery_life_hours: "不插電能用多久", charge_time_hours: "充飽要多久", keyboard_hotspot_temp_c: "滿載時手摸鍵盤",
+    right_palmrest_max_temp_c: "手腕放的地方", r23_loop_ratio: "跑久了會不會掉速", dual_load_noise_db: "滿載時的風扇聲",
+    thunderbolt_usb4_count: "接高速外接盒、外接螢幕", full_function_usb_c_count: "充電、傳輸、接螢幕都行的孔",
+  };
+  const BUDGET = (C.scenario.requirements || []).find((r) => r.field === "price" && r.op === "<=") || null;
+
+  /* ================= Demo 開關（存在這個瀏覽器） ================= */
+  const STORE = "cmp-d2-switches-v1";
+  const DEF = { sortByWeight: true, showHist: true, band: "each", showBest: true, fadeSame: true, threshold: 10, showValues: true, expandAll: false, showMatrix: true, showPrice: true };
+  let S = { ...DEF };
+  try { S = { ...DEF, ...JSON.parse(localStorage.getItem(STORE) || "{}") }; } catch (e) { /* 無痕或封鎖時用預設 */ }
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* 忽略 */ } };
+  let expanded = new Set(S.expandAll ? C.DIM_KEYS : []);
+
+  /* ================= 計算 ================= */
+  /** 數字格式一律交給 CMP.fmt（小數位、比例型 % 欄都在那裡處理）；維度分數補上「分」。 */
+  function fv(key, v) {
+    if (v === null || v === undefined || Number.isNaN(v)) return "—";
+    if (key.startsWith("dim_")) return C.fmt(key, v) + " 分";
+    return C.fmt(key, v);
+  }
+  /** 「前 6%」或「後 3%」＋等級（頂尖／前段／中段／後段）。
+   * 只有落在全庫最後 25% 才寫「後 N%」，其餘一律「前 N%」，避免中位數兩邊（前 48% 對後 48%）看起來像差很遠。 */
+  function pos(key, v) {
+    const b = C.beats(key, v), t = C.topPct(key, v);
+    if (b >= 25) return { txt: `前 ${t}%`, tier: t <= 10 ? "top" : t <= 25 ? "good" : "mid", b, t };
+    return { txt: `後 ${Math.max(1, Math.round(b))}%`, tier: "bad", b, t };
+  }
+  const tierCls = (tier) => (tier === "top" || tier === "good" ? "good" : tier === "bad" ? "bad" : "");
+
+  /* 價位帶：每台各自＝自己售價 ±15%（CMP.priceBand 預設）；合併＝最低價×0.85～最高價×1.15。 */
+  const PRICES = L.map((l) => l.raw.price);
+  const B_LO = Math.min(...PRICES) * 0.85, B_HI = Math.max(...PRICES) * 1.15;
+  const B_C = (B_LO + B_HI) / 2, B_R = (B_HI - B_LO) / (B_HI + B_LO);
+  const bandAll = (key) => C.priceBand(key, B_C, B_R);
+  const bandOf = (key, l) => C.priceBand(key, l.raw.price);
+
+  const MEMO = {};
+  /** 一條位置條需要的全部數字（只算一次）。 */
+  function model(key) {
+    if (MEMO[key]) return MEMO[key];
+    const dim = key.startsWith("dim_"), better = C.betterOf(key) === "low" ? "low" : "high";
+    const vals = C.values(key);
+    const ds = [...new Set(vals)].sort((a, b) => a - b);
+    const lapV = L.map((l) => C.valueOf(l, key));
+    const bestV = C.best(key);
+    let lo, hi;
+    if (dim) { lo = 0; hi = 100; }
+    else if (better === "low") { lo = bestV; hi = C.quantile(key, 0.99); }
+    else { lo = C.quantile(key, 0.01); hi = bestV; }
+    lo = Math.min(lo, ...lapV); hi = Math.max(hi, ...lapV);
+    let minGap = Infinity;
+    for (let i = 1; i < ds.length; i++) minGap = Math.min(minGap, ds[i] - ds[i - 1]);
+    const discrete = ds.length <= 40 && ds.length > 1 && (ds[ds.length - 1] - ds[0]) / minGap <= 40;
+    let bars;
+    if (discrete) {
+      lo = Math.min(lo, ds[0]); hi = Math.max(hi, ds[ds.length - 1]);
+      const cnt = new Map(); vals.forEach((v) => cnt.set(v, (cnt.get(v) || 0) + 1));
+      bars = ds.map((v) => ({ v, c: cnt.get(v) }));
+    } else {
+      const h = C.histogram(key, 36, [lo, hi]);
+      bars = h.counts.map((c, i) => ({ a: h.min + i * h.step, b: h.min + (i + 1) * h.step, c }));
+    }
+    const span = hi - lo || 1;
+    const pad = discrete ? Math.max(minGap * 0.5, span * 0.03) : span * 0.025;
+    const pp = lapV.map((v) => pos(key, v));
+    const bs = pp.map((p) => p.b);
+    const gap = Math.max(...bs) - Math.min(...bs);
+    return (MEMO[key] = { key, dim, better, lapV, bestV, lo, hi, d0: lo - pad, d1: hi + pad, discrete, minGap, bars, n: vals.length, pp, bs, gap,
+      bandAll: key === "price" ? null : bandAll(key), bandEach: key === "price" ? null : L.map((l) => bandOf(key, l)) });
+  }
+
+  /** 差距等級：same（差不多）／mid（有差）／big（差很多）。 */
+  function gapLevel(gap) {
+    const T = S.threshold;
+    if (gap < T) return "same";
+    return gap >= Math.max(30, T * 2) ? "big" : "mid";
+  }
+  /** n≥3 時，哪幾台彼此差不多（百分位差 < 門檻）。 */
+  function clusters(m) {
+    if (N < 3) return [];
+    const idx = m.bs.map((b, i) => ({ b, i })).sort((a, b) => a.b - b.b);
+    const out = []; let cur = [idx[0]];
+    for (let k = 1; k < idx.length; k++) {
+      if (idx[k].b - cur[0].b < S.threshold) cur.push(idx[k]); else { out.push(cur); cur = [idx[k]]; }
+    }
+    out.push(cur);
+    return out.filter((c) => c.length >= 2).map((c) => c.map((x) => x.i).sort((a, b) => a - b));
+  }
+
+  function dimOrder() {
+    const w = C.getWeights();
+    const keys = C.DIM_KEYS.slice();
+    return S.sortByWeight ? keys.sort((a, b) => (w[b] - w[a]) || (C.DIM_KEYS.indexOf(a) - C.DIM_KEYS.indexOf(b))) : keys;
+  }
+  const joinZh = (arr) => arr.join("、");
+
+  /* ================= 文字量測（決定標籤放點的左邊或右邊） ================= */
+  const ctx = document.createElement("canvas").getContext("2d");
+  const FONT = getComputedStyle(document.body).fontFamily;
+  function tw(s, size = 12, weight = 400) { ctx.font = `${weight} ${size}px ${FONT}`; return ctx.measureText(s).width; }
+
+  /* ================= 畫面骨架 ================= */
+  const body = C.mountDrawer(document.getElementById("app"), "對比");
+  body.classList.add("body");
+  const drawer = document.querySelector(".drawer");
+  const demo = document.createElement("details");
+  demo.className = "demo-note demo-bar";
+  demo.open = window.innerWidth > 640;
+  drawer.insertBefore(demo, drawer.firstChild);
+
+  function renderDemo() {
+    const sw = (k, t) => `<label class="sw"><input type="checkbox" data-sw="${k}" ${S[k] ? "checked" : ""}>${t}</label>`;
+    demo.innerHTML = `<summary><b>Demo 開關</b><span class="sub">給產品測試用，用戶看不到；設定會記在這個瀏覽器</span></summary>
+      <div class="sw-list">
+        ${sw("sortByWeight", "照權重排序")}
+        ${sw("showHist", "顯示分布形狀")}
+        <span class="sw-seg" role="group" aria-label="同價位平均">同價位平均
+          ${[["off", "不顯示"], ["each", "每台各自"], ["all", "合併一條"]].map(([v, t]) => `<button type="button" data-band="${v}" aria-pressed="${S.band === v}">${t}</button>`).join("")}</span>
+        ${sw("showBest", "顯示全庫最佳")}
+        ${sw("fadeSame", "差距小的變淡")}
+        <label class="sw sw-th">門檻 <input type="range" min="0" max="30" step="1" value="${S.threshold}" data-th><output data-tho>${S.threshold}</output> 個百分點</label>
+        ${sw("showValues", "顯示實測值")}
+        ${sw("expandAll", "預設展開細項")}
+        ${sw("showMatrix", "總覽點圖")}
+        ${sw("showPrice", "售價列")}
+        <button type="button" class="link sw-reset" data-reset>還原預設</button>
+      </div>`;
+  }
+  demo.addEventListener("change", (e) => {
+    const k = e.target.dataset.sw; if (!k) return;
+    S[k] = e.target.checked;
+    if (k === "expandAll") expanded = new Set(S.expandAll ? C.DIM_KEYS : []);
+    save(); render();
+  });
+  demo.addEventListener("input", (e) => {
+    if (!("th" in e.target.dataset)) return;
+    S.threshold = +e.target.value; demo.querySelector("[data-tho]").textContent = S.threshold;
+    save(); render();
+  });
+  demo.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-band]");
+    if (b) { S.band = b.dataset.band; demo.querySelectorAll("[data-band]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); save(); render(); return; }
+    if (e.target.closest("[data-reset]")) { S = { ...DEF }; expanded = new Set(); save(); renderDemo(); render(); }
+  });
+
+  /* ================= 總覽 ================= */
+  function lapSummary(l, i, order) {
+    const P = order.map((k) => { const m = model("dim_" + k); return { k, name: C.DIM_LABEL[k], p: m.pp[i], m }; });
+    const top10 = P.filter((x) => x.p.t <= 10), top25 = P.filter((x) => x.p.t > 10 && x.p.t <= 25);
+    const bottom = P.filter((x) => x.p.tier === "bad");
+    /* 這幾台裡領先（第一名、且贏第二名超過門檻），但沒進前 25% 的也要講，免得漏掉它相對的長處。 */
+    const lead = P.filter((x) => {
+      if (x.p.t <= 25) return false;
+      const others = x.m.bs.filter((_, j) => j !== i);
+      return x.p.b - Math.max(...others) >= S.threshold;
+    });
+    const withP = (arr, cls) => joinZh(arr.map((x) => `${esc(x.name)}<span class="${cls}">（${x.p.txt}）</span>`));
+    const segs = [];
+    if (top10.length) segs.push(`${withP(top10, "g")}是全庫頂尖`);
+    if (top25.length) segs.push(`${joinZh(top25.map((x) => esc(x.name)))}${top10.length ? "也進前 25%" : "進全庫前 25%"}`);
+    if (lead.length) segs.push(`${withP(lead, "")}是這 ${N} 台裡${N === 2 ? "較好" : "最好"}的`);
+    const pos_ = segs.join("，");
+    const neg = bottom.length ? `${withP(bottom, "r")}在全庫後段` : "";
+    let sentence;
+    if (pos_ && neg) sentence = `${pos_}；但${neg}。`;
+    else if (pos_) sentence = `${pos_}，沒有落在後段的項目。`;
+    else if (neg) sentence = `${neg}，其他項目在中段。`;
+    else sentence = "7 個維度都在全庫中段，沒有特別突出或落後。";
+    return { count: top10.length + top25.length, sentence };
+  }
+
+  function renderSummary(order) {
+    const dims = order.map((k) => ({ k, name: C.DIM_LABEL[k], m: model("dim_" + k) }));
+    const diff = dims.filter((d) => d.m.gap >= S.threshold).sort((a, b) => b.m.gap - a.m.gap);
+    const same = dims.filter((d) => d.m.gap < S.threshold);
+    let head;
+    if (!same.length) head = `${dims.length} 個維度都拉得開差距，差最多的是<b>${joinZh(diff.slice(0, 3).map((d) => d.name))}</b>。`;
+    else if (!diff.length) head = `${dims.length} 個維度都差不多，選哪台差別不大。`;
+    else head = `真正有差的是<b>${joinZh(diff.map((d) => d.name))}</b>；${joinZh(same.map((d) => d.name))}這 ${N} 台差不多。`;
+    const allItems = order.flatMap((k) => ITEMS[k] || []);
+    const sameItems = allItems.filter((key) => model(key).gap < S.threshold);
+    const sub = `位置＝在全庫 ${model("dim_" + order[0]).n} 台裡排前幾%，越右越好。` +
+      (sameItems.length ? `細項裡，${joinZh(sameItems.map((k) => C.label(k)))}幾乎一樣，選哪台都差不多。` : "");
+
+    const cards = L.map((l, i) => {
+      const s = lapSummary(l, i, order);
+      return `<div class="lc" style="--c:${l.color}" title="${esc(l.name)}">
+        <div class="lc-h"><div class="nm"><span class="dot" style="--c:${l.color}"></span>${esc(l.short)}</div>
+        <div class="cnt"><b class="num">${s.count}</b><span>／${order.length} 項進全庫前 25%</span></div></div>
+        <p>${s.sentence}</p></div>`;
+    }).join("");
+
+    const mini = !S.showMatrix ? "" : `<div class="mini">
+      <div class="mini-h"><h4>${order.length} 個維度在全庫的位置</h4><span>越右越好・點一列跳到詳細</span></div>
+      ${order.map((k) => {
+        const m = model("dim_" + k), w = C.getWeights()[k];
+        const lvl = S.fadeSame ? gapLevel(m.gap) : "";
+        const aria = `${C.DIM_LABEL[k]}：` + L.map((l, i) => `${l.short} ${m.pp[i].txt}`).join("、") + "。跳到詳細";
+        return `<button type="button" class="mrow ${lvl}" data-jump="${k}" aria-label="${esc(aria)}">
+          <span class="ml"><b>${esc(C.DIM_LABEL[k])}</b><small>權重 ${w}</small></span>
+          <span class="mt" data-mini="${k}"></span><span class="chev" aria-hidden="true">›</span></button>`;
+      }).join("")}
+      <div class="maxis" aria-hidden="true"><span></span><div class="ax"><span style="left:12.5%">← 後段</span><span style="left:50%">中段</span><span style="left:87.5%">前段 →</span></div><span></span></div>
+    </div>`;
+
+    return `<section class="card sum">
+      <span class="eyebrow">總覽・它們在全庫的位置</span>
+      <p class="headline">${head}</p>
+      <p class="subline">${sub}</p>
+      <div class="lcs n${N}">${cards}</div>
+      ${mini}
+    </section>`;
+  }
+
+  /* ================= 圖例＋排序 ================= */
+  function renderToolbar() {
+    const g = (inner, w = 26) => `<svg width="${w}" height="14" viewBox="0 0 ${w} 14" aria-hidden="true">${inner}</svg>`;
+    const items = [];
+    if (S.showHist) items.push(`<span class="li">${g(`<rect x="1" y="7" width="5" height="7" rx="1" fill="var(--hist)"/><rect x="7" y="2" width="5" height="12" rx="1" fill="var(--hist)"/><rect x="13" y="5" width="5" height="9" rx="1" fill="var(--hist)"/><rect x="19" y="10" width="5" height="4" rx="1" fill="var(--hist)"/>`)}全庫 ${model("price").n} 台的分布</span>`);
+    items.push(`<span class="li">${g(L.map((l, i) => `<circle cx="${5 + i * 6}" cy="7" r="4" fill="${l.color}" stroke="#fff" stroke-width="1.5"/>`).join(""), 8 + N * 6)}這 ${N} 台，一台一排（順序同上方）</span>`);
+    if (S.showBest) items.push(`<span class="li">${g(`<line x1="7" y1="1" x2="7" y2="13" stroke="var(--ink)" stroke-width="1.5"/>`, 14)}全庫最佳</span>`);
+    let bands = "";
+    if (S.band === "each") {
+      items.push(`<span class="li">${g(`<line x1="5" y1="7" x2="19" y2="7" stroke="var(--ink-3)" stroke-width="2" stroke-opacity=".5"/><circle cx="5" cy="7" r="3.8" fill="#fff" stroke="var(--ink-2)" stroke-width="1.5"/><circle cx="20" cy="7" r="4.5" fill="var(--ink-2)"/>`, 26)}空心圈＝同價位平均：和這台售價差 15% 以內的機型（點在圈右邊＝比同價位好）</span>`);
+      const b = L.map((l) => ({ l, b: bandOf("body_weight_kg", l) }));
+      bands = `<div class="bands">${b.map(({ l, b }) => `<span title="${esc(l.name)}"><span class="dot" style="--c:${l.color};width:8px;height:8px"></span>${esc(l.short)}：${C.twd(b.lo).replace(" 元", "")}～${C.twd(b.hi)}，${b.n} 台</span>`).join("")}</div>`;
+    } else if (S.band === "all") {
+      const b = bandAll("body_weight_kg");
+      items.push(`<span class="li">${g(`<line x1="7" y1="1" x2="7" y2="13" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3 2"/>`, 14)}同價位平均：售價 ${C.twd(b.lo).replace(" 元", "")}～${C.twd(b.hi)} 的 ${b.n} 台（這幾台最低價 −15% 到最高價 +15%）</span>`);
+    }
+    items.push(`<span class="li">越右越好（重量、噪音、溫度等越低越好的已換向）</span>`);
+    return `<div class="toolbar">
+      <div class="legend">${items.join("")}${bands}</div>
+      <div class="sortctl" role="group" aria-label="排序"><span>排序</span>
+        <button type="button" class="btn-secondary" data-sort="w" aria-pressed="${S.sortByWeight}">照你在意的</button>
+        <button type="button" class="btn-secondary" data-sort="f" aria-pressed="${!S.sortByWeight}">固定順序</button></div>
+    </div>`;
+  }
+
+  /* ================= 一列（名稱＋位置條） ================= */
+  function rowHTML(key, { isDim, k } = {}) {
+    const m = model(key);
+    const lvl = S.fadeSame ? gapLevel(m.gap) : "";
+    let tag = "";
+    if (lvl === "same") tag = `<span class="tag same">≈ 這項差不多</span>`;
+    else if (lvl === "big") tag = `<span class="tag big"><i></i>差很多</span>`;
+    else if (lvl === "mid") tag = `<span class="tag neutral">有差</span>`;
+    let cl = "";
+    if (S.fadeSame && lvl !== "same") {
+      cl = clusters(m).map((c) => `<span class="cl" title="${esc(c.map((i) => L[i].short).join("、"))} 差不多">${c.map((i) => `<i style="--c:${L[i].color}"></i>`).join("")} 差不多</span>`).join("");
+    }
+    let title;
+    if (isDim) {
+      const w = C.getWeights()[k], why = (C.scenario.weightWhy || {})[k];
+      title = `<div class="ttl"><h3>${esc(C.label(key))}</h3><span class="wt">你的權重 <b>${w}</b></span></div>${why ? `<div class="why">${esc(why)}</div>` : ""}`;
+    } else if (key === "price") {
+      title = `<div class="ttl"><h3>售價</h3></div><div class="why">${BUDGET ? `你說「${esc(BUDGET.quote)}」` : ""}</div>`;
+    } else {
+      title = `<div class="ttl"><h4>${esc(C.label(key))}</h4></div>${HINT[key] ? `<div class="hint">${esc(HINT[key])}</div>` : ""}`;
+    }
+    return `<div class="row ${lvl}"><div class="lab">${title}${tag || cl ? `<div class="gap">${tag}${cl}</div>` : ""}</div>
+      <div class="pb" data-key="${key}"></div></div>`;
+  }
+
+  function dimCard(k) {
+    const items = ITEMS[k] || [];
+    const open = expanded.has(k);
+    const diffN = items.filter((key) => model(key).gap >= S.threshold).length;
+    const names = joinZh(items.map((key) => C.label(key)));
+    return `<section class="card dim" id="g-${k}">
+      ${rowHTML("dim_" + k, { isDim: true, k })}
+      ${items.length ? `<button type="button" class="link more" data-more="${k}" aria-expanded="${open}" aria-controls="it-${k}">
+        <span class="mt1">${open ? "收起細項" : "看細項"}：${esc(names)}</span>${S.fadeSame ? `<span class="cnt">${diffN ? `${diffN} 項有差` : "都差不多"}</span>` : ""}<svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="group items" id="it-${k}" ${open ? "" : "hidden"}>${items.map((key) => rowHTML(key)).join("")}</div>` : ""}
+    </section>`;
+  }
+
+  /* ================= 畫位置條 ================= */
+  function drawBar(host) {
+    const key = host.dataset.key, m = model(key);
+    const W = Math.round(host.clientWidth);
+    if (W < 60) return;
+    /* 台數少時排距放寬，讓分布形狀至少有 66px 高 */
+    const PT = 5, PB = 5, PADX = 8, LANE = Math.max(N >= 4 ? 20 : 22, Math.floor(66 / N));
+    const refs = [];
+    if (S.showBest) refs.push({ kind: "best", v: m.bestV, full: `${key === "price" ? "全庫最便宜" : "全庫最佳"} ${fv(key, m.bestV)}`, short: key === "price" ? "最便宜" : "最佳" });
+    if (S.band === "all" && m.bandAll) refs.push({ kind: "band", v: m.bandAll.avg, full: `同價位平均 ${fv(key, m.bandAll.avg)}`, short: "同價位" });
+    if (key === "price" && BUDGET) refs.push({ kind: "budget", v: BUDGET.value, full: `你的預算 ${C.twd(BUDGET.value)}`, short: "預算" });
+    const TOP = refs.length ? 17 : 3;
+    const plotH = PT + N * LANE + PB, plotBot = TOP + plotH, H = plotBot + 18;
+    const X = (v) => {
+      let t = (v - m.d0) / (m.d1 - m.d0); t = Math.max(0, Math.min(1, t));
+      if (m.better === "low") t = 1 - t;
+      return PADX + t * (W - 2 * PADX);
+    };
+    const pxPerUnit = (W - 2 * PADX) / (m.d1 - m.d0);
+    const out = [];
+    const hit = { bars: [], dots: [], refs: [], ticks: [] };
+
+    /* 分布 */
+    if (S.showHist) {
+      const maxC = Math.max(...m.bars.map((b) => b.c)) || 1, hMax = plotH - 3;
+      if (m.discrete) {
+        const bw = Math.max(3, Math.min(m.minGap * pxPerUnit * 0.72, 18));
+        m.bars.forEach((b) => {
+          const x = X(b.v), h = Math.max(b.c ? 1.5 : 0, (b.c / maxC) * hMax);
+          out.push(`<rect class="h" x="${(x - bw / 2).toFixed(1)}" y="${(plotBot - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5"/>`);
+          hit.bars.push({ x0: x - bw / 2 - 2, x1: x + bw / 2 + 2, text: `${fv(key, b.v)}：${b.c} 台` });
+        });
+      } else {
+        m.bars.forEach((b) => {
+          let x0 = X(b.a), x1 = X(b.b); if (x0 > x1) [x0, x1] = [x1, x0];
+          const g = x1 - x0 > 5 ? 1.5 : 0.6;
+          const h = b.c ? Math.max(1.5, (b.c / maxC) * hMax) : 0;
+          if (h) out.push(`<rect class="h" x="${(x0 + g / 2).toFixed(1)}" y="${(plotBot - h).toFixed(1)}" width="${Math.max(0.8, x1 - x0 - g).toFixed(1)}" height="${h.toFixed(1)}" rx="1"/>`);
+          const lo = Math.min(b.a, b.b), hi = Math.max(b.a, b.b);
+          hit.bars.push({ x0, x1, text: `${fv(key, lo)}～${fv(key, hi)}：${b.c} 台` });
+        });
+      }
+    }
+    /* 每排的軌道線 */
+    const laneY = L.map((_, i) => TOP + PT + LANE * (i + 0.5));
+    laneY.forEach((y) => out.push(`<line class="trk" x1="${PADX}" x2="${W - PADX}" y1="${y}" y2="${y}"/>`));
+    out.push(`<line class="base" x1="0" x2="${W}" y1="${plotBot + 0.5}" y2="${plotBot + 0.5}"/>`);
+
+    /* 參照線＋上方標籤（避開彼此） */
+    const placed = [];
+    refs.forEach((r) => {
+      const x = X(r.v);
+      out.push(`<line class="r-${r.kind}" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${TOP - 4}" y2="${plotBot}"/>`);
+      hit.refs.push({ x, r });
+      const inward = x > W / 2 ? "end" : "start";
+      const outward = inward === "end" ? "start" : "end";
+      const cands = [[r.full, inward], [r.full, outward], [r.short, inward], [r.short, outward]];
+      for (const [t, anc] of cands) {
+        const w = tw(t, 11, 400);
+        const x0 = anc === "end" ? x - 4 - w : x + 4, x1 = x0 + w;
+        if (x0 < 0 || x1 > W) continue;
+        if (placed.some((p) => !(x1 + 6 < p.x0 || x0 - 6 > p.x1))) continue;
+        placed.push({ x0, x1 });
+        out.push(`<text class="rl ${r.kind}" x="${(anc === "end" ? x - 4 : x + 4).toFixed(1)}" y="${TOP - 6}" text-anchor="${anc}">${esc(t)}</text>`);
+        break;
+      }
+    });
+
+    /* 每台：同價位平均（空心圈＋連線，每台各自模式）、點、標籤
+     * 窄畫面（手機）排內只放「前 N%」，實測值改放在圖下方一列；寬畫面放不下時也改放下方。 */
+    const narrow = W < 520;
+    let dropped = false;
+    L.forEach((l, i) => {
+      const v = m.lapV[i], x = X(v), y = laneY[i], p = m.pp[i];
+      let gx = null;
+      if (S.band === "each" && m.bandEach && m.bandEach[i]) {
+        gx = X(m.bandEach[i].avg);
+        hit.ticks.push({ x: gx, y, i });
+      }
+      let vt = S.showValues && !narrow ? fv(key, v) : "";
+      const wP = tw(p.txt, 12, 650);
+      /* 標籤放在空心圈的另一邊，不壓到連線 */
+      const fits = (side, w) => {
+        const x0 = side === "r" ? x + 10 : x - 10 - w, x1 = x0 + w;
+        return { ok: x0 >= 0 && x1 <= W, clear: gx === null || gx + 5 < x0 - 2 || gx - 5 > x1 + 2 };
+      };
+      /* 依序試：含實測值且不蓋到空心圈 → 只放「前 N%」且不蓋到 → 含實測值（可能蓋到）→ 只放「前 N%」 */
+      let side = null;
+      const order = gx !== null && Math.abs(gx - x) > 6 ? (gx > x ? ["l", "r"] : ["r", "l"]) : x > W * 0.62 ? ["l", "r"] : ["r", "l"];
+      const tries = (vt ? [[true, true], [false, true], [true, false], [false, false]] : [[false, true], [false, false]]);
+      for (const [tryVal, needClear] of tries) {
+        const w = wP + (tryVal ? 6 + tw(vt, 12) : 0);
+        const s = order.find((sd) => { const f = fits(sd, w); return f.ok && (!needClear || f.clear); });
+        if (s) { side = s; if (!tryVal && vt) { vt = ""; dropped = true; } break; }
+      }
+      if (!side) { side = x > W / 2 ? "l" : "r"; if (vt) dropped = true; vt = ""; }
+      const tx = side === "r" ? x + 10 : x - 10;
+      if (gx !== null) {
+        /* 連線遇到標籤就斷開，避免線穿過字；空心圈和點幾乎重疊時不畫圈（說明裡仍有） */
+        const lw = wP + (vt ? 6 + tw(vt, 12) : 0);
+        const l0 = (side === "r" ? tx : tx - lw) - 3, l1 = (side === "r" ? tx + lw : tx) + 3;
+        const a = Math.min(gx, x), b = Math.max(gx, x);
+        const segs = (l1 < a || l0 > b) ? [[a, b]] : [[a, Math.max(a, l0)], [Math.min(b, l1), b]];
+        segs.forEach(([s0, s1]) => { if (s1 - s0 > 1) out.push(`<line class="gh-l" x1="${s0.toFixed(1)}" x2="${s1.toFixed(1)}" y1="${y}" y2="${y}" stroke="${l.color}"/>`); });
+        if (Math.abs(gx - x) >= 7) out.push(`<circle class="gh" cx="${gx.toFixed(1)}" cy="${y}" r="4.5" stroke="${l.color}"/>`);
+      }
+      out.push(`<text class="lb" x="${tx.toFixed(1)}" y="${y + 4}" text-anchor="${side === "r" ? "start" : "end"}"><tspan class="p ${tierCls(p.tier)}">${p.txt}</tspan>${vt ? `<tspan class="v" dx="6">${esc(vt)}</tspan>` : ""}</text>`);
+      out.push(`<circle class="dot" cx="${x.toFixed(1)}" cy="${y}" r="6" fill="${l.color}" data-i="${i}" data-x="${x.toFixed(1)}"/>`);
+      hit.dots.push({ x, y, i });
+    });
+
+    /* 軸兩端白話 */
+    const ends = key.startsWith("dim_") ? ["較弱", "較強"] : ENDS[key] || ["較差", "較好"];
+    out.push(`<text class="ax" x="1" y="${plotBot + 14}" text-anchor="start">← ${ends[0]}</text>`);
+    out.push(`<text class="ax" x="${W - 1}" y="${plotBot + 14}" text-anchor="end">${ends[1]} →</text>`);
+
+    const aria = `${C.label(key)}，越右越好：` + L.map((l, i) => `${l.short} ${fv(key, m.lapV[i])}，全庫${m.pp[i].txt}`).join("；");
+    const strip = S.showValues && (narrow || dropped)
+      ? `<div class="vals" aria-hidden="true">${L.map((l, i) => `<span title="${esc(l.name)}"><i style="--c:${l.color}"></i>${esc(fv(key, m.lapV[i]))}</span>`).join("")}</div>` : "";
+    host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${out.join("")}</svg>${strip}`;
+    host._hit = { ...hit, TOP, plotBot, LANE, key };
+  }
+
+  /* 總覽點圖的一列：百分位軸（0～100，右＝好） */
+  function drawMini(host) {
+    const k = host.dataset.mini, key = "dim_" + k, m = model(key);
+    const W = Math.round(host.clientWidth); if (W < 40) return;
+    const H = N >= 4 ? 30 : 26, PAD = 7, X = (b) => PAD + (b / 100) * (W - 2 * PAD);
+    const out = [];
+    out.push(`<rect x="${X(0)}" y="3" width="${X(25) - X(0)}" height="${H - 6}" rx="6" fill="var(--bad-soft)"/>`);
+    out.push(`<rect x="${X(25)}" y="3" width="${X(75) - X(25)}" height="${H - 6}" fill="var(--inner)"/>`);
+    out.push(`<rect x="${X(75)}" y="3" width="${X(100) - X(75)}" height="${H - 6}" rx="6" fill="var(--good-soft)"/>`);
+    out.push(`<line x1="${X(50)}" x2="${X(50)}" y1="3" y2="${H - 3}" stroke="var(--line)" stroke-width="1"/>`);
+    L.forEach((l, i) => {
+      const x = X(m.bs[i]), y = H / 2 + (i - (N - 1) / 2) * 4.5;
+      out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${l.color}" stroke="#fff" stroke-width="2"><title>${esc(l.short)}：全庫${m.pp[i].txt}</title></circle>`);
+    });
+    host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${out.join("")}</svg>`;
+  }
+
+  function drawAll(scope = body) {
+    scope.querySelectorAll(".pb").forEach((h) => { if (h.offsetParent !== null) drawBar(h); });
+    scope.querySelectorAll("[data-mini]").forEach((h) => { if (h.offsetParent !== null) drawMini(h); });
+  }
+
+  /* ================= 主畫面 ================= */
+  function render() {
+    const order = dimOrder();
+    body.innerHTML = renderSummary(order) + renderToolbar() +
+      (S.showPrice ? `<section class="card dim" id="g-price">${rowHTML("price")}</section>` : "") +
+      order.map(dimCard).join("") +
+      `<p class="foot">資料：${esc(C.data.source)}（${esc(C.data.generated)}）。「前 6%」＝在全庫 ${model("price").n} 台裡贏過 94% 的機型（同值算一半）；越低越好的項目已換向，越右越好。差距＝這幾台百分位最高減最低，小於 ${S.threshold} 個百分點算差不多。</p>`;
+    drawAll();
+  }
+
+  body.addEventListener("click", (e) => {
+    const s = e.target.closest("[data-sort]");
+    if (s) { S.sortByWeight = s.dataset.sort === "w"; save(); renderDemo(); render(); return; }
+    const mo = e.target.closest("[data-more]");
+    if (mo) {
+      const k = mo.dataset.more, box = document.getElementById("it-" + k);
+      const open = !expanded.has(k);
+      open ? expanded.add(k) : expanded.delete(k);
+      box.hidden = !open; mo.setAttribute("aria-expanded", String(open));
+      mo.firstElementChild.textContent = mo.firstElementChild.textContent.replace(/^(看細項|收起細項)/, open ? "收起細項" : "看細項");
+      if (open) drawAll(box);
+      return;
+    }
+    const j = e.target.closest("[data-jump]");
+    if (j) {
+      const card = document.getElementById("g-" + j.dataset.jump);
+      if (!card) return;
+      card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 1400);
+    }
+  });
+
+  /* ================= 滑過／點一下顯示說明 ================= */
+  const tip = document.getElementById("tip");
+  function showTip(html, cx, cy) {
+    tip.innerHTML = html; tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let x = cx + 14, y = cy + 16;
+    if (x + r.width > innerWidth - 8) x = Math.max(8, cx - r.width - 14);
+    if (y + r.height > innerHeight - 8) y = Math.max(8, cy - r.height - 12);
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  const hideTip = () => { tip.hidden = true; };
+  function tipFor(host, e) {
+    const h = host._hit; if (!h) return null;
+    const r = host.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    const m = model(h.key);
+    let best = null, bd = 16;
+    h.dots.forEach((d) => { const dd = Math.hypot(px - d.x, py - d.y); if (dd < bd) { bd = dd; best = d; } });
+    if (best) {
+      const l = L[best.i], p = m.pp[best.i], be = m.bandEach && m.bandEach[best.i];
+      return `<i style="--c:${l.color}"></i><b>${esc(l.short)}</b><span class="t2">${esc(C.label(h.key))} ${esc(fv(h.key, m.lapV[best.i]))}</span>` +
+        `<span class="t2">全庫${p.txt}・贏過 ${Math.round(p.b)}% 的機型</span>` +
+        (be && S.band === "each" ? `<span class="t2">同價位（${C.twd(be.lo).replace(" 元", "")}～${C.twd(be.hi)}）平均 ${esc(fv(h.key, be.avg))}</span>` : "");
+    }
+    const t = h.ticks.find((t) => Math.abs(px - t.x) < 5 && Math.abs(py - t.y) < h.LANE / 2);
+    if (t) {
+      const l = L[t.i], be = m.bandEach[t.i];
+      return `<i style="--c:${l.color}"></i><b>同價位平均 ${esc(fv(h.key, be.avg))}</b><span class="t2">和 ${esc(l.short)} 售價差 15% 以內（${C.twd(be.lo).replace(" 元", "")}～${C.twd(be.hi)}）的 ${be.n} 台</span>`;
+    }
+    const rf = h.refs.find((x) => Math.abs(px - x.x) < 5 && py <= h.plotBot && py >= h.TOP - 16);
+    if (rf) {
+      if (rf.r.kind === "best") return `<b>${esc(rf.r.full)}</b><span class="t2">全庫 ${m.n} 台裡${m.better === "low" ? "最低" : "最高"}的值</span>`;
+      if (rf.r.kind === "band") return `<b>${esc(rf.r.full)}</b><span class="t2">售價 ${C.twd(m.bandAll.lo).replace(" 元", "")}～${C.twd(m.bandAll.hi)} 的 ${m.bandAll.n} 台平均</span>`;
+      return `<b>${esc(rf.r.full)}</b><span class="t2">${esc(BUDGET.quote)}</span>`;
+    }
+    if (py >= h.TOP && py <= h.plotBot) {
+      const b = h.bars.find((b) => px >= b.x0 && px <= b.x1);
+      if (b) return `<b>${esc(b.text)}</b><span class="t2">全庫 ${m.n} 台的分布</span>`;
+    }
+    return null;
+  }
+  body.addEventListener("pointermove", (e) => {
+    const host = e.target.closest && e.target.closest(".pb");
+    if (!host) { hideTip(); return; }
+    const html = tipFor(host, e);
+    html ? showTip(html, e.clientX, e.clientY) : hideTip();
+  });
+  body.addEventListener("pointerdown", (e) => {
+    const host = e.target.closest && e.target.closest(".pb");
+    if (!host) { hideTip(); return; }
+    const html = tipFor(host, e);
+    html ? showTip(html, e.clientX, e.clientY) : hideTip();
+  });
+  body.addEventListener("pointerleave", hideTip);
+  addEventListener("scroll", hideTip, { passive: true });
+
+  /* 寬度改變時重畫（位置條用實際寬度排標籤） */
+  let lastW = 0, raf = 0;
+  new ResizeObserver(() => {
+    const w = body.clientWidth; if (w === lastW) return; lastW = w;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(() => drawAll());
+  }).observe(body);
+  C.onWeights(() => render());
+
+  renderDemo();
+  render();
+})();
+</script>
+</body>
+</html>

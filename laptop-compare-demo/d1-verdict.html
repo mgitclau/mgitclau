@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>① 為你算的結論</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* 方向 ①「為你算的結論」：先給一句結論，再用「你在意的 → 分數怎麼來 → 每一項 → 你說過的條件」證明它。
+ * 顏色分工：機型＝CMP 系列色（只用在機型的小圓點、明細長條、差在哪長條）；
+ *           維度＝墨色深淺（權重前 3 名由深到淺，其餘淺灰）——顏色越深，代表你越在意；
+ *           好／差一點／不符合＝base.css 的 good／warn／bad；精品橘只當「贏最多的一段」小圓點。 */
+:root {
+  --t1: #1E2438; --t2: #56627E; --t3: #9AA5BD; --t0: #D3D8E2; --trk: #F1F3F7; --tick: #E1E5EC;
+}
+.page { display: grid; gap: 14px; padding-top: 6px; }
+.page [hidden], [hidden] { display: none !important; }
+.no-motion * { transition: none !important; animation: none !important; }
+
+/* ---------- Demo 開關（虛線框，和內容按鈕分開） ---------- */
+.demo-bar { border: 1.5px dashed var(--hist-2); border-radius: var(--r-m); background: rgba(255, 255, 255, .45); padding: 7px 12px 8px; }
+.demo-bar-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.demo-bar-title { font: 600 11.5px/1.3 var(--mono); letter-spacing: .08em; color: var(--ink-2); }
+.demo-bar-sub { font-size: 12px; color: var(--ink-3); }
+.demo-bar-head .sp { flex: 1; }
+.mini-link { font-size: 12px; color: var(--ink-2); background: none; border: 0; padding: 2px 0; text-decoration: underline; text-underline-offset: 2px; }
+.sws { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 4px; }
+.sw { position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 30px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.sw input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.sw .tk { position: relative; flex: none; width: 28px; height: 16px; border-radius: 99px; background: #B4BBC9; transition: background .2s; }
+.sw .tk::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .2s var(--ease); }
+.sw input:checked + .tk { background: var(--ink-2); }
+.sw input:checked + .tk::after { transform: translateX(12px); }
+.sw input:focus-visible + .tk { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 結論 ---------- */
+.verdict { padding: 20px 24px 18px; border-radius: var(--r-xl); }
+.v-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.v-src { font-size: 12.5px; color: var(--ink-3); }
+.v-adj { font-size: 12.5px; color: var(--ink-2); display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.v-adj .link { font-size: 12.5px; }
+.v-head { margin: 10px 0 8px; font: 650 24px/1.5 var(--display); letter-spacing: -.005em; text-wrap: balance; max-width: 50em; }
+.v-head b { font-weight: 750; }
+.who { white-space: nowrap; }
+.who .dot { width: .42em; height: .42em; min-width: 8px; min-height: 8px; margin-right: .28em; vertical-align: .14em; }
+.v-sub { margin: 0; font-size: 15px; line-height: 1.7; color: var(--ink-2); max-width: 62em; }
+.v-out { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 12px; background: var(--group); border-radius: var(--r-m); padding: 9px 12px; font-size: 14px; line-height: 1.6; }
+.v-out .tag { flex: none; }
+.v-more { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2); display: grid; gap: 8px; }
+.v-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13.5px; }
+.v-line-label { font-size: 13px; color: var(--ink-3); }
+.v-line .tag { font-size: 12.5px; padding: 2px 9px; }
+.v-alt { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.v-alt .who .dot { width: 8px; height: 8px; }
+.flash { animation: flash 1.4s var(--ease); }
+@keyframes flash { 0% { box-shadow: var(--sh-card), 0 0 0 3px rgba(35, 64, 196, .35); } 100% { box-shadow: var(--sh-card), 0 0 0 3px rgba(35, 64, 196, 0); } }
+
+/* ---------- 中段：分數拆解（左）＋你在意的／推一下（右） ---------- */
+.mid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .mid.two { grid-template-columns: minmax(0, 1fr) 360px; } }
+.side { display: grid; gap: 14px; align-content: start; }
+.sec-desc { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 4px; font-size: 12.5px; color: var(--ink-2); }
+.lg { display: inline-flex; align-items: center; gap: 6px; }
+.lg i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.lg i.wm { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); margin: 0 2px; }
+
+.bars-card { container-type: inline-size; }
+.bars { position: relative; }
+.brow { display: grid; grid-template-columns: 30px minmax(110px, 190px) minmax(0, 1fr) 44px; grid-template-areas: "rk nm trk sc"; align-items: center; column-gap: 12px; padding: 12px 0; border-top: 1px solid var(--line-2); background: var(--card); position: relative; }
+.bars > .brow:first-child { border-top: 0; }
+.b-rank { grid-area: rk; font: 600 12.5px/1 var(--mono); color: var(--ink-3); text-align: center; }
+.brow.first .b-rank { color: #fff; background: var(--ink); border-radius: 99px; padding: 5px 0; }
+.b-name { grid-area: nm; min-width: 0; }
+.b-nm { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 14px; line-height: 1.35; }
+.b-nm span { min-width: 0; overflow-wrap: anywhere; }
+.b-sub { display: block; margin-top: 3px; font: 500 12px/1.45 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.b-sub .tag { font-family: var(--sans); font-size: 12px; white-space: normal; }
+.trk { grid-area: trk; position: relative; height: 24px; }
+.clip { position: absolute; inset: 0; border-radius: 4px; overflow: hidden; background-color: var(--trk);
+  background-image: linear-gradient(90deg, transparent calc(25% - 1px), var(--tick) calc(25% - 1px) 25%, transparent 25% calc(50% - 1px), var(--tick) calc(50% - 1px) 50%, transparent 50% calc(75% - 1px), var(--tick) calc(75% - 1px) 75%, transparent 75%); }
+.seg { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-right: 2px solid var(--card); background-clip: padding-box; display: flex; align-items: center; padding-left: 6px; font: 600 11.5px/1 var(--sans); white-space: nowrap; overflow: hidden; cursor: default; outline-offset: -2px;
+  transition: left .5s var(--ease), width .5s var(--ease), background-color .3s, color .3s, opacity .2s; }
+.seg:focus-visible { outline: 2.5px solid var(--accent); }
+.bars.hl .seg:not(.on) { opacity: .22; }
+.bars.hl .seg.on { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7); }
+.win-mark { position: absolute; top: -10px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 2px var(--card); transition: left .5s var(--ease); pointer-events: none; }
+.b-score { grid-area: sc; font: 700 20px/1 var(--display); text-align: right; cursor: default; }
+.brow.out .clip { opacity: .5; }
+.brow.out .clip::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .6) 0 3px, transparent 3px 7px); pointer-events: none; }
+.brow.out .b-score { color: var(--ink-3); }
+.brow.out .b-nm { color: var(--ink-2); }
+.b-div { padding: 12px 0 2px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); background: var(--card); position: relative; }
+.axis { display: grid; grid-template-columns: 30px minmax(110px, 190px) minmax(0, 1fr) 44px; column-gap: 12px; margin-top: 2px; }
+.axis-in { grid-column: 3; position: relative; height: 16px; }
+.axis-in span { position: absolute; top: 0; transform: translateX(-50%); font: 500 10.5px/16px var(--mono); color: var(--ink-3); }
+.axis-in span:first-child { transform: none; }
+.axis-in span:last-child { transform: translateX(-100%); }
+
+/* 第 1、2 名差在哪（左右分開的長條） */
+.vs { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+.vs-title { margin: 0 0 2px; font: 650 14.5px/1.45 var(--display); }
+.vs-cols, .vs-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+.vs-cols { margin: 8px 0 2px; font-size: 12px; color: var(--ink-3); }
+.vs-cols span:nth-child(2) { text-align: right; padding-right: 8px; }
+.vs-cols span:nth-child(3) { padding-left: 8px; }
+.vs-cols .dot { width: 8px; height: 8px; vertical-align: 0; margin: 0 3px; }
+.vs-row { height: 28px; }
+.vs-k { font-size: 13px; color: var(--ink-2); }
+.vs-l, .vs-r { display: flex; align-items: center; gap: 6px; height: 100%; }
+.vs-l { justify-content: flex-end; border-right: 1px solid var(--line); padding-right: 0; }
+.vs-r { justify-content: flex-start; }
+.vs-l i, .vs-r i { display: block; height: 12px; flex: none; transition: width .5s var(--ease); }
+.vs-l i { border-radius: 4px 0 0 4px; }
+.vs-r i { border-radius: 0 4px 4px 0; }
+.vs-v { font: 600 12px/1 var(--mono); color: var(--ink-2); }
+.vs-foot { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-3); }
+
+/* 你在意的 */
+.wstrip { display: flex; gap: 2px; height: 10px; border-radius: 99px; overflow: hidden; margin: 12px 0 6px; }
+.wstrip i { height: 100%; min-width: 2px; transition: flex-grow .5s var(--ease), background-color .3s; }
+.care { display: grid; grid-template-columns: 12px auto 28px minmax(0, 1fr); align-items: baseline; column-gap: 8px; padding: 8px 0; border-top: 1px solid var(--line-2); }
+.care:first-of-type { border-top: 0; }
+.sw-dim { display: inline-block; width: 11px; height: 11px; border-radius: 3px; flex: none; }
+.care .sw-dim { align-self: center; }
+.care-k { font-weight: 650; font-size: 14px; }
+.care-w { font: 700 15px/1 var(--mono); text-align: right; }
+.care-why { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.care-why::before { content: "｜"; color: var(--line); margin-right: 2px; }
+.care-why .tag { margin-left: 4px; font-size: 11.5px; }
+.care-d { font-size: 11.5px; color: var(--ink-3); margin-left: 4px; white-space: nowrap; }
+.care-rest { padding: 8px 0 0; border-top: 1px solid var(--line-2); font-size: 12.5px; color: var(--ink-3); line-height: 1.6; }
+.care-rest b { font-weight: 600; color: var(--ink-2); }
+
+/* 推一下 */
+.push .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn-sm { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.plus { font: 600 11px/1.5 var(--mono); background: var(--group); border-radius: 99px; padding: 0 6px; color: var(--ink-2); }
+.btn-secondary:disabled { opacity: .4; cursor: not-allowed; background: var(--card); }
+.push-msg { margin: 12px 0 0; font-size: 13px; line-height: 1.55; background: var(--accent-soft); color: var(--accent-ink); border-radius: var(--r-m); padding: 8px 11px; }
+.push-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.push-foot .link[aria-expanded="true"]::after { content: " ▴"; }
+.push-foot .link[aria-expanded="false"]::after { content: " ▾"; }
+.sliders-wrap { margin-top: 10px; padding: 12px 12px 10px; background: var(--group); border-radius: var(--r-m); }
+.sliders-wrap .demo-hint { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); }
+
+/* ---------- 和表頭對齊的分欄區（權重明細、需求清單） ---------- */
+.sec { padding-top: 4px; }
+.sec-head { padding: 4px 4px 2px; }
+.cells { display: grid; gap: 10px; }
+.cells.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cells.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cells.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cell { background: var(--card); border-radius: 14px; padding: 10px 12px; min-width: 0; box-shadow: 0 1px 2px rgba(22, 30, 52, .06); }
+.g-label { display: flex; align-items: center; gap: 8px; margin: 16px 4px 0; font: 500 11px/1.3 var(--mono); letter-spacing: .08em; color: var(--ink-3); }
+.g-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.drow { margin-top: 10px; }
+.d-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 0 4px 6px; }
+.d-head b { font: 650 15.5px/1.35 var(--display); }
+.d-w { font: 600 12.5px/1.3 var(--mono); color: var(--ink-2); }
+.d-why { font-size: 12.5px; color: var(--ink-3); }
+.c-top { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.c-score { font: 700 17px/1.2 var(--mono); }
+.c-best { font-size: 11px; padding: 0 6px; line-height: 1.55; }
+.c-gain { margin-left: auto; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.c-bar { margin-top: 6px; height: var(--th, 8px); background: var(--trk); border-radius: 4px; overflow: hidden; }
+.c-bar i { display: block; height: 100%; background: var(--c); border-radius: 0 4px 4px 0; transition: width .5s var(--ease); }
+.c-raw { margin-top: 5px; font: 500 12.5px/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-2); overflow-wrap: anywhere; }
+.drow.low .d-head b { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.drow.low .cell { background: rgba(255, 255, 255, .55); box-shadow: none; padding: 7px 12px; }
+.drow.low .c-score { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.drow.low .c-bar i { opacity: .45; }
+.d-insight { margin: 14px 4px 0; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+.d-insight b { font-weight: 650; color: var(--ink); }
+
+.rrow { margin-top: 12px; }
+.r-head { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; padding: 0 4px 6px; }
+.tag.hard { background: var(--ink); color: #fff; }
+.tag.soft { background: var(--group-2); color: var(--ink-2); }
+.r-q { font: 650 14.5px/1.4 var(--display); }
+.r-th { font: 500 12px/1.4 var(--mono); color: var(--ink-3); }
+.r-note { flex-basis: 100%; font-size: 12px; color: var(--ink-3); }
+.rc { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.rc .tag { font-size: 12.5px; line-height: 1.45; padding: 2px 8px; }
+.rc-gap { font-size: 12px; line-height: 1.35; color: var(--ink-3); word-break: keep-all; }
+.rc.bad .rc-gap { color: var(--bad); }
+.rc.warn .rc-gap { color: var(--warn); }
+.rc-v { font: 600 13px/1.3 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.rc.warn { background: #FDF7EC; }
+.rc.bad { background: #FCF2EF; }
+.reqs .demo-note { margin: 14px 0 0; }
+
+/* 表頭名次（加在 common.js 畫的表頭上） */
+.head .rkb { position: absolute; top: -8px; right: -4px; min-width: 24px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--ink); color: #fff; font: 600 11px/20px var(--sans); text-align: center; box-shadow: 0 0 0 2px var(--panel); z-index: 1; }
+.head .rkb.out { background: var(--bad-soft); color: var(--bad); }
+
+/* 提示框 */
+.tip { position: fixed; z-index: 100; pointer-events: none; background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 11px 9px; max-width: min(300px, calc(100vw - 16px)); box-shadow: 0 12px 28px -10px rgba(18, 21, 28, .6); font-size: 12.5px; line-height: 1.5; }
+.tip .t-h { color: rgba(255, 255, 255, .72); font-size: 11.5px; }
+.tip .t-v { font-weight: 650; font-size: 13.5px; text-wrap: pretty; }
+.tip .t-r { color: rgba(255, 255, 255, .82); font-size: 11.5px; margin-top: 3px; }
+.tip .t-r div { font-family: var(--mono); }
+
+/* 分數拆解卡片窄的時候（手機、或電腦上和右欄並排時）：名字一行、長條一行，長條才夠長 */
+@container (max-width: 640px) {
+  .brow { grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "rk nm sc" "trk trk trk"; row-gap: 14px; padding: 12px 0 14px; }
+  .b-score { font-size: 18px; }
+  .axis { grid-template-columns: minmax(0, 1fr); }
+  .axis-in { grid-column: 1; }
+}
+
+/* ---------- 手機 ---------- */
+@media (max-width: 600px) {
+  .verdict { padding: 16px 16px 14px; }
+  .v-head { font-size: 19px; line-height: 1.55; }
+  .v-sub { font-size: 14px; }
+  .card { padding: 16px; }
+  .cells { gap: 6px; }
+  .cell { padding: 8px 8px 9px; border-radius: 10px; }
+  .drow.low .cell { padding: 6px 8px; }
+  .c-score { font-size: 15px; }
+  .c-gain { margin-left: 0; flex-basis: 100%; }
+  .vs-cols, .vs-row { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); }
+  .vs-cols { font-size: 11.5px; }
+  .heads { padding-top: 13px; }
+  .head .rkb { top: -11px; right: -3px; min-width: 18px; height: 18px; line-height: 18px; padding: 0 5px; font-size: 10.5px; }
+  .head .rkb .rk-w { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  "use strict";
+  const C = window.CMP;
+  const L = C.laptops, N = L.length, KEYS = C.DIM_KEYS, DL = C.DIM_LABEL, SC = C.scenario, esc = C.esc;
+  const REQS = SC.requirements || [];
+  const HARD = REQS.filter((r) => r.kind === "hard");
+  const WHY = SC.weightWhy || {};
+  const DEF = C.defaultWeights;
+
+  /* ---------- 程式定的規則（Demo 寫在這；進系統時應該放後台門檻） ---------- */
+  const RULE = {
+    tieGap: 1,        // 第 1、2 名差不到 1 分 → 說「幾乎打平」
+    closeGap: 5,      // 差不到 5 分 → 說「緊跟在後」
+    feelDiff: 0.5,    // 兩台某一項的貢獻差不到 0.5 分 → 不列進「差在哪」
+    alsoRatio: 0.6,   // 第二大的贏面達到第一大的 60% → 結論一起講（「便攜和續航」）
+    focusTop: 3,      // 權重前 3 名用深淺墨色，其餘淺灰
+    pushStep: 5,      // 快捷按鈕每按一次 +5
+  };
+  const TIER = ["var(--t1)", "var(--t2)", "var(--t3)"], TIER_INK = ["#fff", "#fff", "var(--ink)"], REST = "var(--t0)", REST_INK = "var(--ink)";
+  /* 每一維挑一個「用戶看得懂」的實測值；若用戶有一條需求落在這一維，就用那條需求的欄位。 */
+  const RAW_FALLBACK = { performance: "r23_multi_score", display: "rated_brightness_nits", portability: "body_weight_kg", battery: "battery_life_hours", thermal: "keyboard_hotspot_temp_c", noise: "dual_load_noise_db", expandability: "thunderbolt_usb4_count" };
+  const RAW_PREFIX = { fps_avg_1080p_cs2: "CS2 ", rated_brightness_nits: "亮度 ", keyboard_hotspot_temp_c: "鍵盤 ", dual_load_noise_db: "滿載 ", thunderbolt_usb4_count: "Thunderbolt ", r23_multi_score: "多核 " };
+  const DIM_ITEMS = Object.fromEntries(C.dims.map((d) => [d.key, d.items.map((i) => i.key)]));
+  const REP = Object.fromEntries(KEYS.map((k) => {
+    const r = REQS.find((q) => DIM_ITEMS[k].includes(q.field) && L.some((l) => l.raw[q.field] != null));
+    return [k, r ? r.field : RAW_FALLBACK[k]];
+  }));
+
+  /* ---------- Demo 開關 ---------- */
+  const SW = [
+    { k: "cares", t: "你在意的" },
+    { k: "bars", t: "分數拆解" },
+    { k: "versus", t: "第 1、2 名差在哪" },
+    { k: "detail", t: "權重明細" },
+    { k: "reqs", t: "需求清單" },
+    { k: "push", t: "推一下" },
+    { k: "raw", t: "原始數字" },
+    { k: "caveats", t: "結論：選它要留意" },
+    { k: "headrank", t: "表頭名次" },
+    { k: "motion", t: "排序動畫" },
+  ];
+  const SKEY = "cmp-d1-verdict-switches-v1";
+  const sw = Object.fromEntries(SW.map((s) => [s.k, true]));
+  let barOpen = window.innerWidth >= 560;
+  try {
+    const saved = JSON.parse(localStorage.getItem(SKEY) || "null");
+    if (saved) { Object.assign(sw, saved.sw || {}); if (typeof saved.open === "boolean") barOpen = saved.open; }
+  } catch (e) { /* 存不了就用預設 */ }
+  const saveSw = () => { try { localStorage.setItem(SKEY, JSON.stringify({ sw, open: barOpen })); } catch (e) { /* 忽略 */ } };
+
+  /* ---------- 小工具 ---------- */
+  const $ = (s, el = document) => el.querySelector(s);
+  const s0 = (v) => String(Math.round(v));
+  const s1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+  /** 維度分數：有小數才顯示一位（100、68.7）。 */
+  const sd = (v) => String(Math.round(v * 10) / 10);
+  /** 兩個總分的差：先各取一位小數再相減，和畫面上顯示的分數對得起來。 */
+  const gap1 = (a, b) => ((Math.round(a * 10) - Math.round(b * 10)) / 10).toFixed(1);
+  const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionOK = () => sw.motion && !reduceMotion();
+  /** 實測值格式：common.js 的 fmt 一律取 1 位小數，重量 1.09／1.06 會都變 1.1，長時間性能保持是比例卻標 %；這裡自己處理這幾種。 */
+  function fmtRaw(key, v) {
+    if (v === null || v === undefined) return "—";
+    const unit = (C.rawMeta[key] || {}).unit || "", NB = "\u00a0";
+    if (key === "r23_loop_ratio" && v <= 1.5) return Math.round(v * 100) + NB + "%";
+    if (/_kg$/.test(key)) return `${Math.round(v * 100) / 100}${NB}${unit || "公斤"}`;
+    if (/^fps_/.test(key)) return `${Math.round(v)}${NB}${unit || "幀"}`;
+    if (/_nits$/.test(key)) return `${Math.round(v)}${NB}${unit}`;
+    return C.fmt(key, v).replace(/ (\S+)$/, NB + "$1");
+  }
+  const rawShort = (k, l) => (RAW_PREFIX[REP[k]] || "") + fmtRaw(REP[k], l.raw[REP[k]]);
+  const who = (l) => `<span class="who" title="${esc(l.name)}"><i class="dot" style="--c:${l.color}"></i>${esc(l.short)}</span>`;
+  const joinDims = (ks) => ks.map((k) => DL[k]).join(ks.length === 2 ? "和" : "、");
+
+  function failPhrase(f) {
+    const r = f.r, v = f.st.value;
+    if (r.field === "price" && r.op === "<=") return `超出你的預算 ${C.twd(v - r.value)}`;
+    if (r.op === "<=") return `${C.label(r.field)} ${fmtRaw(r.field, v)}，超過「${esc(r.text)}」的上限`;
+    return `${C.label(r.field)} 只有 ${fmtRaw(r.field, v)}，沒達到「${esc(r.text)}」`;
+  }
+  function failShort(f) {
+    const r = f.r, v = f.st.value;
+    if (r.field === "price" && r.op === "<=") return `超出預算 ${C.twd(v - r.value)}`;
+    return `不符合「${esc(r.text)}」`;
+  }
+
+  /* ---------- 計算（數字全部從 CMP 算） ---------- */
+  function orderedKeys(w) {
+    return KEYS.slice().sort((a, b) => (w[b] - w[a]) || ((WHY[b] ? 1 : 0) - (WHY[a] ? 1 : 0)) || (KEYS.indexOf(a) - KEYS.indexOf(b)));
+  }
+  const pushed = new Set(); // 用戶自己調過的維度
+  function compute(w) {
+    const rows = L.map((l) => {
+      const fails = HARD.map((r) => ({ r, st: C.reqStatus(l, r) })).filter((x) => x.st.state !== "ok" && x.st.state !== "unknown");
+      return { l, s: C.score(l, w), c: C.contrib(l, w), ok: fails.length === 0, fails, rank: null };
+    });
+    const byScore = rows.slice().sort((a, b) => b.s - a.s);
+    const elig = byScore.filter((r) => r.ok), out = byScore.filter((r) => !r.ok);
+    elig.forEach((r, i) => { r.rank = i + 1; });
+    const keys = orderedKeys(w);
+    const win = elig[0] || null, run = elig[1] || null;
+    const diffs = win && run ? keys.map((k) => ({ k, d: win.c[k] - run.c[k] })) : [];
+    const focus = new Set(keys.filter((k, i) => i < RULE.focusTop || WHY[k] || pushed.has(k)));
+    return { w, rows, byScore, elig, out, keys, win, run, diffs, focus, byId: Object.fromEntries(rows.map((r) => [r.l.id, r])) };
+  }
+  const tierOf = (S, k) => { const i = S.keys.indexOf(k); return i < RULE.focusTop ? i : -1; };
+  const dimColor = (S, k) => { const t = tierOf(S, k); return t >= 0 ? TIER[t] : REST; };
+  /** 第 1 名贏第 2 名最多的幾項（給結論用）。 */
+  function mainGains(S) {
+    const g = S.diffs.filter((x) => x.d > 0).sort((a, b) => b.d - a.d);
+    if (!g.length) return [];
+    return g.length > 1 && g[1].d >= g[0].d * RULE.alsoRatio && g[1].d >= RULE.feelDiff ? g.slice(0, 2) : g.slice(0, 1);
+  }
+
+  /* ---------- 畫面骨架 ---------- */
+  const body = C.mountDrawer(document.getElementById("app"), "對比");
+  body.innerHTML = `
+  <div class="page">
+    <div class="demo-bar" id="demo-bar">
+      <div class="demo-bar-head"><span class="demo-bar-title">DEMO 開關</span><span class="demo-bar-sub">給產品測試用，用戶看不到</span><span class="sp"></span>
+        <button class="mini-link" type="button" id="sw-all">全開</button><button class="mini-link" type="button" id="sw-toggle" aria-controls="sws"></button></div>
+      <div class="sws" id="sws">${SW.map((s) => `<label class="sw"><input type="checkbox" role="switch" data-sw="${s.k}"><span class="tk"></span>${s.t}</label>`).join("")}</div>
+    </div>
+    <section class="card verdict" id="sec-verdict"></section>
+    <div class="mid" id="mid">
+      <section class="card bars-card" id="sec-bars">
+        <h3 class="section-title">總分怎麼來的</h3>
+        <p class="sec-desc">每台一條，由 7 段疊成：每段長度＝權重 × 該項分數 ÷ 100，整條就是總分（滿分 100）。滑過或點一段看算式。</p>
+        <div class="legend" id="legend"></div>
+        <div class="bars" id="bars"></div>
+        <div class="axis" aria-hidden="true"><div class="axis-in"><span style="left:0">0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span></div></div>
+        <div class="vs" id="vs"></div>
+      </section>
+      <div class="side" id="side">
+        <section class="card cares" id="sec-cares"></section>
+        <section class="card push" id="sec-push">
+          <h3 class="section-title">推一下</h3>
+          <p class="sec-desc">如果你其實更在意某一項，按一下（權重 +${RULE.pushStep}，其他項等比例讓出），看排名會不會變。</p>
+          <div class="quick" id="quick"></div>
+          <p class="push-msg" id="push-msg" role="status" aria-live="polite" hidden></p>
+          <div class="push-foot">
+            <button class="link" type="button" id="sl-toggle" aria-expanded="false" aria-controls="sl-wrap">細調 7 項權重</button>
+            <button class="btn-secondary btn-sm" type="button" id="reset" disabled>恢復原本的權重</button>
+          </div>
+          <div class="sliders-wrap" id="sl-wrap" hidden><div id="sliders"></div><p class="demo-hint">拉一項，其他項照原比例分攤，總和維持 100。</p></div>
+        </section>
+      </div>
+    </div>
+    <section class="sec detail" id="sec-detail"></section>
+    <section class="sec reqs" id="sec-reqs"></section>
+  </div>`;
+
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip);
+
+  /* ---------- 分數拆解長條（每台一個固定節點，才能做位移與寬度動畫） ---------- */
+  const barsEl = $("#bars");
+  const rowEls = new Map();
+  L.forEach((l) => {
+    const el = document.createElement("div");
+    el.className = "brow"; el.dataset.key = l.id;
+    el.innerHTML = `<span class="b-rank"></span>
+      <div class="b-name"><span class="b-nm" title="${esc(l.name)}"><i class="dot" style="--c:${l.color}"></i><span>${esc(l.short)}</span></span><span class="b-sub"></span></div>
+      <div class="trk"><div class="clip">${KEYS.map((k) => `<span class="seg" data-k="${k}" data-id="${l.id}" data-tip="seg" tabindex="0" role="img"><span class="seg-l"></span></span>`).join("")}</div><i class="win-mark" hidden></i></div>
+      <span class="b-score" data-tip="score" data-id="${l.id}" tabindex="0"></span>`;
+    rowEls.set(l.id, el);
+  });
+  const divider = document.createElement("div"); divider.className = "b-div"; divider.dataset.key = "__div";
+  divider.textContent = "不符合必要條件：分數照列，但不排名";
+
+  const cv = document.createElement("canvas").getContext("2d");
+  let segFont = "";
+  function fitLabels(S) {
+    if (!segFont) { const cs = getComputedStyle($(".seg")); segFont = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; }
+    cv.font = segFont;
+    rowEls.forEach((el, id) => {
+      const r = S.byId[id], W = $(".clip", el).clientWidth;
+      el.querySelectorAll(".seg").forEach((seg) => {
+        const k = seg.dataset.k, room = (W * r.c[k]) / 100 - 2 - 12;
+        const full = `${DL[k]} ${s1(r.c[k])}`, short = DL[k];
+        seg.firstChild.textContent = !r.ok ? "" : cv.measureText(full).width <= room ? full : cv.measureText(short).width <= room ? short : "";
+      });
+    });
+  }
+
+  /* FLIP：記下舊位置 → 換順序 → 從舊位置滑到新位置 */
+  function snap(container) { const m = new Map(); container.querySelectorAll("[data-key]").forEach((el) => m.set(el.dataset.key, el.getBoundingClientRect().top)); return m; }
+  function play(container, before) {
+    if (!motionOK()) return;
+    container.querySelectorAll("[data-key]").forEach((el) => {
+      const t0 = before.get(el.dataset.key); if (t0 === undefined) return;
+      const dy = t0 - el.getBoundingClientRect().top; if (Math.abs(dy) < 1) return;
+      el.style.transition = "none"; el.style.transform = `translateY(${dy}px)`; el.style.zIndex = dy > 0 ? "3" : "2"; // 往上升的蓋在上面
+      el.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        el.style.transition = "transform .55s cubic-bezier(.2,.7,.2,1)"; el.style.transform = "";
+        el.addEventListener("transitionend", function done(e) { if (e.propertyName !== "transform") return; el.style.transition = ""; el.style.zIndex = ""; el.removeEventListener("transitionend", done); });
+      });
+    });
+  }
+
+  function updateBars(S) {
+    $("#legend").innerHTML = S.keys.slice(0, RULE.focusTop).map((k, i) => `<span class="lg"><i style="background:${TIER[i]}"></i>${DL[k]}（權重 ${S.w[k]}）</span>`).join("")
+      + `<span class="lg"><i style="background:${REST}"></i>其他 ${KEYS.length - RULE.focusTop} 項</span>`
+      + (S.run ? `<span class="lg"><i class="wm"></i>第 1 名比第 2 名多拿最多的一段</span>` : "");
+    const before = snap(barsEl);
+    const want = S.elig.map((r) => rowEls.get(r.l.id));
+    if (S.out.length) { want.push(divider); S.out.forEach((r) => want.push(rowEls.get(r.l.id))); }
+    const cur = [...barsEl.children];
+    if (want.length !== cur.length || want.some((el, i) => el !== cur[i])) want.forEach((el) => barsEl.appendChild(el));
+    const top = mainGains(S)[0];
+    S.rows.forEach((r) => {
+      const el = rowEls.get(r.l.id);
+      el.classList.toggle("out", !r.ok); el.classList.toggle("first", r.rank === 1);
+      $(".b-rank", el).textContent = r.rank ? r.rank : "—";
+      $(".b-score", el).textContent = s0(r.s);
+      $(".b-score", el).setAttribute("aria-label", `${r.l.short} 總分 ${s1(r.s)}`);
+      $(".b-sub", el).innerHTML = !r.ok ? `<span class="tag bad">✗ ${failShort(r.fails[0])}</span>`
+        : sw.raw ? S.keys.slice(0, RULE.focusTop).map((k) => esc(rawShort(k, r.l))).join(" · ") : "";
+      let x = 0;
+      S.keys.forEach((k) => {
+        const seg = $(`.seg[data-k="${k}"]`, el), c = r.c[k], t = tierOf(S, k);
+        seg.style.left = x + "%"; seg.style.width = c + "%";
+        seg.style.backgroundColor = t >= 0 ? TIER[t] : REST; seg.style.color = t >= 0 ? TIER_INK[t] : REST_INK;
+        seg.setAttribute("aria-label", `${r.l.short}，${DL[k]}：權重 ${S.w[k]} × 分數 ${sd(r.l.dims[k])} ÷ 100 ＝ ${s1(c)} 分`);
+        if (top && r === S.win && k === top.k) { const m = $(".win-mark", el); m.hidden = false; m.style.left = x + c / 2 + "%"; }
+        x += c;
+      });
+      if (!(top && r === S.win)) $(".win-mark", el).hidden = true;
+    });
+    play(barsEl, before);
+    fitLabels(S);
+  }
+
+  function versusHTML(S) {
+    if (!S.run) return "";
+    const W = S.win, R = S.run;
+    const show = S.diffs.filter((x) => Math.abs(x.d) >= RULE.feelDiff).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+    const small = S.diffs.filter((x) => Math.abs(x.d) < RULE.feelDiff);
+    const max = Math.max(0.01, ...show.map((x) => Math.abs(x.d)));
+    const rows = show.map((x) => `<div class="vs-row" role="listitem" aria-label="${DL[x.k]}：${x.d > 0 ? W.l.short : R.l.short} 多拿 ${s1(Math.abs(x.d))} 分">
+      <span class="vs-k">${DL[x.k]}</span>
+      <div class="vs-l">${x.d < 0 ? `<b class="vs-v">+${s1(-x.d)}</b><i style="width:${(-x.d / max) * 68}%;background:${R.l.color}"></i>` : ""}</div>
+      <div class="vs-r">${x.d > 0 ? `<i style="width:${(x.d / max) * 68}%;background:${W.l.color}"></i><b class="vs-v">+${s1(x.d)}</b>` : ""}</div></div>`).join("");
+    return `<h4 class="vs-title">第 1 名和第 2 名差在哪</h4>
+      <p class="sec-desc">每一項換算成總分後，誰多拿了幾分。長條越長，對結果影響越大。</p>
+      <div class="vs-cols" aria-hidden="true"><span></span><span><i class="dot" style="--c:${R.l.color}"></i>${esc(R.l.short)} 多拿</span><span><i class="dot" style="--c:${W.l.color}"></i>${esc(W.l.short)} 多拿</span></div>
+      <div role="list">${rows}</div>
+      <p class="vs-foot">加起來 ${esc(W.l.short)} 多 ${gap1(W.s, R.s)} 分（${s1(W.s)} 比 ${s1(R.s)}）。${small.length ? `${joinDims(small.map((x) => x.k))}兩台差不到 ${RULE.feelDiff} 分，沒有列出。` : ""}</p>`;
+  }
+
+  /* ---------- 結論 ---------- */
+  function verdictHTML(S) {
+    const changed = KEYS.some((k) => S.w[k] !== DEF[k]);
+    const top = changed
+      ? `<span class="v-adj">用你調過的權重算 <button class="link" type="button" data-act="reset">恢復原本的</button></span>`
+      : `<span class="v-src" title="${esc((SC.said || []).join("\n"))}">依你在對話裡說的 ${(SC.said || []).length} 句話算出</span>`;
+    const W = S.win, R = S.run;
+    let head = "", sub = "";
+    if (!W) {
+      const t = S.byScore[0];
+      head = `這 ${N} 台都不符合你的必要條件。分數最高的是 ${who(t.l)}（<b>${s0(t.s)}</b> 分），但它${failPhrase(t.fails[0])}。`;
+    } else if (!R) {
+      head = `照你在意的，${who(W.l)} 最適合你（<b>${s0(W.s)}</b> 分），也是唯一符合必要條件的一台。`;
+    } else {
+      const gap = W.s - R.s, g = mainGains(S), md = joinDims(g.map((x) => x.k)), gapShown = Math.round(W.s) - Math.round(R.s);
+      if (gap < RULE.tieGap) head = `照你在意的，${who(W.l)} 和 ${who(R.l)} 幾乎打平（<b>${s0(W.s)}</b> 比 <b>${s0(R.s)}</b> 分），前者只多在${md}。`;
+      else if (gap < RULE.closeGap) head = `照你在意的，${who(W.l)} 最適合你（<b>${s0(W.s)}</b> 分），${who(R.l)} <b>${s0(R.s)}</b> 分緊跟在後；差距主要來自${md}。`;
+      else head = `照你在意的，${who(W.l)} 最適合你（<b>${s0(W.s)}</b> 分），比 ${who(R.l)}（<b>${s0(R.s)}</b> 分）高 ${gapShown} 分；差距主要來自${md}。`;
+      const backs = S.diffs.filter((x) => -x.d >= RULE.feelDiff).sort((a, b) => a.d - b.d);
+      const parts = [`${esc(W.l.short)} 在${g.map((x) => `${DL[x.k]}多拿 ${s1(x.d)} 分`).join("、")}`];
+      parts.push(backs.length ? `${esc(R.l.short)} 在${DL[backs[0].k]}扳回 ${s1(-backs[0].d)} 分` : `${esc(R.l.short)} 沒有一項明顯比它好`);
+      sub = parts.join("；") + "。";
+      const pd = R.l.raw.price - W.l.raw.price;
+      if (pd > 0) sub += `而且 ${esc(W.l.short)} 還便宜 ${C.twd(pd)}。`;
+      else if (pd < 0) sub += `不過 ${esc(R.l.short)} 便宜 ${C.twd(-pd)}。`;
+    }
+    const outs = W ? S.out.map((o) => {
+      const f = o.fails.map(failPhrase).join("，");
+      const txt = o.s > W.s
+        ? `${who(o.l)} 分數${o === S.byScore[0] ? "最高" : "比它高"}（${s0(o.s)} 分），但${f}，所以不排第一。`
+        : `${who(o.l)} ${f}，不列入排名。`;
+      return `<div class="v-out"><span class="tag bad">✗ 必要條件</span><span>${txt}</span></div>`;
+    }).join("") : "";
+    return `<div class="v-top"><span class="eyebrow">為你算的結論</span>${top}</div>
+      <p class="v-head" id="v-head">${head}</p>
+      ${sub ? `<p class="v-sub">${sub}</p>` : ""}
+      ${outs}
+      ${sw.caveats && W ? caveatsHTML(S) : ""}`;
+  }
+
+  function caveatsHTML(S) {
+    const W = S.win;
+    const st = REQS.map((r) => ({ r, s: C.reqStatus(W.l, r) }));
+    const ok = st.filter((x) => x.s.state === "ok"), warn = st.filter((x) => x.s.state === "warn"), bad = st.filter((x) => x.s.state === "bad");
+    let chips = "";
+    if (ok.length) chips += `<span class="tag ok">✓ ${ok.map((x) => esc(x.r.text)).join("、")}</span>`;
+    warn.forEach((x) => { chips += `<span class="tag warn">△ ${esc(x.r.text)}差一點：${fmtRaw(x.r.field, x.s.value)}</span>`; });
+    bad.forEach((x) => { chips += `<span class="tag bad">✗ ${esc(x.r.text)}：${fmtRaw(x.r.field, x.s.value)}</span>`; });
+    const alts = bad.map((x) => {
+      const pass = [...S.elig, ...S.out].filter((r) => r !== W && C.reqStatus(r.l, x.r).state === "ok");
+      if (!pass.length) return `這 ${N} 台都達不到「${esc(x.r.text)}」。`;
+      const p = pass[0];
+      return `想要「${esc(x.r.text)}」：${who(p.l)} 做得到（${fmtRaw(x.r.field, p.l.raw[x.r.field])}），${p.ok ? `但照你的權重它少 ${Math.round(W.s) - Math.round(p.s)} 分` : `但它${p.fails.map(failPhrase).join("，")}`}。`;
+    });
+    return `<div class="v-more"><div class="v-line"><span class="v-line-label">選 ${esc(W.l.short)} 的話，你說過的條件：</span>${chips}</div>
+      ${alts.map((a) => `<p class="v-alt">${a}</p>`).join("")}</div>`;
+  }
+
+  /* ---------- 你在意的 ---------- */
+  function caresHTML(S) {
+    const full = S.keys.filter((k) => S.focus.has(k)), rest = S.keys.filter((k) => !S.focus.has(k));
+    const restMoved = rest.some((k) => S.w[k] !== DEF[k]);
+    const strip = S.keys.map((k) => `<i style="flex-grow:${S.w[k]};background:${dimColor(S, k)}" title="${DL[k]} ${S.w[k]}"></i>`).join("");
+    const rows = full.map((k) => {
+      const d = S.w[k] - DEF[k];
+      const why = WHY[k] ? esc(WHY[k]) : `<span class="muted">系統預設</span>`;
+      const adj = pushed.has(k) ? `<span class="tag neutral">你調過，原本 ${DEF[k]}</span>` : d !== 0 ? `<span class="care-d">原本 ${DEF[k]}</span>` : "";
+      return `<div class="care"><i class="sw-dim" style="background:${dimColor(S, k)}"></i><span class="care-k">${DL[k]}</span><span class="care-w">${S.w[k]}</span><span class="care-why">${why}${adj}</span></div>`;
+    }).join("");
+    return `<h3 class="section-title">你在意的</h3>
+      <p class="sec-desc">從你說的話算出 7 項權重，加起來 100。結論和排名都照這組數字算。</p>
+      <div class="wstrip" aria-hidden="true">${strip}</div>
+      ${rows}
+      ${rest.length ? `<div class="care-rest"><b>其他：</b>${rest.map((k) => `${DL[k]} ${S.w[k]}`).join(" · ")}　${restMoved ? "系統預設，跟著你的調整等比例變動" : "系統預設"}</div>` : ""}`;
+  }
+
+  /* ---------- 推一下 ---------- */
+  const QUICK = KEYS.filter((k) => WHY[k]).sort((a, b) => DEF[b] - DEF[a])
+    .concat(KEYS.filter((k) => !WHY[k]).sort((a, b) => DEF[b] - DEF[a])).slice(0, 4);
+  $("#quick").innerHTML = QUICK.map((k) => `<button class="btn-secondary btn-sm" type="button" data-push="${k}">${DL[k]}再重要一點 <span class="plus">+${RULE.pushStep}</span></button>`).join("");
+  C.renderWeightSliders($("#sliders"));
+
+  function rankIn(S, id) { return S.byId[id].rank; }
+  function rankChangeText(a, b) {
+    const aw = a.win && a.win.l, bw = b.win && b.win.l;
+    if (aw && bw && aw.id !== bw.id) return `${bw.short} 變成第 1 名（${s0(b.win.s)} 分），${aw.short} 退到第 ${rankIn(b, aw.id)}。`;
+    const ups = b.elig.filter((r) => { const p = rankIn(a, r.l.id); return p && r.rank < p; });
+    if (ups.length) return ups.map((r) => `${r.l.short} 從第 ${rankIn(a, r.l.id)} 升到第 ${r.rank}`).join("；") + "。";
+    if (a.win && a.run && b.win && b.run) {
+      const g0 = a.win.s - a.run.s, g1 = b.win.s - b.run.s;
+      if (Math.abs(g1 - g0) < 0.05) return "排名沒變。";
+      return `排名沒變；第 1、2 名的差距從 ${gap1(a.win.s, a.run.s)} 分${g1 < g0 ? "縮小" : "拉大"}到 ${gap1(b.win.s, b.run.s)} 分。`;
+    }
+    return "排名沒變。";
+  }
+  let stable = null; // 上一次「定下來」的結果，用來說排名怎麼變
+  function say(what) {
+    const m = $("#push-msg");
+    m.textContent = `${what}：${rankChangeText(stable, cur)}`;
+    m.hidden = false;
+    stable = cur;
+  }
+  $("#quick").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-push]"); if (!b) return;
+    const k = b.dataset.push, from = cur.w[k];
+    pushed.add(k);
+    C.setWeights(C.adjustWeight(C.getWeights(), k, from + RULE.pushStep));
+    say(`${DL[k]} ${from} → ${cur.w[k]}`);
+  });
+  $("#sliders").addEventListener("input", (e) => { if (e.target.dataset.k) pushed.add(e.target.dataset.k); });
+  $("#sliders").addEventListener("change", (e) => { const k = e.target.dataset.k; if (k) say(`${DL[k]} ${stable.w[k]} → ${cur.w[k]}`); });
+  function doReset() {
+    pushed.clear(); C.resetWeights();
+    say("已恢復原本的權重");
+  }
+  $("#reset").addEventListener("click", doReset);
+  $("#sec-verdict").addEventListener("click", (e) => { if (e.target.closest('[data-act="reset"]')) doReset(); });
+  $("#sl-toggle").addEventListener("click", (e) => {
+    const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
+    e.currentTarget.setAttribute("aria-expanded", String(open)); $("#sl-wrap").hidden = !open;
+  });
+  function updatePush(S) {
+    const changed = KEYS.some((k) => S.w[k] !== DEF[k]);
+    $("#reset").disabled = !changed;
+    document.querySelectorAll("[data-push]").forEach((b) => { b.disabled = S.w[b.dataset.push] >= 94; });
+  }
+
+  /* ---------- 權重 × 分數明細（和表頭同欄對齊） ---------- */
+  function detailHTML(S) {
+    const row = (k, low) => {
+      const w = S.w[k], vals = L.map((l) => l.dims[k]), mx = Math.max(...vals), mn = Math.min(...vals);
+      const th = Math.max(4, Math.min(16, Math.round(w * 0.6)));
+      const cells = L.map((l) => {
+        const v = l.dims[k], best = Math.round(v) === Math.round(mx) && Math.round(mx) > Math.round(mn);
+        return `<div class="cell" data-tip="cell" data-id="${l.id}" data-k="${k}" tabindex="0" aria-label="${esc(l.short)}，${DL[k]} ${s0(v)} 分${best ? "，這項最好" : ""}">
+          <div class="c-top"><span class="c-score">${s0(v)}</span>${best ? `<span class="tag ok c-best">最好</span>` : ""}<span class="c-gain">得 ${s1((w * v) / 100)} 分</span></div>
+          <div class="c-bar"><i style="width:${v}%;--c:${l.color}"></i></div>
+          ${sw.raw ? `<div class="c-raw">${esc(rawShort(k, l))}</div>` : ""}</div>`;
+      }).join("");
+      return `<div class="drow${low ? " low" : ""}" data-key="${k}" style="--th:${th}px">
+        <div class="d-head"><i class="sw-dim" style="background:${dimColor(S, k)}"></i><b>${DL[k]}</b><span class="d-w">權重 ${w}</span><span class="d-why">${WHY[k] ? esc(WHY[k]) : "系統預設"}</span></div>
+        <div class="cells n${N}">${cells}</div></div>`;
+    };
+    const fk = S.keys.filter((k) => S.focus.has(k)), lk = S.keys.filter((k) => !S.focus.has(k));
+    return `<div class="sec-head"><h3 class="section-title">每一項：權重 × 分數</h3>
+      <p class="sec-desc">越上面越是你在意的，長條也越粗。格子裡是這項的分數（0～100），「得幾分」是換算進總分的分數。</p></div>
+      <div class="g-label">你在意的</div>${fk.map((k) => row(k, false)).join("")}
+      ${lk.length ? `<div class="g-label">比較不在意的</div>${lk.map((k) => row(k, true)).join("")}` : ""}
+      ${insightHTML(S, lk)}`;
+  }
+  /** 證明「不在意的項目輸了也沒關係」：在低權重項目裡，找第 1 名輸最多的一項。 */
+  function insightHTML(S, lk) {
+    const W = S.win; if (!W || !lk.length) return "";
+    let b = null;
+    lk.forEach((k) => S.rows.forEach((r) => { if (r === W) return; const gap = r.l.dims[k] - W.l.dims[k]; if (gap > 0 && (!b || gap > b.gap)) b = { k, r, gap }; }));
+    if (!b) return `<p class="d-insight">你比較不在意的幾項，${esc(W.l.short)} 也都沒有輸。</p>`;
+    return `<p class="d-insight">不在意的項目輸了，影響很小：例如<b>${DL[b.k]}</b>，${esc(b.r.l.short)} 比 ${esc(W.l.short)} 高 ${s0(b.gap)} 分，但你給${DL[b.k]}的權重只有 ${S.w[b.k]}，換算進總分只差 <b>${s1((b.gap * S.w[b.k]) / 100)} 分</b>。</p>`;
+  }
+
+  /* ---------- 你說過的條件 ---------- */
+  function reqsHTML() {
+    const rows = REQS.map((r) => {
+      const th = `${r.op === "<=" ? "≤" : "≥"} ${fmtRaw(r.field, r.value)}`;
+      const cells = L.map((l) => {
+        const s = C.reqStatus(l, r);
+        const gap = s.value == null ? null : r.op === "<=" ? s.value - r.value : r.value - s.value;
+        const word = s.state === "ok" ? "✓ 符合" : s.state === "warn" ? "△ 差一點" : s.state === "bad" ? "✗ 不符合" : "？ 沒資料";
+        const gapTxt = s.state === "warn" || s.state === "bad" ? `${r.op === "<=" ? "超出" : "差"} ${fmtRaw(r.field, gap)}` : "";
+        const cls = s.state === "ok" ? "ok" : s.state === "warn" ? "warn" : s.state === "bad" ? "bad" : "neutral";
+        return `<div class="cell rc ${s.state}"><span class="tag ${cls}">${word}</span><span class="rc-v">${fmtRaw(r.field, s.value)}</span>${gapTxt ? `<span class="rc-gap">${gapTxt}</span>` : ""}</div>`;
+      }).join("");
+      return `<div class="rrow"><div class="r-head"><span class="tag ${r.kind === "hard" ? "hard" : "soft"}">${r.kind === "hard" ? "必要條件" : "偏好"}</span>
+        <span class="r-q">你說「${esc(r.quote)}」</span><span class="r-th">${th}</span>
+        <span class="r-note">${r.note ? esc(r.note) : r.kind === "hard" ? "沒過的機型不會排第一" : ""}</span></div>
+        <div class="cells n${N}">${cells}</div></div>`;
+    }).join("");
+    return `<div class="sec-head"><h3 class="section-title">你說過的條件</h3>
+      <p class="sec-desc">每一條都是你在對話裡說的話；格子裡是各台的實測值。</p></div>${rows}
+      <p class="demo-note"><b>門檻由程式定</b>（進系統時放後台可調）：必要條件沒過的機型不排第一；偏好沒過不會被排除，只在結論裡提醒。</p>`;
+  }
+
+  /* ---------- 表頭名次（加在 common.js 畫好的表頭上） ---------- */
+  function updateHeads(S) {
+    document.querySelectorAll("[data-heads] .head").forEach((h, i) => {
+      const l = L[i], r = S.byId[l.id];
+      let b = $(".rkb", h);
+      if (!b) { b = document.createElement("span"); b.className = "rkb"; h.appendChild(b); }
+      b.hidden = !sw.headrank;
+      b.classList.toggle("out", !r.ok);
+      b.innerHTML = r.ok ? `<span class="rk-w">第</span>${r.rank}` : "✗";
+      b.title = r.ok ? `照你在意的排第 ${r.rank}（${s0(r.s)} 分）` : `不符合必要條件：${failShort(r.fails[0])}`;
+    });
+  }
+
+  /* ---------- 提示框（滑過、鍵盤聚焦、手機點一下） ---------- */
+  let lastPointer = "mouse", pinned = null;
+  function tipLines(el) {
+    const l = L.find((x) => x.id === el.dataset.id), S = cur;
+    const out = document.createDocumentFragment();
+    const add = (cls, text) => { const d = document.createElement("div"); d.className = cls; d.textContent = text; out.appendChild(d); return d; };
+    if (el.dataset.tip === "score") {
+      const r = S.byId[l.id];
+      add("t-h", l.short); add("t-v", `總分 ${s1(r.s)}（7 段加起來）`);
+      if (!r.ok) add("t-r", "不符合必要條件，不排名");
+      return out;
+    }
+    const k = el.dataset.k, w = S.w[k], v = l.dims[k];
+    add("t-h", l.short);
+    add("t-v", `${DL[k]}：權重 ${w} × 分數 ${sd(v)} ÷ 100 ＝ ${s1((w * v) / 100)} 分`);
+    if (sw.raw) {
+      const box = add("t-r", "");
+      DIM_ITEMS[k].filter((f) => l.raw[f] != null).forEach((f) => { const d = document.createElement("div"); d.textContent = `${C.label(f)} ${fmtRaw(f, l.raw[f])}`; box.appendChild(d); });
+      if (!box.childNodes.length) box.remove();
+    }
+    return out;
+  }
+  function showTip(el) {
+    tip.replaceChildren(tipLines(el)); tip.hidden = false;
+    const r = el.getBoundingClientRect(), tw = tip.offsetWidth, tH = tip.offsetHeight;
+    let x = r.left + r.width / 2 - tw / 2; x = Math.max(8, Math.min(window.innerWidth - tw - 8, x));
+    let y = r.top - tH - 8; if (y < 90) y = r.bottom + 8;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+    if (el.dataset.tip === "seg") { barsEl.classList.add("hl"); barsEl.querySelectorAll(".seg").forEach((s) => s.classList.toggle("on", s.dataset.k === el.dataset.k)); }
+  }
+  function hideTip() { tip.hidden = true; pinned = null; barsEl.classList.remove("hl"); }
+  document.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; });
+  document.addEventListener("pointerover", (e) => { if (e.pointerType === "touch") return; const t = e.target.closest("[data-tip]"); if (t) showTip(t); });
+  document.addEventListener("pointerout", (e) => {
+    if (e.pointerType === "touch" || pinned) return;
+    const t = e.target.closest("[data-tip]"); if (!t) return;
+    if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("[data-tip]") === t) return;
+    hideTip();
+  });
+  document.addEventListener("focusin", (e) => { const t = e.target.closest && e.target.closest("[data-tip]"); if (t && lastPointer !== "touch") showTip(t); });
+  document.addEventListener("focusout", (e) => { if (e.target.closest && e.target.closest("[data-tip]") && !pinned) hideTip(); });
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-tip]");
+    if (t && lastPointer === "touch") { if (pinned === t) { hideTip(); return; } showTip(t); pinned = t; }
+    else if (!t && pinned) hideTip();
+  });
+  window.addEventListener("scroll", () => { if (!tip.hidden) hideTip(); }, { passive: true, capture: true });
+
+  /* ---------- Demo 開關 ---------- */
+  function syncBar() {
+    $("#sws").hidden = !barOpen;
+    $("#sw-toggle").textContent = barOpen ? "收起" : `展開（${SW.filter((s) => sw[s.k]).length}/${SW.length} 開）`;
+    $("#sw-toggle").setAttribute("aria-expanded", String(barOpen));
+    document.querySelectorAll("[data-sw]").forEach((i) => { i.checked = !!sw[i.dataset.sw]; });
+  }
+  $("#sws").addEventListener("change", (e) => { const k = e.target.dataset.sw; if (!k) return; sw[k] = e.target.checked; saveSw(); applySwitches(); });
+  $("#sw-toggle").addEventListener("click", () => { barOpen = !barOpen; saveSw(); syncBar(); });
+  $("#sw-all").addEventListener("click", () => { SW.forEach((s) => { sw[s.k] = true; }); saveSw(); syncBar(); applySwitches(); });
+  function applySwitches() {
+    $("#sec-cares").hidden = !sw.cares; $("#sec-push").hidden = !sw.push; $("#side").hidden = !sw.cares && !sw.push;
+    $("#sec-bars").hidden = !sw.bars; $("#vs").hidden = !sw.versus;
+    $("#mid").hidden = !sw.bars && !sw.cares && !sw.push;
+    $("#mid").classList.toggle("two", sw.bars && (sw.cares || sw.push));
+    $("#sec-detail").hidden = !sw.detail; $("#sec-reqs").hidden = !sw.reqs;
+    document.documentElement.classList.toggle("no-motion", !sw.motion);
+    syncBar();
+    render();
+  }
+
+  /* ---------- 主繪製：權重一變就全部重算 ---------- */
+  let cur = null, lastWin = null;
+  function render() {
+    const S = compute(C.getWeights()); cur = S;
+    if (!stable) stable = S;
+    hideTip();
+    $("#sec-verdict").innerHTML = verdictHTML(S);
+    if (sw.bars) { updateBars(S); $("#vs").innerHTML = versusHTML(S); }
+    if (sw.cares) $("#sec-cares").innerHTML = caresHTML(S);
+    updatePush(S);
+    if (sw.detail) { const d = $("#sec-detail"), before = snap(d); d.innerHTML = detailHTML(S); play(d, before); }
+    updateHeads(S);
+    const winId = S.win ? S.win.l.id : null;
+    if (lastWin !== null && winId !== lastWin && motionOK()) { const v = $("#sec-verdict"); v.classList.remove("flash"); void v.offsetWidth; v.classList.add("flash"); }
+    lastWin = winId;
+  }
+  $("#sec-reqs").innerHTML = reqsHTML();
+  C.onWeights(render);
+  let rz = 0;
+  window.addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (cur && sw.bars) fitLabels(cur); }); });
+  applySwitches();
+  window.__d1 = { compute: () => cur, sw }; // 給驗收腳本讀
+})();
+</script>
+</body>
+</html>

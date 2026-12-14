@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>取捨帳單</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* 方向 ③ 取捨帳單：以一台為準，和其他每台各算一筆帳——多花／省多少錢、換來什麼、放棄什麼、照你在意的淨贏幾分。
+ * 層次：底 → 面板 → 白卡（介紹卡、每張帳單）→ 灰色小組（推一下、差不多那幾項）。
+ * 數字全部從 window.CMP 算或取；句子由程式依資料組成，頁面裡沒有寫死任何機型數字或評語。 */
+.d3 { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
+
+/* ---------- Demo 開關列（虛線框，和內容按鈕分開） ---------- */
+.switches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.switches .sw-title { font: 600 11px/1.3 var(--mono); letter-spacing: .08em; color: var(--ink-2); margin-right: 2px; }
+.sw { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; color: var(--ink-2); user-select: none; }
+.sw input { -webkit-appearance: none; appearance: none; width: 26px; height: 15px; border-radius: 99px; background: var(--hist-2); position: relative; margin: 0; flex: none; cursor: pointer; transition: background .15s; }
+.sw input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: #fff; transition: transform .15s var(--ease); }
+.sw input:checked { background: var(--ink-3); }
+.sw input:checked::after { transform: translateX(11px); }
+.thr { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+.thr input[type=range] { width: 92px; accent-color: var(--ink-3); margin: 0; }
+.thr output { font: 600 12px/1 var(--mono); min-width: 26px; }
+.thr[aria-disabled="true"] { opacity: .45; }
+
+/* ---------- 介紹卡：以哪台為準 ---------- */
+.intro h3 { margin: 8px 0 2px; font: 650 18px/1.4 var(--display); letter-spacing: -.005em; }
+.who { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; }
+.who .dot { width: 9px; height: 9px; }
+.intro .sub { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.intro .sub .link { font-size: 13px; }
+.picks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.picks .lbl { font-size: 12.5px; color: var(--ink-3); margin-right: 2px; }
+.pick { min-height: 34px; font-size: 13px; padding: 0 13px; }
+.pick .dot { box-shadow: 0 0 0 1.5px #fff; }
+.pick .pick-sub { font-size: 11.5px; color: var(--ink-3); }
+.pick[aria-pressed="true"] .pick-sub { color: rgba(255, 255, 255, .72); }
+.overview { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.ov { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; text-align: left; background: var(--inner); border: 1px solid var(--line-2); border-radius: var(--r-m); padding: 7px 12px; }
+.ov:hover { background: var(--group); border-color: var(--line); }
+.ov .ov-who { font-size: 13px; color: var(--ink-2); min-width: 0; }
+.ov .ov-money { font: 600 13px/1.3 var(--mono); }
+.ov .ov-go { margin-left: auto; font-size: 12.5px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+/* 推一下（介紹卡裡的灰色小組） */
+.push-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2); }
+.push-row .chev { display: inline-block; transition: transform .2s var(--ease); font-size: 11px; }
+.push-row [aria-expanded="true"] .chev { transform: rotate(180deg); }
+.wsum { font-size: 12.5px; color: var(--ink-3); }
+.push { margin-top: 10px; }
+.push-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 10px; }
+.push-head b { font: 650 14px/1.3 var(--display); }
+.push-head .hint { font-size: 12px; color: var(--ink-3); flex: 1 1 220px; }
+.btn-secondary.sm { min-height: 32px; font-size: 12.5px; padding: 0 13px; }
+.btn-secondary:disabled { opacity: .4; cursor: default; background: var(--card); }
+.push .wsliders { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); column-gap: 26px; row-gap: 10px; }
+.wchg { margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+.wchg:empty { display: none; }
+
+/* ---------- 帳單 ---------- */
+.bills { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.bill { container-type: inline-size; padding: 16px 18px 16px; scroll-margin-top: 84px; min-width: 0; }
+.bill-title { font: 600 14px/1.5 var(--display); color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; }
+.bill-title .who { color: var(--ink); }
+.money { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 8px 0 0; }
+.money-big { font: 700 26px/1.2 var(--display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.money-sub { font: 500 12px/1.3 var(--mono); color: var(--ink-3); }
+.fails { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fails .tag { white-space: normal; padding: 2px 9px; }
+
+/* 天平長條：中線左邊＝你得到（綠），右邊＝你放棄（紅），長度＝對你的分量，所有帳單同一把尺 */
+.bal { margin-top: 12px; }
+.bal-labels { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 600; }
+.bal-labels .g { color: var(--good); }
+.bal-labels .r { color: var(--bad); }
+.bal-labels b { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.bal-track { display: grid; grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr); height: 16px; margin-top: 4px; }
+.bal-half { display: flex; gap: 2px; background: var(--inner); min-width: 0; overflow: hidden; }
+.bal-half.l { flex-direction: row-reverse; border-radius: 99px 0 0 99px; }
+.bal-half.r { border-radius: 0 99px 99px 0; }
+.bal-axis { background: var(--edge); border-radius: 1px; }
+.seg { flex: none; height: 100%; }
+.seg.g { background: var(--good); }
+.seg.r { background: var(--bad); }
+.seg.minor.g { background: #A9CFBA; }
+.seg.minor.r { background: #E2B2AA; }
+.bal-half.l .seg:last-child { border-radius: 4px 0 0 4px; }
+.bal-half.r .seg:last-child { border-radius: 0 4px 4px 0; }
+.bal-cap { margin-top: 4px; font-size: 11.5px; color: var(--ink-3); text-align: center; }
+
+/* 明細：你得到／你放棄 */
+.ledger { display: grid; column-gap: 26px; margin-top: 12px; }
+@container (min-width: 700px) { .ledger { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.side { min-width: 0; }
+.side h4 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 0 4px; border-top: 1.5px dashed var(--line); font: 650 14px/1.3 var(--display); }
+.side h4 .hint { margin-left: auto; font: 500 11px/1.3 var(--sans); color: var(--ink-3); }
+.sign { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font: 700 13px/1 var(--mono); flex: none; }
+.gain .sign { background: var(--good); }
+.loss .sign { background: var(--bad); }
+.items { list-style: none; margin: 0; padding: 0; }
+.item { padding: 8px 0 9px; }
+.item + .item { border-top: 1px solid var(--line-2); }
+.item-top { display: flex; align-items: center; gap: 8px; }
+.item-dim { font: 650 14px/1.3 var(--display); white-space: nowrap; }
+.leader { flex: 1 1 auto; min-width: 10px; height: 0; border-bottom: 2px dotted var(--hist-2); }
+.ibar { flex: none; width: 76px; height: 8px; border-radius: 99px; background: var(--inner); overflow: hidden; display: flex; }
+.ibar i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.gain .ibar i { background: var(--good); }
+.loss .ibar i { background: var(--bad); }
+.ipts { flex: none; min-width: 46px; text-align: right; font: 600 13px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.facts { list-style: none; margin: 4px 0 0; padding: 0 0 0 26px; }
+.facts li { font-size: 13px; line-height: 1.55; }
+.facts li + li { margin-top: 2px; }
+.facts b { font-weight: 600; }
+.facts .raw { font: 400 12px/1.5 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.facts .but { color: var(--warn); font-size: 12.5px; }
+.facts .but b { font-weight: 600; }
+.facts .tag { font-size: 11.5px; padding: 0 7px; margin-left: 2px; white-space: normal; }
+.why { display: flex; align-items: center; gap: 6px; margin: 4px 0 0 26px; font-size: 12px; color: var(--ink-3); }
+.why::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); flex: none; }
+.empty { font-size: 12.5px; color: var(--ink-3); padding: 8px 0 6px 26px; }
+
+/* 差不多那幾項（卡內灰色小組） */
+.minor { margin-top: 10px; background: var(--group); border-radius: var(--r-m); padding: 8px 12px; }
+.minor-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 10px; font-size: 13px; color: var(--ink-2); }
+.minor-top .link { margin-left: 6px; font-size: 12.5px; white-space: nowrap; }
+.minor-top .ipts { color: var(--ink-2); }
+.minor-list { list-style: none; margin: 6px 0 2px; padding: 0; }
+.minor-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 12.5px; color: var(--ink-2); padding: 4px 0; border-top: 1px solid var(--line); }
+.minor-list .md { font-weight: 600; color: var(--ink); min-width: 2.6em; }
+.minor-list .mf { flex: 1 1 180px; min-width: 0; }
+.minor-list .ipts { font-size: 12px; color: var(--ink-3); }
+
+/* 結算 */
+.total { margin-top: 12px; padding-top: 10px; border-top: 3px double var(--edge); }
+.total-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2px 12px; font: 650 15px/1.45 var(--display); }
+.total-line .net { font: 700 19px/1.3 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total-line .net.pos { color: var(--good); }
+.total-line .net.neg { color: var(--bad); }
+.verdict { margin: 6px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--ink); max-width: 46em; }
+.verdict .judge { color: var(--ink-2); }
+.verdict .hard { color: var(--bad); font-weight: 600; }
+
+.foot { margin: 0; font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+
+@container (max-width: 380px) {
+  .ibar { width: 52px; }
+  .money-big { font-size: 23px; }
+}
+@media (max-width: 560px) {
+  .bill { padding: 14px 14px 14px; scroll-margin-top: 64px; }
+  .intro { padding: 14px 14px; }
+  .intro h3 { font-size: 16.5px; }
+  .switches { gap: 6px 12px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  "use strict";
+  const C = window.CMP;
+  const esc = C.esc;
+  const body = C.mountDrawer(document.getElementById("app"), "對比");
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Demo 開關（存在這個瀏覽器，換台數重載後保留） ---------- */
+  const STORE = "cmp-d3-tradeoff-v1";
+  const DEFAULTS = { onlyImportant: true, thr: 1.5, showRaw: true, showWhy: true, showMinor: true, showScore: true, showPush: true, showBalance: true, showOverview: true, showReq: true };
+  let opts = { ...DEFAULTS };
+  try { opts = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(STORE) || "{}") }; } catch (e) { /* 無法讀取就用預設 */ }
+  const saveOpts = () => { try { localStorage.setItem(STORE, JSON.stringify(opts)); } catch (e) { /* 忽略 */ } };
+  const SWITCHES = [
+    { k: "onlyImportant", t: "只列對你重要的" },
+    { k: "showRaw", t: "顯示實測原始值" },
+    { k: "showWhy", t: "顯示權重來源" },
+    { k: "showMinor", t: "顯示「差不多」那幾項" },
+    { k: "showScore", t: "顯示分數" },
+    { k: "showBalance", t: "顯示天平長條" },
+    { k: "showReq", t: "標出跨過你需求的差異" },
+    { k: "showOverview", t: "顯示帳單總覽" },
+    { k: "showPush", t: "顯示推一下" },
+  ];
+
+  /* ---------- 每一維挑哪些實測欄位來講（只決定「講哪一欄」，名稱／單位／方向一律從 CMP.rawMeta 取） ----------
+   * primary：這一維最有代表性的 1～2 欄；extra：primary 都說不出差異時才拿來補。
+   * 用戶需求裡提到的欄位（例如說了玩 CS2 → CS2 幀數）自動排到最前面。 */
+  const REP = {
+    performance: { primary: ["fps_avg_1080p_cs2", "r23_multi_score"], extra: ["gpu_timespy_score", "r23_single_score"] },
+    display: { primary: ["rated_brightness_nits", "p3_coverage"], extra: ["max_brightness_nits", "srgb_avg_delta_e", "ppi", "refresh_rate_hz"] },
+    portability: { primary: ["body_weight_kg", "travel_weight_kg"], extra: ["max_thickness_mm"] },
+    battery: { primary: ["battery_life_hours"], extra: ["charge_time_hours"] },
+    thermal: { primary: ["keyboard_hotspot_temp_c"], extra: ["right_palmrest_max_temp_c"] },
+    noise: { primary: ["dual_load_noise_db"], extra: ["cpu_load_noise_db"] },
+    expandability: { primary: ["thunderbolt_usb4_count", "full_function_usb_c_count"], extra: [] },
+  };
+  /** 兩台實測差不到全庫 P5～P95 跨度的 5%，當成「一樣」（偽差異不算差異）。 */
+  const PSEUDO = 0.05;
+  /** 反方向的代表欄位差到跨度 10% 以上，才用「但…」補一句。 */
+  const CAVEAT = 0.1;
+
+  const reqs = C.scenario.requirements || [];
+  const hardReqs = reqs.filter((r) => r.kind === "hard");
+  const reqByField = Object.fromEntries(reqs.filter((r) => r.field !== "price").map((r) => [r.field, r]));
+  const fieldOrder = {};
+  C.DIM_KEYS.forEach((k) => {
+    const rep = REP[k] || { primary: [], extra: [] };
+    const fromReq = (f) => (reqByField[f] ? 0 : 1);
+    const prim = rep.primary.filter((f) => C.rawMeta[f]).slice().sort((a, b) => fromReq(a) - fromReq(b));
+    const extra = rep.extra.filter((f) => C.rawMeta[f]);
+    fieldOrder[k] = prim.map((f) => ({ f, primary: true })).concat(extra.map((f) => ({ f, primary: false })));
+  });
+
+  const spreadCache = {};
+  function spread(f) {
+    if (spreadCache[f] !== undefined) return spreadCache[f];
+    let s = 0;
+    if (C.data.dist[f]) {
+      s = C.quantile(f, 0.95) - C.quantile(f, 0.05);
+      if (!(s > 0)) { const v = C.values(f); s = Math.max(...v) - Math.min(...v); }
+    }
+    return (spreadCache[f] = s > 0 ? s : 1);
+  }
+
+  /* ---------- 數字格式：小數位跟著差距大小走（差 114 幀不寫小數、差 0.47 公斤寫兩位） ---------- */
+  function decimalsFor(diff) { return diff >= 10 ? 0 : diff >= 1 ? 1 : 2; }
+  function num(v, dec) {
+    const r = Math.round(v * 10 ** dec) / 10 ** dec;
+    if (Math.abs(r) >= 1000) return Math.round(r).toLocaleString("zh-TW");
+    return String(Number(r.toFixed(dec)));
+  }
+  const pts = (v) => (Math.round(v * 10) / 10).toFixed(1);
+  const signed = (v) => { const r = Math.round(v * 10) / 10; return (r > 0 ? "+" : r < 0 ? "−" : "±") + Math.abs(r).toFixed(1); };
+  const round1 = (v) => Math.round(v * 10) / 10;
+
+  /** 一欄的白話說法：「機身輕 0.47 公斤」＋原始值「1.09 vs 1.56 公斤」。a＝選的那台，b＝對照的那台。 */
+  function phrase(f, a, b) {
+    const m = C.rawMeta[f] || {};
+    const unit = m.unit || "";
+    const full = C.label(f);
+    const inner = (full.match(/（(.*?)）/) || [])[1] || "";
+    let lab = full.replace(/（.*?）/g, "").trim();
+    let hi = "高", lo = "低";
+    if (unit === "公斤") { hi = "重"; lo = "輕"; lab = lab.replace(/重量$/, "") || "機身"; }
+    else if (unit === "公釐") { hi = "厚"; lo = "薄"; lab = lab.replace(/厚度$/, "") || "機身"; }
+    else if (unit === "小時" || unit === "幀" || unit === "個") { hi = "多"; lo = "少"; }
+    const diff = Math.abs(a - b);
+    const dec = decimalsFor(diff);
+    const u = unit ? (/^[%°]/.test(unit) ? unit : " " + unit) : "";
+    let lead;
+    if (!unit) {
+      const aBetter = m.better === "low" ? a < b : a > b;
+      lead = `${lab}${aBetter ? "較好" : "較差"}`;
+    } else {
+      lead = `${lab}${a > b ? hi : lo} ${num(diff, dec)}${u}`;
+    }
+    const raw = `${!unit && inner ? inner + " " : ""}${num(a, dec)} vs ${num(b, dec)}${u}`;
+    return { lead, raw, full };
+  }
+
+  /** 兩台在一欄的比較：dir＝+1 選的那台較好、−1 對照的較好、0 差不多。 */
+  function fieldCmp(A, B, f) {
+    const a = A.raw[f], b = B.raw[f];
+    if (a === null || a === undefined || b === null || b === undefined) return null;
+    const gap = Math.abs(a - b) / spread(f);
+    const better = C.betterOf(f);
+    let dir = 0;
+    if (gap >= PSEUDO && a !== b) dir = (better === "low" ? b - a : a - b) > 0 ? 1 : -1;
+    return { f, a, b, gap, dir };
+  }
+
+  /** 需求跨線：兩台對同一條需求的狀態不同時，說選的那台怎樣。 */
+  const RANK = { ok: 2, warn: 1, bad: 0 };
+  function reqCross(A, B, f) {
+    const req = reqByField[f];
+    if (!req) return null;
+    const sa = C.reqStatus(A, req).state, sb = C.reqStatus(B, req).state;
+    if (sa === sb || sa === "unknown" || sb === "unknown") return null;
+    const q = `「${req.text}」`;
+    if (sa === "ok") return { cls: "ok", text: `達到你說的${q}`, short: `達到${q}` };
+    if (sa === "warn") return RANK[sb] > RANK[sa] ? { cls: "warn", text: `只差一點達到你說的${q}`, short: `差一點達到${q}` } : { cls: "warn", text: `比較接近你說的${q}`, short: `較接近${q}` };
+    return sb === "ok" ? { cls: "bad", text: `沒達到你說的${q}`, short: `沒達到${q}` } : { cls: "bad", text: `離你說的${q}更遠`, short: `離${q}更遠` };
+  }
+
+  /** 一維挑 1～2 條實測差來講；方向和這一維的輸贏一致的優先，代表欄位反方向的用「但」補。 */
+  function pickFacts(A, B, k, s) {
+    const cmps = fieldOrder[k].map(({ f, primary }) => { const c = fieldCmp(A, B, f); return c && { ...c, primary }; }).filter(Boolean);
+    const mk = (c) => ({ ...phrase(c.f, c.a, c.b), f: c.f, dir: c.dir, cross: reqCross(A, B, c.f) });
+    if (s === 0) return { facts: cmps.filter((c) => c.dir !== 0).slice(0, 1).map(mk), caveat: null, same: cmps.slice(0, 1).map(mk) };
+    const agree = cmps.filter((c) => c.dir === s);
+    let facts = agree.filter((c) => c.primary).slice(0, 2);
+    if (!facts.length) facts = agree.slice(0, 1);
+    let cav = cmps.find((c) => c.primary && c.dir === -s && c.gap >= CAVEAT) || null;
+    if (!facts.length && cav) { facts = [cav]; cav = null; }
+    return { facts: facts.map(mk), caveat: cav ? mk(cav) : null, same: cmps.slice(0, 1).map(mk) };
+  }
+
+  /* ---------- 必要條件 ---------- */
+  function hardFails(l) {
+    return hardReqs.map((r) => ({ r, st: C.reqStatus(l, r) })).filter((x) => x.st.state !== "ok").map(({ r, st }) => {
+      if (st.state === "unknown") return { long: `沒有「${r.label || C.label(r.field)}」資料，無法確認「${r.text}」`, short: "資料不足" };
+      if (r.field === "price") {
+        const over = r.op === "<=" ? st.value - r.value : r.value - st.value;
+        return { long: `超出你的預算 ${C.twd(over)}`, short: "超出預算" };
+      }
+      return { long: `${C.label(r.field)} ${C.fmt(r.field, st.value)}，不符合「${r.text}」`, short: `不符合「${r.text}」` };
+    });
+  }
+  const passesHard = (l) => hardFails(l).length === 0;
+
+  function recommendedBase(w) {
+    const pool = C.laptops.filter(passesHard);
+    return (pool.length ? pool : C.laptops).slice().sort((a, b) => C.score(b, w) - C.score(a, w))[0];
+  }
+
+  /* ---------- 一筆帳 ---------- */
+  function buildBill(A, B, w) {
+    const ca = C.contrib(A, w), cb = C.contrib(B, w);
+    const thr = opts.onlyImportant ? opts.thr : 0.05;
+    const rows = C.DIM_KEYS.map((k) => {
+      const d = ca[k] - cb[k];
+      const imp = Math.abs(d);
+      const s = round1(imp) === 0 ? 0 : Math.sign(d);
+      return { k, d, imp, s, w: w[k], ...pickFacts(A, B, k, s) };
+    });
+    const listed = rows.filter((r) => r.s !== 0 && round1(r.imp) >= thr);
+    const gains = listed.filter((r) => r.d > 0).sort((a, b) => b.imp - a.imp);
+    const losses = listed.filter((r) => r.d < 0).sort((a, b) => b.imp - a.imp);
+    const minor = rows.filter((r) => !listed.includes(r)).sort((a, b) => b.imp - a.imp);
+    const gainAll = rows.reduce((s, r) => s + Math.max(0, r.d), 0);
+    const lossAll = rows.reduce((s, r) => s + Math.max(0, -r.d), 0);
+    return {
+      A, B, rows, gains, losses, minor, gainAll, lossAll,
+      minorNet: minor.reduce((s, r) => s + r.d, 0),
+      net: C.score(A, w) - C.score(B, w),
+      dPrice: (A.raw.price ?? 0) - (B.raw.price ?? 0),
+      failA: hardFails(A), failB: hardFails(B),
+    };
+  }
+
+  /* ---------- 句子（模板＋數字，依資料組） ---------- */
+  const joinCN = (arr) => arr.join("、");
+  function moneyText(d) { return d > 0 ? `多花 ${C.twd(d)}` : d < 0 ? `省 ${C.twd(-d)}` : "價錢一樣"; }
+  function factPlain(r, withCross) {
+    const f = r.facts[0];
+    if (!f) return `${C.DIM_LABEL[r.k]}${r.d > 0 ? "較好" : "較差"}`;
+    return f.lead + (withCross && opts.showReq && f.cross && f.cross.cls !== "ok" ? `（${f.cross.short}）` : "");
+  }
+  function verdictHTML(b) {
+    const thr = opts.onlyImportant ? opts.thr : 0.05;
+    const m = moneyText(b.dPrice);
+    const g = joinCN(b.gains.slice(0, 2).map((r) => factPlain(r, false)));
+    const l = joinCN(b.losses.slice(0, 2).map((r) => factPlain(r, true)));
+    const verb = b.dPrice < 0 ? "還換來" : "換來";
+    let s;
+    if (g && l) s = `${m}，${verb}${g}；代價是${l}。`;
+    else if (g) s = `${m}，${verb}${g}，你在意的沒有一項變差。`;
+    else if (l) s = b.dPrice > 0 ? `${m}，卻沒換到你在意的東西；代價是${l}。` : `${m}，代價是${l}。`;
+    else s = `${m}，你在意的地方兩台差不多。`;
+    let judge = "";
+    const close = Math.abs(b.net) < thr;
+    if (!b.failA.length && !b.failB.length) {
+      if (close) judge = b.dPrice !== 0 ? `對你來說兩台差不多，${b.dPrice < 0 ? b.A.short : b.B.short} 便宜 ${C.twd(Math.abs(b.dPrice))}。` : "對你來說兩台差不多。";
+      else if (b.dPrice > 0) judge = b.net > 0 ? "多花的錢，換到的是你在意的。" : "多花錢，反而比較不合你。";
+      else if (b.dPrice < 0) judge = b.net > 0 ? "又便宜、又更合你。" : `省下的 ${C.twd(-b.dPrice)}值不值，看你多在意${C.DIM_LABEL[(b.losses[0] || b.minor.find((r) => r.d < 0) || { k: C.DIM_KEYS[0] }).k]}。`;
+      else judge = b.net > 0 ? "同樣價錢，這台更合你。" : "同樣價錢，另一台更合你。";
+    }
+    let hard = "";
+    if (b.failB.length) hard += `${b.B.short} ${b.failB.map((x) => x.long).join("、")}（必要條件）。`;
+    if (b.failA.length) hard += `注意：${b.A.short} ${b.failA.map((x) => x.long).join("、")}（必要條件）。`;
+    return `${esc(s)}${judge ? ` <span class="judge">${esc(judge)}</span>` : ""}${hard ? ` <span class="hard">${esc(hard)}</span>` : ""}`;
+  }
+  function totalLineHTML(b) {
+    const thr = opts.onlyImportant ? opts.thr : 0.05;
+    const A = whoHTML(b.A), B = whoHTML(b.B);
+    const r = round1(b.net);
+    let text, netCls = "";
+    if (Math.abs(b.net) < thr) text = r === 0 ? "照你在意的，兩台打平" : `照你在意的，兩台差不多`;
+    else if (b.net > 0) { text = `照你在意的，選 ${A} 淨贏`; netCls = "pos"; }
+    else { text = `照你在意的，${B} 其實比較適合你`; netCls = "neg"; }
+    if (!opts.showScore) {
+      if (netCls === "pos") text = `照你在意的，選 ${A} 比較適合你`;
+      return `<span>${text}</span>`;
+    }
+    const netTxt = netCls === "neg" ? `多 ${pts(-b.net)} 分` : `${signed(b.net)} 分`;
+    return `<span>${text}</span><span class="net ${netCls}">${netTxt}</span>`;
+  }
+  function whoHTML(l) { return `<span class="who" title="${esc(l.name)}"><i class="dot" style="--c:${l.color}"></i>${esc(l.short)}</span>`; }
+
+  /* ---------- 畫面骨架（只建一次；推一下的滑桿不跟著重畫，拖動時不會斷） ---------- */
+  body.innerHTML = `<div class="d3">
+    <div class="demo-note switches" id="sw"></div>
+    <section class="card intro">
+      <div id="intro"></div>
+      <div class="push-row" id="push-row">
+        <button class="btn-secondary" type="button" id="push-btn" aria-expanded="false" aria-controls="push">推一下：調整你在意的程度 <span class="chev" aria-hidden="true">▾</span></button>
+        <span class="wsum" id="wsum"></span>
+      </div>
+      <div class="group push" id="push" hidden>
+        <div class="push-head"><b>推一下</b><span class="hint">總和固定 100；調一項，其他項照原本比例分攤。下面的帳單會當場重算。</span>
+          <button class="btn-secondary sm" type="button" id="reset">恢復原本的權重</button></div>
+        <div id="sliders"></div>
+        <div class="wchg" id="wchg"></div>
+      </div>
+    </section>
+    <div class="bills" id="bills"></div>
+    <p class="foot" id="foot"></p>
+  </div>`;
+  const $ = (id) => document.getElementById(id);
+
+  function renderSwitches() {
+    $("sw").innerHTML = `<span class="sw-title">DEMO 開關</span>` + SWITCHES.map((s) => {
+      const box = `<label class="sw"><input type="checkbox" role="switch" data-opt="${s.k}"${opts[s.k] ? " checked" : ""}>${esc(s.t)}</label>`;
+      if (s.k !== "onlyImportant") return box;
+      return box + `<span class="thr" aria-disabled="${!opts.onlyImportant}"><label for="thr">門檻</label><input id="thr" type="range" min="0.5" max="5" step="0.5" value="${opts.thr}"${opts.onlyImportant ? "" : " disabled"}><output id="thr-o">${opts.thr.toFixed(1)} 分</output></span>`;
+    }).join("");
+  }
+  renderSwitches();
+  $("sw").addEventListener("change", (e) => {
+    const k = e.target.dataset.opt; if (!k) return;
+    opts[k] = e.target.checked; saveOpts();
+    if (k === "onlyImportant") renderSwitches();
+    schedule();
+  });
+  $("sw").addEventListener("input", (e) => {
+    if (e.target.id !== "thr") return;
+    opts.thr = +e.target.value; saveOpts();
+    $("thr-o").textContent = opts.thr.toFixed(1) + " 分";
+    schedule();
+  });
+
+  C.renderWeightSliders($("sliders"));
+  /* 繞過 common.js 的 adjustWeight 拖動漂移：它每個 input 事件都拿「目前權重」重算，整數取捨讓小權重幾乎不降、
+   * 來回拖會越拖越歪。這裡在開始拖（按下或聚焦）時記住當時的權重，之後每次都從那份按比例分攤，蓋掉它算的結果。 */
+  let dragAnchor = null;
+  const sl = $("sliders");
+  const anchorNow = (e) => { if (e.target.dataset && e.target.dataset.k) dragAnchor = C.getWeights(); };
+  sl.addEventListener("pointerdown", anchorNow, true);
+  sl.addEventListener("focusin", anchorNow);
+  sl.addEventListener("focusout", () => { dragAnchor = null; });
+  sl.addEventListener("input", (e) => {
+    const k = e.target.dataset.k;
+    if (!k || !dragAnchor) return;
+    C.setWeights(C.adjustWeight(dragAnchor, k, +e.target.value));
+  });
+  $("push-btn").addEventListener("click", () => {
+    const open = $("push").hidden;
+    $("push").hidden = !open;
+    $("push-btn").setAttribute("aria-expanded", String(open));
+  });
+  $("reset").addEventListener("click", () => { dragAnchor = null; C.resetWeights(); });
+
+  /* ---------- 狀態 ---------- */
+  let manualBase = null;            // null＝跟著建議走
+  const expanded = new Set();       // 展開了「差不多」的帳單
+
+  body.addEventListener("click", (e) => {
+    const pick = e.target.closest("[data-base]");
+    if (pick) { const id = pick.dataset.base; const rec = recommendedBase(C.getWeights()); manualBase = id === rec.id ? null : id; schedule(); return; }
+    if (e.target.closest("[data-auto]")) { manualBase = null; schedule(); return; }
+    const ex = e.target.closest("[data-expand]");
+    if (ex) { const k = ex.dataset.expand; expanded.has(k) ? expanded.delete(k) : expanded.add(k); schedule(); return; }
+    const jump = e.target.closest("[data-jump]");
+    if (jump) { const el = document.getElementById(jump.dataset.jump); if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); }
+  });
+
+  /* ---------- 畫帳單 ---------- */
+  function itemHTML(b, r, maxImp, kind) {
+    const key = `${b.A.id}>${b.B.id}:${r.k}`;
+    const wpct = maxImp > 0 ? Math.max(3, (r.imp / maxImp) * 100) : 0;
+    const why = C.scenario.weightWhy && C.scenario.weightWhy[r.k];
+    const changed = r.w !== C.defaultWeights[r.k];
+    const whyTxt = [why || "", changed ? `權重你調成 ${r.w}（原本 ${C.defaultWeights[r.k]}）` : `權重 ${r.w}`].filter(Boolean).join(" · ");
+    const factLis = r.facts.map((f) => `<li title="${esc(f.full)}"><b>${esc(f.lead)}</b>${opts.showRaw ? ` <span class="raw">（${esc(f.raw)}）</span>` : ""}${opts.showReq && f.cross ? ` <span class="tag ${f.cross.cls}">${esc(f.cross.text)}</span>` : ""}</li>`).join("");
+    const cav = r.caveat ? `<li class="but" title="${esc(r.caveat.full)}">但 <b>${esc(r.caveat.lead)}</b>${opts.showRaw ? ` <span class="raw">（${esc(r.caveat.raw)}）</span>` : ""}${opts.showReq && r.caveat.cross ? ` <span class="tag ${r.caveat.cross.cls}">${esc(r.caveat.cross.text)}</span>` : ""}</li>` : "";
+    const noFact = !r.facts.length && !r.caveat ? `<li class="raw">代表的實測項差距不大，差在其他細項</li>` : "";
+    return `<li class="item" data-flip="${key}">
+      <div class="item-top"><span class="item-dim">${esc(C.DIM_LABEL[r.k])}</span><span class="leader" aria-hidden="true"></span>
+        <span class="ibar" role="img" aria-label="對你的分量 ${pts(r.imp)} 分"><i data-bar="${key}" style="width:${wpct}%"></i></span>
+        ${opts.showScore ? `<span class="ipts">${kind === "gain" ? "+" : "−"}${pts(r.imp)}</span>` : ""}</div>
+      <ul class="facts">${factLis}${cav}${noFact}</ul>
+      ${opts.showWhy ? `<div class="why">${esc(whyTxt)}</div>` : ""}
+    </li>`;
+  }
+
+  function sideHTML(b, list, kind, maxImp) {
+    const title = kind === "gain" ? "你得到" : "你放棄";
+    const sign = kind === "gain" ? "+" : "−";
+    const emptyTxt = kind === "gain" ? `沒有你在意的項目贏過 ${b.B.short}` : `沒有你在意的項目輸給 ${b.B.short}`;
+    return `<section class="side ${kind}"><h4><span class="sign" aria-hidden="true">${sign}</span>${title}<span class="hint">${list.length ? "對你的分量" : ""}</span></h4>
+      ${list.length ? `<ul class="items">${list.map((r) => itemHTML(b, r, maxImp, kind)).join("")}</ul>` : `<div class="empty">${esc(emptyTxt)}</div>`}</section>`;
+  }
+
+  function minorHTML(b) {
+    if (!opts.showMinor || !b.minor.length) return "";
+    const key = `${b.A.id}>${b.B.id}`;
+    const open = expanded.has(key);
+    const names = joinCN(b.minor.map((r) => C.DIM_LABEL[r.k]));
+    const list = open ? `<ul class="minor-list">${b.minor.map((r) => {
+      const f = r.facts[0] || r.caveat;
+      const same = r.same[0];
+      const txt = f ? `${f.lead}${opts.showRaw ? `（${f.raw}）` : ""}` : same ? `實測差不多${opts.showRaw ? `（${same.raw}）` : ""}` : "實測差不多";
+      return `<li data-flip="${key}:m:${r.k}"><span class="md">${esc(C.DIM_LABEL[r.k])}</span><span class="mf">${esc(txt)}</span>${opts.showScore ? `<span class="ipts">${signed(r.d)}</span>` : ""}</li>`;
+    }).join("")}</ul>` : "";
+    return `<div class="minor"><div class="minor-top"><span>這幾項差不多：${esc(names)}<button class="link" type="button" data-expand="${key}" aria-expanded="${open}">${open ? "收起" : "展開看"}</button></span>
+      ${opts.showScore ? `<span class="ipts" title="這幾項加起來對你的分量">${signed(b.minorNet)}</span>` : ""}</div>${list}</div>`;
+  }
+
+  function balanceHTML(b, maxSide) {
+    if (!opts.showBalance) return "";
+    const seg = (r, cls) => {
+      const listed = b.gains.includes(r) || b.losses.includes(r);
+      const wd = maxSide > 0 ? (r.imp / maxSide) * 100 : 0;
+      return `<i class="seg ${cls}${listed ? "" : " minor"}" data-bar="${b.A.id}>${b.B.id}:bal:${r.k}" style="width:${wd}%" title="${esc(C.DIM_LABEL[r.k])} ${signed(r.d)} 分"></i>`;
+    };
+    const pos = b.rows.filter((r) => r.d > 0 && r.imp > 0.0001).sort((x, y) => y.imp - x.imp);
+    const neg = b.rows.filter((r) => r.d < 0 && r.imp > 0.0001).sort((x, y) => y.imp - x.imp);
+    const lab = (t, v, cls) => `<span class="${cls}">${t}${opts.showScore ? ` <b>${cls === "g" ? "+" : "−"}${pts(v)}</b>` : ""}</span>`;
+    const heavier = Math.abs(b.gainAll - b.lossAll) < 0.05 ? "兩邊一樣重" : b.gainAll > b.lossAll ? "得到的比放棄的多" : "放棄的比得到的多";
+    return `<div class="bal" role="img" aria-label="你得到 ${pts(b.gainAll)} 分，你放棄 ${pts(b.lossAll)} 分，${heavier}">
+      <div class="bal-labels">${lab("← 你得到", b.gainAll, "g")}${lab("你放棄 →", b.lossAll, "r")}</div>
+      <div class="bal-track"><div class="bal-half l">${pos.map((r) => seg(r, "g")).join("")}</div><div class="bal-axis"></div><div class="bal-half r">${neg.map((r) => seg(r, "r")).join("")}</div></div>
+      <div class="bal-cap">${heavier}</div></div>`;
+  }
+
+  function billHTML(b, maxImp, maxSide) {
+    const fails = [...b.failA.map((x) => `${b.A.short} ${x.long}`), ...b.failB.map((x) => `${b.B.short} ${x.long}`)];
+    const ps = `${C.twd(b.A.raw.price)} vs ${C.twd(b.B.raw.price)}`;
+    return `<article class="card bill" id="bill-${b.B.id}" data-flip="bill:${b.A.id}>${b.B.id}">
+      <div class="bill-title">選 ${whoHTML(b.A)} 不選 ${whoHTML(b.B)}</div>
+      <div class="money"><span class="money-big">${esc(moneyText(b.dPrice))}</span><span class="money-sub">${esc(ps)}</span></div>
+      ${fails.length ? `<div class="fails">${fails.map((t) => `<span class="tag bad">✕ ${esc(t)}（必要條件）</span>`).join("")}</div>` : ""}
+      ${balanceHTML(b, maxSide)}
+      <div class="ledger">${sideHTML(b, b.gains, "gain", maxImp)}${sideHTML(b, b.losses, "loss", maxImp)}</div>
+      ${minorHTML(b)}
+      <div class="total"><div class="total-line">${totalLineHTML(b)}</div><p class="verdict">${verdictHTML(b)}</p></div>
+    </article>`;
+  }
+
+  function introHTML(A, rec, bills, w) {
+    const others = C.laptops.length - 1;
+    const hardTxt = hardReqs.map((r) => `「${r.text}」`).join("、");
+    const pool = C.laptops.filter(passesHard);
+    let sub;
+    if (A.id === rec.id) {
+      sub = pool.length
+        ? `它是符合你必要條件${esc(hardTxt)}的 ${pool.length} 台裡，照你在意的分數最高的一台${opts.showScore ? `（${pts(C.score(A, w))} 分）` : ""}。`
+        : `沒有一台符合你的必要條件${esc(hardTxt)}，先以照你在意的分數最高的一台為準。`;
+    } else {
+      sub = `你改成以它為準。系統建議的是 ${whoHTML(rec)}（符合必要條件裡分數最高）。<button class="link" type="button" data-auto>改回建議</button>`;
+    }
+    const fa = hardFails(A);
+    if (fa.length) sub += ` <span class="tag bad">✕ 它${esc(fa.map((x) => x.long).join("、"))}（必要條件）</span>`;
+    const picks = C.laptops.map((l) => {
+      const f = hardFails(l);
+      const subTxt = l.id === rec.id ? "建議" : f.length ? f[0].short : "";
+      return `<button class="btn-secondary pick" type="button" data-base="${l.id}" aria-pressed="${l.id === A.id}" title="${esc(l.name)}"><i class="dot" style="--c:${l.color}"></i>${esc(l.short)}${subTxt ? `<span class="pick-sub">${esc(subTxt)}</span>` : ""}</button>`;
+    }).join("");
+    const ov = opts.showOverview && bills.length > 1 ? `<ul class="overview">${bills.map((b) => {
+      const thr = opts.onlyImportant ? opts.thr : 0.05;
+      const close = Math.abs(b.net) < thr;
+      const nt = close ? `<span class="tag neutral">對你差不多</span>`
+        : b.net > 0 ? `<span class="tag ok">${opts.showScore ? `淨贏 ${signed(b.net)} 分` : "這台較適合你"}</span>`
+        : `<span class="tag bad">${opts.showScore ? `對方多 ${pts(-b.net)} 分` : "對方較適合你"}</span>`;
+      const fb = b.failB.length ? `<span class="tag bad">${esc(b.B.short)} ${esc(b.failB[0].short)}</span>` : "";
+      return `<li><button class="ov" type="button" data-jump="bill-${b.B.id}"><span class="ov-who">不選 ${whoHTML(b.B)}</span><span class="ov-money">${esc(moneyText(b.dPrice))}</span>${nt}${fb}<span class="ov-go">看帳單</span></button></li>`;
+    }).join("")}</ul>` : "";
+    return `<div class="eyebrow">取捨帳單</div>
+      <h3>以 ${whoHTML(A)} 為準，和另外 ${others} 台各算一筆帳</h3>
+      <p class="sub">${sub}</p>
+      <div class="picks" role="group" aria-label="以這台為準"><span class="lbl">以這台為準：</span>${picks}</div>${ov}`;
+  }
+
+  function renderWeightsSummary(w) {
+    const top = C.DIM_KEYS.slice().sort((a, b) => w[b] - w[a]).slice(0, 3);
+    $("wsum").textContent = "你最在意：" + top.map((k) => `${C.DIM_LABEL[k]} ${w[k]}`).join("、");
+    const ch = C.DIM_KEYS.filter((k) => w[k] !== C.defaultWeights[k]);
+    $("wchg").textContent = ch.length ? "已調整：" + ch.map((k) => `${C.DIM_LABEL[k]} ${C.defaultWeights[k]}→${w[k]}`).join("、") : "";
+    $("reset").disabled = !ch.length;
+  }
+
+  /* ---------- 動畫：條目換位置用 FLIP、長條從舊長度長到新長度（尊重 prefers-reduced-motion） ---------- */
+  function snapshot() {
+    if (reduced) return null;
+    const pos = new Map(), wid = new Map();
+    body.querySelectorAll("[data-flip]").forEach((el) => pos.set(el.dataset.flip, el.getBoundingClientRect()));
+    body.querySelectorAll("[data-bar]").forEach((el) => wid.set(el.dataset.bar, el.getBoundingClientRect().width));
+    return { pos, wid };
+  }
+  function play(prev) {
+    if (!prev || !Element.prototype.animate) return;
+    const opt = { duration: 280, easing: "cubic-bezier(.2,.7,.2,1)" };
+    body.querySelectorAll("[data-flip]").forEach((el) => {
+      if (el.parentElement.closest("[data-flip]") && !el.classList.contains("item") && !el.closest(".minor-list")) return;
+      const r0 = prev.pos.get(el.dataset.flip);
+      if (el.classList.contains("bill")) { if (!r0) el.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], opt); return; }
+      if (!r0) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" }); return; }
+      const r1 = el.getBoundingClientRect();
+      const dx = r0.left - r1.left, dy = r0.top - r1.top;
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], opt);
+    });
+    body.querySelectorAll("[data-bar]").forEach((el) => {
+      const w0 = prev.wid.get(el.dataset.bar);
+      if (w0 === undefined) return;
+      const w1 = el.getBoundingClientRect().width;
+      if (Math.abs(w1 - w0) > 0.5) el.animate([{ width: w0 + "px" }, { width: w1 + "px" }], opt);
+    });
+  }
+
+  /* ---------- 主畫面 ---------- */
+  let raf = 0;
+  function schedule() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+
+  function render() {
+    const w = C.getWeights();
+    const rec = recommendedBase(w);
+    const A = (manualBase && C.laptops.find((l) => l.id === manualBase)) || rec;
+    const bills = C.laptops.filter((l) => l.id !== A.id).map((B) => buildBill(A, B, w));
+    const maxImp = Math.max(0.0001, ...bills.flatMap((b) => b.rows.map((r) => r.imp)));
+    const maxSide = Math.max(0.0001, ...bills.map((b) => Math.max(b.gainAll, b.lossAll)));
+    const prev = snapshot();
+
+    $("intro").innerHTML = introHTML(A, rec, bills, w);
+    $("bills").innerHTML = bills.map((b) => billHTML(b, maxImp, maxSide)).join("");
+    $("push-row").hidden = !opts.showPush;
+    if (!opts.showPush) { $("push").hidden = true; $("push-btn").setAttribute("aria-expanded", "false"); }
+    renderWeightsSummary(w);
+    const thrTxt = opts.onlyImportant ? `分量達 ${opts.thr.toFixed(1)} 分以上才列成一條，其餘收進「差不多」。` : "目前列出所有有差別的項目。";
+    const balTxt = opts.showBalance ? `天平長條所有帳單用同一把尺${opts.showMinor ? "，淡色是「差不多」那幾項" : ""}。` : "";
+    $("foot").textContent = `怎麼算：每條右邊${opts.showScore ? "的長條和數字" : "的長條"}是它對你的分量＝你的權重 × 兩台在這一項的分數差 ÷ 100，全部加起來就是兩台加權分的差。${thrTxt}${balTxt}`;
+    play(prev);
+  }
+
+  C.onWeights(schedule);
+  render();
+})();
+</script>
+</body>
+</html>

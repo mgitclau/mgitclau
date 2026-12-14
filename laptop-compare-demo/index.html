@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>對比頁三方向</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* 入口頁：上方說明＋三個分頁＋台數／畫面切換；中間 iframe 放各方向 Demo；右側（手機時在下方）給 M 標記。 */
+body { padding: 0; }
+.top { padding: 20px max(20px, env(safe-area-inset-right, 0px)) 8px max(20px, env(safe-area-inset-left, 0px)); max-width: 1320px; margin: 0 auto; }
+.top h1 { margin: 0 0 6px; font: 700 22px/1.3 var(--display); letter-spacing: -.01em; }
+.top p { margin: 0; color: var(--ink-2); font-size: 13.5px; }
+.said { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.said span { background: var(--accent); color: #fff; border-radius: 16px 16px 4px 16px; padding: 4px 12px; font-size: 13px; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: rgba(237, 240, 245, .94); backdrop-filter: blur(12px); border-block: 1px solid #C3CADB; }
+.bar-in { max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px max(20px, env(safe-area-inset-right, 0px)) 10px max(20px, env(safe-area-inset-left, 0px)); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab { display: flex; flex-direction: column; align-items: flex-start; gap: 0; border: 1.3px solid var(--edge); background: var(--card); border-radius: 16px; padding: 5px 14px 6px; text-align: left; }
+.tab b { font-size: 13.5px; }
+.tab small { font-size: 11.5px; color: var(--ink-3); }
+.tab[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tab[aria-selected="true"] small { color: rgba(255, 255, 255, .75); }
+.seg { display: inline-flex; align-items: center; gap: 4px; }
+.seg > span { font-size: 12.5px; color: var(--ink-3); margin-right: 4px; }
+.seg button { min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); border: 1.3px solid var(--edge); background: var(--card); font-size: 13px; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.sp { flex: 1; }
+.main { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; padding: 14px max(20px, env(safe-area-inset-right, 0px)) 40px max(20px, env(safe-area-inset-left, 0px)); }
+.stage { display: flex; justify-content: center; align-items: flex-start; min-width: 0; }
+.frame { width: 100%; height: calc(100vh - 150px); min-height: 640px; border: 0; border-radius: 24px; background: transparent; display: block; }
+.stage.phone .frame { width: 400px; max-width: 100%; height: 820px; border-radius: 36px; box-shadow: 0 0 0 10px #12151C, 0 30px 60px -20px rgba(18, 21, 28, .5); margin: 10px 0; }
+.side { align-self: start; position: sticky; top: 80px; }
+.side .card { padding: 14px 16px; }
+.side h3 { margin: 0 0 4px; font: 650 14px/1.35 var(--display); }
+.q { font-size: 12.5px; color: var(--ink-2); margin: 0 0 10px; }
+.marks { display: flex; gap: 6px; margin-bottom: 8px; }
+.marks button { flex: 1; min-height: 32px; border-radius: var(--r-pill); border: 1.3px solid var(--edge); background: var(--card); font-size: 13px; }
+.marks button[aria-pressed="true"][data-v="要"] { background: var(--good); border-color: var(--good); color: #fff; }
+.marks button[aria-pressed="true"][data-v="以後"] { background: var(--warn); border-color: var(--warn); color: #fff; }
+.marks button[aria-pressed="true"][data-v="不要"] { background: var(--bad); border-color: var(--bad); color: #fff; }
+.side textarea { width: 100%; min-height: 84px; resize: vertical; border: 1.3px solid #B4BBC9; border-radius: 12px; padding: 8px 10px; font-size: 13px; background: #fff; }
+.side textarea:focus { border-color: var(--ink); outline: none; }
+.summary { margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
+.summary li { margin: 2px 0; }
+.summary ul { padding-left: 18px; margin: 4px 0 10px; }
+.copied { font-size: 12px; color: var(--good); margin-left: 8px; }
+.about { margin-top: 12px; }
+.about p { font-size: 12px; color: var(--ink-3); margin: 0 0 6px; }
+@media (max-width: 980px) {
+  .main { grid-template-columns: 1fr; }
+  .side { position: static; }
+  .frame { height: 82vh; }
+}
+@media (max-width: 560px) {
+  .top h1 { font-size: 19px; }
+  .stage.phone .frame { box-shadow: none; border-radius: 0; width: 100%; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>對比頁：三個方向 Demo</h1>
+  <p>同一段對話、同一組機型，三種對比頁畫法。機型與數字都從開發庫（721 台）算出；對話是示範。</p>
+  <div class="said" id="said"></div>
+</header>
+
+<div class="bar"><div class="bar-in">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <span class="sp"></span>
+  <div class="seg" id="seg-n"><span>台數</span></div>
+  <div class="seg" id="seg-dev"><span>畫面</span></div>
+</div></div>
+
+<div class="main">
+  <div class="stage" id="stage"><iframe class="frame" id="frame" title="對比頁 Demo"></iframe></div>
+  <aside class="side">
+    <div class="card">
+      <h3 id="side-title"></h3>
+      <p class="q" id="side-q"></p>
+      <div class="marks" id="marks"></div>
+      <textarea id="note" placeholder="哪裡好、哪裡不好、想改什麼（選填）"></textarea>
+      <div class="summary" id="summary"></div>
+      <button class="btn-primary" type="button" id="copy">複製給 Lumi</button><span class="copied" id="copied" hidden>已複製</span>
+    </div>
+    <div class="about">
+      <p>標記會自動存在這個瀏覽器；按「複製給 Lumi」貼回對話即可。</p>
+      <p>台數 2／3／4：前 2 台是輕薄機 vs 遊戲機，第 3 台是便宜長續航，第 4 台是超出預算的高分機。</p>
+    </div>
+  </aside>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  const DIRS = [
+    { id: "d1", file: "d1-verdict.html", name: "① 為你算的結論", q: "照我的需求，哪台最適合我？" },
+    { id: "d2", file: "d2-position.html", name: "② 全庫位置圖", q: "它們客觀上多好？差距大嗎？" },
+    { id: "d3", file: "d3-tradeoff.html", name: "③ 取捨帳單", q: "選這台，我得到什麼、放棄什麼？" },
+  ];
+  const KEY = "laptop-compare-demo-v1";
+  let st = { dir: "d1", n: 3, dev: "desktop", marks: {}, notes: {} };
+  try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const $ = (id) => document.getElementById(id);
+
+  $("said").innerHTML = (window.CMP_DATA?.scenario?.said || []).map((s) => `<span>${s}</span>`).join("");
+  $("tabs").innerHTML = DIRS.map((d) => `<button class="tab" role="tab" data-d="${d.id}"><b>${d.name}</b><small>${d.q}</small></button>`).join("");
+  $("seg-n").insertAdjacentHTML("beforeend", [2, 3, 4].map((n) => `<button type="button" data-n="${n}">${n} 台</button>`).join(""));
+  $("seg-dev").insertAdjacentHTML("beforeend", `<button type="button" data-dev="desktop">電腦</button><button type="button" data-dev="phone">手機</button>`);
+  $("marks").innerHTML = ["要", "以後", "不要"].map((v) => `<button type="button" data-v="${v}">${v}</button>`).join("");
+
+  function render(reload) {
+    const d = DIRS.find((x) => x.id === st.dir) || DIRS[0];
+    document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.d === d.id)));
+    document.querySelectorAll("[data-n]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.n === st.n)));
+    document.querySelectorAll("[data-dev]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dev === st.dev)));
+    $("stage").classList.toggle("phone", st.dev === "phone");
+    if (reload) $("frame").src = `${d.file}?n=${st.n}`;
+    $("side-title").textContent = d.name;
+    $("side-q").textContent = "回答的問題：" + d.q;
+    document.querySelectorAll("#marks button").forEach((b) => b.setAttribute("aria-pressed", String(st.marks[d.id] === b.dataset.v)));
+    $("note").value = st.notes[d.id] || "";
+    $("summary").innerHTML = "<ul>" + DIRS.map((x) => `<li>${x.name}：${st.marks[x.id] || "未標"}${st.notes[x.id] ? "（有備註）" : ""}</li>`).join("") + "</ul>";
+  }
+  $("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (!b) return; st.dir = b.dataset.d; save(); render(true); });
+  $("seg-n").addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (!b) return; st.n = +b.dataset.n; save(); render(true); });
+  $("seg-dev").addEventListener("click", (e) => { const b = e.target.closest("[data-dev]"); if (!b) return; st.dev = b.dataset.dev; save(); render(false); });
+  $("marks").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; st.marks[st.dir] = st.marks[st.dir] === b.dataset.v ? undefined : b.dataset.v; save(); render(false); });
+  $("note").addEventListener("input", (e) => { st.notes[st.dir] = e.target.value; save(); render(false); });
+  $("copy").addEventListener("click", async () => {
+    const text = "對比頁三方向 Demo 標記：\n" + DIRS.map((x) => `${x.name}：${st.marks[x.id] || "未標"}${st.notes[x.id] ? "｜" + st.notes[x.id].trim() : ""}`).join("\n");
+    try { await navigator.clipboard.writeText(text); } catch (e) {
+      const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
+    }
+    $("copied").hidden = false; setTimeout(() => { $("copied").hidden = true; }, 1600);
+  });
+  render(true);
+})();
+</script>
+</body>
+</html>
