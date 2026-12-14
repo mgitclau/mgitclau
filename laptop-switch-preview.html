@@ -80,9 +80,6 @@ button { cursor: pointer; }
 /* 標出不一樣的地方：框跟影片一起縮放（位置照畫面座標×比例），線條粗細固定 */
 .ov { position: absolute; pointer-events: none; }
 .mk { position: absolute; border: 2.5px solid var(--signal); border-radius: 7px; background: rgba(240, 96, 42, .10); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 0 16px 2px rgba(240, 96, 42, .45); }
-.mk.miss { border-style: dashed; background: rgba(240, 96, 42, .05); box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
-.mk .tag { position: absolute; left: -3px; bottom: calc(100% + 5px); background: var(--signal); color: #fff; font: 700 11px/1 var(--sans); padding: 4px 7px; border-radius: 5px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
-.mk .tag.in { bottom: auto; top: 3px; left: 3px; }
 .ov[hidden] { display: none !important; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink2); font-size: 13px; background: rgba(237,240,245,.75); }
 
@@ -166,7 +163,7 @@ button { cursor: pointer; }
         </div>
         <div class="time" id="time">0.0 / 0.0 秒</div>
       </div>
-      <div class="hint">橘色＝兩邊不一樣的時候（框和說明都是照兩邊畫面的內容自動比出來的）。拖進度條看任何一刻；空白鍵播放／暫停，← → 一次走 0.1 秒，Esc 關閉。</div>
+      <div class="hint">橘色＝兩邊不一樣的時候，橘框＝不一樣的地方（都是照兩邊畫面的內容自動比出來的）。拖進度條看任何一刻；空白鍵播放／暫停，← → 一次走 0.1 秒，Esc 關閉。</div>
     </div>
   </div>
 </div>
@@ -346,15 +343,11 @@ button { cursor: pointer; }
     drawn = key;
     for (const x of sides) {
       x.ov.hidden = !marksOn;
-      const mine = ms.filter((m) => m[0] === (x.s === "now" ? "n" : "f"));
-      // 標籤只給最大的 3 個框，其他只畫框，免得字疊在一起。
-      const big = new Set([...mine].sort((p, q) => q[4] * Math.max(q[5], 6) - p[4] * Math.max(p[5], 6)).slice(0, 3));
-      x.ov.innerHTML = mine.map((m) => {
-        const [, k, mx, my, mw, mh] = m;
-        const pad = 4, line = mh === 0;
-        const l = mx * scale - pad, t = (line ? my * scale - 4 : my * scale - pad), w = mw * scale + pad * 2, h = line ? 8 : mh * scale + pad * 2;
-        const tag = big.has(m) ? `<span class="tag${t < 24 ? " in" : ""}">${TAG[k]}</span>` : "";
-        return `<div class="mk ${k}" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px">${tag}</div>`;
+      // 框只說「這裡不一樣」：同一種樣子、不貼種類；另一邊「這邊沒有」的位置不畫（M 2026-12-14）。
+      const mine = ms.filter((m) => m[0] === (x.s === "now" ? "n" : "f") && m[1] !== "miss");
+      x.ov.innerHTML = mine.map(([, , mx, my, mw, mh]) => {
+        const pad = 4;
+        return `<div class="mk" style="left:${mx * scale - pad}px;top:${my * scale - pad}px;width:${mw * scale + pad * 2}px;height:${mh * scale + pad * 2}px"></div>`;
       }).join("");
     }
   }
