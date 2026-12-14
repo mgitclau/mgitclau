@@ -95,4 +95,5 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 對比頁草圖「店員一句話」（照片並排、每台一個身份、用你說過的事比真實單位、最後一句幫你拍板；可切 2／3／4 台） | https://mgitclau.github.io/mgitclau/laptop-compare-demo/clerk.html | 2026-12-14 |
 | AI 筆電選購助手 · 常規對比頁＋6 個特別優化（大照片表頭、規格分組、最好的標綠、只看不同、吸頂表頭；可一個個開：一句話結論、身份標籤、你說過的置頂、數字配白話、差不多不分輸贏、實際大小） | https://mgitclau.github.io/mgitclau/laptop-compare-demo/classic.html | 2026-12-14 |
 | AI 筆電選購助手 · 常規對比頁第二版（第一版再加 ⑦ 全庫位置〔名次／跟一般筆電比／五格信號〕⑧ 預算內有沒有更好的 ⑨ 看不懂點 ⓘ ⑩ 按你在意的排序 ⑪ 有沒有全面比它好的 ⑫ 貴在哪 ⑬ 一樣的、不一樣的 ⑭ 只看你在意的 ⑮ 設一台為基準 ⑯ 續航畫成一天 ⑰ 接口畫成圖示；每項一個開關） | https://mgitclau.github.io/mgitclau/laptop-compare-demo/classic2.html | 2026-12-14 |
+| AI 筆電選購助手 · 常規對比頁第三版（第二版再加 ⑱ 照片換角度 ⑲ 你的一天 ⑳ 聽聽看風扇聲 ㉑ 手放的地方有多熱 ㉒ 螢幕畫出來 ㉓ 你玩的遊戲 ㉔ 適合誰、不適合誰 ㉕ 能做的事 ㉖ 快問快答 ㉗ 換配置 ㉘ 不要它並說原因 ㉙ 找規格；每項一個開關） | https://mgitclau.github.io/mgitclau/laptop-compare-demo/classic3.html | 2026-12-14 |
 | AI 筆電選購助手 · 補位飛入 Demo（前面很多台被篩掉時：被篩掉的飛進「不符合需求」泡泡、後面的卡怎麼飛上來；左現在右新方案、5 個方案＋起點／路徑／節奏／起步／離開先後混搭、3 個情境、可拖進度條與慢放） | https://mgitclau.github.io/mgitclau/laptop-reflow-demo.html | 2026-12-14 |
