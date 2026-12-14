@@ -90,7 +90,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 軟體負載卡（A 一台看多項任務、B 一項任務比多台，六款示範機型，可點選長條切換比較） | https://mgitclau.github.io/mgitclau/laptop-software-fit-demo.html | 2026-12-13 |
 | AI 筆電選購助手 · 開關效果盤點（548 項設定現在哪裡看得到開前開後、30 項現在撥了沒效果、可篩選全表） | https://mgitclau.github.io/mgitclau/laptop-switch-audit.html | 2026-12-13 |
 | AI 筆電選購助手 · 開關對照台（撥一個開關，左右兩邊跑真的 v2.1.20 用戶端程式看前後差別；畫面樣子 183 項、一輪對話的過程 64 項可慢放、停在差別那一刻） | https://mgitclau.github.io/mgitclau/laptop-switch-compare.html | 2026-12-13 |
-| AI 筆電選購助手 · 預覽窗（後台每項設定旁的「預覽」：左原本右新設定、只看對話區／候選池、比例、可來回拖的進度條；5 個開關用真程式錄的畫面） | https://mgitclau.github.io/mgitclau/laptop-switch-preview.html | 2026-12-14 |
+| AI 筆電選購助手 · 預覽窗（後台每項設定旁的「預覽」：左原本右新設定、只看對話區／候選池、比例、可來回拖的進度條；2026-12-14 加：有多個選項的設定右邊直接點不同的值（每秒打幾個字）、只有樣子或動畫不同也標得出來（比畫面）） | https://mgitclau.github.io/mgitclau/laptop-switch-preview.html | 2026-12-14 |
 | AI 筆電選購助手 · 對比頁三方向 Demo（①為你算的結論 ②全庫位置圖 ③取捨帳單；同一段對話、開發庫真實 4 台、可切 2／3／4 台與手機寬、可拉權重） | https://mgitclau.github.io/mgitclau/laptop-compare-demo/index.html | 2026-12-14 |
 | AI 筆電選購助手 · 對比頁草圖「店員一句話」（照片並排、每台一個身份、用你說過的事比真實單位、最後一句幫你拍板；可切 2／3／4 台） | https://mgitclau.github.io/mgitclau/laptop-compare-demo/clerk.html | 2026-12-14 |
 | AI 筆電選購助手 · 常規對比頁＋6 個特別優化（大照片表頭、規格分組、最好的標綠、只看不同、吸頂表頭；可一個個開：一句話結論、身份標籤、你說過的置頂、數字配白話、差不多不分輸贏、實際大小） | https://mgitclau.github.io/mgitclau/laptop-compare-demo/classic.html | 2026-12-14 |
