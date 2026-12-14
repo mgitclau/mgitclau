@@ -107,7 +107,7 @@ body.xray .dock { opacity: .6; }
 .xmask, .xmarks { display: none; position: absolute; left: 0; right: 0; pointer-events: none; }
 body.xray .xmask, body.xray .xmarks { display: block; }
 .xmask { z-index: 4; background: repeating-linear-gradient(135deg, rgba(200,207,221,.6) 0 12px, rgba(237,240,245,.6) 12px 24px); border-top: 2px dashed var(--signal); }
-.xmarks { top: 0; height: 0; z-index: 6; }
+.xmarks { top: 0; height: 0; z-index: 500; }
 .xm { position: absolute; left: 0; top: 0; border: 2px dashed var(--signal); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; transform-origin: 50% 50%; transition: opacity .2s; }
 .xm b, .xm span { border-radius: 999px; padding: 0 .6em; font: 600 calc(11px * var(--inv, 1))/1.55 var(--mono); white-space: nowrap; }
 .xm b { background: var(--signal); color: #fff; }
@@ -117,6 +117,17 @@ body.xray .xmask, body.xray .xmarks { display: block; }
 .xzone { position: absolute; right: 12px; transform: translateY(-115%); background: rgba(255,255,255,.9); color: var(--ink-2); border-radius: 999px; padding: .15em .8em; font: 600 calc(13px * var(--inv, 1))/1.45 var(--sans); white-space: nowrap; }
 body.xray .rk { transform: scale(var(--inv, 1)); transform-origin: 0 0; }
 body.xray .from { transform: scale(var(--inv, 1)); transform-origin: 100% 0; }
+
+/* 顯示飛行路線：每張卡的路線（橘＝從畫面外飛進來、藍＝畫面裡換位置、灰虛線＝被篩掉飛進泡泡）；線上每點相隔 0.1 秒 */
+.paths { display: none; position: absolute; left: 0; top: 0; z-index: 400; pointer-events: none; overflow: hidden; }
+body.showpaths .paths { display: block; }
+.paths .pf { fill: none; opacity: .38; stroke-linecap: round; stroke-linejoin: round; }
+.paths .pt { fill: none; opacity: .95; stroke-linecap: round; stroke-linejoin: round; }
+.paths .dt { opacity: .8; }
+.paths text { font-family: var(--sans); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-linejoin: round; }
+.legend { display: none; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 8px 14px; border-radius: 14px; background: var(--card); font-size: 12.5px; color: var(--ink-2); }
+body.showpaths .legend { display: flex; }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
 .bd { padding: 8px 3px 4px; display: grid; gap: 5px; }
 .nm { font: 600 12.5px/1.3 var(--display); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.6em; }
 .chips { display: flex; gap: 4px; overflow: hidden; height: 19px; flex-wrap: wrap; }
@@ -163,7 +174,9 @@ body.xray .from { transform: scale(var(--inv, 1)); transform-origin: 100% 0; }
       <button type="button" class="btn" id="replay">重播</button>
       <div class="timeline"><input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="拖動時間"><span class="tnum" id="tnum">0.00 / 0.00 秒</span></div>
       <label class="chk"><input type="checkbox" id="xray"> <b>顯示畫面外</b>（看每張卡從哪裡飛來）</label>
+      <label class="chk"><input type="checkbox" id="paths"> <b>顯示飛行路線</b></label>
     </div>
+    <p class="legend"><span><i style="border-color:#F0602A"></i>從畫面外飛進來</span><span><i style="border-color:#2340C4"></i>本來在畫面裡、換位置</span><span><i style="border-color:#7D869A;border-top-style:dashed"></i>被篩掉、飛進泡泡（左邊沒有這條：直接消失）</span><span>線上每個點相隔 0.1 秒：點擠＝慢、點散＝快</span><span>深色那段＝已經飛過的</span><span>「原地淡入」＝現在做法裡沒有路線的卡</span></p>
     <div class="row">
       <span class="lab">速度</span><div class="seg small" id="speed"></div>
       <label class="slider">右邊飛行時長 <input type="range" id="fly" min="0.4" max="2.4" step="0.05"><output id="flyv"></output></label>
@@ -177,13 +190,13 @@ body.xray .from { transform: scale(var(--inv, 1)); transform-origin: 100% 0; }
   <main class="stage">
     <section class="pane" id="paneL" aria-label="現在的做法">
       <div class="phead"><span class="ptitle">現在<small>CURRENT</small></span><span class="pcount">符合你的需求：<b class="cnt">0</b> 台　不符合需求：<b class="cnt2">0</b> 台</span></div>
-      <div class="pbody"><div class="vp"><div class="content"></div></div><div class="xmask"></div><div class="xmarks"></div>
+      <div class="pbody"><div class="vp"><div class="content"></div></div><div class="xmask"></div><svg class="paths" aria-hidden="true"></svg><div class="xmarks"></div>
         <div class="dock"><div class="dock-head"><h3>不符合需求：<b class="dcnt">0</b> 台</h3><span class="dock-btn">點開看 ▴</span></div><p class="dock-note">沒有完全符合你的條件，每台都列出原因；條件改了可能會回到「符合你的需求」。</p><div class="dock-peek"></div></div>
       </div>
     </section>
     <section class="pane" id="paneR" aria-label="新方案">
       <div class="phead"><span class="ptitle" id="rtitle">新方案</span><span class="pcount">符合你的需求：<b class="cnt">0</b> 台　不符合需求：<b class="cnt2">0</b> 台</span></div>
-      <div class="pbody"><div class="vp"><div class="content"></div></div><div class="xmask"></div><div class="xmarks"></div>
+      <div class="pbody"><div class="vp"><div class="content"></div></div><div class="xmask"></div><svg class="paths" aria-hidden="true"></svg><div class="xmarks"></div>
         <div class="dock"><div class="dock-head"><h3>不符合需求：<b class="dcnt">0</b> 台</h3><span class="dock-btn">點開看 ▴</span></div><p class="dock-note">沒有完全符合你的條件，每台都列出原因；條件改了可能會回到「符合你的需求」。</p><div class="dock-peek"></div></div>
       </div>
     </section>
@@ -259,7 +272,7 @@ const OPTS = {
   cols:   [[3, "3 張"], [4, "4 張"]],
 };
 
-const DEF = { scen: 0, preset: "B", dist: "prop", path: "line", rhythm: "together", ease: "split", order: "lead", pool: "dock", speed: 1, fly: 0.9, cols: 4, pre: true, ranks: true, xray: false };
+const DEF = { scen: 0, preset: "B", dist: "prop", path: "line", rhythm: "together", ease: "split", order: "lead", pool: "dock", speed: 1, fly: 0.9, cols: 4, pre: true, ranks: true, xray: false, paths: false };
 let S = { ...DEF };
 try { const saved = JSON.parse(localStorage.getItem("reflow-demo") || "null"); if (saved) S = { ...DEF, ...saved }; } catch { /* 沒有就用預設 */ }
 const save = () => { try { localStorage.setItem("reflow-demo", JSON.stringify(S)); } catch { /* 存不了也沒關係 */ } };
@@ -502,6 +515,7 @@ for (const p of panes) {
   p.pbody = p.root.querySelector(".pbody");
   p.xmask = p.root.querySelector(".xmask");
   p.xmarks = p.root.querySelector(".xmarks");
+  p.svg = p.root.querySelector(".paths");
   p.cards = new Map();
   // 泡泡裡露出的前幾張（次候選池原本就有的機型）
   const peek = p.root.querySelector(".dock-peek");
@@ -544,6 +558,7 @@ function build() {
   }
   TOTAL = PRE.Tc + Math.max(...panes.map((p) => p.plan.end)) + 0.5;
   layoutXray();
+  buildPaths();
   render();
 }
 
@@ -552,7 +567,7 @@ function layoutXray() {
   document.body.classList.toggle("xray", !!S.xray);
   for (const p of panes) { p.xmarks.innerHTML = ""; p.marks = []; }
   if (!S.xray) {
-    for (const p of panes) { const st = p.pbody.style; st.removeProperty("--z"); st.removeProperty("--inv"); st.marginBottom = ""; st.clipPath = ""; }
+    for (const p of panes) { const st = p.pbody.style; st.removeProperty("--z"); st.removeProperty("--inv"); st.marginBottom = ""; st.clipPath = ""; p.inv = 1; p.xTotal = null; }
     return;
   }
   const pbH = panes[0].pbody.clientHeight;
@@ -565,7 +580,9 @@ function layoutXray() {
     const g = p.plan.g, st = p.pbody.style;
     st.setProperty("--z", z.toFixed(4));
     // 縮小後字太小就放大回來；卡片本來就窄（手機）就少放大，免得名次牌蓋住卡片
-    st.setProperty("--inv", clamp(1 / z, 1, Math.min(1.9, g.cw / 72)).toFixed(4));
+    p.inv = clamp(1 / z, 1, Math.min(1.9, g.cw / 72));
+    p.xTotal = total;
+    st.setProperty("--inv", p.inv.toFixed(4));
     st.marginBottom = `${(total * z - pbH).toFixed(1)}px`;
     st.clipPath = `inset(-1px -40px ${(pbH - total).toFixed(1)}px -40px)`;
     p.xmask.style.top = `${g.H}px`;
@@ -607,6 +624,7 @@ function render() {
     if (t < PRE.Tc) renderBefore(p, t); else renderAfter(p, t - PRE.Tc);
     // 卡出發後，它的虛線框變淡（還留著，方便對照）
     for (const { m, tr } of p.marks || []) m.classList.toggle("gone", t >= PRE.Tc + tr.delay);
+    renderPaths(p, t);
   }
 }
 
@@ -720,6 +738,95 @@ function renderAfter(p, t) {
   }
 }
 
+/* ---------------- 飛行路線 ---------------- */
+const SVGNS = "http://www.w3.org/2000/svg";
+const PCOL = { in: "#F0602A", move: "#2340C4", leave: "#7D869A" };
+function svgEl(tag, attrs) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+const lerp = (A, B, e) => ({ x: A.x + (B.x - A.x) * e, y: A.y + (B.y - A.y) * e });
+
+// 每張會動的卡：at(e) 給路線上的位置（卡片左上角），用卡片中心畫線
+function buildPaths() {
+  document.body.classList.toggle("showpaths", !!S.paths);
+  for (const p of panes) {
+    p.paths = []; p.svg.innerHTML = "";
+    if (!S.paths) continue;
+    const g = p.plan.g, inv = p.inv || 1, sw = 2 * inv;
+    const h = S.xray && p.xTotal ? p.xTotal : g.H;
+    p.svg.style.width = `${g.W}px`; p.svg.style.height = `${h}px`;
+    p.svg.setAttribute("width", g.W); p.svg.setAttribute("height", h);
+    p.svg.setAttribute("viewBox", `0 0 ${g.W} ${h}`);
+    const defs = svgEl("defs", {});
+    for (const [k, c] of Object.entries(PCOL)) {
+      const m = svgEl("marker", { id: `ah-${p.mode}-${k}`, viewBox: "0 0 10 10", refX: "7", refY: "5", markerWidth: "4", markerHeight: "4", orient: "auto", markerUnits: "strokeWidth" });
+      m.appendChild(svgEl("path", { d: "M0,0 L10,5 L0,10 z", fill: c }));
+      defs.appendChild(m);
+    }
+    p.svg.appendChild(defs);
+    const cx = g.cw / 2, cy = g.ch / 2;
+    const ptxt = (P) => `${(P.x + cx).toFixed(1)},${(P.y + cy).toFixed(1)}`;
+    const list = [];
+    if (p.mode === "new") {
+      for (const lv of p.plan.leaves.values()) list.push({ kind: "leave", at: (e) => lerp(lv.P0, lv.P1, e), delay: lv.delay, dur: lv.dur, ease: lv.ease });
+      for (const tr of [...p.plan.outs.values(), ...p.plan.tracks.values()].sort((a, b) => (a.kind === "in") - (b.kind === "in")))
+        list.push({ kind: tr.kind === "in" ? "in" : "move", at: (e) => (tr.ctrl ? bez(tr.P0, tr.ctrl, tr.P1, e) : lerp(tr.P0, tr.P1, e)), delay: tr.delay, dur: tr.dur, ease: tr.ease });
+    } else {
+      for (const [id, tr] of p.plan.tracks) {
+        const N = g.pos(SN.aIdx.get(id));
+        if (tr.kind === "fade") {
+          // 現在的做法：沒畫出來的卡沒有路線，原地淡入
+          const c = { x: N.x + cx, y: N.y + cy };
+          p.svg.appendChild(svgEl("circle", { cx: c.x, cy: c.y, r: 9 * inv, fill: "none", stroke: PCOL.in, "stroke-width": sw, "stroke-dasharray": `${3 * inv} ${3 * inv}` }));
+          const tx = svgEl("text", { x: c.x, y: c.y + 9 * inv + 14 * inv, "text-anchor": "middle", "font-size": 12 * inv, fill: "#A8401A", "stroke-width": 3 * inv });
+          tx.textContent = "原地淡入";
+          p.svg.appendChild(tx);
+          continue;
+        }
+        const bi = SN.bIdx.get(id);
+        const seen = bi !== undefined && bi < RENDER_N && overlaps(g.pos(bi).y, g, 0);
+        list.push({ kind: seen ? "move" : "in", at: (e) => ({ x: N.x + tr.dx * (1 - e), y: N.y + tr.dy * (1 - e) }), delay: tr.delay, dur: tr.dur, ease: E.p2out });
+      }
+    }
+    for (const P of list) {
+      const col = PCOL[P.kind];
+      const dash = P.kind === "leave" ? { "stroke-dasharray": `${6 * inv} ${5 * inv}` } : {};
+      const full = []; for (let i = 0; i <= 32; i++) full.push(ptxt(P.at(i / 32)));
+      p.svg.appendChild(svgEl("polyline", { class: "pf", points: full.join(" "), stroke: col, "stroke-width": sw, "marker-end": `url(#ah-${p.mode}-${P.kind})`, ...dash }));
+      P.tl = svgEl("polyline", { class: "pt", points: "", stroke: col, "stroke-width": sw * 1.3, ...dash });
+      p.svg.appendChild(P.tl);
+      // 時間刻度：每 0.1 秒一個點
+      for (let tk = 0.1; tk < P.dur - 0.02; tk += 0.1) {
+        const Q = P.at(P.ease(tk / P.dur));
+        p.svg.appendChild(svgEl("circle", { class: "dt", cx: (Q.x + cx).toFixed(1), cy: (Q.y + cy).toFixed(1), r: 2.3 * inv, fill: col }));
+      }
+      const S0 = P.at(0);
+      p.svg.appendChild(svgEl("circle", { cx: (S0.x + cx).toFixed(1), cy: (S0.y + cy).toFixed(1), r: 3.8 * inv, fill: "#fff", stroke: col, "stroke-width": sw }));
+      P.k = -1; P.ptxt = ptxt;
+      p.paths.push(P);
+    }
+    setPathView(p);
+  }
+}
+// 一般畫面（沒開顯示畫面外）：路線跟著清單一起捲
+function setPathView(p) {
+  if (!S.paths || S.xray || !p.plan) return;
+  const g = p.plan.g;
+  p.svg.setAttribute("viewBox", `0 ${p.vp.scrollTop} ${g.W} ${g.H}`);
+}
+// 已經飛過的那段畫深
+function renderPaths(p, t) {
+  if (!S.paths || !p.paths) return;
+  const u = t - PRE.Tc;
+  for (const P of p.paths) {
+    const k = u <= P.delay ? 0 : clamp((u - P.delay) / P.dur, 0, 1);
+    if (k === P.k) continue;
+    P.k = k;
+    if (k <= 0) { P.tl.setAttribute("points", ""); continue; }
+    const eEnd = P.ease(k), pts = [];
+    for (let i = 0; i <= 20; i++) pts.push(P.ptxt(P.at((eEnd * i) / 20)));
+    P.tl.setAttribute("points", pts.join(" "));
+  }
+}
+
 /* ---------------- 播放 ---------------- */
 const playBtn = document.getElementById("play");
 function setPlaying(v) {
@@ -761,6 +868,7 @@ for (const p of panes) p.vp.addEventListener("scroll", () => {
   if (syncing) return;
   syncing = true;
   for (const o of panes) if (o !== p) o.vp.scrollTop = p.vp.scrollTop;
+  for (const o of panes) setPathView(o);
   requestAnimationFrame(() => { syncing = false; });
 });
 
@@ -810,6 +918,7 @@ function drawControls() {
   document.getElementById("pre").checked = S.pre;
   document.getElementById("ranks").checked = S.ranks;
   document.getElementById("xray").checked = !!S.xray;
+  document.getElementById("paths").checked = !!S.paths;
   document.body.classList.toggle("noranks", !S.ranks);
 }
 function changed() { save(); drawControls(); replay(); }
@@ -820,6 +929,10 @@ document.getElementById("ranks").addEventListener("change", (e) => { S.ranks = e
 document.getElementById("xray").addEventListener("change", (e) => {
   S.xray = e.target.checked; save();
   for (const p of panes) p.vp.scrollTop = 0;
+  const t = T; build(); T = Math.min(t, TOTAL); render();
+});
+document.getElementById("paths").addEventListener("change", (e) => {
+  S.paths = e.target.checked; save();
   const t = T; build(); T = Math.min(t, TOTAL); render();
 });
 document.getElementById("copy").addEventListener("click", async () => {
