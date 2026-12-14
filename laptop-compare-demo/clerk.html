@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>對比頁・店員一句話</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* 對比頁草圖「店員一句話」：照片並排、每台一個身份、兩三個看得見的差別（真實單位）、最後一句幫你拍板。
+ * 畫面上不出現任何算出來的分數、百分位。所有數字從 data.js 取；門檻集中在 RULE。 */
+.demo-bar { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; font-size: 12.5px; color: var(--ink-3); }
+.demo-bar .sp { flex: 1; }
+.demo-bar a { min-height: 28px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; border: 1.3px solid var(--edge); background: #fff; color: var(--ink); text-decoration: none; font-weight: 500; }
+.demo-bar a[aria-current="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.drawer-panel { max-width: 1100px; }
+
+/* 比較區：左邊一欄列名，右邊每台一欄 */
+.cmp-wrap { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+.cmp { display: grid; grid-template-columns: 112px repeat(var(--n), minmax(150px, 1fr)); column-gap: 12px; min-width: 0; }
+.cell { padding: 10px 12px; background: var(--card); border-left: 1px solid transparent; }
+.col-first { border-radius: 18px 18px 0 0; }
+.col-last { border-radius: 0 0 18px 18px; padding-bottom: 14px; }
+.cmp .rowlabel { padding: 10px 4px 10px 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.rowlabel b { font: 650 14px/1.3 var(--display); }
+.rowlabel small { display: block; font-size: 12px; color: var(--ink-3); line-height: 1.4; margin-top: 2px; }
+.rowsep { border-top: 1px solid var(--line-2); }
+
+/* 機型頭：身份、照片、名稱 */
+.who { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.ident { display: flex; flex-wrap: wrap; gap: 4px; min-height: 26px; }
+.ident span { font: 650 13px/1.3 var(--display); padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
+.ident span.plain { background: var(--group); color: var(--ink-2); font-weight: 500; }
+.photo { height: 130px; border-radius: 12px; background: #fff; overflow: hidden; }
+.photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+@media (max-width: 640px) { .photo { height: 84px; } .dayticks { display: none; } .rowlabel small { font-size: 11px; } }
+.nm { font: 650 15px/1.3 var(--display); }
+.pr { font: 600 14px/1.3 var(--mono); }
+.over { color: var(--bad); font-size: 12.5px; font-weight: 600; }
+.pick { position: absolute; top: -2px; right: 0; font: 650 12px/1 var(--sans); padding: 6px 10px; border-radius: 999px; background: var(--ink); color: #fff; }
+.pick.soft { background: #fff; color: var(--ink); border: 1.3px solid var(--ink); }
+.col-rec { box-shadow: inset 0 0 0 2px var(--ink); }
+.col-rec.col-first { box-shadow: inset 2px 2px 0 0 var(--ink), inset -2px 0 0 0 var(--ink); }
+.col-rec.col-mid { box-shadow: inset 2px 0 0 0 var(--ink), inset -2px 0 0 0 var(--ink); }
+.col-rec.col-last { box-shadow: inset 2px -2px 0 0 var(--ink), inset -2px 0 0 0 var(--ink); }
+
+/* 每格：大數字＋一句白話 */
+.val { font: 650 18px/1.2 var(--display); }
+.val small { font: 500 13px/1 var(--sans); color: var(--ink-2); margin-left: 3px; }
+.say { font-size: 13px; margin-top: 3px; color: var(--ink-2); }
+.say.best { color: var(--good); font-weight: 600; }
+.say.bad { color: var(--bad); font-weight: 600; }
+/* 電池：一天的時間條 */
+.day { position: relative; height: 8px; border-radius: 99px; background: var(--group-2); margin-top: 8px; }
+.day i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--ink-2); }
+.day.best i { background: var(--good); }
+.dayticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-3); margin-top: 3px; }
+/* 遊戲：三格 */
+.meter { display: flex; gap: 3px; margin-top: 8px; }
+.meter i { flex: 1; height: 8px; border-radius: 3px; background: var(--group-2); }
+.meter.l1 i:nth-child(1) { background: var(--bad); }
+.meter.l2 i:nth-child(-n+2) { background: var(--warn); }
+.meter.l3 i { background: var(--good); }
+
+/* 另外要知道／其他差不多 */
+.also { margin-top: 12px; font-size: 13.5px; color: var(--ink-2); padding: 0 4px; }
+.also b { color: var(--ink); }
+
+/* 店員一句話 */
+.clerk { margin-top: 16px; background: var(--card); border-radius: 22px; box-shadow: var(--sh-card); padding: 18px 22px 20px; display: grid; grid-template-columns: 44px 1fr; gap: 14px; }
+.ava { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font: 700 18px/1 var(--display); }
+.clerk p { margin: 0; }
+.clerk .lead { font: 650 18px/1.45 var(--display); }
+.clerk .why { margin-top: 6px; font-size: 14.5px; color: var(--ink-2); line-height: 1.65; }
+.clerk .cost { margin-top: 4px; font-size: 14.5px; color: var(--ink-2); }
+.clerk .cost b { color: var(--bad); }
+.clerk .others { margin-top: 8px; font-size: 13.5px; color: var(--ink-3); }
+.choices { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.choices .q { font-size: 14px; font-weight: 600; margin-right: 2px; }
+.choice { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 16px 0 12px; border-radius: 999px; border: 1.3px solid var(--edge); background: #fff; font-size: 14px; font-weight: 600; }
+.choice:hover { background: var(--inner); }
+.choice small { font-weight: 500; color: var(--ink-3); font-size: 12.5px; }
+.choice[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.choice[aria-pressed="true"] small { color: rgba(255,255,255,.75); }
+.reset { margin-left: 4px; }
+
+@media (max-width: 640px) {
+  .cmp { grid-template-columns: 72px repeat(var(--n), minmax(112px, 1fr)); column-gap: 6px; }
+  .cell { padding: 8px 8px; }
+  .rowlabel b { font-size: 13px; }
+  .val { font-size: 16px; }
+  .nm { font-size: 13.5px; }
+  .pick { position: static; align-self: flex-start; }
+  .ident span { font-size: 12px; padding: 3px 8px; }
+  .clerk { grid-template-columns: 1fr; padding: 16px; }
+  .ava { display: none; }
+  .clerk .lead { font-size: 16.5px; }
+}
+</style>
+</head>
+<body>
+<div class="demo-bar"><span>草圖・示範對話：大學生、預算一萬以內、每天背去上課要輕、電池要撐久、偶爾玩 CS2</span><span class="sp"></span><span>台數</span><a href="?n=2">2</a><a href="?n=3">3</a><a href="?n=4">4</a></div>
+<div id="app"></div>
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  "use strict";
+  const C = window.CMP, esc = C.esc;
+  document.querySelectorAll(".demo-bar a").forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === `?n=${C.N}`)));
+
+  /* 門檻（由程式定；進系統要放後台）：差多少以內算「感覺不出來」。 */
+  const RULE = { weightKg: 0.2, batteryH: 1, priceTwd: 500, noiseDb: 5, tieGap: 3, leaveAt: 9 };
+  const budget = C.scenario.requirements.find((r) => r.kind === "hard" && r.field === "price");
+  const cs2 = C.scenario.requirements.find((r) => r.field === "fps_avg_1080p_cs2");
+
+  /* ---------- 每台的事實（只取真實單位） ---------- */
+  const M = C.laptops.map((l) => ({
+    l, id: l.id, name: l.short,
+    kg: l.raw.body_weight_kg, h: l.raw.battery_life_hours, fps: l.raw.fps_avg_1080p_cs2,
+    price: l.raw.price, db: l.raw.dual_load_noise_db,
+    over: budget && l.raw.price > budget.value ? l.raw.price - budget.value : 0,
+  }));
+  const lvl = (fps) => (fps >= cs2.value ? 3 : fps >= cs2.warn ? 2 : 1);
+  const LVL_WORD = { 1: "帶不動", 2: "勉強能玩", 3: "很順" };
+  const inBudget = M.filter((m) => !m.over);
+
+  /* 屬性：怎麼比、怎麼說。順序＝用戶說過的在前，再來是錢、安靜。 */
+  const ATTR = [
+    { key: "kg", tag: "最輕", want: "輕", better: (a, b) => b.kg - a.kg >= RULE.weightKg,
+      gain: (a, b) => `輕 ${(b.kg - a.kg).toFixed(2)} 公斤`, loss: (a, b) => `重 ${(a.kg - b.kg).toFixed(2)} 公斤` },
+    { key: "h", tag: "電池最久", want: "電池久", better: (a, b) => a.h - b.h >= RULE.batteryH,
+      gain: (a, b) => `電池多撐 ${(a.h - b.h).toFixed(1)} 小時`, loss: (a, b) => `電池只撐到${clock(a.h)}` },
+    { key: "fps", tag: "打遊戲最順", want: "打遊戲", better: (a, b) => lvl(a.fps) > lvl(b.fps),
+      gain: (a) => `玩 CS2 ${LVL_WORD[lvl(a.fps)]}`, loss: (a) => `CS2 ${LVL_WORD[lvl(a.fps)]}` },
+    { key: "price", tag: "最便宜", want: "省錢", better: (a, b) => b.price - a.price >= RULE.priceTwd,
+      gain: (a, b) => `便宜 ${(b.price - a.price).toLocaleString("zh-TW")} 元`, loss: (a, b) => `貴 ${(a.price - b.price).toLocaleString("zh-TW")} 元` },
+    { key: "db", tag: "最安靜", want: "安靜", better: (a, b) => b.db - a.db >= RULE.noiseDb,
+      gain: () => "比較安靜", loss: () => "跑重的東西時風扇很吵" },
+  ];
+  const byKey = Object.fromEntries(ATTR.map((a) => [a.key, a]));
+
+  /** 早上 9 點出門，電池撐到幾點（取到半小時）。 */
+  function clock(h) {
+    const t = Math.round((RULE.leaveAt + h) * 2) / 2;
+    if (t >= 24) return "半夜以後";
+    const hr = Math.floor(t), half = t % 1 ? "半" : "";
+    if (hr < 12) return `上午 ${hr} 點${half}`;
+    if (hr === 12) return `中午 12 點${half}`;
+    if (hr < 18) return `下午 ${hr - 12} 點${half}`;
+    return `晚上 ${hr - 12} 點${half}`;
+  }
+
+  /** 身份：在這幾台裡最好（或和最好的差不多），而且至少比一台明顯好。 */
+  function identity(m) {
+    const tags = [];
+    for (const a of ATTR) {
+      if (a.key === "db") continue;
+      const beatenBy = M.some((o) => o !== m && a.better(o, m));
+      const beatsSome = M.some((o) => o !== m && a.better(m, o));
+      if (!beatenBy && beatsSome) tags.push(a);
+    }
+    return tags.slice(0, 2);
+  }
+  /** a 比 b 明顯好的地方（照屬性順序）。 */
+  const gains = (a, b) => ATTR.filter((x) => x.better(a, b)).map((x) => x.gain(a, b));
+  /** 選 m 的代價：每一項若預算內有別台明顯比它好，就說出來。最多 2 條。 */
+  function costs(m, pool) {
+    const out = [];
+    for (const a of ATTR) {
+      const better = pool.filter((o) => o !== m && a.better(o, m));
+      if (!better.length) continue;
+      const bestO = better.reduce((x, y) => (a.better(y, x) ? y : x));
+      out.push(a.loss(m, bestO));
+    }
+    return out.slice(0, 2);
+  }
+  const joinZh = (arr) => arr.length <= 1 ? (arr[0] || "") : arr.slice(0, -1).join("、") + "，也" + arr[arr.length - 1];
+  const list = (arr) => arr.join("、");
+
+  /* ---------- 推薦（程式依對話權重決定；差很小就說都適合，讓用戶選） ---------- */
+  let chosen = null; // 用戶按了「我更在意…」選的那台
+  function decide() {
+    const w = C.getWeights();
+    const rank = inBudget.slice().sort((a, b) => C.score(b.l, w) - C.score(a.l, w));
+    if (chosen) return { mode: "chosen", rec: M.find((m) => m.id === chosen) };
+    if (rank.length >= 2 && C.score(rank[0].l, w) - C.score(rank[1].l, w) < RULE.tieGap) return { mode: "tie", pair: [rank[0], rank[1]] };
+    return { mode: "clear", rec: rank[0], runner: rank[1] };
+  }
+
+  /* ---------- 畫面 ---------- */
+  const body = C.mountDrawer(document.getElementById("app"), "對比");
+  document.querySelector("[data-heads]").remove(); // 這張草圖自己畫機型頭（照片要大）
+  function render() {
+    const d = decide();
+    const recIds = d.mode === "tie" ? d.pair.map((m) => m.id) : [d.rec.id];
+    const n = M.length;
+    const colCls = (m, part) => `cell col-${part}${recIds.includes(m.id) ? " col-rec" : ""}`;
+
+    // 列：用戶說過的三件事
+    const rows = [
+      { label: "重量", said: "你說：希望輕一點", cell: (m) => {
+          const best = M.every((o) => !byKey.kg.better(o, m));
+          const lightest = M.reduce((x, y) => (y.kg < x.kg ? y : x));
+          const say = best ? (m === lightest ? "最輕" : "一樣輕") : `比最輕的重 ${(m.kg - lightest.kg).toFixed(2)} 公斤`;
+          return `<div class="val">${m.kg.toFixed(2)}<small>公斤</small></div><div class="say ${best ? "best" : ""}">${say}</div>`;
+        } },
+      { label: "電池", said: "你說：要撐得久", cell: (m) => {
+          const best = M.every((o) => !byKey.h.better(o, m));
+          const pct = Math.min(1, m.h / (24 - RULE.leaveAt)) * 100;
+          return `<div class="val">撐到${clock(m.h)}</div><div class="say ${best ? "best" : ""}">早上 ${RULE.leaveAt} 點出門，約 ${m.h.toFixed(1)} 小時</div>
+            <div class="day ${best ? "best" : ""}" aria-hidden="true"><i style="width:${pct}%"></i></div>
+            <div class="dayticks" aria-hidden="true"><span>9 點</span><span>中午</span><span>晚上 6 點</span><span>半夜</span></div>`;
+        } },
+      { label: "玩 CS2", said: "你說：偶爾跟同學玩", cell: (m) => {
+          const L = lvl(m.fps);
+          return `<div class="val">${LVL_WORD[L]}</div><div class="say ${L === 3 ? "best" : L === 1 ? "bad" : ""}">平均每秒 ${Math.round(m.fps)} 幀</div>
+            <div class="meter l${L}" aria-hidden="true"><i></i><i></i><i></i></div>`;
+        } },
+    ];
+
+    let html = `<div class="cmp-wrap"><div class="cmp" style="--n:${n}">`;
+    // 機型頭
+    html += `<div class="rowlabel"></div>`;
+    for (const m of M) {
+      const tags = identity(m);
+      const pick = recIds.includes(m.id) ? `<span class="pick ${d.mode === "tie" ? "soft" : ""}">${d.mode === "tie" ? "都適合你" : "推薦你"}</span>` : "";
+      html += `<div class="${colCls(m, "first")}"><div class="who">
+        <div class="ident">${tags.length ? tags.map((t) => `<span>${t.tag}</span>`).join("") : `<span class="plain">各方面居中</span>`}</div>
+        ${pick}
+        <div class="photo"><img src="${esc(m.l.photo)}" alt="${esc(m.l.name)}"></div>
+        <div><div class="nm" title="${esc(m.l.name)}">${esc(m.name)}</div><div class="pr">${C.twd(m.price)}</div>
+        ${m.over ? `<div class="over">超出你的預算 ${m.over.toLocaleString("zh-TW")} 元</div>` : ""}</div></div></div>`;
+    }
+    rows.forEach((r, i) => {
+      const last = i === rows.length - 1;
+      html += `<div class="rowlabel ${i ? "rowsep" : ""}"><b>${r.label}</b><small>${r.said}</small></div>`;
+      for (const m of M) html += `<div class="${colCls(m, last ? "last" : "mid")} ${i ? "rowsep" : ""}">${r.cell(m)}</div>`;
+    });
+    html += `</div></div>`;
+
+    // 另外要知道：你沒提、但差得出來的（目前只看噪音）
+    const loud = M.filter((m) => M.some((o) => byKey.db.better(o, m)));
+    if (loud.length) html += `<p class="also"><b>另外要知道：</b>${list(loud.map((m) => m.name))} 跑重的東西時風扇很吵（約 ${Math.round(Math.max(...loud.map((m) => m.db)))} 分貝，其他台約 ${Math.round(Math.min(...M.map((m) => m.db)))} 分貝）。</p>`;
+
+    // 店員一句話
+    html += `<div class="clerk"><div class="ava" aria-hidden="true">店</div><div>`;
+    if (d.mode === "tie") {
+      const [a, b] = d.pair;
+      html += `<p class="lead">照你說的，${esc(a.name)} 和 ${esc(b.name)} 都適合你。</p>
+        <p class="why">差別在：${esc(a.name)} ${list(gains(a, b))}；${esc(b.name)} ${list(gains(b, a))}。</p>`;
+      html += `<div class="choices"><span class="q">你更在意哪個？</span>${[a, b].map((m) => choiceBtn(m, m === a ? b : a)).join("")}</div>`;
+    } else {
+      const m = d.rec;
+      const others = inBudget.filter((o) => o !== m);
+      const why = d.mode === "chosen" ? `好，就選 ${esc(m.name)}。` : `照你說的，選 ${esc(m.name)}。`;
+      const vs = d.mode === "clear" && d.runner ? gains(m, d.runner) : [];
+      const cst = costs(m, inBudget);
+      html += `<p class="lead">${why}</p>`;
+      if (vs.length) html += `<p class="why">跟 ${esc(d.runner.name)} 比，它${joinZh(vs)}。</p>`;
+      if (cst.length) html += `<p class="cost">代價：<b>${list(cst)}</b>。</p>`;
+      if (others.length) html += `<div class="choices"><span class="q">如果你其實更在意：</span>${others.map((o) => choiceBtn(o, m)).join("")}
+        ${chosen ? `<button class="link reset" type="button" data-reset>照你原本說的</button>` : ""}</div>`;
+    }
+    // 沒被點名的機型：一句帶過
+    const named = d.mode === "tie" ? d.pair : [d.rec];
+    const rest = M.filter((m) => !named.includes(m));
+    if (rest.length) html += `<p class="others">${rest.map((m) => {
+      const tags = identity(m).map((t) => t.tag);
+      const head = `${esc(m.name)}${tags.length ? "：" + list(tags) : ""}`;
+      if (m.over) return `${head}，但超出你的預算 ${m.over.toLocaleString("zh-TW")} 元。`;
+      const c = costs(m, inBudget);
+      return `${head}${c.length ? "，但" + list(c) : ""}${tags.length ? `；只有你很在意${identity(m)[0].want}才值得選` : ""}。`;
+    }).join("<br>")}</p>`;
+    html += `</div></div>`;
+    body.innerHTML = html;
+  }
+  function choiceBtn(m, vs) {
+    const wants = identity(m).map((t) => t.want);
+    const g = wants.length ? wants.join("、") : gains(m, vs)[0] || m.name;
+    return `<button class="choice" type="button" data-choose="${m.id}" aria-pressed="${chosen === m.id}">我更在意${esc(g)}<small>${esc(m.name)}</small></button>`;
+  }
+  body.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-choose]");
+    if (c) { chosen = chosen === c.dataset.choose ? null : c.dataset.choose; render(); return; }
+    if (e.target.closest("[data-reset]")) { chosen = null; render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
