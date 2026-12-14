@@ -77,6 +77,13 @@ button { cursor: pointer; }
 .stg { position: relative; overflow: hidden; flex: none; border-radius: 6px; }
 .vp.fixed .stg { margin: 0 auto; border-radius: 0; }
 .stg video { position: absolute; display: block; max-width: none; }
+/* 標出不一樣的地方：框跟影片一起縮放（位置照畫面座標×比例），線條粗細固定 */
+.ov { position: absolute; pointer-events: none; }
+.mk { position: absolute; border: 2.5px solid var(--signal); border-radius: 7px; background: rgba(240, 96, 42, .10); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 0 16px 2px rgba(240, 96, 42, .45); }
+.mk.miss { border-style: dashed; background: rgba(240, 96, 42, .05); box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
+.mk .tag { position: absolute; left: -3px; bottom: calc(100% + 5px); background: var(--signal); color: #fff; font: 700 11px/1 var(--sans); padding: 4px 7px; border-radius: 5px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.mk .tag.in { bottom: auto; top: 3px; left: 3px; }
+.ov[hidden] { display: none !important; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink2); font-size: 13px; background: rgba(237,240,245,.75); }
 
 .pv-bar { padding: 8px 16px 12px; }
@@ -110,7 +117,7 @@ button { cursor: pointer; }
   <h1>每一項設定旁邊都有「預覽」</h1>
   <p>按「預覽」：左邊是原本的設定，右邊是新設定，用這一項自己的示範情境同時播給你看。可以兩區都看、只看對話區或只看候選池，放進螢幕或調比例，拖下面的進度條看任何一刻。</p>
   <div id="groups"></div>
-  <p class="foot">兩邊的畫面是系統真的程式（v2.1.20 用戶端，加上錄下來的真實對話）錄成的影片，所以拖到哪裡都是真畫面。做進系統時改成打開預覽當場播。開關可以撥（不會存），右邊會標「你剛撥的」。</p>
+  <p class="foot">兩邊的畫面是系統真的程式（v2.1.20 用戶端，加上錄下來的真實對話）錄成的影片，所以拖到哪裡都是真畫面。哪裡不一樣是照兩邊畫面上的內容自動比出來的（像比較兩版文件），沒有人工標。做進系統時改成打開預覽當場播。開關可以撥（不會存），右邊會標「你剛撥的」。</p>
 </div>
 
 <div class="pv" id="pv" hidden role="dialog" aria-modal="true" aria-labelledby="pv-title">
@@ -140,14 +147,16 @@ button { cursor: pointer; }
       </div>
       </div>
       <span class="sep"></span>
+      <button type="button" class="btn on" id="mark-btn" aria-pressed="true">▣ 標出不一樣的地方</button>
+      <span class="sep"></span>
       <div class="tgrp">
         <button type="button" class="btn primary" id="play">▶ 播放</button>
         <button type="button" class="btn" id="replay">↺ 重播</button>
       </div>
     </div>
     <div class="pv-panes">
-      <figure class="pane now"><figcaption>原本的設定 <span class="val" id="val-now"></span></figcaption><div class="vp" id="vp-now"><div class="stg"><video muted playsinline preload="auto"></video></div><div class="loading">影片載入中…</div></div></figure>
-      <figure class="pane flip"><figcaption><span id="flip-name">新設定</span> <span class="val" id="val-flip"></span></figcaption><div class="vp" id="vp-flip"><div class="stg"><video muted playsinline preload="auto"></video></div><div class="loading">影片載入中…</div></div></figure>
+      <figure class="pane now"><figcaption>原本的設定 <span class="val" id="val-now"></span></figcaption><div class="vp" id="vp-now"><div class="stg"><video muted playsinline preload="auto"></video><div class="ov"></div></div><div class="loading">影片載入中…</div></div></figure>
+      <figure class="pane flip"><figcaption><span id="flip-name">新設定</span> <span class="val" id="val-flip"></span></figcaption><div class="vp" id="vp-flip"><div class="stg"><video muted playsinline preload="auto"></video><div class="ov"></div></div><div class="loading">影片載入中…</div></div></figure>
     </div>
     <div class="pv-bar">
       <div class="cap" id="cap"></div>
@@ -157,12 +166,12 @@ button { cursor: pointer; }
         </div>
         <div class="time" id="time">0.0 / 0.0 秒</div>
       </div>
-      <div class="hint">橘色＝兩邊不一樣的時候。拖進度條看任何一刻；空白鍵播放／暫停，← → 一次走 0.1 秒，Esc 關閉。</div>
+      <div class="hint">橘色＝兩邊不一樣的時候（框和說明都是照兩邊畫面的內容自動比出來的）。拖進度條看任何一刻；空白鍵播放／暫停，← → 一次走 0.1 秒，Esc 關閉。</div>
     </div>
   </div>
 </div>
 
-<script id="data" type="application/json">{"media":"laptop-switch-preview-media","items":[{"key":"pace.show_understood","label":"顯示「我聽懂了：…」","block":"進度行","on":"這句話新增或改了需求時，顯示一行「我聽懂了：預算 5 萬以內、剪片」。","off":"不顯示這一行。","now":"開","flip":"關","region":"chat","case":"新對話送出「預算 3 萬以內，主要拿來剪片」（錄下來的真實一輪）。這幾秒系統會自動打開權重抽屜，霧面會蓋住進度行；錄影時拿掉了霧面，方便你看","video":{"now":"69eddf170d.mp4","flip":"bf6ca045f3.mp4"},"dur":{"now":22.42,"flip":22.45},"segs":[{"a":6.1,"b":11,"cap":"右邊少了「提取關鍵信息：預算 3 萬以內、主要用途：剪片」這一行（後面的進度行因此提早出現）"}]},{"key":"pace.show_count","label":"顯示「符合條件的有 N 台」","block":"進度行","on":"算好台數後顯示一行「符合條件的有 38 台」。","off":"不顯示台數。","now":"開","flip":"關","region":"chat","case":"新對話送出「預算 3 萬以內，主要拿來剪片」（錄下來的真實一輪）。這幾秒系統會自動打開權重抽屜，霧面會蓋住進度行；錄影時拿掉了霧面，方便你看","video":{"now":"69eddf170d.mp4","flip":"4672d30cb6.mp4"},"dur":{"now":22.42,"flip":22.46},"segs":[{"a":8.1,"b":11,"cap":"右邊少了「檢索到符合條件數量：717 台」這一行"}]},{"key":"pace.keep_steps","label":"回覆出來後，進度行留在上面","block":"進度行","on":"回覆出現後，剛剛的進度行變成灰色小字，留在這則回覆上方（重新整理後消失）。","off":"回覆一出現，進度行就收起來。","now":"關","flip":"開","region":"chat","case":"新對話送出「預算 3 萬以內，主要拿來剪片」（錄下來的真實一輪），播完後往上捲到這則回覆。這幾秒系統會自動打開權重抽屜，霧面會蓋住進度行；錄影時拿掉了霧面，方便你看","video":{"now":"6ffe02447c.mp4","flip":"2937269b4e.mp4"},"dur":{"now":25.93,"flip":25.93},"segs":[{"a":11,"b":20.5,"cap":"回覆出來後，右邊這則回覆上方留著剛剛的 3 行進度（灰色小字），左邊收起來了；回覆很長，自動捲到底後要往上捲才看得到"},{"a":23,"b":25.93,"cap":"往上捲到這則回覆：右邊回覆上方留著剛剛的 3 行進度（灰色小字），左邊沒有"}]},{"key":"card.recommend","label":"推薦卡","block":"回覆卡片","on":"回覆裡列出前幾名和理由。","off":"不出推薦卡。","now":"關","flip":"開","region":"chat","case":"接著說「很少帶出門，大多放桌上。直接推薦幾台給我吧」","video":{"now":"bfbc01ba73.mp4","flip":"9832ba3e1b.mp4"},"dur":{"now":3,"flip":3},"segs":[{"a":0,"b":3,"cap":"右邊的回覆是推薦卡（前三名的機型卡）；左邊只用文字列出三台"}]},{"key":"step.reorder","label":"卡片滑到新位置","block":"候選池","on":"排名變了時，卡片從舊位置滑到新位置。","off":"直接換位置。","now":"開","flip":"關","region":"pool","case":"在右邊第 1 名的選單按「不考慮這台」，其他往前補（模擬）","video":{"now":"a841f8aeb3.mp4","flip":"d45eaffc28.mp4"},"dur":{"now":8.74,"flip":6.38},"segs":[{"a":1.8,"b":3.7,"cap":"左邊的卡片從舊位置滑到新位置；右邊直接跳到新位置"}]}]}</script>
+<script id="data" type="application/json">{"media":"laptop-switch-preview-media","items":[{"key":"pace.show_understood","label":"顯示「我聽懂了：…」","block":"進度行","on":"這句話新增或改了需求時，顯示一行「我聽懂了：預算 5 萬以內、剪片」。","off":"不顯示這一行。","now":"開","flip":"關","region":"chat","case":"新對話送出「預算 3 萬以內，主要拿來剪片」（錄下來的真實一輪）。這幾秒系統會自動打開權重抽屜，霧面會蓋住進度行；錄影時拿掉了霧面，方便你看","video":{"now":"07565a5d9a.mp4","flip":"ec14c59e68.mp4"},"dur":{"now":22.43,"flip":22.41},"segs":[{"a":6.2,"b":11}],"step":0.1,"marks":[[0,61,[]],[62,62,[["n","chg",307,125,302,13,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",2,0],["f","chg",307,125,271,13,"檢索到符合條件數量： 717 台",2,0]]],[63,63,[["n","chg",307,121,302,29,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",2,0],["f","chg",307,121,271,29,"檢索到符合條件數量： 717 台",2,0]]],[64,64,[["n","chg",307,119,302,37,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",2,0],["f","chg",307,119,271,37,"檢索到符合條件數量： 717 台",2,0]]],[65,65,[["n","chg",307,118,302,41,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",2,0],["f","chg",307,118,271,41,"檢索到符合條件數量： 717 台",2,0]]],[66,66,[["n","chg",307,117,302,42,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",2,0],["f","chg",307,117,271,42,"檢索到符合條件數量： 717 台",2,0]]],[67,67,[["n","chg",307,117,302,43,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",2,0],["f","chg",307,117,271,42,"檢索到符合條件數量： 717 台",2,0]]],[68,81,[["n","chg",307,117,302,43,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",2,0],["f","chg",307,117,271,43,"檢索到符合條件數量： 717 台",2,0]]],[82,82,[["n","only",307,117,302,17,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0],["f","miss",307,115,302,0,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0],["n","move",307,178,271,5,"瘋狂整理所有數據，準備回覆用戶！請稍等",1,-1],["f","move",307,143,271,17,"瘋狂整理所有數據，準備回覆用戶！請稍等",1,-1]]],[83,83,[["n","only",307,117,302,17,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0],["f","miss",307,115,302,0,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0],["n","move",307,174,271,12,"瘋狂整理所有數據，準備回覆用戶！請稍等",1,-1],["f","move",307,143,271,17,"瘋狂整理所有數據，準備回覆用戶！請稍等",1,-1]]],[84,84,[["n","only",307,117,302,17,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0],["f","miss",307,115,302,0,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0],["n","move",307,172,271,16,"瘋狂整理所有數據，準備回覆用戶！請稍等",1,-1],["f","move",307,143,271,17,"瘋狂整理所有數據，準備回覆用戶！請稍等",1,-1]]],[85,85,[["n","only",307,117,302,17,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0],["f","miss",307,115,302,0,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0],["n","move",307,171,271,17,"瘋狂整理所有數據，準備回覆用戶！請稍等",1,-1],["f","move",307,143,271,17,"瘋狂整理所有數據，準備回覆用戶！請稍等",1,-1]]],[86,108,[["n","only",307,117,302,17,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0],["f","miss",307,115,302,0,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0]]],[109,109,[["n","only",307,112,302,17,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0],["f","miss",307,109,302,0,"提取關鍵信息：預算 3 萬以內、主要用途：剪片",1,0]]],[110,224,[]]]},{"key":"pace.show_count","label":"顯示「符合條件的有 N 台」","block":"進度行","on":"算好台數後顯示一行「符合條件的有 38 台」。","off":"不顯示台數。","now":"開","flip":"關","region":"chat","case":"新對話送出「預算 3 萬以內，主要拿來剪片」（錄下來的真實一輪）。這幾秒系統會自動打開權重抽屜，霧面會蓋住進度行；錄影時拿掉了霧面，方便你看","video":{"now":"07565a5d9a.mp4","flip":"2634a5f1f4.mp4"},"dur":{"now":22.43,"flip":22.41},"segs":[{"a":8.2,"b":11}],"step":0.1,"marks":[[0,81,[]],[82,108,[["n","chg",307,143,191,17,"檢索到符合條件數量： 717 台",1,0],["f","chg",307,143,143,17,"正在調用比對機型數據",1,0]]],[109,109,[["n","chg",307,138,191,17,"檢索到符合條件數量： 717 台",1,0],["f","chg",307,141,143,17,"正在調用比對機型數據",1,0]]],[110,224,[]]]},{"key":"pace.keep_steps","label":"回覆出來後，進度行留在上面","block":"進度行","on":"回覆出現後，剛剛的進度行變成灰色小字，留在這則回覆上方（重新整理後消失）。","off":"回覆一出現，進度行就收起來。","now":"關","flip":"開","region":"chat","case":"新對話送出「預算 3 萬以內，主要拿來剪片」（錄下來的真實一輪），播完後往上捲到這則回覆。這幾秒系統會自動打開權重抽屜，霧面會蓋住進度行；錄影時拿掉了霧面，方便你看","video":{"now":"2bf3301853.mp4","flip":"e49cf9a9cc.mp4"},"dur":{"now":25.91,"flip":25.94},"segs":[{"a":11.4,"b":12.7},{"a":22.8,"b":25.94}],"step":0.1,"marks":[[0,113,[]],[114,114,[["f","only",329,109,259,53,"正在理解你的話",3,0],["n","miss",329,60,259,0,"正在理解你的話",3,0]]],[115,117,[["f","only",329,108,259,53,"正在理解你的話",3,0],["n","miss",329,60,259,0,"正在理解你的話",3,0]]],[118,126,[["f","only",329,107,259,54,"正在理解你的話",3,0],["n","miss",329,60,259,0,"正在理解你的話",3,0]]],[127,227,[]],[228,228,[["f","only",329,80,259,54,"正在理解你的話",3,0],["n","miss",329,54,259,0,"正在理解你的話",3,0]]],[229,259,[["f","only",329,103,259,54,"正在理解你的話",3,0],["n","miss",329,56,259,0,"正在理解你的話",3,0]]]]},{"key":"card.recommend","label":"推薦卡","block":"回覆卡片","on":"回覆裡列出前幾名和理由。","off":"不出推薦卡。","now":"關","flip":"開","region":"chat","case":"接著說「很少帶出門，大多放桌上。直接推薦幾台給我吧」","video":{"now":"2c8be9a4a1.mp4","flip":"d436f8cc58.mp4"},"dur":{"now":3,"flip":3},"segs":[{"a":0,"b":3}],"step":0.1,"marks":[[0,30,[["n","chg",315,636,331,91,"好，大多放桌上就以效能為優先，我挑了這三台：1. 华…",1,0],["f","chg",315,34,373,254,"好，大多放桌上就以效能為優先，我挑了這三台：",15,0],["f","chg",331,341,357,197,"第 3 名",14,0],["f","chg",331,591,357,198,"第 5 名",14,0]]]]},{"key":"step.reorder","label":"卡片滑到新位置","block":"候選池","on":"排名變了時，卡片從舊位置滑到新位置。","off":"直接換位置。","now":"開","flip":"關","region":"pool","case":"在右邊第 1 名的選單按「不考慮這台」，其他往前補（模擬）","video":{"now":"bee2561808.mp4","flip":"bff33b75b5.mp4"},"dur":{"now":8.82,"flip":6.4},"segs":[{"a":1.9,"b":3.9}],"step":0.1,"marks":[[0,18,[]],[19,19,[["f","move",1016,282,170,247,"ProArt创13 2026 款 · 锐龙版",6,-1]]],[20,20,[["n","move",982,282,170,247,"ProArt创13 2026 款 · 锐龙版",6,-1],["f","move",810,282,170,247,"ProArt创13 2026 款 · 锐龙版",6,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[21,21,[["n","move",810,282,376,418,"ProArt创13 2026 款 · 锐龙版",14,-1],["f","move",810,282,170,333,"ProArt创13 2026 款 · 锐龙版",10,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[22,22,[["n","move",810,282,582,418,"ProArt创13 2026 款 · 锐龙版",26,-1],["f","move",810,282,170,333,"ProArt创13 2026 款 · 锐龙版",10,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[23,23,[["n","move",879,282,513,418,"ProArt创13 2026 款 · 锐龙版",27,-1],["f","move",810,282,170,333,"ProArt创13 2026 款 · 锐龙版",10,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[24,24,[["n","move",877,282,515,418,"ProArt创13 2026 款 · 锐龙版",28,-1],["f","move",810,282,170,333,"ProArt创13 2026 款 · 锐龙版",10,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[25,25,[["n","move",861,282,526,418,"ProArt创13 2026 款 · 锐龙版",30,-1],["f","move",810,282,170,333,"ProArt创13 2026 款 · 锐龙版",10,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[26,26,[["n","move",848,282,504,418,"ProArt创13 2026 款 · 锐龙版",33,-1],["f","move",810,282,170,333,"ProArt创13 2026 款 · 锐龙版",10,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[27,27,[["n","move",837,282,485,418,"ProArt创13 2026 款 · 锐龙版",34,-1],["f","move",810,282,170,333,"ProArt创13 2026 款 · 锐龙版",10,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[28,28,[["n","move",828,282,467,418,"ProArt创13 2026 款 · 锐龙版",34,-1],["f","move",810,282,170,333,"ProArt创13 2026 款 · 锐龙版",10,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[29,29,[["n","move",822,282,495,418,"ProArt创13 2026 款 · 锐龙版",34,-1],["f","move",810,282,170,333,"ProArt创13 2026 款 · 锐龙版",10,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[30,30,[["n","move",817,282,521,418,"ProArt创13 2026 款 · 锐龙版",34,-1],["f","move",810,282,170,333,"ProArt创13 2026 款 · 锐龙版",10,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[31,31,[["n","move",1025,282,331,418,"战99 Ultra 14 英寸 锐龙版",22,-1],["n","move",842,660,170,40,"65",2,-1],["f","move",1016,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[32,32,[["n","move",1198,300,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["n","move",832,660,170,40,"65",2,-1],["n","move",1054,660,170,40,"65",2,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[33,33,[["n","move",1208,293,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["n","move",825,660,170,40,"65",2,-1],["n","move",1043,660,170,40,"65",2,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[34,34,[["n","move",1214,288,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["n","move",819,660,170,40,"65",2,-1],["n","move",1034,660,170,40,"65",2,-1],["f","move",1222,282,170,333,"战99 Ultra 14 英寸 锐龙版",10,-1],["f","move",810,660,170,40,"65",2,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[35,35,[["n","move",1028,660,320,40,"65",3,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[36,36,[["n","move",1023,660,339,40,"65",4,-1],["f","move",1016,660,170,40,"65",2,-1],["f","move",1222,660,170,40,"63",2,-1]]],[37,38,[["f","move",1222,660,170,40,"63",2,-1]]],[39,88,[]]]}]}</script>
 <script>
 (() => {
   const D = JSON.parse(document.getElementById("data").textContent);
@@ -199,8 +208,8 @@ button { cursor: pointer; }
 
   // ---------- 預覽窗 ----------
   const pv = $("pv");
-  const sides = ["now", "flip"].map((s) => ({ s, vp: $(`vp-${s}`), stg: $(`vp-${s}`).querySelector(".stg"), v: $(`vp-${s}`).querySelector("video"), ld: $(`vp-${s}`).querySelector(".loading") }));
-  let cur = null, T = 0, total = 1, playing = false, last = 0, view = "all", mode = "fit", zoom = 1, opener = null;
+  const sides = ["now", "flip"].map((s) => ({ s, vp: $(`vp-${s}`), stg: $(`vp-${s}`).querySelector(".stg"), v: $(`vp-${s}`).querySelector("video"), ov: $(`vp-${s}`).querySelector(".ov"), ld: $(`vp-${s}`).querySelector(".loading") }));
+  let cur = null, T = 0, total = 1, playing = false, last = 0, view = "all", mode = "fit", zoom = 1, opener = null, scale = 1, marksOn = true, drawn = "";
 
   function open(it) {
     cur = it; opener = document.activeElement;
@@ -216,7 +225,8 @@ button { cursor: pointer; }
       x.v.src = `${D.media}/${it.video[x.s]}`;
       x.v.load();
     }
-    $("segs").innerHTML = it.segs.map((g) => `<div class="seg" style="left:${(g.a / total) * 100}%;width:${Math.max(0.6, ((g.b - g.a) / total) * 100)}%" title="第 ${g.a.toFixed(1)}～${g.b.toFixed(1)} 秒：${esc(g.cap)}"></div>`).join("");
+    $("segs").innerHTML = it.segs.map((g) => `<div class="seg" style="left:${(g.a / total) * 100}%;width:${Math.max(0.6, ((g.b - g.a) / total) * 100)}%" title="第 ${g.a.toFixed(1)}～${g.b.toFixed(1)} 秒不一樣"></div>`).join("");
+    drawn = "";
     const step = total > 16 ? 2 : total > 6 ? 1 : 0.5;
     let ticks = "";
     for (let t = 0; t <= total + 0.001; t += step) ticks += `<span class="tick" style="left:${(t / total) * 100}%">${Number.isInteger(t) ? t : t.toFixed(1)}s</span>`;
@@ -262,7 +272,9 @@ button { cursor: pointer; }
       x.stg.style.width = `${Math.round(r.w * s)}px`;
       x.stg.style.height = `${Math.round(r.h * s)}px`;
       Object.assign(x.v.style, { width: `${W * s}px`, height: `${H * s}px`, left: `${-r.x * s}px`, top: `${-r.y * s}px` });
+      Object.assign(x.ov.style, { width: `${W * s}px`, height: `${H * s}px`, left: `${-r.x * s}px`, top: `${-r.y * s}px` });
     }
+    scale = s; drawn = ""; drawMarks();
     $("zoom-val").textContent = `${Math.round(s * 100)}%`;
     $("zoom-range").value = String(Math.round(s * 100));
     document.querySelectorAll("[data-view]").forEach((b) => { b.classList.toggle("on", b.dataset.view === view); b.setAttribute("aria-pressed", String(b.dataset.view === view)); });
@@ -317,8 +329,63 @@ button { cursor: pointer; }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+  // ---------- 標出不一樣的地方 ----------
+  const TAG = { only: "只有這邊有", miss: "這邊沒有", chg: "內容不同", move: "位置不同", look: "樣子不同", typ: "打字進度不同" };
+  /** 這一刻的框：[邊, 種類, x, y, w, h, 字, 幾塊, 同一處的編號]（畫面座標 1440×900）。 */
+  function marksAt(t) {
+    if (!cur?.marks) return [];
+    const n = Math.round(t / cur.step);
+    for (const [a, b, ms] of cur.marks) if (n >= a && n <= b) return ms;
+    return [];
+  }
+  function drawMarks() {
+    if (!cur) return;
+    const ms = marksAt(T);
+    const key = `${scale}|${marksOn}|${JSON.stringify(ms)}`;
+    if (key === drawn) return;
+    drawn = key;
+    for (const x of sides) {
+      x.ov.hidden = !marksOn;
+      const mine = ms.filter((m) => m[0] === (x.s === "now" ? "n" : "f"));
+      // 標籤只給最大的 3 個框，其他只畫框，免得字疊在一起。
+      const big = new Set([...mine].sort((p, q) => q[4] * Math.max(q[5], 6) - p[4] * Math.max(p[5], 6)).slice(0, 3));
+      x.ov.innerHTML = mine.map((m) => {
+        const [, k, mx, my, mw, mh] = m;
+        const pad = 4, line = mh === 0;
+        const l = mx * scale - pad, t = (line ? my * scale - 4 : my * scale - pad), w = mw * scale + pad * 2, h = line ? 8 : mh * scale + pad * 2;
+        const tag = big.has(m) ? `<span class="tag${t < 24 ? " in" : ""}">${TAG[k]}</span>` : "";
+        return `<div class="mk ${k}" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px">${tag}</div>`;
+      }).join("");
+    }
+  }
+  /** 幾個框用一句話叫：第一個框的字，多個就寫「等幾處」。 */
+  const q = (xs) => `「${xs[0]?.[6] ?? ""}」${xs.length > 1 ? `等 ${xs.length} 處` : ""}`;
+  /** 這一刻差在哪：照框寫成一句話（最多兩件，其他寫「還有幾件」）。 */
+  function describe(ms) {
+    const out = [];
+    for (const sd of ["f", "n"]) {
+      const xs = ms.filter((m) => m[1] === "only" && m[0] === sd);
+      if (xs.length) out.push(`新設定${sd === "f" ? "多了" : "少了"}${q(xs)}`);
+    }
+    for (const g of new Set(ms.filter((m) => m[1] === "chg").map((m) => m[8]))) {
+      out.push(`原本是${q(ms.filter((m) => m[8] === g && m[0] === "n"))}，新設定是${q(ms.filter((m) => m[8] === g && m[0] === "f"))}`);
+    }
+    for (const k of ["move", "typ", "look"]) {
+      const xs = [...new Map(ms.filter((m) => m[1] === k).map((m) => [m[6], m])).values()];
+      if (xs.length) out.push(`${q(xs)}${TAG[k]}`);
+    }
+    return out.length > 2 ? `${out.slice(0, 2).join("；")}；還有 ${out.length - 2} 件` : out.join("；");
+  }
+  $("mark-btn").addEventListener("click", () => {
+    marksOn = !marksOn;
+    $("mark-btn").classList.toggle("on", marksOn);
+    $("mark-btn").setAttribute("aria-pressed", String(marksOn));
+    drawn = ""; drawMarks();
+  });
+
   function render() {
     if (!cur) return;
+    drawMarks();
     const p = (T / total) * 100;
     $("head").style.left = `${p}%`;
     $("fill").style.width = `${p}%`;
@@ -326,9 +393,10 @@ button { cursor: pointer; }
     $("track").setAttribute("aria-valuenow", T.toFixed(1));
     $("play").textContent = playing ? "❚❚ 暫停" : "▶ 播放";
     const g = cur.segs.find((x) => T >= x.a - 0.05 && T <= x.b + 0.05);
+    const what = describe(marksAt(T));
     const cap = $("cap");
-    cap.classList.toggle("diff", !!g);
-    cap.textContent = g ? `第 ${g.a.toFixed(1)}～${g.b.toFixed(1)} 秒不一樣：${g.cap}` : cur.segs.length ? "這一刻兩邊一樣。橘色那一段才不一樣，可以直接拖過去看。" : "整段兩邊都一樣。";
+    cap.classList.toggle("diff", !!g && !!what);
+    cap.textContent = g && what ? `第 ${g.a.toFixed(1)}～${g.b.toFixed(1)} 秒不一樣：${what}` : cur.segs.length ? "這一刻兩邊一樣。橘色那一段才不一樣，可以直接拖過去看。" : "整段兩邊都一樣。";
   }
   $("play").addEventListener("click", () => (playing ? pause() : play()));
   $("replay").addEventListener("click", () => { T = 0; play(); });
