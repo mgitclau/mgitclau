@@ -56,6 +56,8 @@ button { cursor: pointer; }
 .btn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; min-width: 86px; }
 .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.tgrp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tlab { font-size: 12px; font-weight: 600; color: var(--ink3); margin-right: 2px; }
 .zoom { position: relative; }
 .zoom-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 3; background: #fff; border-radius: 14px; box-shadow: var(--sh), 0 0 0 1px var(--line2); padding: 12px 14px; width: 260px; }
 .zoom-pop input[type=range] { width: 100%; accent-color: var(--accent); }
@@ -106,7 +108,7 @@ button { cursor: pointer; }
 <div class="adm">
   <div class="eyebrow">AI 筆電選購助手 · 後台 · 預覽窗 Demo</div>
   <h1>每一項設定旁邊都有「預覽」</h1>
-  <p>按「預覽」：左邊是原本的設定，右邊是新設定，用這一項自己的示範情境同時播給你看。可以只看對話區或候選池、調比例，拖下面的進度條看任何一刻。</p>
+  <p>按「預覽」：左邊是原本的設定，右邊是新設定，用這一項自己的示範情境同時播給你看。可以兩區都看、只看對話區或只看候選池，放進螢幕或調比例，拖下面的進度條看任何一刻。</p>
   <div id="groups"></div>
   <p class="foot">兩邊的畫面是系統真的程式（v2.1.20 用戶端，加上錄下來的真實對話）錄成的影片，所以拖到哪裡都是真畫面。做進系統時改成打開預覽當場播。開關可以撥（不會存），右邊會標「你剛撥的」。</p>
 </div>
@@ -118,7 +120,16 @@ button { cursor: pointer; }
       <button type="button" class="pv-x" id="pv-x" aria-label="關閉">×</button>
     </div>
     <div class="pv-tools">
-      <button type="button" class="btn" data-view="all">放進螢幕</button>
+      <div class="tgrp" role="group" aria-label="看哪裡">
+        <span class="tlab">看哪裡</span>
+        <button type="button" class="btn" data-view="all">兩區都看</button>
+        <button type="button" class="btn" data-view="chat">只看對話區</button>
+        <button type="button" class="btn" data-view="pool">只看候選池</button>
+      </div>
+      <span class="sep"></span>
+      <div class="tgrp" role="group" aria-label="大小">
+      <span class="tlab">大小</span>
+      <button type="button" class="btn" id="fit-btn">放進螢幕</button>
       <div class="zoom">
         <button type="button" class="btn" id="zoom-btn" aria-expanded="false">設定比例 · <span id="zoom-val">100%</span></button>
         <div class="zoom-pop" id="zoom-pop" hidden>
@@ -127,11 +138,12 @@ button { cursor: pointer; }
           <p>100%＝真實大小；放不下時用捲軸移動，兩邊一起捲。</p>
         </div>
       </div>
-      <button type="button" class="btn" data-view="chat">只看對話區</button>
-      <button type="button" class="btn" data-view="pool">只看候選池</button>
+      </div>
       <span class="sep"></span>
-      <button type="button" class="btn primary" id="play">▶ 播放</button>
-      <button type="button" class="btn" id="replay">↺ 重播</button>
+      <div class="tgrp">
+        <button type="button" class="btn primary" id="play">▶ 播放</button>
+        <button type="button" class="btn" id="replay">↺ 重播</button>
+      </div>
     </div>
     <div class="pv-panes">
       <figure class="pane now"><figcaption>原本的設定 <span class="val" id="val-now"></span></figcaption><div class="vp" id="vp-now"><div class="stg"><video muted playsinline preload="auto"></video></div><div class="loading">影片載入中…</div></div></figure>
@@ -212,7 +224,7 @@ button { cursor: pointer; }
     $("track").setAttribute("aria-valuemax", String(total));
     pv.hidden = false;
     document.body.style.overflow = "hidden";
-    setView(it.region, true);
+    view = it.region; mode = "fit"; layout();
     T = 0; playing = false;
     Promise.all(sides.map((x) => new Promise((r) => { if (x.v.readyState >= 2) r(); else x.v.addEventListener("loadeddata", r, { once: true }); }))).then(() => {
       if (cur !== it) return;
@@ -231,8 +243,12 @@ button { cursor: pointer; }
     opener?.focus?.();
   }
 
-  // ---------- 看哪一塊、多大 ----------
-  function setView(v, fit) { view = v; if (fit) mode = "fit"; layout(); }
+  // ---------- 看哪一塊（view）、多大（mode）：兩件事分開，互不干擾 ----------
+  /** 換看哪一塊：大小照舊；固定比例時捲回這一塊的開頭。 */
+  function setView(v) {
+    view = v; layout();
+    if (mode === "fixed") for (const x of sides) { x.vp.scrollLeft = 0; x.vp.scrollTop = 0; }
+  }
   function layout() {
     const r = REGIONS[view];
     let s = zoom;
@@ -249,11 +265,14 @@ button { cursor: pointer; }
     }
     $("zoom-val").textContent = `${Math.round(s * 100)}%`;
     $("zoom-range").value = String(Math.round(s * 100));
-    document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === "all" ? view === "all" && mode === "fit" : b.dataset.view === view));
+    document.querySelectorAll("[data-view]").forEach((b) => { b.classList.toggle("on", b.dataset.view === view); b.setAttribute("aria-pressed", String(b.dataset.view === view)); });
+    $("fit-btn").classList.toggle("on", mode === "fit");
+    $("fit-btn").setAttribute("aria-pressed", String(mode === "fit"));
     $("zoom-btn").classList.toggle("on", mode === "fixed");
   }
   function setZoom(pct) { zoom = Math.max(0.25, Math.min(2, pct / 100)); mode = "fixed"; layout(); }
-  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view, true)));
+  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+  $("fit-btn").addEventListener("click", () => { mode = "fit"; $("zoom-pop").hidden = true; layout(); });
   $("zoom-btn").addEventListener("click", () => { const p = $("zoom-pop"); p.hidden = !p.hidden; $("zoom-btn").setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden && mode === "fit") setZoom(Math.round(parseFloat($("zoom-val").textContent))); });
   $("zoom-range").addEventListener("input", (e) => setZoom(Number(e.target.value)));
   document.querySelectorAll("[data-z]").forEach((b) => b.addEventListener("click", () => setZoom(Number(b.dataset.z))));
