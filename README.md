@@ -6,6 +6,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
+| OneOnly Mic · 三套手机界面、双桌面与 iroh 架构模拟 | https://mgitclau.github.io/mgitclau/oneonly-mic.html | 2026-12-14 |
 | OneOnlyAgentMic · 架构图与手机、电脑交互原型 | https://mgitclau.github.io/mgitclau/mic-studio.html | 2026-12-13 |
 | AI 筆電選購助手 · 架構選型（第一階段） | https://mgitclau.github.io/mgitclau/laptop-assistant-arch-stage1.html | 2026-10-29 |
 | 筆電選購助手 · 系統架構圖 | https://mgitclau.github.io/mgitclau/laptop-guide-architecture.html | 2026-10-29 |
