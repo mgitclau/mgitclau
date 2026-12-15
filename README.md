@@ -101,3 +101,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 常規對比頁第三版（第二版再加 ⑱ 照片換角度 ⑲ 你的一天 ⑳ 聽聽看風扇聲 ㉑ 手放的地方有多熱 ㉒ 螢幕畫出來 ㉓ 你玩的遊戲 ㉔ 適合誰、不適合誰 ㉕ 能做的事 ㉖ 快問快答 ㉗ 換配置 ㉘ 不要它並說原因 ㉙ 找規格；每項一個開關） | https://mgitclau.github.io/mgitclau/laptop-compare-demo/classic3.html | 2026-12-14 |
 | AI 筆電選購助手 · 補位飛入 Demo（前面很多台被篩掉時：被篩掉的飛進「不符合需求」泡泡、後面的卡怎麼飛上來；左現在右新方案、5 個方案＋起點／路徑／節奏／起步／離開先後混搭、3 個情境、可拖進度條與慢放） | https://mgitclau.github.io/mgitclau/laptop-reflow-demo.html | 2026-12-14 |
 | AI 筆電選購助手 · 範例句飛入 Demo（點範例句只填入輸入框時，讓字看得出飛進輸入框：A 整句飛入、B 按鈕變形、C 逐字飛入、D 光點＋打字，加「現在」對照；單看／並排比較、慢放、電腦／手機、落地提示等細節開關） | https://mgitclau.github.io/mgitclau/laptop-example-fly-demo.html | 2026-12-15 |
+| AI 筆電選購助手 · 開關合併 Demo（左＝現在後台畫面地圖的開關，右＝合併後；點右邊一張卡，左邊亮出對應的開關、換選項左邊跟著撥；71 組分五種：單選、開關＋那一頁、同一件事、兩種做法、多選，可分開打開；附分析報告與標記「要／不要／再想想」） | https://mgitclau.github.io/mgitclau/laptop-switch-merge.html | 2026-12-15 |

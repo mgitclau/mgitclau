@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>開關合併 Demo</title>
+<style>
+/* 外框照 White A（docs 規定 Demo 一律用 White A）；兩個面板裡的每一列照後台「畫面地圖」的樣子畫。 */
+:root {
+  --ground: #C6CDDC; --ground-2: #BAC3D5; --panel: #EDF0F5; --card: #fff; --group: #EBEEF4; --inner: #F2F4F8;
+  --ink: #12151C; --ink-2: #454C5D; --ink-3: #5A6174; --faint: #8a94a3; --line: #D7DCE6; --line-2: #E4E8EF;
+  --accent: #2340C4; --accent-soft: #DDE4F7; --signal: #F0602A; --signal-ink: #A8401A; --signal-soft: #FDEEE6;
+  --ok: #1D7349; --ok-soft: #E3F4EA; --warn: #9A5B0B; --warn-soft: #FBEFD9; --bad: #AE3626; --bad-soft: #F8E4E0;
+  --sh-card: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 14px/1.55 var(--sans); color: var(--ink); background: linear-gradient(160deg, var(--ground), var(--ground-2)) fixed; min-height: 100vh; }
+button { font: inherit; color: inherit; }
+.eyebrow { font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+
+/* ---------- 頂部 ---------- */
+.top { position: sticky; top: 0; z-index: 30; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; background: rgba(237, 240, 245, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1680px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.brand h1 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
+.brand p { margin: 1px 0 0; font-size: 12.5px; color: var(--ink-3); }
+.seg { display: inline-flex; background: var(--group); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; border-radius: 999px; padding: 5px 14px; cursor: pointer; font-size: 13px; color: var(--ink-2); }
+.seg button.on { background: var(--ink); color: #fff; font-weight: 600; }
+.layers { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.layer { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 11px 4px 8px; cursor: pointer; font-size: 12.5px; color: var(--ink-3); }
+.layer i { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid #b4bcc8; display: inline-block; position: relative; flex: none; }
+.layer.on { color: var(--ink); border-color: var(--ink); }
+.layer.on i { background: var(--ink); border-color: var(--ink); }
+.layer.on i::after { content: ""; position: absolute; left: 3.5px; top: 0.5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.layer b { font: 600 11px var(--mono); color: var(--ink-3); }
+.top-r { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pill { border: 1px solid var(--ink); background: #fff; border-radius: 999px; padding: 5px 13px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+.pill:hover { background: var(--inner); }
+.pill.primary { background: var(--ink); color: #fff; }
+.pill.primary:hover { background: #2a2f3a; }
+.pill.ghost { border-color: var(--line); color: var(--ink-3); }
+.saved { font-size: 12px; color: var(--ok); min-width: 4em; }
+.marks { font: 12px var(--mono); color: var(--ink-3); }
+
+/* ---------- 對照面板 ---------- */
+.wrap { max-width: 1680px; margin: 0 auto; padding: 14px 16px 40px; }
+.cmp { display: grid; grid-template-columns: 216px minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.nav { position: sticky; top: 92px; background: #1b2232; color: #d6dbe5; border-radius: 22px; padding: 12px 8px; max-height: calc(100vh - 108px); overflow: auto; }
+.nav h3 { font: 600 10.5px var(--mono); letter-spacing: .08em; color: #8892a6; margin: 10px 10px 4px; text-transform: uppercase; }
+.nav button { display: flex; width: 100%; align-items: center; gap: 6px; border: 0; background: transparent; color: inherit; text-align: left; padding: 6px 10px; border-radius: 10px; cursor: pointer; font-size: 13px; }
+.nav button:hover { background: rgba(255, 255, 255, .07); }
+.nav button.on { background: var(--accent); color: #fff; }
+.nav button span { flex: 1; min-width: 0; }
+.nav .n { font: 11px var(--mono); color: #9aa5b5; white-space: nowrap; }
+.nav button.on .n { color: rgba(255, 255, 255, .85); }
+.nav .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); flex: none; }
+.pane { background: var(--panel); border-radius: 26px; box-shadow: 0 30px 60px -30px rgba(30, 40, 70, .35); display: flex; flex-direction: column; min-width: 0; position: sticky; top: 92px; max-height: calc(100vh - 108px); }
+.pane-h { padding: 14px 18px 0; }
+.pane-h .eyebrow { display: flex; gap: 8px; align-items: center; }
+.pane-h .eyebrow em { font-style: normal; color: var(--signal-ink); background: var(--signal-soft); border-radius: 999px; padding: 0 8px; letter-spacing: 0; text-transform: none; font-family: var(--sans); font-weight: 600; }
+.pane-h h2 { margin: 4px 0 2px; font-size: 17px; }
+.pane-h p { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+.tabs { display: flex; gap: 2px; margin-top: 10px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; background: transparent; padding: 7px 12px 8px; cursor: pointer; color: var(--ink-3); border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 13.5px; }
+.tabs button b { font: 500 11px var(--mono); color: var(--faint); margin-left: 4px; }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+.tabs button:disabled { opacity: .35; cursor: default; }
+.pane-b { overflow: auto; padding: 12px 14px 18px; flex: 1; min-height: 0; scroll-behavior: smooth; position: relative; }
+.elsewhere { margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; background: var(--signal-soft); color: var(--signal-ink); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.elsewhere button { border: 1px solid #f4cdb9; background: #fff; color: var(--signal-ink); border-radius: 999px; padding: 2px 10px; cursor: pointer; font-size: 12px; }
+.elsewhere .x { margin-left: auto; border: 0; background: transparent; font-size: 15px; padding: 0 4px; }
+.empty { padding: 24px; text-align: center; color: var(--ink-3); border: 1px dashed var(--line); border-radius: 14px; }
+
+/* 一列（照後台畫面地圖） */
+.row, .set { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); margin-bottom: 8px; transition: box-shadow .25s var(--ease), border-color .25s, opacity .25s; }
+.set { background: repeating-linear-gradient(135deg, #fafbfc 0 8px, #f3f5f8 8px 16px); align-items: center; }
+.body { flex: 1; min-width: 0; }
+.name { font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.oo { display: flex; gap: 7px; font-size: 12.5px; margin-top: 3px; color: var(--faint); }
+.oo b { flex: none; font-size: 10.5px; font-weight: 700; border-radius: 5px; padding: 0 5px; height: 18px; line-height: 18px; margin-top: 1px; background: var(--inner); border: 1px solid var(--line-2); color: var(--faint); }
+.row.is-on .oo.on, .row.is-off .oo.off { color: var(--ink); }
+.row.is-on .oo.on b { background: var(--ok-soft); color: var(--ok); border-color: #bfe0cc; }
+.row.is-off .oo.off b { background: #eef1f6; color: #3d4a5f; border-color: #d5dbe5; }
+.need { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+.need::before { content: "↳ "; color: var(--faint); }
+.chip { font-size: 11px; font-weight: 500; color: var(--ink-3); background: var(--inner); border: 1px solid var(--line-2); border-radius: 999px; padding: 0 8px; white-space: nowrap; }
+.chip.legacy { border-style: dashed; }
+.chip.motion { color: #6a3fb5; background: #f1ebfb; border-color: #dccdf4; }
+.chip.dead { color: var(--warn); background: var(--warn-soft); border-color: #efd9a4; }
+.chip.merged { color: var(--signal-ink); background: var(--signal-soft); border-color: #f4cdb9; }
+.chip.depchip { color: var(--accent); background: var(--accent-soft); border-color: #c9d4f2; }
+.sw { position: relative; display: inline-block; width: 38px; height: 22px; flex: none; margin-top: 1px; cursor: pointer; }
+.sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.sw i { position: absolute; inset: 0; border-radius: 11px; background: #b4bcc8; transition: background .15s; }
+.sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .18s var(--ease); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.sw input:checked + i { background: var(--accent); }
+.sw input:checked + i::after { transform: translateX(16px); }
+.num { flex: none; display: flex; align-items: center; gap: 4px; }
+.num input { width: 74px; padding: 3px 7px; font: 12.5px var(--mono); text-align: right; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.setv { font-size: 12px; color: var(--accent); margin-top: 3px; }
+.setv.new { color: var(--bad); }
+.open { flex: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; background: #fff; font-size: 12.5px; color: var(--ink-2); }
+details.fold { border: 1px solid var(--line); border-radius: 13px; background: rgba(255, 255, 255, .55); margin-bottom: 8px; }
+details.fold > summary { cursor: pointer; padding: 9px 13px; font-weight: 600; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+details.fold > div { padding: 0 8px 4px; }
+.subh { font: 600 11px var(--mono); color: var(--ink-3); letter-spacing: .06em; margin: 8px 6px 6px; }
+
+/* 左邊：被點到的組 */
+.row.hl-m, .set.hl-m { border-color: var(--signal); box-shadow: 0 0 0 3px rgba(240, 96, 42, .18); }
+.row.hl-d { border-style: dashed; border-color: #9fb0e8; box-shadow: 0 0 0 3px rgba(35, 64, 196, .08); }
+.row.flash { animation: flash 1.4s ease-out; }
+@keyframes flash { 0%, 25% { background: #fff1d6; } 100% { background: var(--card); } }
+.pane.dim .row:not(.hl-m):not(.hl-d), .pane.dim .set:not(.hl-m), .pane.dim details.fold:not(.has-hl) { opacity: .45; }
+.row.is-dead { background: #fbfbfc; }
+.row.is-dead .name { color: var(--ink-3); }
+
+/* 右邊：合併後的卡 */
+.g { border: 1.5px solid var(--ink); border-radius: 16px; background: var(--card); padding: 12px 14px 12px; margin-bottom: 10px; box-shadow: var(--sh-card); cursor: pointer; transition: box-shadow .2s, border-color .2s; }
+.g.focus { border-color: var(--signal); box-shadow: 0 0 0 3px rgba(240, 96, 42, .22), var(--sh-card); }
+.g-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.g-h h4 { margin: 0; font-size: 14.5px; }
+.type { font: 600 10.5px var(--mono); letter-spacing: .04em; border-radius: 6px; padding: 1px 7px; color: #fff; background: var(--ink); white-space: nowrap; }
+.type.same { background: #6a3fb5; } .type.page { background: var(--accent); } .type.multi { background: #1D7349; } .type.alt { background: #8a6d1d; }
+.g-why { font-size: 12.5px; color: var(--ink-3); margin: 5px 0 8px; }
+.opts { display: grid; gap: 5px; }
+.og { font: 600 10.5px var(--mono); color: var(--faint); letter-spacing: .06em; margin: 4px 2px 0; }
+.opt { display: flex; gap: 9px; align-items: flex-start; border: 1px solid var(--line); border-radius: 11px; padding: 7px 10px; background: #fff; cursor: pointer; text-align: left; width: 100%; }
+.opt:hover { border-color: #9aa3b5; }
+.opt .rd { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #9aa3b5; flex: none; margin-top: 2px; position: relative; }
+.opt.on { border-color: var(--accent); background: #f4f6fd; }
+.opt.on .rd { border-color: var(--accent); }
+.opt.on .rd::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); }
+.opt .ol { font-weight: 600; font-size: 13px; }
+.opt .od { display: block; font-size: 12px; color: var(--ink-3); font-weight: 400; }
+.opt .new { font-size: 10.5px; font-weight: 700; color: #fff; background: var(--bad); border-radius: 5px; padding: 0 5px; margin-left: 4px; }
+.opt .go { display: block; font-size: 11.5px; color: var(--accent); }
+.altseg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.altseg .opt { align-items: center; }
+.ms { display: flex; flex-wrap: wrap; gap: 6px; }
+.mi { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px 4px 7px; background: #fff; cursor: pointer; font-size: 12.5px; }
+.mi i { width: 15px; height: 15px; border-radius: 4px; border: 1.5px solid #9aa3b5; position: relative; flex: none; }
+.mi.on { border-color: #9cc9ae; background: #f1f9f4; }
+.mi.on i { background: var(--ok); border-color: var(--ok); }
+.mi.on i::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.mi.dead { opacity: .55; }
+.ms-tools { display: flex; gap: 10px; margin-top: 7px; font-size: 12px; }
+.ms-tools button { border: 0; background: transparent; color: var(--accent); cursor: pointer; padding: 0; }
+.warnline { margin-top: 8px; font-size: 12px; color: var(--bad); background: var(--bad-soft); border-radius: 8px; padding: 5px 9px; }
+.noteline { margin-top: 7px; font-size: 12px; color: var(--ink-3); }
+.noteline::before { content: "＊"; color: var(--faint); }
+.deps { margin-top: 7px; font-size: 12px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.deps .chip { cursor: default; }
+.deps .chip.off { color: var(--faint); text-decoration: line-through; }
+.deps details summary { cursor: pointer; color: var(--accent); }
+.deps details[open] summary { margin-bottom: 4px; }
+.deps details > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.verdict { display: flex; gap: 5px; align-items: center; margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line); flex-wrap: wrap; }
+.verdict .vb { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 2px 11px; font-size: 12px; cursor: pointer; color: var(--ink-3); }
+.verdict .vb.on.yes { background: var(--ok); border-color: var(--ok); color: #fff; }
+.verdict .vb.on.no { background: var(--bad); border-color: var(--bad); color: #fff; }
+.verdict .vb.on.maybe { background: #8a6d1d; border-color: #8a6d1d; color: #fff; }
+.verdict input { flex: 1; min-width: 120px; border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; font: inherit; font-size: 12px; }
+.verdict .vh { font-size: 11.5px; color: var(--faint); margin-right: 2px; }
+.stub { border: 1px dashed #f0b89c; border-radius: 12px; padding: 7px 12px; margin-bottom: 8px; font-size: 12.5px; color: var(--signal-ink); background: rgba(253, 238, 230, .5); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; cursor: pointer; }
+.stub b { font-weight: 600; }
+
+/* ---------- 分析報告 ---------- */
+.rep { max-width: 1180px; margin: 0 auto; }
+.card { background: var(--card); border-radius: 22px; box-shadow: var(--sh-card); padding: 20px 22px; margin-bottom: 14px; }
+.card h2 { margin: 2px 0 10px; font-size: 18px; }
+.card h3 { margin: 16px 0 8px; font-size: 15px; }
+.lead { font-size: 15.5px; line-height: 1.7; margin: 0; }
+.lead b { background: linear-gradient(transparent 60%, #ffd9c7 60%); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+.stat { background: var(--group); border-radius: 16px; padding: 12px 14px; }
+.stat b { display: block; font: 700 24px var(--mono); letter-spacing: -.02em; }
+.stat span { font-size: 12.5px; color: var(--ink-3); }
+.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.kind { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.kind p { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+.kind .ex { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+.find { margin: 0; padding-left: 0; list-style: none; counter-reset: f; }
+.find li { counter-increment: f; position: relative; padding: 9px 0 9px 34px; border-top: 1px solid var(--line-2); font-size: 13.5px; }
+.find li:first-child { border-top: 0; }
+.find li::before { content: counter(f); position: absolute; left: 0; top: 9px; width: 22px; height: 22px; border-radius: 50%; background: var(--signal); color: #fff; font: 700 11.5px/22px var(--mono); text-align: center; }
+.find li small { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 2px; }
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+th { font: 600 11px var(--mono); color: var(--ink-3); letter-spacing: .04em; white-space: nowrap; }
+td.n { font-family: var(--mono); white-space: nowrap; }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: var(--inner); }
+.vtag { font-size: 11px; border-radius: 999px; padding: 0 8px; white-space: nowrap; }
+.vtag.yes { background: var(--ok-soft); color: var(--ok); } .vtag.no { background: var(--bad-soft); color: var(--bad); } .vtag.maybe { background: #f4ecd6; color: #6f5714; }
+.how { font-size: 13.5px; color: var(--ink-2); margin: 0; padding-left: 18px; }
+.how li { margin: 4px 0; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 999px; padding: 8px 16px; font-size: 13px; z-index: 50; box-shadow: var(--sh-card); }
+.mob { display: none; }
+
+/* ---------- 窄螢幕 ---------- */
+@media (max-width: 1100px) {
+  .cmp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .nav { grid-column: 1 / -1; position: static; max-height: none; display: flex; gap: 4px; overflow-x: auto; padding: 8px; border-radius: 18px; }
+  .nav h3 { display: none; }
+  .nav button { width: auto; white-space: nowrap; flex: none; }
+}
+@media (max-width: 760px) {
+  .cmp { grid-template-columns: minmax(0, 1fr); }
+  .mob { display: flex; justify-content: center; margin-bottom: 10px; }
+  .top { position: static; }
+  .pane { position: static; max-height: none; }
+  .pane.hide-m { display: none; }
+  .top-r { margin-left: 0; }
+  .altseg { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><h1>開關合併 Demo</h1><p>左邊是現在後台「畫面地圖」的開關，右邊是合併後的樣子；點右邊任何一張卡，左邊亮出它對應的開關。</p></div>
+  <div class="seg" id="view"><button data-v="panel" class="on">對照面板</button><button data-v="report">分析報告</button></div>
+  <div class="layers" id="layers"></div>
+  <div class="top-r">
+    <span class="marks" id="marks"></span>
+    <button class="pill primary" id="save">儲存</button>
+    <button class="pill" id="copy">複製結果給 Lumi</button>
+    <button class="pill ghost" id="reset" title="左右兩邊的值都回到開發庫現在的樣子">值回到開發庫</button>
+    <span class="saved" id="savedMsg"></span>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section id="panelView">
+    <div class="mob"><div class="seg" id="mobSeg"><button data-p="left">原本</button><button data-p="right" class="on">合併後</button></div></div>
+    <div class="cmp">
+      <nav class="nav" id="nav" aria-label="畫面的每一塊"></nav>
+      <section class="pane" id="paneL" aria-label="原本">
+        <div class="pane-h"><div class="eyebrow">原本 · v2.1.23 畫面地圖</div><h2 id="titleL"></h2><p id="descL"></p><div class="tabs" id="tabsL"></div></div>
+        <div class="pane-b" id="bodyL"></div>
+      </section>
+      <section class="pane" id="paneR" aria-label="合併後">
+        <div class="pane-h"><div class="eyebrow">合併後 <em id="deltaR"></em></div><h2 id="titleR"></h2><p id="descR"></p><div class="tabs" id="tabsR"></div></div>
+        <div class="pane-b" id="bodyR"></div>
+      </section>
+    </div>
+  </section>
+  <section id="reportView" class="rep" hidden></section>
+</main>
+
+<script>
+const DATA = {"blocks":[{"key":"sidebar","label":"左欄","desc":"收合、設定抽屜"},{"key":"welcome","label":"開場（對話開始前）","desc":"歡迎詞、範例句"},{"key":"progress","label":"進度行","desc":"正在理解你的話、✓ 符合 N 台"},{"key":"bubble","label":"對話（泡泡與文字）","desc":"系統的回覆泡泡、回覆文字、文字裡的標記、用戶的泡泡、操作灰字"},{"key":"cards","label":"回覆卡片","desc":"推薦卡、對比卡、權重變化卡…"},{"key":"input","label":"建議回覆與輸入框","desc":"完整句按鈕"},{"key":"req","label":"需求匯總","desc":"需求標籤、需求怎麼變成條件"},{"key":"weights","label":"權重","desc":"權重抽屜、滑桿、權重怎麼算"},{"key":"filter","label":"篩選","desc":"篩選抽屜、項目、試算"},{"key":"pool","label":"候選池","desc":"卡片、小標籤、推薦理由、收藏對比、載入更多"},{"key":"secondary","label":"次候選池","desc":"不符合需求的機型、亮點提醒"},{"key":"layout","label":"左右兩邊的版面","desc":"左右對調、拖動對話區寬度"}],"sys":[{"key":"agent","label":"AI 代理","desc":"代理 2.0：讀什麼、用哪些工具、什麼時候推薦"},{"key":"kb","label":"知識庫","desc":"知識條目與搜尋設定","flag":"admin.knowledge"},{"key":"models","label":"AI 模型","desc":"模型供應商與連線"},{"key":"data","label":"資料","desc":"機型資料庫、欄位目錄、軟體庫"},{"key":"log","label":"對話紀錄與分析","desc":"對話紀錄、執行分析、誰改了設定、要記錄什麼"},{"key":"admin","label":"後台頁面","desc":"哪些後台頁要出現、後台怎麼排"},{"key":"lab","label":"實驗室","desc":"只試算、不改設定的頁","flag":"admin.weight_lab"}],"items":[{"id":"rule.budget","t":"flag","b":"req","k":"rule","tab":"rule","label":"預算當成條件","on":"用戶說了預算，超出的機型排除，或列成「差一點」。","off":"預算不拿來篩。"},{"id":"rule.size","t":"flag","b":"req","k":"rule","tab":"rule","label":"尺寸當成條件","on":"用戶說了尺寸，不合的機型排除。","off":"尺寸不拿來篩。"},{"id":"rule.weight","t":"flag","b":"req","k":"rule","tab":"rule","label":"重量上限當成條件","on":"用戶說了最重多少，超重的機型排除。","off":"重量不拿來篩。"},{"id":"rule.brand","t":"flag","b":"req","k":"rule","tab":"rule","label":"品牌當成條件","on":"用戶說只要或不要某個品牌時照做。","off":"品牌不拿來篩。"},{"id":"rule.os","t":"flag","b":"req","k":"rule","tab":"rule","label":"Windows／macOS 當成條件","on":"用戶指定 Windows 或 macOS 時照做。","off":"不分作業系統。"},{"id":"rule.ram","t":"flag","b":"req","k":"rule","tab":"rule","label":"記憶體下限當成條件","on":"用戶說了記憶體至少多少，不夠的排除。","off":"記憶體不拿來篩。"},{"id":"rule.dgpu","t":"flag","b":"req","k":"rule","tab":"rule","label":"要獨顯當成條件","on":"用戶說要獨立顯卡時，沒有獨顯的排除。","off":"不看有沒有獨顯。"},{"id":"rule.refresh","t":"flag","b":"req","k":"rule","tab":"rule","label":"螢幕更新率下限當成條件","on":"用戶說了更新率至少多少，不夠的排除。","off":"更新率不拿來篩。"},{"id":"rule.software_hard","t":"flag","b":"req","k":"rule","tab":"rule","label":"軟體最低配置當成條件","on":"用戶要跑的軟體有最低配置，不夠的排除。","off":"軟體配置不拿來篩。"},{"id":"rule.catalog","t":"flag","b":"req","k":"rule","tab":"rule","label":"上面 8 種條件改用欄位目錄來比","on":"預算、尺寸等 8 種條件改照「欄位目錄」的設定比較（容許差多少也照目錄）。現有資料下結果和關閉時一樣。","off":"用原本寫死在程式裡的比法。"},{"id":"rule.spec","t":"flag","b":"req","k":"rule","tab":"rule","label":"其他規格也能當成條件","on":"用戶說到的其他規格（例如色域、硬碟）也拿來篩。","off":"只用上面 8 種條件，其他規格的要求一律不管。"},{"id":"rule.spec_user_any","t":"flag","b":"filter","k":"rule","tab":"rule","label":"用戶親手選的條件一律照篩","on":"用戶在篩選裡選的任何規格都照篩，不管 AI 能不能用這一項。","off":"不在白名單裡的規格不篩，篩選裡也不出現。"},{"id":"rule.spec_missing_as_pass","t":"flag","b":"req","k":"rule","tab":"rule","label":"機型沒有這項資料時當作符合","on":"機型缺這項資料時，當作符合、不排除。（「有／無」這種項目沒資料一律算「沒有」）","off":"缺資料就當作不符合，排除。"},{"id":"card.requirements","t":"flag","b":"cards","k":"show","tab":"show","label":"需求辨識卡","on":"回覆裡附一張卡，列出這句話聽懂的需求。","off":"不出這張卡。"},{"id":"card.software","t":"flag","b":"cards","k":"show","tab":"show","label":"軟體需求卡","on":"顯示用到的軟體和可能的風險。","off":"不顯示。","legacy":"只影響舊對話"},{"id":"card.count","t":"flag","b":"cards","k":"show","tab":"show","label":"台數變化卡","on":"顯示符合的台數怎麼變。","off":"不顯示。"},{"id":"card.followup","t":"flag","b":"cards","k":"show","tab":"show","label":"追問卡","on":"舊對話裡的追問卡照常顯示，按選項也算數。","off":"舊對話裡不顯示追問卡。","legacy":"只影響舊對話"},{"id":"card.recommend","t":"flag","b":"cards","k":"show","tab":"show","label":"推薦卡","on":"回覆裡列出前幾名和理由。","off":"不出推薦卡。"},{"id":"card.compare","t":"flag","b":"cards","k":"show","tab":"show","label":"對比卡","on":"回覆裡把幾台並排比較。","off":"不出對比卡。"},{"id":"card.relax","t":"flag","b":"cards","k":"show","tab":"show","label":"放寬條件卡","on":"沒有符合的機型時，給幾個放寬條件的選項。","off":"不顯示。","legacy":"只影響舊對話"},{"id":"card.edge","t":"flag","b":"cards","k":"show","tab":"show","label":"差一點符合的機型卡","on":"列出只差一點就符合的機型。","off":"不顯示。"},{"id":"card.feedback","t":"flag","b":"bubble","k":"show","tab":"show","label":"推薦後問「有幫助嗎」","on":"推薦之後顯示「有幫助／沒幫助」按鈕。","off":"不顯示。"},{"id":"card.skip_note","t":"flag","b":"cards","k":"show","tab":"show","label":"說明先略過哪些問題","on":"對話裡說明哪些問題先跳過。","off":"不顯示。","legacy":"只影響舊對話"},{"id":"card.ask_preference","t":"flag","b":"cards","k":"show","tab":"show","label":"「你比較在乎哪一個？」卡","on":"前兩名差很少時問用戶比較在乎哪一個。","off":"不顯示。","legacy":"只影響舊對話"},{"id":"card.stretch","t":"flag","b":"cards","k":"show","tab":"show","label":"「值得考慮」小卡","on":"推薦卡下面附幾台值得考慮的。","off":"不顯示。","legacy":"只影響舊對話"},{"id":"reason.show_strengths","t":"flag","b":"pool","k":"show","tab":"show","label":"推薦理由「為什麼是它」","on":"第 1 名下面列出它的優勢。","off":"不列優勢。"},{"id":"reason.show_tradeoffs","t":"flag","b":"pool","k":"show","tab":"show","label":"推薦理由「你要接受的」","on":"列出要接受的弱點；沒有就不寫。","off":"不列弱點。"},{"id":"reason.show_versus","t":"flag","b":"pool","k":"show","tab":"show","label":"推薦理由「和第 2 名比」","on":"寫出贏在哪、輸在哪、差多少錢。","off":"不比。"},{"id":"reason.show_weight_change","t":"flag","b":"pool","k":"show","tab":"show","label":"推薦理由說出權重為什麼變","on":"例如「因為你說要常帶出門，重量從 10% 調到 25%」。","off":"不說。"},{"id":"reason.show_numbers","t":"flag","b":"pool","k":"show","tab":"show","label":"推薦理由裡寫分數","on":"理由句子裡出現分數。","off":"只說強弱，不寫數字。"},{"id":"reason.rank_pct","t":"flag","b":"pool","k":"rule","tab":"rule","label":"名次寫成「前 5%」","on":"名次用百分比，例如「前 5%」。","off":"寫成「第 3 名」。"},{"id":"reason.show_evidence","t":"flag","b":"pool","k":"show","tab":"show","label":"推薦理由引用實測","on":"有軟體專項分數時拿來當證據，例如 Premiere Pro 剪輯分。","off":"不引用。"},{"id":"reason.show_contrib","t":"flag","b":"pool","k":"show","tab":"show","label":"分數條旁寫加減多少","on":"七大項分數條旁寫 +1.6／−0.4，看得出哪一項幫最多。","off":"不寫。"},{"id":"reason.use_software_risk","t":"flag","b":"pool","k":"rule","tab":"rule","label":"記憶體不夠軟體建議時列為要接受的","on":"記憶體或顯示記憶體低於軟體建議值時，寫進「你要接受的」。","off":"不寫。"},{"id":"reason.baseline_mean","t":"flag","b":"pool","k":"rule","tab":"rule","label":"跟候選的平均比","on":"判斷強弱時跟候選的平均比。","off":"跟候選的中間值比。"},{"id":"followup.option_weight","t":"flag","b":"weights","k":"rule","tab":"rule","label":"選項帶的加減分算進權重","on":"舊的選項設定的權重加減分會算進排名（現在的代理不用，只影響試算台數）。","off":"不算。","legacy":"舊算法，現在的代理不用"},{"id":"followup.skip_button","t":"flag","b":"cards","k":"show","tab":"show","label":"追問卡的「跳過這題」","on":"追問卡可以跳過這一題。","off":"不能跳過。","legacy":"只影響舊對話"},{"id":"followup.skip_all_button","t":"flag","b":"cards","k":"show","tab":"show","label":"追問卡的「直接看建議」","on":"用戶可以不再回答問題，直接看推薦。","off":"沒有這個按鈕。","legacy":"只影響舊對話"},{"id":"followup.progress","t":"flag","b":"cards","k":"show","tab":"show","label":"追問卡寫還剩幾題","on":"追問卡寫「最多再 2 題」或「最後一題」。","off":"不寫。","legacy":"只影響舊對話"},{"id":"followup.show_why","t":"flag","b":"cards","k":"show","tab":"show","label":"追問卡說明為什麼問","on":"追問卡寫出問這題的原因。","off":"不寫原因。","legacy":"只影響舊對話"},{"id":"followup.option_counts","t":"flag","b":"cards","k":"show","tab":"show","label":"追問選項旁寫剩幾台","on":"每個選項旁寫選了之後還剩幾台。","off":"不寫台數。","legacy":"只影響舊對話"},{"id":"show.scores","t":"flag","b":"pool","k":"show","tab":"show","label":"卡片顯示總分","on":"機型卡片上顯示產品力總分。","off":"不顯示。"},{"id":"show.value","t":"flag","b":"pool","k":"show","tab":"show","label":"卡片顯示性價比","on":"機型卡片上顯示性價比。","off":"不顯示。"},{"id":"show.dim_bars","t":"flag","b":"pool","k":"show","tab":"show","label":"卡片顯示七大項分數條","on":"機型卡片上畫七大項的分數條。","off":"不顯示。"},{"id":"show.reasons","t":"flag","b":"pool","k":"show","tab":"show","label":"卡片顯示推薦理由","on":"機型卡片上寫推薦理由。","off":"不顯示。"},{"id":"show.measurements","t":"flag","b":"pool","k":"show","tab":"show","label":"詳情顯示實測數據","on":"機型詳情裡列出實測數字。","off":"不顯示。"},{"id":"show.video_link","t":"flag","b":"pool","k":"show","tab":"show","label":"實測數據旁放評測影片","on":"數據旁有評測影片的連結。","off":"不放。"},{"id":"show.weight_panel","t":"flag","b":"weights","k":"show","tab":"show","label":"用戶可以自己調權重","on":"右邊有「權重」按鈕，打開可以拖滑桿。","off":"沒有權重按鈕。"},{"id":"show.advanced_weights","t":"flag","b":"weights","k":"show","tab":"show","label":"權重裡有「進階」細項","on":"可以調單核、多核等細項。","off":"只有七大項。"},{"id":"show.profile_source","t":"flag","b":"req","k":"show","tab":"show","label":"需求標籤寫出是從哪來的","on":"標籤上寫出這條需求是用戶說的、還是系統推測的，讓用戶自己修正。","off":"不寫來源。"},{"id":"show.profile_quote","t":"flag","b":"req","k":"show","tab":"show","label":"需求標籤引用用戶原話","on":"來源旁引用用戶當時說的那句話。","off":"不引用。"},{"id":"show.undo_exclude","t":"flag","b":"pool","k":"show","tab":"show","label":"「不考慮」可以撤銷","on":"清單裡留一列，可以把不考慮的機型拿回來。","off":"不能撤銷。"},{"id":"show.example_autosend","t":"flag","b":"welcome","k":"show","tab":"show","label":"點範例句就直接送出","on":"用戶點首頁的範例句，直接當成他說的話送出。","off":"只把範例句填進輸入框，用戶按送出才送。"},{"id":"show.example_arrow_down","t":"flag","b":"welcome","k":"show","tab":"show","label":"範例按鈕的箭頭改成往下","on":"範例按鈕右邊的箭頭是 ↓，看得出點了是填進下面的輸入框。（「點範例句就直接送出」關著才作用）","off":"範例按鈕右邊的箭頭照舊是 →。"},{"id":"show.soft_note","t":"flag","b":"req","k":"show","tab":"show","label":"標出「只供參考」的需求","on":"沒有拿來篩選的需求，明白告訴用戶只是參考。","off":"不標。"},{"id":"show.followup_quote","t":"flag","b":"cards","k":"show","tab":"show","label":"追問卡引用用戶說過的話","on":"追問卡寫「你剛剛說…」。","off":"不引用。","legacy":"只影響舊對話"},{"id":"show.profile_confidence","t":"flag","b":"req","k":"show","tab":"show","label":"需求標籤用顏色表示有多確定","on":"系統越確定的需求顏色越深。","off":"全部同一個顏色。"},{"id":"show.sidebar_collapse","t":"flag","b":"sidebar","k":"show","tab":"show","label":"左欄可以收起來","on":"左欄可以收成一條窄欄，下次打開還記得。","off":"左欄一直展開。"},{"id":"show.filter_drawer","t":"flag","b":"filter","k":"show","tab":"show","label":"用戶可以自己篩選","on":"右邊有「篩選」，用戶點選的條件直接記成需求。","off":"沒有篩選。"},{"id":"filter.new_drawer","t":"flag","b":"filter","k":"show","tab":"show","label":"新版篩選","on":"價格分布＋雙把手滑桿、尺寸多選、重量滑桿、品牌只看／排除、顯卡、進階條件。","off":"用舊版固定按鈕的篩選。"},{"id":"filter.counts","t":"flag","b":"filter","k":"show","tab":"show","label":"篩選選項旁寫有幾台","on":"每個選項旁寫「選了有幾台」，0 台的變虛線；拖滑桿時即時算。","off":"不寫台數。"},{"id":"filter.price_histogram","t":"flag","b":"filter","k":"show","tab":"show","label":"價格上方畫分布圖","on":"價格滑桿上方畫出各價位有幾台，選到的範圍上色。","off":"只有滑桿。"},{"id":"filter.brand_exclude","t":"flag","b":"filter","k":"show","tab":"show","label":"品牌可以選「排除」","on":"每個品牌除了「只看」還能「排除」。","off":"只能「只看」。"},{"id":"filter.advanced","t":"flag","b":"filter","k":"show","tab":"show","label":"篩選有「進階條件」","on":"篩選下面可以展開更多條件；下面 7 項各自能開關。","off":"沒有進階條件。"},{"id":"filter.adv_ram","t":"flag","b":"filter","k":"show","tab":"show","label":"進階：記憶體","on":"可以選記憶體 32GB／64GB 以上。","off":"不出這一項。"},{"id":"filter.adv_ssd","t":"flag","b":"filter","k":"show","tab":"show","label":"進階：硬碟","on":"可以選硬碟 1TB／2TB 以上。","off":"不出這一項。"},{"id":"filter.adv_hz","t":"flag","b":"filter","k":"show","tab":"show","label":"進階：螢幕更新率","on":"可以選 120／165／240Hz 以上。","off":"不出這一項。"},{"id":"filter.adv_panel","t":"flag","b":"filter","k":"show","tab":"show","label":"進階：螢幕面板","on":"可以選 IPS／OLED／Mini LED。","off":"不出這一項。"},{"id":"filter.adv_batt","t":"flag","b":"filter","k":"show","tab":"show","label":"進階：續航","on":"可以拖滑桿選續航至少幾小時。","off":"不出這一項。"},{"id":"filter.adv_noise","t":"flag","b":"filter","k":"show","tab":"show","label":"進階：滿載噪音","on":"可以拖滑桿選噪音不超過幾 dB。","off":"不出這一項。"},{"id":"filter.adv_ts","t":"flag","b":"filter","k":"show","tab":"show","label":"進階：遊戲效能","on":"可以拖滑桿選遊戲效能至少多少，旁邊寫大約等於哪張顯卡。","off":"不出這一項。"},{"id":"filter.layers","t":"flag","b":"filter","k":"show","tab":"show","label":"進階條件分成很多層","on":"資料庫能篩的規格全部放進來，分層顯示，「更多條件」每按一次多開一層。","off":"只有上面 7 項。"},{"id":"filter.adv_search","t":"flag","b":"filter","k":"show","tab":"show","label":"進階條件可以搜尋","on":"上方有搜尋框，打字直接找到任何一層的條件。","off":"沒有搜尋框。"},{"id":"filter.histograms","t":"flag","b":"filter","k":"show","tab":"show","label":"數值條件上方畫分布圖","on":"重量、續航、噪音等滑桿上方畫出分布，選到的範圍上色。","off":"只有滑桿。"},{"id":"filter.fast_preview","t":"flag","b":"filter","k":"rule","tab":"rule","label":"篩選試算用快的算法","on":"台數和分布圖算得比較快（結果一樣）。","off":"用原本較慢的算法，方便比較快慢。"},{"id":"filter.instant_preview","t":"flag","b":"filter","k":"rule","tab":"rule","label":"點了條件立刻算台數","on":"點條件的同時就開始算台數，不等右邊更新完。","off":"等右邊更新完才算。"},{"id":"filter.zero_rescue","t":"flag","b":"filter","k":"rule","tab":"rule","label":"篩到 0 台時建議放寬","on":"抽屜最上面列出「拿掉哪個條件會有幾台」，按一下就拿掉。","off":"只顯示 0 台。"},{"id":"filter.source_tag","t":"flag","b":"filter","k":"show","tab":"show","label":"篩選裡標出條件是從哪來的","on":"從對話來的條件標「來自對話」等字樣。","off":"不標。"},{"id":"show.result_search","t":"flag","b":"pool","k":"show","tab":"show","label":"候選池可以搜尋","on":"可以搜品牌、型號、處理器、顯卡。","off":"沒有搜尋。"},{"id":"show.result_sort","t":"flag","b":"pool","k":"show","tab":"show","label":"候選池可以換排序","on":"可以切換排序方式。","off":"固定照分數排。"},{"id":"show.list_layout","t":"flag","b":"pool","k":"show","tab":"show","label":"卡片／清單兩種版面可以切換","on":"用戶可以切換卡片或清單。","off":"只有一種版面。"},{"id":"show.settings","t":"flag","b":"sidebar","k":"show","tab":"show","label":"左欄的「設定」","on":"左欄有「設定」，用戶可以改預設排序、版面、重排方式。","off":"沒有「設定」。"},{"id":"show.vs_top","t":"flag","b":"pool","k":"show","tab":"show","label":"其他機型寫出和第一名差在哪","on":"每台寫出和第一名的價差和主要差別。","off":"不寫。"},{"id":"show.judge","t":"flag","b":"pool","k":"show","tab":"show","label":"卡片可以展開「我怎麼判斷」","on":"展開看條件對照和分數怎麼算的。","off":"不能展開。"},{"id":"show.funnel","t":"flag","b":"pool","k":"show","tab":"show","label":"顯示每個條件篩掉幾台","on":"例如「預算篩掉 120 台、尺寸篩掉 40 台」。","off":"不顯示。"},{"id":"show.compare_tray","t":"flag","b":"pool","k":"show","tab":"show","label":"下方的對比匣","on":"候選池下方顯示已選要對比的機型。","off":"不顯示。"},{"id":"show.spec_pills","t":"flag","b":"pool","k":"show","tab":"show","label":"卡片上的規格小標籤","on":"續航、面板、解析度、記憶體這些小標籤。","off":"不顯示。"},{"id":"show.weight_why","t":"flag","b":"weights","k":"show","tab":"show","label":"權重旁寫為什麼這樣調","on":"每一項旁寫出系統調它的原因。","off":"不寫原因。"},{"id":"show.weight_busy_hint","t":"flag","b":"weights","k":"show","tab":"show","label":"回覆中，權重按鈕顯示「回覆中」","on":"系統還在回覆時，「套用」「恢復系統建議」轉圈並寫（回覆中）。","off":"只變灰。"},{"id":"show.weight_busy_lock","t":"flag","b":"weights","k":"show","tab":"show","label":"回覆中不能拖權重","on":"系統還在回覆時滑桿鎖住，免得用戶調的被新權重蓋掉。","off":"回覆中也能拖。"},{"id":"show.detail_against","t":"flag","b":"pool","k":"show","tab":"show","label":"詳情逐項對照需求","on":"機型詳情裡逐項對照用戶的需求。","off":"不對照。"},{"id":"logic.purpose_weight","t":"flag","b":"weights","k":"rule","tab":"rule","label":"照用途調權重","on":"照用途、要不要常帶出門、重視什麼自動調權重（現在的代理不用，只影響試算台數）。","off":"不調。","legacy":"舊算法，現在的代理不用"},{"id":"logic.model_thinking_off","t":"flag","b":"models","k":"ai","tab":"rule","label":"不讓模型「先想再答」","on":"已知的模型關掉思考，回得比較快，也不會被截斷。","off":"照模型自己的預設。"},{"id":"logic.weight_combine","t":"flag","b":"weights","k":"rule","tab":"rule","label":"權重加減一次算完","on":"所有加減分先加總再換算（現在的代理不用）。","off":"一筆一筆調。","legacy":"舊算法，現在的代理不用"},{"id":"logic.software_weight","t":"flag","b":"weights","k":"rule","tab":"rule","label":"照軟體調權重","on":"照用戶要跑的軟體調權重，同一用途只加一次（現在的代理不用）。","off":"不調。","legacy":"舊算法，現在的代理不用"},{"id":"logic.software_subs","t":"flag","b":"weights","k":"rule","tab":"rule","label":"照軟體調細項","on":"照軟體調單核、多核等細項（現在的代理不用）。","off":"不調。","legacy":"舊算法，現在的代理不用"},{"id":"logic.purpose_perfsubs","t":"flag","b":"weights","k":"rule","tab":"rule","label":"照用途調性能細項","on":"例如打遊戲時顯卡比重加高（現在的代理不用）。","off":"細項只看軟體。","legacy":"舊算法，現在的代理不用"},{"id":"logic.purpose_implied","t":"flag","b":"weights","k":"rule","tab":"rule","label":"照用途自動補一條需求","on":"例如說要剪片，就補一條「建議獨顯」，標成推測、用戶可以刪（現在的代理不用）。","off":"不補，已經補的也拿掉。","legacy":"舊算法，現在的代理不用"},{"id":"logic.stale_cards","t":"flag","b":"cards","k":"rule","tab":"rule","label":"過時的追問卡標成「已回答」","on":"舊對話裡過時的追問卡、反問卡、放寬卡標成「已回答」。","off":"只把按鈕停用。","legacy":"只影響舊對話"},{"id":"logic.assume_unsure","t":"flag","b":"welcome","k":"rule","tab":"rule","label":"選「不確定」時先幫他假設一個","on":"首頁的基本需求選「不確定」時，系統先假設一個值，寫成可以改的標籤。","off":"選「不確定」不寫任何標籤。"},{"id":"logic.auto_resort","t":"flag","b":"weights","k":"rule","tab":"rule","label":"權重變了就重新排名","on":"權重一變，候選池照新分數重新排。","off":"只更新分數，不換位置。"},{"id":"logic.run_snapshot","t":"flag","b":"log","k":"log","tab":"show","label":"每輪存下當時的候選池","on":"每輪把候選池的順序、分數、排除原因和當時的設定存起來，之後重播才準（每輪約 15 KB）。","off":"不存，後台一律用現在的資料重算。"},{"id":"exclude.same_group","t":"flag","b":"pool","k":"rule","tab":"rule","label":"不考慮一台時，同款其他配置一起拿掉","on":"用戶說「不要這台」時，名稱、處理器、顯卡都一樣的其他配置也一起拿掉；撤銷時整組回來。","off":"只拿掉那一台，同款的另一台還可能排第 1。"},{"id":"admin.intent_trace","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情：這句話被判成什麼","on":"每輪第一行寫出判成哪一類、根據什麼。","off":"不顯示。"},{"id":"admin.conv_intent","t":"flag","b":"log","k":"admin","tab":"show","label":"對話列表可以依意圖篩","on":"可以篩閒聊、範圍外等（只適用舊對話）。","off":"不能篩。","legacy":"只影響舊對話"},{"id":"admin.weight_trace","t":"flag","b":"log","k":"admin","tab":"show","label":"對話裡看每輪權重怎麼變","on":"每輪權重的變化表。","off":"不顯示。"},{"id":"admin.ask_trace","t":"flag","b":"log","k":"admin","tab":"show","label":"舊對話的追問紀錄","on":"舊方式每輪考慮過哪些問題。","off":"不顯示。","legacy":"只影響舊對話"},{"id":"admin.weight_lab","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的「權重敏感度」實驗頁","on":"每一項權重上下調一點，看前幾名變多少（只試算）。","off":"後台隱藏這一頁。"},{"id":"admin.weight_lab_filter","t":"flag","b":"lab","k":"admin","tab":"show","label":"實驗頁可以篩選","on":"實驗頁多一顆「篩選」，和用戶端同一個篩選。","off":"沒有篩選。"},{"id":"logic.weight_schemes","t":"flag","b":"weights","k":"rule","tab":"rule","label":"用舊的權重計算方案","on":"照以前存下的權重計算方案算（新的權重計算開著時不作用）。","off":"照現在的算法。"},{"id":"logic.weight2","t":"flag","b":"weights","k":"rule","tab":"rule","label":"用新的權重計算","on":"分數用事先算好的 0～100 標準分，再照七大項和細項兩層加權。","off":"用舊的算法。"},{"id":"show.weight2_actual_pct","t":"flag","b":"weights","k":"show","tab":"show","label":"細項旁寫實際占多少","on":"每個細項旁用灰字寫「占 25%」。（新的權重計算開著時才有作用）","off":"只顯示 0～100 的重要度。"},{"id":"show.weight2_more_items","t":"flag","b":"weights","k":"show","tab":"show","label":"用戶可以加入更多細項","on":"「進階」下面有「加入更多細項」，可以把平常不算分的項目（遊戲幀數、跑分…）加進來算。","off":"只能調原本有的細項。"},{"id":"agent2.weight2_subs","t":"flag","b":"weights","k":"ai","tab":"rule","label":"代理可以調細項","on":"代理可以調細項的重要度，也能把平常不算的項目加進來。","off":"代理只能調七大項。"},{"id":"admin.laptops_table","t":"flag","b":"data","k":"admin","tab":"show","label":"機型總表","on":"全部機型一張表，可以選欄、搜尋、排序。","off":"只有原本的搜尋、改價、上下架列表。"},{"id":"admin.laptops_edit","t":"flag","b":"data","k":"admin","tab":"show","label":"後台可以新增、修改機型","on":"可以新增機型（空白或複製一台）、改全部規格，存了立刻生效。","off":"不能新增或改規格（改價、上下架照常）。"},{"id":"admin.laptops_rank","t":"flag","b":"data","k":"admin","tab":"show","label":"機型指標排行","on":"選一項規格，全部機型照這一項由高到低排。","off":"沒有排行。"},{"id":"admin.laptops_rank_chart","t":"flag","b":"data","k":"admin","tab":"show","label":"排行畫成曲線","on":"排行上方畫一條曲線，滑鼠停在點上看是哪一台。","off":"只有表格。"},{"id":"admin.laptops_rank_std","t":"flag","b":"data","k":"admin","tab":"show","label":"曲線上疊 0～100 分","on":"再疊一條虛線，是換算後的 0～100 分。","off":"只看原始數字。"},{"id":"admin.catalog_page","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的「規格欄位清單」頁","on":"後台看得到這一頁。","off":"後台隱藏這一頁。"},{"id":"admin.provider_presets","t":"flag","b":"models","k":"admin","tab":"show","label":"新增模型時可以直接選常見廠商","on":"新增模型時有熱門廠商可以直接選。","off":"要自己填。"},{"id":"admin.provider_check","t":"flag","b":"models","k":"admin","tab":"show","label":"填模型時可以先測試","on":"不用儲存就能測網址、金鑰通不通。","off":"要存了才知道。"},{"id":"admin.provider_models","t":"flag","b":"models","k":"admin","tab":"show","label":"可以向廠商拿模型清單","on":"按一下列出這家廠商有哪些模型。","off":"要自己打模型名稱。"},{"id":"data.check_same_model","t":"flag","b":"data","k":"rule","tab":"rule","label":"健檢：同款價格差太多","on":"名稱、處理器、顯卡都一樣，價格卻差 2 倍以上，標「疑似錯價」。","off":"不檢查。"},{"id":"data.check_price_extreme","t":"flag","b":"data","k":"rule","tab":"rule","label":"健檢：價格太極端","on":"價格在全部機型最低 1% 或最高 1%，標「極端價」。","off":"不檢查。"},{"id":"data.check_not_laptop","t":"flag","b":"data","k":"rule","tab":"rule","label":"健檢：可能不是筆電","on":"名稱有 NUC、主機、桌機、Mini PC，標「疑似非筆電」。","off":"不檢查。"},{"id":"data.check_fields","t":"flag","b":"data","k":"rule","tab":"rule","label":"健檢：數字不合理","on":"重量空白或超過 5 公斤、尺寸小於 10 或大於 20 吋，標「欄位異常」。","off":"不檢查。"},{"id":"admin.conv_result","t":"flag","b":"log","k":"admin","tab":"show","label":"對話列表標出結果","on":"每段對話標出：給了建議、還在問、0 結果、模型失敗幾次。","off":"不標。"},{"id":"admin.conv_top_pick","t":"flag","b":"log","k":"admin","tab":"show","label":"對話列表顯示最後推薦的第一名","on":"每段對話旁寫出最後一輪推薦的第一名。","off":"不顯示。"},{"id":"admin.conv_feedback","t":"flag","b":"log","k":"admin","tab":"show","label":"對話列表顯示用戶按了幾次有幫助","on":"每段對話旁寫出用戶按了幾次有幫助、沒幫助。","off":"不顯示。"},{"id":"admin.conv_tags","t":"flag","b":"log","k":"admin","tab":"show","label":"對話可以貼標籤","on":"列表顯示標籤，詳情可以一鍵貼標籤。","off":"沒有標籤。"},{"id":"admin.conv_filters","t":"flag","b":"log","k":"admin","tab":"show","label":"對話列表可以篩選","on":"可以依時間、結果、標籤、差評篩。","off":"只能搜尋。"},{"id":"admin.detail_split","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情分左右兩欄","on":"左邊是對話，右邊一次看一輪。","off":"一整頁往下排。"},{"id":"admin.detail_chat","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情重現用戶看到的畫面","on":"重現對話和卡片，標出用戶點了哪個選項。","off":"不重現。"},{"id":"admin.detail_calls","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情列出每次叫模型","on":"叫了哪個模型、花多久、用多少字、成功沒有。","off":"不列。"},{"id":"admin.detail_call_text","t":"flag","b":"log","k":"admin","tab":"show","label":"可以展開看送給模型的原文","on":"每次叫模型可以展開看送出去和回來的全文。","off":"只看時間和字數。"},{"id":"admin.detail_trace","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情顯示原始追蹤資料","on":"每輪可以展開看原始資料。","off":"不顯示。"},{"id":"admin.prompt_code_sync","t":"flag","b":"admin","k":"admin","tab":"show","label":"程式更新說明書時，自動加成新版本","on":"程式帶了新的說明書時，自動存成一個還沒啟用的新版本。","off":"只有完全沒有版本時才寫入第一版。"},{"id":"admin.detail_summary","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情每輪一段白話摘要","on":"5 行講清楚：聽到什麼、權重怎麼變、篩掉多少、推了什麼、為什麼。","off":"不顯示。"},{"id":"admin.detail_highlight","t":"flag","b":"log","k":"admin","tab":"show","label":"舊對話：標出用戶原句裡被認出的需求","on":"重現對話時，用戶原句裡被認出的需求畫底色，系統沒資料的詞標黃。","off":"不標。","legacy":"只影響舊對話"},{"id":"admin.detail_profile_diff","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情先列這輪改了哪些需求","on":"先列新增、修改、刪除了什麼，完整表格收起來。","off":"直接列完整表格。"},{"id":"admin.detail_candidates","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情列出這輪前幾台","on":"用現在的資料重算，列出名次、價格、分數。","off":"不列。"},{"id":"admin.detail_contrib","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情：前 5 名每一項加了多少分","on":"看得出為什麼它是第一。","off":"不顯示。"},{"id":"admin.detail_raw","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情可以展開原始資料","on":"每輪最下面可以展開這輪存下的原始資料。","off":"不顯示。"},{"id":"admin.conv_browser","t":"flag","b":"log","k":"admin","tab":"show","label":"對話「瀏覽」模式","on":"用戶、他的對話、對話畫面、當時的候選池四欄一次看。","off":"只有列表。"},{"id":"admin.detail_ops","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情列出回覆前用戶做了什麼","on":"例如調權重、對比、不考慮，以及造成的權重變化。","off":"不列。"},{"id":"admin.chat_user_view","t":"flag","b":"log","k":"admin","tab":"show","label":"重現對話時用用戶看到的樣子","on":"用和用戶端一樣的畫面重現。","off":"用文字摘要。"},{"id":"admin.pool_user_view","t":"flag","b":"log","k":"admin","tab":"show","label":"重現候選池時用用戶看到的樣子","on":"用和用戶端一樣的畫面畫出當時的候選池。","off":"只列台數和表格。"},{"id":"admin.replay_run_flags","t":"flag","b":"log","k":"admin","tab":"show","label":"重播照當時的設定畫","on":"例如當時關掉的卡片，重播就不畫。","off":"照現在的設定畫。"},{"id":"admin.view_drift_note","t":"flag","b":"log","k":"admin","tab":"show","label":"重播時提示哪裡和當時不同","on":"例如機型資料改過、方案已刪除。","off":"不提示。"},{"id":"admin.view_flag_diff","t":"flag","b":"log","k":"admin","tab":"show","label":"重播時列出當時和現在不同的設定","on":"查問題時的第一個線索。","off":"不列。"},{"id":"admin.pool_page","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的「候選池的樣子」頁","on":"後台看得到這一頁。","off":"後台隱藏這一頁。"},{"id":"admin.display_page_legacy","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的舊「候選機型顯示」入口","on":"側欄多一個舊入口。","off":"不顯示舊入口。"},{"id":"admin.replay_pool_then","t":"flag","b":"log","k":"admin","tab":"show","label":"重播照當時的候選池樣子畫","on":"瀏覽模式的候選池照那一輪當時用的樣子（列表或圖片）畫。","off":"照現在的樣子畫。"},{"id":"admin.timeline_events","t":"flag","b":"log","k":"admin","tab":"show","label":"對話時間軸插入用戶操作","on":"用戶的操作用灰色小字插在訊息之間。","off":"只有訊息。"},{"id":"admin.page_flags","t":"flag","b":"admin","k":"admin","tab":"show","label":"每頁下面列出相關開關","on":"每一頁底部列出和這頁有關的開關，可以直接切換。","off":"只能到開關總表切換。"},{"id":"admin.module_nav","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台選單照畫面模組排","on":"後台左邊的選單照用戶看得到的畫面分（對話區、需求、權重、篩選、候選池、動效…），就是側欄最上面的「按畫面」。","off":"照舊排法。「後台用畫面地圖排」開著時以畫面地圖為準。"},{"id":"admin.map_nav","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台用畫面地圖排","on":"後台左邊先列用戶看到的畫面每一塊；點畫面地圖上任何一塊，右邊滑出那一塊的設定。就是側欄最上面的「畫面地圖」。","off":"照上面那個開關：按畫面模組排或舊排法。"},{"id":"show.my_actions","t":"flag","b":"bubble","k":"show","tab":"show","label":"對話裡顯示用戶自己做過的操作","on":"用戶調權重、收藏、看詳情等，會在對話裡留一行灰色小字。","off":"只有後台看得到。","cluster":"對話裡顯示哪些操作","sub":"總開關","co":0},{"id":"show.my_actions_brief","t":"flag","b":"bubble","k":"show","tab":"show","label":"操作灰字只寫做了哪一類","on":"灰字只寫「手動調整了權重」「手動調整了篩選」這種，不寫數字、條件、機型名稱。","off":"用戶看到和後台一樣的完整句子。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"總開關","co":0},{"id":"show.my_action_weights_apply","t":"flag","b":"bubble","k":"show","tab":"show","label":"手動調整權重","on":"用戶在權重面板按「套用」時，對話裡留一行灰字「手動調整權重」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"我改了什麼","co":1},{"id":"show.my_action_weights_reset","t":"flag","b":"bubble","k":"show","tab":"show","label":"恢復系統建議的權重","on":"用戶在權重面板按「恢復系統建議」時，對話裡留一行灰字「恢復系統建議的權重」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"我改了什麼","co":1},{"id":"show.my_action_filter_set","t":"flag","b":"bubble","k":"show","tab":"show","label":"快速篩選","on":"用戶在篩選抽屜點了篩選條件時，對話裡留一行灰字「快速篩選」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"我改了什麼","co":1},{"id":"show.my_action_profile_edit","t":"flag","b":"bubble","k":"show","tab":"show","label":"修改需求標籤","on":"用戶在需求區修改某一條需求時，對話裡留一行灰字「修改需求標籤」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"我改了什麼","co":1},{"id":"show.my_action_profile_remove","t":"flag","b":"bubble","k":"show","tab":"show","label":"刪除需求標籤","on":"用戶在需求區刪除某一條需求時，對話裡留一行灰字「刪除需求標籤」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"我改了什麼","co":1},{"id":"show.my_action_exclude_on","t":"flag","b":"bubble","k":"show","tab":"show","label":"不考慮這台","on":"用戶按「不考慮這台」時，對話裡留一行灰字「不考慮這台」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對機型的操作","co":1},{"id":"show.my_action_exclude_off","t":"flag","b":"bubble","k":"show","tab":"show","label":"重新考慮","on":"用戶按「重新考慮」或復原列的「復原」時，對話裡留一行灰字「重新考慮」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對機型的操作","co":1},{"id":"show.my_action_compare_on","t":"flag","b":"bubble","k":"show","tab":"show","label":"加入對比","on":"用戶把機型加入對比清單時，對話裡留一行灰字「加入對比」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對機型的操作","co":1},{"id":"show.my_action_compare_off","t":"flag","b":"bubble","k":"show","tab":"show","label":"移出對比","on":"用戶把機型移出對比清單時，對話裡留一行灰字「移出對比」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對機型的操作","co":1},{"id":"show.my_action_favorite_on","t":"flag","b":"bubble","k":"show","tab":"show","label":"收藏","on":"用戶把機型加入收藏時，對話裡留一行灰字「收藏」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對機型的操作","co":1},{"id":"show.my_action_favorite_off","t":"flag","b":"bubble","k":"show","tab":"show","label":"取消收藏","on":"用戶取消收藏時，對話裡留一行灰字「取消收藏」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對機型的操作","co":1},{"id":"show.my_action_stretch_decline","t":"flag","b":"bubble","k":"show","tab":"show","label":"不考慮越界建議","on":"用戶在「值得考慮」小卡按「不用了」時，對話裡留一行灰字「不考慮越界建議」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對機型的操作","co":1},{"id":"show.my_action_view_detail","t":"flag","b":"bubble","k":"show","tab":"show","label":"看機型詳情","on":"用戶點機型名稱打開詳情時，對話裡留一行灰字「看機型詳情」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"瀏覽與查找","co":1},{"id":"show.my_action_open_compare","t":"flag","b":"bubble","k":"show","tab":"show","label":"打開對比表","on":"用戶從托盤或側欄打開對比表時，對話裡留一行灰字「打開對比表」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"瀏覽與查找","co":1},{"id":"show.my_action_open_favorites","t":"flag","b":"bubble","k":"show","tab":"show","label":"打開收藏清單","on":"用戶從側欄打開收藏時，對話裡留一行灰字「打開收藏清單」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"瀏覽與查找","co":1},{"id":"show.my_action_sort","t":"flag","b":"bubble","k":"show","tab":"show","label":"排序","on":"用戶改變結果區排序時，對話裡留一行灰字「排序」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"瀏覽與查找","co":1},{"id":"show.my_action_search","t":"flag","b":"bubble","k":"show","tab":"show","label":"搜尋","on":"用戶在結果區輸入搜尋字時，對話裡留一行灰字「搜尋」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"瀏覽與查找","co":1},{"id":"show.my_action_layout","t":"flag","b":"bubble","k":"show","tab":"show","label":"切換卡片／清單","on":"用戶切換結果區版面時，對話裡留一行灰字「切換卡片／清單」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"瀏覽與查找","co":1},{"id":"show.my_action_expand_group","t":"flag","b":"bubble","k":"show","tab":"show","label":"展開看全部","on":"用戶按某個分組的「看全部」或「收合」時，對話裡留一行灰字「展開看全部」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"瀏覽與查找","co":1},{"id":"show.my_action_load_more","t":"flag","b":"bubble","k":"show","tab":"show","label":"載入更多機型","on":"用戶按「更多」載入更多機型時，對話裡留一行灰字「載入更多機型」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"瀏覽與查找","co":1},{"id":"show.my_action_open_weights","t":"flag","b":"bubble","k":"show","tab":"show","label":"打開權重面板","on":"用戶打開權重抽屜時，對話裡留一行灰字「打開權重面板」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"面板與設定","co":1},{"id":"show.my_action_open_filter","t":"flag","b":"bubble","k":"show","tab":"show","label":"打開篩選","on":"用戶打開篩選抽屜時，對話裡留一行灰字「打開篩選」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"面板與設定","co":1},{"id":"show.my_action_open_settings","t":"flag","b":"bubble","k":"show","tab":"show","label":"打開設定","on":"用戶打開設定抽屜時，對話裡留一行灰字「打開設定」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"面板與設定","co":1},{"id":"show.my_action_setting","t":"flag","b":"bubble","k":"show","tab":"show","label":"改設定","on":"用戶在設定抽屜改了某個選項時，對話裡留一行灰字「改設定」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"面板與設定","co":1},{"id":"show.my_action_feedback","t":"flag","b":"bubble","k":"show","tab":"show","label":"回饋有沒有幫助","on":"用戶按「有幫助」或「沒幫助」時，對話裡留一行灰字「回饋有沒有幫助」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對話互動","co":1},{"id":"show.my_action_understood","t":"flag","b":"bubble","k":"show","tab":"show","label":"懂我／不太懂我","on":"用戶在系統回覆下方按「懂我」或「不太懂我」時，對話裡留一行灰字「懂我／不太懂我」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對話互動","co":1},{"id":"show.my_action_suggestion_click","t":"flag","b":"bubble","k":"show","tab":"show","label":"點了建議回覆","on":"用戶點輸入框上方的建議回覆送出一句話時，對話裡留一行灰字「點了建議回覆」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對話互動","co":1},{"id":"show.my_action_conversation_new","t":"flag","b":"bubble","k":"show","tab":"show","label":"開始新對話","on":"建立新對話的那一刻，對話裡留一行灰字「開始新對話」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對話互動","co":1},{"id":"show.my_action_conversation_switch","t":"flag","b":"bubble","k":"show","tab":"show","label":"切換到舊對話","on":"用戶從側欄歷史切到另一段對話時，對話裡留一行灰字「切換到舊對話」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"對話互動","co":1},{"id":"show.my_action_tab","t":"flag","b":"bubble","k":"show","tab":"show","label":"手機分頁切換","on":"手機版切換對話／結果等分頁時，對話裡留一行灰字「手機分頁切換」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"畫面與帳號","co":1},{"id":"show.my_action_sidebar","t":"flag","b":"bubble","k":"show","tab":"show","label":"側欄收合","on":"用戶收合或展開側欄時，對話裡留一行灰字「側欄收合」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"畫面與帳號","co":1},{"id":"show.my_action_login","t":"flag","b":"bubble","k":"show","tab":"show","label":"登入","on":"用戶登入成功時，對話裡留一行灰字「登入」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"畫面與帳號","co":1},{"id":"show.my_action_register","t":"flag","b":"bubble","k":"show","tab":"show","label":"註冊","on":"用戶註冊成功時，對話裡留一行灰字「註冊」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"畫面與帳號","co":1},{"id":"show.my_action_logout","t":"flag","b":"bubble","k":"show","tab":"show","label":"登出","on":"用戶登出時，對話裡留一行灰字「登出」。","off":"不顯示這個操作。","need":"對話裡顯示用戶自己做過的操作","cluster":"對話裡顯示哪些操作","sub":"畫面與帳號","co":1},{"id":"show.chat_head","t":"flag","b":"bubble","k":"show","tab":"show","label":"對話區最上面的標題","on":"對話區頂端顯示「選購對話／直接說需求，說錯了隨時改」。","off":"沒有標題，對話從最上面開始。"},{"id":"show.assistant_bubble","t":"flag","b":"bubble","k":"show","tab":"show","label":"系統回覆包在泡泡裡","on":"系統的回覆（文字和卡片）包在靠左的淺色泡泡裡，和用戶的泡泡對稱。","off":"回覆直接鋪在對話區，沒有底色。"},{"id":"pace.stream","t":"flag","b":"progress","k":"show","tab":"show","label":"邊做邊顯示進度","on":"用戶送出後，系統每做完一步就先顯示一行：聽懂了什麼、符合幾台、正在整理回覆。","off":"只顯示一行「正在整理你的需求」，全部做完才一次出現。"},{"id":"pace.show_understood","t":"flag","b":"progress","k":"show","tab":"show","label":"顯示「我聽懂了：…」","on":"這句話新增或改了需求時，顯示一行「我聽懂了：預算 5 萬以內、剪片」。","off":"不顯示這一行。"},{"id":"pace.show_count","t":"flag","b":"progress","k":"show","tab":"show","label":"顯示「符合條件的有 N 台」","on":"算好台數後顯示一行「符合條件的有 38 台」。","off":"不顯示台數。"},{"id":"pace.count_only_on_change","t":"flag","b":"progress","k":"show","tab":"show","label":"需求沒變就不報台數","on":"這句話沒改到需求（例如只是問問題）時，不顯示台數，免得每句都重複同一個數字。","off":"每一句都顯示台數。"},{"id":"pace.reveal_text","t":"flag","b":"bubble","k":"anim","tab":"anim","label":"回覆一句一句出現","on":"回覆文字一句一句出現。","off":"整段一次出現。"},{"id":"pace.reveal_cards","t":"flag","b":"cards","k":"anim","tab":"anim","label":"卡片一張一張出現","on":"文字出完後，卡片一張一張出現。","off":"卡片和文字一起出現。"},{"id":"pace.keep_steps","t":"flag","b":"progress","k":"show","tab":"show","label":"回覆出來後，進度行留在上面","on":"回覆出現後，剛剛的進度行變成灰色小字，留在這則回覆上方（重新整理後消失）。","off":"回覆一出現，進度行就收起來。"},{"id":"pace.live_reply","t":"flag","b":"bubble","k":"anim","tab":"anim","label":"模型邊寫，畫面邊出字","on":"模型寫出第一個字，用戶就看得到；卡片在模型寫到它時出現。","off":"模型全部寫完才出現，再照「回覆一句一句出現」「卡片一張一張出現」播。","need":"邊做邊顯示進度"},{"id":"pace.custom_copy","t":"flag","b":"progress","k":"show","tab":"show","label":"進度行用後台寫的文字","on":"進度行的文字照「進度行的文字」那一塊顯示；同一種情況寫了好幾句時，每次隨機挑一句。","off":"用系統內建的文字（後台寫好的會保留，只是不用）。"},{"id":"pace.fade_out","t":"flag","b":"progress","k":"anim","tab":"anim","label":"回覆出來時，進度行淡出","on":"回覆開始出現時，進度行先淡出再拿掉。","off":"進度行一下子消失。"},{"id":"pace.smooth_typing","t":"flag","b":"bubble","k":"anim","tab":"anim","label":"回覆照固定速度一個字一個字打","on":"不管模型送來多少，畫面都照固定速度打字；卡片等前面的字打完才出現，右邊也等字打完才開始變。","off":"模型送來多少就貼多少，字會一段一段跳出來。","need":"模型邊寫，畫面邊出字"},{"id":"show.bubble_smooth_height","t":"flag","b":"bubble","k":"anim","tab":"anim","label":"泡泡平滑長高","on":"回覆邊出字時，泡泡變高用動畫跟上，不會一格一格跳。","off":"泡泡瞬間變高。"},{"id":"pace.hide_rejected_draft","t":"flag","b":"bubble","k":"show","tab":"show","label":"會被打回重寫的回覆先不給用戶看","on":"一開始就看得出這份回覆會被系統檢查打回（例如有新需求卻沒記下來）時，先不顯示，等重寫好的那份。","off":"先顯示；被打回時整段清掉再重寫，用戶會看到字消失。"},{"id":"pace.status_done","t":"flag","b":"progress","k":"show","tab":"show","label":"做完的步驟打勾留著","on":"「正在理解你的話」做完後變成「✓ 提取關鍵信息」留在上面，下一步接在下面，一行一行排下去。","off":"做完的那句直接被下一句換掉，只看得到現在這一步。"},{"id":"pace.status_anim","t":"flag","b":"progress","k":"anim","tab":"anim","label":"換下一步時，新的一行淡入","on":"每換一步，新的那行淡入、往上移一點；「直接顯示」按鈕出現時也淡入。","off":"直接換字，按鈕直接出現。"},{"id":"pace.fade_out_lines","t":"flag","b":"progress","k":"anim","tab":"anim","label":"進度行一行一行往上淡出","on":"回覆開始出現時，進度行從上到下一行一行往上淡出，回覆再補上來。","off":"整塊進度行一起淡出。","need":"回覆出來時，進度行淡出"},{"id":"pace.stage_req","t":"flag","b":"x","k":"order","tab":"anim","label":"回覆打到一半，先播需求","on":"回覆打到需求卡時先停下來，右邊播需求飛入、台數跳動、不符合的變灰，播完再繼續打字。","off":"整則回覆打完才播。","need":"回覆照固定速度一個字一個字打"},{"id":"pace.stage_weights","t":"flag","b":"x","k":"order","tab":"anim","label":"回覆打到一半，先播權重","on":"回覆打到權重變化卡時先停下來，右邊播權重滑桿、分數、重新排序，播完再繼續打字。","off":"整則回覆打完才播。","need":"回覆照固定速度一個字一個字打"},{"id":"pace.bubble_handoff","t":"flag","b":"progress","k":"anim","tab":"anim","label":"回覆泡泡從進度行的位置長出來","on":"進度行往上淡出，回覆泡泡在同一個位置長出來，上面的對話不會跳。開著時，上面兩種淡出方式不作用。","off":"進度行消失後，空的泡泡直接出現在下面。"},{"id":"pace.line_grow","t":"flag","b":"progress","k":"anim","tab":"anim","label":"新的一行從下面長出來","on":"進度每多一行，就從高度 0 慢慢長出來，下面的按鈕跟著滑下去。","off":"新的一行直接佔位置，按鈕跳一下。"},{"id":"pace.line_slot","t":"flag","b":"progress","k":"show","tab":"show","label":"每一行前面留一格放圓點或打勾","on":"正在做時是跳動的圓點，做完換成打勾，字不會往右跳。","off":"做完才在字前面加打勾，字會往右跳一下。"},{"id":"pace.wait_count","t":"flag","b":"progress","k":"show","tab":"show","label":"台數算好才說「正在整理回覆」","on":"聽懂後先顯示「正在比對機型」，台數算好就在原地換成台數，下面才出現「正在整理回覆」。","off":"聽懂就直接顯示「正在整理回覆」，台數之後才插進中間。"},{"id":"pace.mark_typing","t":"flag","b":"bubble","k":"anim","tab":"anim","label":"打到機型名稱時，膠囊整顆彈出來","on":"每段等模型寫完才開始打，打到機型名稱時，名稱膠囊整顆彈出來；代價是每段開打前可能多等一下。","off":"先打成普通字，整段打完才一起變成膠囊。","need":"回覆照固定速度一個字一個字打"},{"id":"pace.early_results","t":"flag","b":"x","k":"order","tab":"anim","label":"右邊不等回覆，需求記好就先播","on":"系統一記好需求、調好權重，右邊馬上播；這時進度行可能還在轉。開著時上面兩項不作用。","off":"等回覆出來才播右邊。","need":"邊做邊顯示進度"},{"id":"pace.typing_catchup","t":"flag","b":"bubble","k":"anim","tab":"anim","label":"打字落後時自動加速","on":"畫面打字落後模型時自動加快，模型寫完時字也差不多打完。","off":"一直照固定速度，回覆很長時要等字慢慢打完。","need":"回覆照固定速度一個字一個字打"},{"id":"show.req_box_grow","t":"flag","b":"req","k":"anim","tab":"anim","label":"需求匯總第一次出現時慢慢展開","on":"第一次有需求時，需求匯總從高度 0 慢慢展開，下面的候選池跟著滑下去。","off":"空的框一下子出現，候選池被推下去。"},{"id":"show.req_fly_morph","t":"flag","b":"req","k":"anim","tab":"anim","label":"需求飛過去時變成標籤的樣子","on":"需求從回覆卡片飛到右邊時，邊飛邊變成右邊標籤的樣子，落地就是它；飛完一個換一個。","off":"飛的是卡片裡的白底小字，全部飛完才一起換成標籤。"},{"id":"show.interleave","t":"flag","b":"bubble","k":"show","tab":"show","label":"文字和卡片照模型排的順序穿插","on":"回覆有分段時，文字和卡片照模型寫的順序穿插。","off":"文字全放上面，卡片全放下面。"},{"id":"card.weight_change","t":"flag","b":"cards","k":"show","tab":"show","label":"權重變化卡","on":"這句話讓權重變了時，附一張卡：每一項比重怎麼變、為什麼，還能直接打開權重自己調。","off":"不出這張卡。"},{"id":"card.weight_change_agent","t":"flag","b":"cards","k":"rule","tab":"rule","label":"權重變化卡放在哪，由代理決定","on":"代理先用一段話說明為什麼調權重，再放這張卡；代理忘了放時，系統補在最後。","off":"這張卡固定放在回覆最前面。","need":"權重變化卡"},{"id":"card.weight_change_dumbbell","t":"flag","b":"cards","k":"show","tab":"show","label":"權重變化卡畫成啞鈴圖","on":"空心圈是原本、實心點是現在，中間連一條線加箭頭。（三種畫法都開時只畫一種：比例長條優先，再來前後兩欄、啞鈴圖）","off":"不用這種畫法。"},{"id":"card.weight_change_columns","t":"flag","b":"cards","k":"show","tab":"show","label":"權重變化卡畫成前後兩欄","on":"左欄灰條是之前、右欄黑條是現在，行首標 ▲▼ 差多少。","off":"不用這種畫法。"},{"id":"card.weight_change_stacked","t":"flag","b":"cards","k":"show","tab":"show","label":"權重變化卡畫成兩條比例長條","on":"上下兩條 100% 長條（之前／現在），每一項一段，標出調高或調低。","off":"不用這種畫法。"},{"id":"card.fit","t":"flag","b":"cards","k":"show","tab":"show","label":"需求對照卡","on":"代理可以出這張卡：一台機型逐條對上用戶的需求，✓ 符合、△ 勉強、✕ 不符合，附實際數值。","off":"代理不能出這張卡。"},{"id":"card.near_miss","t":"flag","b":"cards","k":"show","tab":"show","label":"差一點卡","on":"代理可以出：一台差一點符合的機型，差在哪、換到什麼好處，可以加進來比較。","off":"代理不能出這張卡。"},{"id":"card.term","t":"flag","b":"cards","k":"show","tab":"show","label":"名詞解釋卡","on":"代理可以出：規格名詞的白話解釋，加一句「對你的影響」。","off":"代理不能出這張卡。"},{"id":"card.software_fit","t":"flag","b":"cards","k":"show","tab":"show","label":"軟體跑不跑得動卡","on":"代理可以出：一台機型跑用戶的軟體是夠用、吃力還是不夠。","off":"代理不能出這張卡。"},{"id":"card.choice","t":"flag","b":"cards","k":"show","tab":"show","label":"選項卡","on":"代理問問題時可以給 2～4 個可點的選項，點了就當成用戶的回答送出。","off":"代理只能用文字問。"},{"id":"card.choice_counts","t":"flag","b":"cards","k":"show","tab":"show","label":"選項旁寫選了剩幾台","on":"每個選項旁顯示選了之後還剩幾台。","off":"不寫台數。"},{"id":"card.choice_decide","t":"flag","b":"cards","k":"show","tab":"show","label":"選項卡多一個「都可以，你幫我決定」","on":"選項下面多一個「都可以，你幫我決定」。","off":"沒有這個選項。"},{"id":"card.choice_count_basis","t":"flag","b":"cards","k":"show","tab":"show","label":"台數旁寫出是照什麼條件算的","on":"選項文字和實際條件不一樣時，台數旁寫出條件，例如「預算 3 萬以內 剩 717 台」。","off":"只寫台數。"},{"id":"card.choice_req_match","t":"flag","b":"cards","k":"rule","tab":"rule","label":"要求代理：選項條件要和選項文字一致","on":"提醒代理每個選項的條件要和文字說同一件事，範圍要給上下限。","off":"不特別提醒。"},{"id":"card.choice_apply_req","t":"flag","b":"cards","k":"rule","tab":"rule","label":"點選項時直接記成需求","on":"用戶點選項，系統先把這個選項的條件記成需求，再交給代理。","off":"只把選項文字送出去，讓代理自己理解。"},{"id":"card.size_ref","t":"flag","b":"cards","k":"show","tab":"show","label":"實物比例卡","on":"代理可以出：機身疊在 A4 紙上比大小，重量換成鮮奶、礦泉水等日常東西。","off":"代理不能出這張卡。"},{"id":"card.mark_fact","t":"flag","b":"bubble","k":"show","tab":"show","label":"回覆裡的判斷可以點開看數字","on":"回覆裡的判斷畫虛線底線，點了在原地展開實測數字和名次。","off":"普通文字，不能點。"},{"id":"card.fact_open","t":"flag","b":"bubble","k":"show","tab":"show","label":"可點的判斷一出現就展開","on":"一出現就展開數字。","off":"要點才展開。","need":"回覆裡的判斷可以點開看數字"},{"id":"card.fact_bar","t":"flag","b":"bubble","k":"show","tab":"show","label":"展開的數字旁畫小橫條","on":"數字旁畫一條小橫條，表示它在候選裡排在哪裡。","off":"只有數字。"},{"id":"card.fact_rank","t":"flag","b":"bubble","k":"show","tab":"show","label":"展開的數字旁寫名次","on":"數字旁寫「第 3／38」。","off":"不寫名次。"},{"id":"card.mark_laptop","t":"flag","b":"bubble","k":"show","tab":"show","label":"回覆裡的機型名稱變成小膠囊","on":"提到的機型畫成小膠囊（小圖、名稱、價格），點了打開那台的詳情。","off":"普通文字。"},{"id":"card.mark_user","t":"flag","b":"bubble","k":"show","tab":"show","label":"說到用戶的地方可以按「不對」","on":"系統對用戶的判斷旁有小小的「不對」，點了選一個說法，就代替用戶送出。","off":"沒有「不對」。"},{"id":"card.compare_diff","t":"flag","b":"cards","k":"show","tab":"show","label":"對比卡只列有差別的項目","on":"每台都一樣的項目先收起來，可以按「顯示相同的 N 項」打開。","off":"全部列出。"},{"id":"card.compare_care","t":"flag","b":"cards","k":"show","tab":"show","label":"對比卡把用戶在意的排前面","on":"比重最高的 3 項排最前面，標小圓點。","off":"照原本的順序。"},{"id":"card.compare_winner","t":"flag","b":"cards","k":"show","tab":"show","label":"對比卡標出每一列最好的","on":"每列最好的格子標綠底。","off":"不標。"},{"id":"card.anim","t":"flag","b":"cards","k":"anim","tab":"anim","label":"卡片出現時有動畫","on":"剛送到的卡片照「每張卡片怎麼動」播一次；點卡片可以直接跳到最後。看舊對話、重新整理時不播。","off":"卡片整張一次出現。"},{"id":"card.anim_replay_after_reset","t":"flag","b":"cards","k":"anim","tab":"anim","label":"回覆重寫後，卡片動畫再播一次","on":"回覆被打回重寫時，重寫那份的卡片照樣播動畫。","off":"同一個位置只播一次，重寫的卡片直接出現。"},{"id":"show.card_inline","t":"flag","b":"cards","k":"show","tab":"show","label":"卡片和文字融成一則回覆","on":"泡泡裡的卡片拿掉白底和陰影，改用細線分隔。","off":"卡片是獨立的白色卡片。"},{"id":"card.suggest","t":"flag","b":"input","k":"show","tab":"show","label":"建議回覆按鈕","on":"回覆之後，輸入框上方出現幾顆按鈕，每顆是一句完整的話，點了就代替用戶說。","off":"不出建議回覆。"},{"id":"suggest.autosend","t":"flag","b":"input","k":"rule","tab":"rule","label":"點建議回覆就直接送出","on":"點了直接送出。","off":"只填進輸入框，用戶可以改完再送。"},{"id":"suggest.kind_compare_top2","t":"flag","b":"input","k":"show","tab":"show","label":"建議「第 1 名和第 2 名差在哪？」","on":"推薦了 2 台以上時出現這句。","off":"不出這句。"},{"id":"suggest.kind_cheaper","t":"flag","b":"input","k":"show","tab":"show","label":"建議「有沒有便宜一點的？」","on":"有比第 1 名便宜的機型時出現這句。（還沒驗證代理答得好不好，預設關）","off":"不出這句。"},{"id":"suggest.kind_lighter","t":"flag","b":"input","k":"show","tab":"show","label":"建議「有沒有輕一點的？」","on":"有比第 1 名輕的機型時出現這句。（還沒驗證代理答得好不好，預設關）","off":"不出這句。"},{"id":"suggest.kind_why_top","t":"flag","b":"input","k":"show","tab":"show","label":"建議「為什麼第 1 名是它？」","on":"推薦之後出現這句。（還沒驗證代理答得好不好，預設關）","off":"不出這句。"},{"id":"suggest.kind_pick_one","t":"flag","b":"input","k":"show","tab":"show","label":"建議「那我該選哪一台？」","on":"比較之後出現這句。（還沒驗證代理答得好不好，預設關）","off":"不出這句。"},{"id":"suggest.kind_example","t":"flag","b":"input","k":"show","tab":"show","label":"還沒說需求時，建議範例句","on":"用戶還沒說任何需求時，拿首頁的範例句當建議。","off":"不出。"},{"id":"show.photos","t":"flag","b":"pool","k":"show","tab":"show","label":"機型帶圖片","on":"機型資料附上圖片，圖片版的候選池才畫得出圖。","off":"不帶圖片，省手機流量。"},{"id":"show.gallery_fullscreen_compare","t":"flag","b":"pool","k":"show","tab":"show","label":"對比打開時佔滿整個畫面","on":"圖片版打開對比時，用全螢幕。","off":"用一般寬度的抽屜。"},{"id":"show.gallery_charts","t":"flag","b":"pool","k":"show","tab":"show","label":"對比畫圖表","on":"對比表下面自動畫雷達圖、價格和重量長條圖。","off":"只有數字表。"},{"id":"show.gallery_score","t":"flag","b":"pool","k":"show","tab":"show","label":"圖片左上角顯示權重分","on":"每張卡片圖片左上角顯示權重分，滑鼠移上去才出現「權重分」三個字。（目前只有 White A 風格畫得出來）","off":"不顯示。"},{"id":"show.gallery_action_menu","t":"flag","b":"pool","k":"show","tab":"show","label":"收藏／對比／不考慮收進圖片角落的「⋯」","on":"卡片底部的三顆按鈕拿掉，改成圖片右上角一顆「⋯」，點了才展開。","off":"卡片底部排三顆按鈕。"},{"id":"show.gallery_action_hover","t":"flag","b":"pool","k":"show","tab":"show","label":"滑鼠移到「⋯」就自動展開","on":"滑鼠停在「⋯」上就展開，移開一下才收起，斜著移也不會誤收。","off":"要點一下才展開。","need":"收藏／對比／不考慮收進圖片角落的「⋯」"},{"id":"log.llm_text","t":"flag","b":"log","k":"log","tab":"show","label":"存下送給模型和模型回的全文","on":"每次叫模型都存全文（各最多 2 萬字）。","off":"只存時間和字數。"},{"id":"log.step_timings","t":"flag","b":"log","k":"log","tab":"show","label":"存下每輪每一步花多久","on":"每輪記下讀設定、代理、存檔等每一步花了多久。","off":"不存。"},{"id":"log.reply_timing","t":"flag","b":"log","k":"log","tab":"show","label":"記錄用戶看到回覆花了多久","on":"記下用戶從送出到看到第一個字、字打完、動畫播完各花多久，總覽看得到。","off":"不記。"},{"id":"log.budget_skip","t":"flag","b":"log","k":"log","tab":"show","label":"時間不夠沒叫模型時也記一筆","on":"一句話的處理時間快用完、來不及叫模型時，也記一筆，後台看得出原因。","off":"不記，後台只看到固定的收尾句。"},{"id":"log.pool_snapshot","t":"flag","b":"log","k":"log","tab":"show","label":"每輪記下當時候選池用哪一種樣子","on":"重播才能畫回同一種。","off":"不記，重播用現在的樣子。"},{"id":"log.chat_exclude_event","t":"flag","b":"log","k":"log","tab":"show","label":"用戶說「不要這台」也記成操作","on":"在對話裡說不要某台，也記一筆「不考慮這台」。","off":"只有按按鈕才記。","cluster":"後台記錄哪些操作","sub":"總開關","co":0},{"id":"log.events","t":"flag","b":"log","k":"log","tab":"show","label":"記錄用戶操作（總開關）","on":"照下面「後台記錄哪些操作」記。","off":"什麼操作都不記，後台和用戶都看不到。","cluster":"後台記錄哪些操作","sub":"總開關","co":0},{"id":"log.event_weights_apply","t":"flag","b":"log","k":"log","tab":"show","label":"手動調整權重","on":"用戶在權重面板按「套用」時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"我改了什麼","co":1},{"id":"log.event_weights_reset","t":"flag","b":"log","k":"log","tab":"show","label":"恢復系統建議的權重","on":"用戶在權重面板按「恢復系統建議」時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"我改了什麼","co":1},{"id":"log.event_filter_set","t":"flag","b":"log","k":"log","tab":"show","label":"快速篩選","on":"用戶在篩選抽屜點了篩選條件時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"我改了什麼","co":1},{"id":"log.event_profile_edit","t":"flag","b":"log","k":"log","tab":"show","label":"修改需求標籤","on":"用戶在需求區修改某一條需求時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"我改了什麼","co":1},{"id":"log.event_profile_remove","t":"flag","b":"log","k":"log","tab":"show","label":"刪除需求標籤","on":"用戶在需求區刪除某一條需求時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"我改了什麼","co":1},{"id":"log.event_exclude_on","t":"flag","b":"log","k":"log","tab":"show","label":"不考慮這台","on":"用戶按「不考慮這台」時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"對機型的操作","co":1},{"id":"log.event_exclude_off","t":"flag","b":"log","k":"log","tab":"show","label":"重新考慮","on":"用戶按「重新考慮」或復原列的「復原」時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"對機型的操作","co":1},{"id":"log.event_compare_on","t":"flag","b":"log","k":"log","tab":"show","label":"加入對比","on":"用戶把機型加入對比清單時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"對機型的操作","co":1},{"id":"log.event_compare_off","t":"flag","b":"log","k":"log","tab":"show","label":"移出對比","on":"用戶把機型移出對比清單時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"對機型的操作","co":1},{"id":"log.event_favorite_on","t":"flag","b":"log","k":"log","tab":"show","label":"收藏","on":"用戶把機型加入收藏時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"對機型的操作","co":1},{"id":"log.event_favorite_off","t":"flag","b":"log","k":"log","tab":"show","label":"取消收藏","on":"用戶取消收藏時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"對機型的操作","co":1},{"id":"log.event_stretch_decline","t":"flag","b":"log","k":"log","tab":"show","label":"不考慮越界建議","on":"用戶在「值得考慮」小卡按「不用了」時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","legacy":"只影響舊對話","cluster":"後台記錄哪些操作","sub":"對機型的操作","co":1},{"id":"log.event_view_detail","t":"flag","b":"log","k":"log","tab":"show","label":"看機型詳情","on":"用戶點機型名稱打開詳情時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"瀏覽與查找","co":1},{"id":"log.event_open_compare","t":"flag","b":"log","k":"log","tab":"show","label":"打開對比表","on":"用戶從托盤或側欄打開對比表時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"瀏覽與查找","co":1},{"id":"log.event_open_favorites","t":"flag","b":"log","k":"log","tab":"show","label":"打開收藏清單","on":"用戶從側欄打開收藏時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"瀏覽與查找","co":1},{"id":"log.event_sort","t":"flag","b":"log","k":"log","tab":"show","label":"排序","on":"用戶改變結果區排序時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"瀏覽與查找","co":1},{"id":"log.event_search","t":"flag","b":"log","k":"log","tab":"show","label":"搜尋","on":"用戶在結果區輸入搜尋字時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"瀏覽與查找","co":1},{"id":"log.event_layout","t":"flag","b":"log","k":"log","tab":"show","label":"切換卡片／清單","on":"用戶切換結果區版面時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"瀏覽與查找","co":1},{"id":"log.event_expand_group","t":"flag","b":"log","k":"log","tab":"show","label":"展開看全部","on":"用戶按某個分組的「看全部」或「收合」時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"瀏覽與查找","co":1},{"id":"log.event_load_more","t":"flag","b":"log","k":"log","tab":"show","label":"載入更多機型","on":"用戶按「更多」載入更多機型時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"瀏覽與查找","co":1},{"id":"log.event_open_weights","t":"flag","b":"log","k":"log","tab":"show","label":"打開權重面板","on":"用戶打開權重抽屜時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"面板與設定","co":1},{"id":"log.event_open_filter","t":"flag","b":"log","k":"log","tab":"show","label":"打開篩選","on":"用戶打開篩選抽屜時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"面板與設定","co":1},{"id":"log.event_open_settings","t":"flag","b":"log","k":"log","tab":"show","label":"打開設定","on":"用戶打開設定抽屜時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"面板與設定","co":1},{"id":"log.event_setting","t":"flag","b":"log","k":"log","tab":"show","label":"改設定","on":"用戶在設定抽屜改了某個選項時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"面板與設定","co":1},{"id":"log.event_feedback","t":"flag","b":"log","k":"log","tab":"show","label":"回饋有沒有幫助","on":"用戶按「有幫助」或「沒幫助」時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"對話互動","co":1},{"id":"log.event_understood","t":"flag","b":"log","k":"log","tab":"show","label":"懂我／不太懂我","on":"用戶在系統回覆下方按「懂我」或「不太懂我」時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"對話互動","co":1},{"id":"log.event_suggestion_click","t":"flag","b":"log","k":"log","tab":"show","label":"點了建議回覆","on":"用戶點輸入框上方的建議回覆送出一句話時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"對話互動","co":1},{"id":"log.event_conversation_new","t":"flag","b":"log","k":"log","tab":"show","label":"開始新對話","on":"建立新對話的那一刻，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"對話互動","co":1},{"id":"log.event_conversation_switch","t":"flag","b":"log","k":"log","tab":"show","label":"切換到舊對話","on":"用戶從側欄歷史切到另一段對話時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"對話互動","co":1},{"id":"log.event_tab","t":"flag","b":"log","k":"log","tab":"show","label":"手機分頁切換","on":"手機版切換對話／結果等分頁時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"畫面與帳號","co":1},{"id":"log.event_sidebar","t":"flag","b":"log","k":"log","tab":"show","label":"側欄收合","on":"用戶收合或展開側欄時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"畫面與帳號","co":1},{"id":"log.event_login","t":"flag","b":"log","k":"log","tab":"show","label":"登入","on":"用戶登入成功時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"畫面與帳號","co":1},{"id":"log.event_register","t":"flag","b":"log","k":"log","tab":"show","label":"註冊","on":"用戶註冊成功時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"畫面與帳號","co":1},{"id":"log.event_logout","t":"flag","b":"log","k":"log","tab":"show","label":"登出","on":"用戶登出時，後台記一筆。","off":"不記。","need":"記錄用戶操作（總開關）","cluster":"後台記錄哪些操作","sub":"畫面與帳號","co":1},{"id":"agent.tool_profile","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以改需求和權重","on":"代理可以新增、修改、刪除需求，調權重，排除或拿回機型。","off":"代理不能動需求。"},{"id":"agent.tool_sort","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以換候選池的排序","on":"代理可以讓候選池照任何規格排（例如照重量），或改回照分數。","off":"一律照分數排。"},{"id":"agent.tool_sql","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以直接查機型資料庫","on":"代理可以自己寫查詢找機型（只能讀、有時間和筆數上限）。","off":"代理不能查資料庫。"},{"id":"agent.card_recommend","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以出推薦卡","on":"代理可以在回覆附推薦卡，自己挑機型和順序。","off":"代理給的推薦卡會被拿掉。"},{"id":"agent.card_compare","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以出對比卡","on":"代理可以附 2～3 台的對比卡。","off":"會被拿掉。"},{"id":"agent.card_suggest","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理自己寫建議回覆","on":"建議回覆由代理寫，系統不再自動產生。","off":"系統自動產生。"},{"id":"agent.compare_tray","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理出對比卡時，順便加進對比匣","on":"對比卡上的機型同時加進用戶的對比匣。","off":"只出卡，不動對比匣。"},{"id":"agent.all_columns","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以用任何規格當條件","on":"代理的條件可以用資料庫裡任何一項規格。","off":"只能用白名單裡的規格。"},{"id":"agent.engine_reason","t":"flag","b":"agent","k":"ai","tab":"rule","label":"推薦卡附系統算的理由","on":"代理出推薦卡時，第 1 台附上系統算的「為什麼是它」「你要接受的」。","off":"理由只由代理寫在回覆裡。"},{"id":"show.sort_value","t":"flag","b":"pool","k":"show","tab":"show","label":"照某個規格排時，卡片寫出那個規格","on":"例如照重量排時，每張卡片寫「重量 1.2 kg」。","off":"不寫。"},{"id":"admin.detail_agent","t":"flag","b":"log","k":"admin","tab":"show","label":"對話詳情：代理每一步做了什麼","on":"每次叫模型、用工具的內容和結果、花多久。","off":"不顯示。"},{"id":"agent.json_repair","t":"flag","b":"agent","k":"ai","tab":"rule","label":"自動修好代理多打的括號","on":"代理送來的資料結尾多了括號時，系統自己修好，不用讓代理重送。","off":"退回去請代理重送。"},{"id":"agent.trace_full","t":"flag","b":"log","k":"log","tab":"show","label":"存下代理查到的完整結果","on":"存完整的查詢結果和候選名單。","off":"只存一句摘要。"},{"id":"agent.trace_thinking","t":"flag","b":"log","k":"log","tab":"show","label":"存下模型的思考","on":"後台看得到模型每一步在想什麼。","off":"不存思考內容。"},{"id":"agent.trace_detail","t":"flag","b":"log","k":"log","tab":"show","label":"存下每一步的時間和改之前的樣子","on":"時間軸和「改之前」才準確。","off":"用推算的。"},{"id":"admin.agent_first","t":"flag","b":"log","k":"admin","tab":"show","label":"代理的過程放在對話詳情最前面","on":"其他用不到的區塊收到最下面。","off":"照舊的排法。"},{"id":"admin.agent_story","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：一步一張卡","on":"照順序一步一張卡，寫出誰交了什麼給誰、為什麼。","off":"不顯示。"},{"id":"admin.agent_timeline","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：時間花在哪的瀑布圖","on":"點橫條跳到那一步。","off":"不顯示。"},{"id":"admin.agent_timeline_first","t":"flag","b":"log","k":"admin","tab":"show","label":"瀑布圖放在前面","on":"時間瀑布圖在前，一步一張卡在後。","off":"一步一張卡在前。"},{"id":"admin.agent_issues","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：自動標出問題","on":"例如查詢出錯、可疑資料、特別慢的一步，列在最上面，可以一個一個跳。","off":"不標。"},{"id":"admin.agent_received","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：模型實際收到什麼","on":"每一步顯示模型實際收到的全文。","off":"不顯示。"},{"id":"admin.agent_thinking","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：顯示模型的思考","on":"每一步顯示模型當時在想什麼。","off":"不顯示（資料照存）。"},{"id":"admin.agent_context","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：說明書每一段多長","on":"每一段幾字、佔多少，點開看全文。","off":"不顯示。"},{"id":"admin.agent_tokens","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：每一步讀了多少字","on":"畫出每一步模型讀了多少字，其中多少是每次重送的說明書。","off":"不顯示。"},{"id":"admin.agent_view_sql","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：查詢結果畫成表格","on":"中文欄名、可疑的列標黃。","off":"只看原始資料。"},{"id":"admin.agent_view_profile","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：改需求前後的權重和台數","on":"畫出改之前、改之後的權重長條和台數。","off":"只看原始資料。"},{"id":"admin.agent_view_rank","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：改需求前後的名次","on":"列出前 5 名和升降。","off":"不顯示。"},{"id":"admin.agent_view_reply","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：回覆畫成用戶看到的樣子","on":"代理交出的回覆畫成對話泡泡和卡片。","off":"只看原始資料。"},{"id":"admin.agent_stats","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的執行分析頁","on":"把很多輪放在一起看時間花在哪、哪個工具常出錯。","off":"後台隱藏這一頁。"},{"id":"kb.enabled","t":"flag","b":"kb","k":"ai","tab":"rule","label":"知識庫總開關","on":"代理可以查知識庫、說明書裡有知識庫一段、回覆可以附知識出處卡。","off":"代理完全看不到知識庫（後台照樣可以編輯）。"},{"id":"kb.vector","t":"flag","b":"kb","k":"ai","tab":"rule","label":"用「意思相近」來找","on":"把問題和每條知識比意思，意思相近的也找得到。","off":"只用字面比對。（兩種都關時代理不能查知識庫）"},{"id":"kb.keyword","t":"flag","b":"kb","k":"ai","tab":"rule","label":"用「字面相同」來找","on":"把問題拆成詞，找字面一樣的條目，型號、規格代號特別有用；和意思相近的結果合起來排。","off":"只用意思相近。"},{"id":"kb.dup_check","t":"flag","b":"kb","k":"ai","tab":"rule","label":"新增時檢查有沒有重複","on":"一模一樣的擋下，意思很像的先提醒。","off":"不檢查。"},{"id":"kb.model_download","t":"flag","b":"kb","k":"ai","tab":"rule","label":"允許第一次自動下載找知識用的模型","on":"第一次用到時自動下載一次，之後完全離線。","off":"絕不連網；缺模型時亮紅燈並說明怎麼下載。"},{"id":"kb.stopwords","t":"flag","b":"kb","k":"ai","tab":"rule","label":"找字面時去掉「的、要、可以」這類字","on":"免得不相干的條目因為這些字對上。","off":"不去掉。"},{"id":"kb.trace_scores","t":"flag","b":"kb","k":"ai","tab":"rule","label":"記下每條找到的分數和名次","on":"後台看得到每條結果的分數、名次。","off":"只記找到哪幾條。"},{"id":"admin.knowledge","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的知識庫頁","on":"後台看得到知識庫頁，可以新增、修改、刪除知識。","off":"後台隱藏這一頁。"},{"id":"admin.knowledge_bulk","t":"flag","b":"kb","k":"admin","tab":"show","label":"知識庫可以一次貼很多條","on":"一行一條，先預覽（標出重複和很像的）再新增。","off":"只能一條一條加。"},{"id":"admin.knowledge_try","t":"flag","b":"kb","k":"admin","tab":"show","label":"知識庫可以試搜","on":"打一句話看會找到哪些條目、各自幾分，可以臨時換方式比較。","off":"不能試搜。"},{"id":"admin.knowledge_misses","t":"flag","b":"kb","k":"admin","tab":"show","label":"列出最近查不到的問題","on":"列出代理查知識庫卻 0 條的問題，等於該補哪些知識。","off":"不列。"},{"id":"agent.tool_kb","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以查知識庫","on":"代理可以查知識庫回答知識問題，用到的條目附出處。","off":"代理不能查知識庫。"},{"id":"agent.reply_blocks","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以把文字和卡片穿插著回","on":"代理一段文字、一張卡片照順序交，同一件事只說一次。","off":"一段文字加一串卡片。"},{"id":"agent.recommend_notes","t":"flag","b":"agent","k":"ai","tab":"rule","label":"推薦卡每台附代理寫的說明","on":"每台下面一兩句重點和取捨。","off":"推薦卡只有機型。"},{"id":"agent.note_hides_reason","t":"flag","b":"agent","k":"ai","tab":"rule","label":"有說明時不附系統算的理由","on":"第 1 台有代理寫的說明時，不再附系統算的理由，免得同一件事說兩次。","off":"照「推薦卡附系統算的理由」決定。"},{"id":"pool.two_pools","t":"flag","b":"secondary","k":"rule","tab":"rule","label":"分成主、次兩個候選池","on":"完全符合的在主候選池；任何一條不符合的進次候選池，每台記下全部原因。","off":"分成符合、差一點、不符合三層，只有必要條件會篩。"},{"id":"rule.soft_budget_filter","t":"flag","b":"req","k":"rule","tab":"rule","label":"說了大概的預算也篩","on":"用戶說「大概 3 萬」這種不嚴格的預算，超出的也放進次候選池。","off":"只有說死的預算才篩。"},{"id":"rule.soft_brand_filter","t":"flag","b":"req","k":"rule","tab":"rule","label":"說了品牌偏好也篩","on":"「不太想要聯想」這種不嚴格的品牌偏好，也照樣篩。","off":"只有說死的品牌條件才篩。"},{"id":"rule.vague_pctl","t":"flag","b":"req","k":"rule","tab":"rule","label":"「要輕」「性能好」這種模糊需求也篩","on":"用戶很重視某一項（要輕、續航長…）時，這一項在全部機型裡最差的一段放進次候選池。比例在下面設定。","off":"模糊需求只影響排名，不篩。"},{"id":"alert.secondary","t":"flag","b":"secondary","k":"rule","tab":"rule","label":"次候選池裡值得看的標出來","on":"分數明顯比第 1 名高、只差一點點的機型標「值得考慮」；只標記，不會搬回主候選池。","off":"不標。","need":"分成主、次兩個候選池"},{"id":"alert.skip_user_excluded","t":"flag","b":"secondary","k":"rule","tab":"rule","label":"用戶不要的不當成值得看","on":"用戶按過「不考慮」的機型不標「值得考慮」。","off":"也會標。"},{"id":"alert.when_empty","t":"flag","b":"secondary","k":"rule","tab":"rule","label":"主候選池空了也提醒","on":"主候選池 0 台時，直接列次候選池裡分數最高、只差一點的幾台。","off":"主候選池空了就不提。"},{"id":"pool.fav_section","t":"flag","b":"pool","k":"show","tab":"show","label":"右邊最上面有「收藏」區","on":"收藏的機型集中在最上面，寫出它在主還是次候選池。","off":"收藏只在收藏抽屜裡。"},{"id":"show.pool_alerts","t":"flag","b":"secondary","k":"show","tab":"show","label":"右邊列出「值得考慮」","on":"值得考慮的機型在右邊列成一區，寫出為什麼被排除、為什麼仍值得看。","off":"不顯示（代理照樣知道）。"},{"id":"show.exclusion_detail","t":"flag","b":"secondary","k":"show","tab":"show","label":"次候選池每台寫出全部原因和數字","on":"例如「超出預算：9,999 元（上限 8,000 元）」。","off":"只寫原因名稱。"},{"id":"show.secondary_cards","t":"flag","b":"secondary","k":"show","tab":"show","label":"次候選池用淡色卡片列出","on":"「不符合需求：N 台」下面用淡色卡片列出，每張寫出沒進主候選池的原因；用戶不考慮的也在裡面。","off":"只有文字分組。"},{"id":"cardspec.ai","t":"flag","b":"pool","k":"ai","tab":"rule","label":"AI 照需求挑卡片要顯示的規格","on":"例如用戶要修圖，卡片就顯示色域；常帶出門就顯示重量。數字由系統從資料庫拿。","off":"卡片一律顯示預設的那幾項。"},{"id":"cardspec.reuse","t":"flag","b":"pool","k":"ai","tab":"rule","label":"需求沒變就不重挑規格","on":"需求和權重都沒變時，沿用上次挑的，不花錢。","off":"每次都重挑。"},{"id":"cardspec.message_only","t":"flag","b":"pool","k":"ai","tab":"rule","label":"只在用戶說話時才重挑規格","on":"只有用戶送出一句話時才請 AI 挑；點篩選、調權重、不考慮都不挑，畫面不用等。","off":"需求或權重一變就重挑，畫面要等 AI。"},{"id":"cardspec.early_start","t":"flag","b":"pool","k":"ai","tab":"rule","label":"排好名就開始挑規格","on":"候選池排好名次就開始挑，和寫回覆同時做，用戶幾乎不用多等。","off":"等全部做完才挑，比較慢。"},{"id":"cardspec.no_block","t":"flag","b":"pool","k":"ai","tab":"rule","label":"挑規格不拖慢回覆","on":"回覆寫完後最多再等一下，還沒挑好就先用上次的，下次再挑。","off":"一直等到挑好或超時。","need":"排好名就開始挑規格"},{"id":"cardspec.no_thinking","t":"flag","b":"pool","k":"ai","tab":"rule","label":"挑規格時不讓模型多想","on":"挑規格是簡單的選擇題，不讓模型思考，比較快、比較省。","off":"照「AI 模型」的思考設定。"},{"id":"show.toolbar_inline","t":"flag","b":"pool","k":"show","tab":"show","label":"搜尋、排序、篩選和權重排成一排","on":"這些按鈕排同一排，搜尋框平常縮成放大鏡。","off":"權重在第一排，搜尋、排序在第二排。"},{"id":"show.advanced_more","t":"flag","b":"weights","k":"show","tab":"show","label":"細項「載入更多」","on":"「進階」先列和需求有關的細項，按「載入更多」一次多列幾項。（舊算法用）","off":"只有性能細項。"},{"id":"show.advanced_auto_more","t":"flag","b":"weights","k":"show","tab":"show","label":"細項捲到底自動載入","on":"捲到「載入更多」時自動載入下一批。","off":"要自己按。"},{"id":"show.pool_auto_more","t":"flag","b":"pool","k":"show","tab":"show","label":"候選池捲到底自動載入","on":"捲到「載入更多」「再顯示 N 台」時自動接上下一批，按鈕會轉圈。","off":"要自己按。"},{"id":"show.pool_step_more","t":"flag","b":"pool","k":"show","tab":"show","label":"符合需求的也一批一批顯示","on":"符合需求的機型很多時，按鈕是「再顯示 24 台」，一次多 24 台。","off":"按鈕是「看全部 N 台」，一次全部展開。"},{"id":"show.weight_confirm_close","t":"flag","b":"weights","k":"show","tab":"show","label":"權重沒套用就關掉時先問","on":"有還沒套用的調整時關抽屜，先問：套用、放棄、繼續調。","off":"直接關，調的丟掉。"},{"id":"show.cardspec_banner","t":"flag","b":"pool","k":"show","tab":"show","label":"候選池上方說明規格為什麼這樣挑","on":"例如「卡片上的規格依你的需求挑選：色域（你要修圖）」。","off":"不說明。"},{"id":"show.cardspec_mark","t":"flag","b":"pool","k":"show","tab":"show","label":"AI 挑的規格標顏色","on":"AI 照需求挑的規格用強調色，讓用戶看到系統聽懂了。","off":"全部同一個顏色。"},{"id":"show.cardspec_why_tip","t":"flag","b":"pool","k":"show","tab":"show","label":"滑鼠移到規格上說明為什麼挑它","on":"例如移到色域上顯示「你要修圖」。","off":"不說明。"},{"id":"show.cardspec_igpu","t":"flag","b":"pool","k":"show","tab":"show","label":"沒有獨顯時寫內顯型號","on":"顯卡那一項寫「內顯 Radeon 8060S」。","off":"寫「無」。"},{"id":"show.tag_styles","t":"flag","b":"pool","k":"show","tab":"show","label":"小標籤照後台設定畫","on":"卡片規格、需求標籤、優勢照「小標籤外觀與數量」畫：顏色、框線、電腦／手機各顯示幾個。","off":"照介面風格原本的樣子。"},{"id":"reason.secondary_pros","t":"flag","b":"pool","k":"rule","tab":"rule","label":"次候選池的機型也寫優勢","on":"次候選池每台也寫強項，例如「續航是強項（比主候選池 90% 的機型好）」。","off":"次候選池不寫優勢。"},{"id":"admin.card_specs_page","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的「卡片規格」頁","on":"後台看得到這一頁。","off":"後台隱藏這一頁。"},{"id":"admin.filter_items_page","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的「篩選項目」頁","on":"後台看得到這一頁。","off":"後台隱藏這一頁。"},{"id":"admin.requirement_types_page","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的「需求種類」頁","on":"後台看得到這一頁。","off":"後台隱藏這一頁。"},{"id":"admin.pool_rules_page","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的「候選池規則」頁","on":"後台看得到這一頁。","off":"後台隱藏這一頁。"},{"id":"agent.tool_pool_query","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以查候選池","on":"代理可以查主／次候選池有幾台、某台在哪、為什麼被排除。","off":"代理不能查。"},{"id":"agent.tool_pool_what_if","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以試算「如果改條件會怎樣」","on":"例如「預算改 7 萬會多出哪些」，只試算不改需求。","off":"代理不能試算。"},{"id":"card.knowledge","t":"flag","b":"cards","k":"show","tab":"show","label":"知識出處卡","on":"代理用到知識庫時，列出用了哪幾條和出處。","off":"不出卡（後台照樣記錄）。"},{"id":"admin.agent_view_kb","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程：查知識庫畫成看得懂的表","on":"搜尋詞、結果、分數、這輪用了哪幾條。","off":"只看原始資料。"},{"id":"admin.agent2","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的「代理」整組頁面","on":"後台看得到代理的總覽、說明書、工具…整組頁面。","off":"後台隱藏這一組。"},{"id":"agent2.intent_required","t":"flag","b":"agent","k":"ai","tab":"rule","label":"回覆前要先說這句話是什麼意思","on":"代理沒先交「這句話的意圖」就回覆時，退回一次請它補。","off":"不檢查。"},{"id":"agent2.need_check","t":"flag","b":"agent","k":"ai","tab":"rule","label":"有新需求就一定要記下來","on":"代理說這句有新資訊，卻沒記需求就回覆時，退回一次請它補。","off":"不檢查。"},{"id":"agent2.prestep_recorded","t":"flag","b":"agent","k":"ai","tab":"rule","label":"系統已經記好的需求算已記","on":"用戶點選項、改標籤時系統已經先記好，這輪不會因為「沒記需求」被退回。","off":"只有對話裡的選項卡算已記。"},{"id":"agent2.gate_hard","t":"flag","b":"agent","k":"ai","tab":"rule","label":"推薦前一定要說清楚為什麼現在可以推薦","on":"有推薦卡卻沒寫判斷（已知什麼、還不確定什麼）時，退回一次；第二次還沒有就拿掉推薦卡。","off":"只提醒，不攔。"},{"id":"agent2.ctx_state","t":"flag","b":"agent","k":"ai","tab":"rule","label":"給代理看：目前的需求、權重、候選池","on":"代理每次都看得到目前的需求、權重、候選池、上一輪的卡片。","off":"看不到。"},{"id":"agent2.ctx_note","t":"flag","b":"agent","k":"ai","tab":"rule","label":"給代理看：上一輪留的便條","on":"代理每輪留一張便條給下一輪的自己。","off":"看不到。"},{"id":"agent2.ctx_history","t":"flag","b":"agent","k":"ai","tab":"rule","label":"給代理看：之前的對話","on":"代理看得到這段對話之前每一輪。","off":"看不到。"},{"id":"agent2.ctx_tool_log","t":"flag","b":"agent","k":"ai","tab":"rule","label":"給代理看：之前查過什麼","on":"列出前幾輪查過的資料，要完整內容時再取。","off":"看不到。"},{"id":"agent2.ctx_top","t":"flag","b":"agent","k":"ai","tab":"rule","label":"給代理看：主候選池前幾名","on":"代理看得到主候選池前幾名。","off":"看不到。"},{"id":"agent2.ctx_events","t":"flag","b":"agent","k":"ai","tab":"rule","label":"給代理看：用戶最近在畫面上做了什麼","on":"例如用戶剛剛篩選、收藏了什麼。","off":"看不到。"},{"id":"agent2.ctx_kb","t":"flag","b":"agent","k":"ai","tab":"rule","label":"給代理看：知識庫有哪些分類","on":"代理知道知識庫有多少條、哪些分類、什麼時候該查。","off":"看不到。"},{"id":"agent2.ctx_dist","t":"flag","b":"agent","k":"ai","tab":"rule","label":"給代理看：價格、重量等的分布","on":"代理知道全部機型的價格、重量、尺寸、記憶體大概落在哪。","off":"看不到。"},{"id":"agent2.tool_manual","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以讀手冊","on":"代理需要時可以讀各主題的手冊。","off":"說明書不列手冊。"},{"id":"agent2.docs_layers","t":"flag","b":"agent","k":"ai","tab":"rule","label":"說明書分層","on":"每次只送第一層基礎說明書，各主題的做法放在下一層手冊，代理需要時才讀。","off":"用一本核心說明書加 7 本手冊。"},{"id":"agent2.docs_dir_tools","t":"flag","b":"agent","k":"ai","tab":"rule","label":"說明書目錄寫出每個主題的工具","on":"第一層目錄每一行多寫「工具：…」。","off":"只寫主題和什麼時候讀。","need":"說明書分層"},{"id":"admin.agent2_graph","t":"flag","b":"admin","k":"admin","tab":"show","label":"後台的「節點圖」頁","on":"後台看得到這一頁。","off":"後台隱藏這一頁。"},{"id":"admin.agent_graph","t":"flag","b":"log","k":"admin","tab":"show","label":"代理過程可以看成節點圖","on":"多一種看法：照先後排的節點圖，可以一步一步播。","off":"沒有這種看法。"},{"id":"agent2.tool_find_columns","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以找資料庫有哪些規格","on":"代理可以用關鍵字找規格欄位，附數值範圍。","off":"代理不能找。"},{"id":"agent2.tool_compare","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以比較幾台機型","on":"代理可以比較 2～4 台：分數、名次、在哪個候選池、主要規格。","off":"代理不能比。"},{"id":"agent2.tool_sensitivity","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以看權重稍微變會怎樣","on":"看哪一項權重稍微變，前幾名就變很多（只當參考）。","off":"代理不能看。"},{"id":"agent2.tool_recall","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理可以拿回前幾輪查過的結果","on":"不用重查。","off":"要重查。"},{"id":"agent2.fast_prep","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理快速版：手冊一開始就全部給","on":"手冊全文直接給代理，省一個來回；並提醒它可以把幾件事放在同一次做。","off":"只給目錄，需要時再讀。","need":"代理可以讀手冊"},{"id":"agent2.fast_columns","t":"flag","b":"agent","k":"ai","tab":"rule","label":"代理快速版：所有規格名稱一開始就給","on":"代理寫查詢不用先找欄位名稱。","off":"不給。","need":"代理快速版：手冊一開始就全部給"},{"id":"show.need_effects","t":"flag","b":"req","k":"show","tab":"show","label":"需求標籤下寫出它造成的影響","on":"每個標籤下面一行小字：讓幾台跑到次候選池、對應哪個權重。","off":"不寫。"},{"id":"show.req_compact","t":"flag","b":"req","k":"show","tab":"show","label":"需求改成一排標籤，點了才看細節","on":"平常只顯示一排標籤；點標籤彈出小框，看來源、修改、刪除。","off":"每條需求一張卡片。"},{"id":"show.req_sticky","t":"flag","b":"req","k":"show","tab":"show","label":"往下捲時，需求標籤黏在頂端","on":"需求匯總捲出畫面後，頂端出現一條標籤列，點了一樣能看細節。","off":"捲走就看不到。"},{"id":"show.req_range_merge","t":"flag","b":"req","k":"show","tab":"show","label":"同一項的上下限合成一個標籤","on":"例如「遊戲效能 6750～18750」一個標籤；刪一次刪兩條。（只是顯示，篩選照舊）","off":"上下限是兩個標籤。"},{"id":"show.req_line_style","t":"flag","b":"req","k":"show","tab":"show","label":"必要條件實線、偏好虛線","on":"必要條件和軟體的標籤是實線框，偏好是虛線框，一眼分得出。","off":"全部實線，要點開才分得出。"},{"id":"show.req_edit_filter_style","t":"flag","b":"req","k":"show","tab":"show","label":"修改必要條件時用篩選的樣子","on":"改價格、尺寸、重量等必要條件時，用篩選抽屜那種分布圖、滑桿、按鈕；按「儲存」才生效。（篩選要用方案 2）","off":"用原本的表單。"},{"id":"show.req_hint","t":"flag","b":"req","k":"show","tab":"show","label":"標籤後面寫「點標籤看細節」","on":"標籤列後面多一行小字提示。","off":"不寫。"},{"id":"show.req_expand_all","t":"flag","b":"req","k":"show","tab":"show","label":"需求匯總右邊有「展開全部」","on":"可以把標籤展開成每條一張卡片。","off":"沒有這個按鈕。"},{"id":"show.swap_panes","t":"flag","b":"layout","k":"show","tab":"show","label":"對話區和候選池左右對調","on":"寬螢幕時，對話區搬到右邊，候選池搬到中間。（手機不受影響）","off":"對話區在左邊。"},{"id":"show.secondary_dock","t":"flag","b":"secondary","k":"show","tab":"show","label":"次候選池變成右邊底部的泡泡","on":"「不符合需求：N 台」變成右邊底部一個泡泡，平常收著，點了展開。","off":"排在主候選池最下面。"},{"id":"show.secondary_dock_resize","t":"flag","b":"secondary","k":"show","tab":"show","label":"泡泡展開後可以拖高度","on":"展開後上緣有一條線，用戶可以上下拖，高度會記住；雙擊回到預設。","off":"高度固定。","need":"次候選池變成右邊底部的泡泡"},{"id":"show.secondary_dock_autoclose","t":"flag","b":"secondary","k":"show","tab":"show","label":"點右邊其他地方，泡泡自動收起","on":"泡泡展開時，點右邊泡泡以外的地方就收起（點的東西照常生效）。","off":"只有點泡泡標題才收。","need":"次候選池變成右邊底部的泡泡"},{"id":"show.chat_resize","t":"flag","b":"layout","k":"show","tab":"show","label":"用戶可以拖動對話區寬度","on":"對話區和候選池中間有一條線，用戶可以左右拖，寬度會記住；雙擊回到預設。","off":"寬度固定。"},{"id":"card.understood","t":"flag","b":"cards","k":"show","tab":"show","label":"推薦後問「我有聽懂你嗎？」","on":"有推薦卡的回覆下面問「我有聽懂你的需求嗎？」，用戶按「懂我／不太懂我」，後台會統計。","off":"不問。"},{"id":"card.understood_every","t":"flag","b":"cards","k":"show","tab":"show","label":"每則回覆都問「我有聽懂你嗎？」","on":"每則回覆都問，不只推薦時。","off":"只在推薦時問。","need":"推薦後問「我有聽懂你嗎？」"},{"id":"hardMinConfidence","t":"th","b":"req","k":"rule","tab":"rule","label":"多確定才算必要條件","desc":"AI 聽到的必要條件，確定程度低於這個數（0～1）就降成偏好。"},{"id":"budgetTolPct","t":"th","b":"req","k":"rule","tab":"rule","label":"超出預算多少 % 還算「差一點」","desc":"例如 0.08＝超出 8% 以內算差一點；和下面的金額取較寬的那個。"},{"id":"budgetTolAbs","t":"th","b":"req","k":"rule","tab":"rule","label":"超出預算多少元還算「差一點」","desc":"和上面的百分比取較寬的那個。"},{"id":"sizeTol","t":"th","b":"req","k":"rule","tab":"rule","label":"尺寸差多少吋還算「差一點」","desc":"尺寸不合但差這麼多以內，列成差一點。"},{"id":"weightTol","t":"th","b":"req","k":"rule","tab":"rule","label":"超重多少公斤還算「差一點」","desc":"重量超出這麼多以內，列成差一點。"},{"id":"refreshTol","t":"th","b":"req","k":"rule","tab":"rule","label":"更新率差多少 Hz 還算「差一點」","desc":"更新率低這麼多以內，列成差一點。"},{"id":"reasonMaxStrengths","t":"th","b":"pool","k":"rule","tab":"rule","label":"優勢最多寫幾條","desc":"「為什麼是它」最多列幾條。"},{"id":"reasonMaxTradeoffs","t":"th","b":"pool","k":"rule","tab":"rule","label":"弱點最多寫幾條","desc":"「你要接受的」最多列幾條；沒有就不寫，不會硬湊。"},{"id":"reasonMinContrib","t":"th","b":"pool","k":"rule","tab":"rule","label":"多強才算優勢","desc":"這一項替總分加的分數至少要這麼多，才寫成優勢。"},{"id":"reasonTradeoffWeightFloor","t":"th","b":"pool","k":"rule","tab":"rule","label":"多重要的項目才寫成弱點","desc":"權重至少這麼多 % 的項目比別人差，才寫進「你要接受的」。"},{"id":"reasonMinWeightChange","t":"th","b":"pool","k":"rule","tab":"rule","label":"權重變多少才說出來","desc":"權重變化至少這麼多個百分點，才說「因為你說了…」。"},{"id":"softwareMaxExtraSub","t":"th","b":"weights","k":"rule","tab":"rule","label":"軟體最多替細項加多少","desc":"照軟體調細項時，最多加這麼多（舊算法用）。"},{"id":"adminConvPageSize","t":"th","b":"log","k":"admin","tab":"show","label":"對話列表一頁幾段","desc":"對話列表一頁顯示幾段對話。"},{"id":"adminConvCandidates","t":"th","b":"log","k":"admin","tab":"show","label":"對話詳情列前幾台","desc":"每輪重算後列出前幾台。"},{"id":"agentTurnBudgetMs","t":"th","b":"agent","k":"ai","tab":"rule","label":"一句話最多處理多久","desc":"超過時用固定的話收尾（改好的需求照樣保留）。0＝不限。"},{"id":"agentMaxRounds","t":"th","b":"agent","k":"ai","tab":"rule","label":"一句話最多叫模型幾次","desc":"查資料、用工具的次數上限，到了還沒回覆就用固定的話收尾。0＝不限（可能一直花錢）。"},{"id":"agentMaxTokens","t":"th","b":"agent","k":"ai","tab":"rule","label":"模型每次最多寫多長","desc":"0＝不限。"},{"id":"agentCallTimeoutMs","t":"th","b":"agent","k":"ai","tab":"rule","label":"模型每次最多等多久","desc":"0＝不限。"},{"id":"agent2NoteMaxChars","t":"th","b":"agent","k":"ai","tab":"rule","label":"便條最多幾字","desc":"代理留給下一輪的便條，超過就截斷。0＝不留。"},{"id":"agent2RecallKeep","t":"th","b":"agent","k":"ai","tab":"rule","label":"查過的資料留幾筆","desc":"留下最新的這麼多筆，下一輪可以拿回。0＝不留。"},{"id":"agent2RecallMaxChars","t":"th","b":"agent","k":"ai","tab":"rule","label":"每筆查過的資料最多存多長","desc":"超過就截斷。"},{"id":"agent2SensTopN","t":"th","b":"agent","k":"ai","tab":"rule","label":"看權重變化時看前幾名","desc":"看權重稍微變會怎樣時，看前幾名的名次變化。"},{"id":"agent2SensStep","t":"th","b":"agent","k":"ai","tab":"rule","label":"看權重變化時每項調多少","desc":"每一項權重往上、往下各調這麼多分。"},{"id":"agentTopN","t":"th","b":"agent","k":"ai","tab":"rule","label":"候選給代理看幾台","desc":"代理看得到候選池前幾台。"},{"id":"agentSqlTimeoutMs","t":"th","b":"agent","k":"ai","tab":"rule","label":"查資料庫一次最多多久","desc":"超過就停下來告訴代理。"},{"id":"agentSqlMaxRows","t":"th","b":"agent","k":"ai","tab":"rule","label":"查資料庫一次最多回幾筆","desc":"超過的不回，並告訴代理。"},{"id":"agentHistoryTurns","t":"th","b":"agent","k":"ai","tab":"rule","label":"之前的對話給代理看幾輪","desc":"0＝整段都給。"},{"id":"agentHistoryMaxChars","t":"th","b":"agent","k":"ai","tab":"rule","label":"之前的對話最多給多長","desc":"超過時從最舊的拿掉。0＝不限（很長時模型會讀不下）。"},{"id":"agentToolResultMaxChars","t":"th","b":"agent","k":"ai","tab":"rule","label":"查到的結果最多給代理多長","desc":"超過就截斷，並提醒代理只查需要的。0＝不限。"},{"id":"agentEventsMax","t":"th","b":"agent","k":"ai","tab":"rule","label":"用戶操作給代理看幾筆","desc":"0＝不給。"},{"id":"agentThinkingMaxChars","t":"th","b":"log","k":"log","tab":"show","label":"模型的思考最多存多長","desc":"記錄模型思考時，每次最多存這麼多字。0＝不限。"},{"id":"agentSlowRoundMs","t":"th","b":"log","k":"admin","tab":"show","label":"多慢算「特別慢」","desc":"模型一步想超過這麼久，就標成特別慢。"},{"id":"paceStepMinMs","t":"th","b":"progress","k":"anim","tab":"anim","label":"每一行至少停多久","desc":"模型很快時，每一行也至少停這麼久才換下一行，用戶才看得清楚。0＝不停。"},{"id":"paceSentenceMs","t":"th","b":"bubble","k":"anim","tab":"anim","label":"每句間隔多久","desc":"回覆一句一句出現時，兩句之間隔多久。"},{"id":"paceCardMs","t":"th","b":"cards","k":"anim","tab":"anim","label":"每張卡片間隔多久","desc":"卡片一張一張出現時，兩張之間隔多久。"},{"id":"paceBeforeResultsMs","t":"th","b":"x","k":"order","tab":"anim","label":"回覆出完後，停多久才換右邊","desc":"回覆出完到右邊開始變之間停多久。"},{"id":"paceLineInMs","t":"th","b":"progress","k":"anim","tab":"anim","label":"每一行淡入要多久","desc":"新的一行淡入的時間。0＝直接出現。"},{"id":"paceLineRisePx","t":"th","b":"progress","k":"anim","tab":"anim","label":"淡入時往上移多少","desc":"新的一行淡入時，從下面往上移的距離。"},{"id":"paceDotsMs","t":"th","b":"progress","k":"anim","tab":"anim","label":"「…」跑一輪要多久","desc":"最後一行後面的三個點，從沒有跑到三個點的時間；越小跳得越快。"},{"id":"paceFadeOutMs","t":"th","b":"progress","k":"anim","tab":"anim","label":"進度行淡出要多久","desc":"回覆出來時，進度行淡出的時間。"},{"id":"paceTypingCps","t":"th","b":"bubble","k":"anim","tab":"anim","label":"每秒打幾個字","desc":"回覆照固定速度打字時，每秒打出幾個字。"},{"id":"paceCatchUpMs","t":"th","b":"bubble","k":"anim","tab":"anim","label":"落後時多久追上","desc":"打字落後模型時，在這段時間內追上。越小越貼著模型，字跳得越快。"},{"id":"bubbleGrowMs","t":"th","b":"bubble","k":"anim","tab":"anim","label":"泡泡長高要多久","desc":"泡泡平滑長高的時間。0＝直接變高。"},{"id":"paceMaxTotalMs","t":"th","b":"x","k":"order","tab":"anim","label":"回覆最多播多久","desc":"一句一句、一張一張、停頓加起來最多這麼久；超過就全部直接出現，用戶不用一直等。"},{"id":"suggestMax","t":"th","b":"input","k":"show","tab":"show","label":"最多幾顆","desc":"一則回覆之後最多顯示幾顆建議回覆。"},{"id":"chatWidthPct","t":"th","b":"layout","k":"show","tab":"show","label":"對話區佔畫面多寬","desc":"寬螢幕時，對話區佔整個畫面的百分比（最少保留 320px）。"},{"id":"secondaryDockPct","t":"th","b":"secondary","k":"show","tab":"show","label":"泡泡收著時多高","desc":"佔右邊高度的百分比，只看得到標題和前幾張。"},{"id":"secondaryDockOpenPct","t":"th","b":"secondary","k":"show","tab":"show","label":"泡泡展開時多高","desc":"佔右邊高度的百分比；用戶拖過就用用戶拖的。"},{"id":"poolMoreSpinMs","t":"th","b":"pool","k":"show","tab":"show","label":"自動載入時轉圈多久","desc":"捲到底自動載入時，按鈕先轉圈這麼久再接上，讓用戶看得出在載入。0＝不轉。"},{"id":"kbTopN","t":"th","b":"kb","k":"ai","tab":"rule","label":"一次最多給代理幾條","desc":"代理查一次最多拿到幾條知識。"},{"id":"kbCandidateN","t":"th","b":"kb","k":"ai","tab":"rule","label":"合起來之前各找幾條","desc":"「意思相近」和「字面相同」各找前幾條，再合起來排。"},{"id":"kbMinScore","t":"th","b":"kb","k":"ai","tab":"rule","label":"意思相近要多像才算","desc":"低於這個分數的不要。不同模型分數尺度不同，請用試搜調。0＝不過濾。"},{"id":"kbKeywordWeight","t":"th","b":"kb","k":"ai","tab":"rule","label":"「字面相同」占多重","desc":"合起來排的時候，字面相同的比重（意思相近＝1）。太高時一點點字面加分就會翻掉第 1 名。"},{"id":"kbRrfK","t":"th","b":"kb","k":"ai","tab":"rule","label":"合起來排時名次差距多大","desc":"越小，名次之間的差距越大。"},{"id":"kbDupScore","t":"th","b":"kb","k":"ai","tab":"rule","label":"多像算「意思很像」","desc":"新增時和已有條目像到這個程度就提醒。"},{"id":"kbMaxChars","t":"th","b":"kb","k":"ai","tab":"rule","label":"一條知識最多幾字","desc":"超過就擋下（一條幾十字最好找）。"},{"id":"pctlDefaultPct","t":"th","b":"req","k":"rule","tab":"rule","label":"模糊需求篩掉最差的百分之幾","desc":"用戶很重視某一項時，這一項在全部機型裡最差的這個百分比放進次候選池。0＝不篩。"},{"id":"alertGainAbs","t":"th","b":"secondary","k":"rule","tab":"rule","label":"分數要比第 1 名高幾分才值得看","desc":"次候選池的機型分數至少高這麼多，才標「值得考慮」。"},{"id":"alertMaxReasons","t":"th","b":"secondary","k":"rule","tab":"rule","label":"最多差幾條還算值得看","desc":"不符合的原因不超過這麼多條才標。0＝不限。"},{"id":"alertBudgetOverPct","t":"th","b":"secondary","k":"rule","tab":"rule","label":"超出預算多少以內還算值得看","desc":"例如 0.15＝超出 15% 以內。0＝不限。"},{"id":"alertMax","t":"th","b":"secondary","k":"rule","tab":"rule","label":"最多標幾台值得看","desc":"次候選池最多標幾台「值得考慮」。"},{"id":"cardSpecMax","t":"th","b":"pool","k":"ai","tab":"rule","label":"卡片最多顯示幾項規格","desc":"每張卡片最多顯示幾項規格，多的不顯示。"},{"id":"cardSpecGraceMs","t":"th","b":"pool","k":"ai","tab":"rule","label":"回覆寫完後最多再等規格多久","desc":"回覆寫完後，最多再等 AI 挑規格這麼久；還沒好就先用上次的。0＝不等。"},{"id":"cardSpecTimeoutMs","t":"th","b":"pool","k":"ai","tab":"rule","label":"挑規格最多等多久","desc":"超過就當這次沒挑成，沿用上次的。"},{"id":"secondaryProsTopPct","t":"th","b":"pool","k":"rule","tab":"rule","label":"次候選池要多強才算優勢","desc":"例如 30＝這一項要贏過 70% 的機型才寫成優勢。"},{"id":"advMoreBatch","t":"th","b":"weights","k":"show","tab":"show","label":"「載入更多」一次幾項","desc":"細項按一次「載入更多」多列幾項（舊算法用）。"},{"id":"filterHistBins","t":"th","b":"filter","k":"show","tab":"show","label":"分布圖分幾格","desc":"分布圖把範圍分成幾條直條。越多越細，但每條台數變少。"},{"id":"filterChipMax","t":"th","b":"filter","k":"show","tab":"show","label":"按鈕型選項先顯示幾個","desc":"顯卡、處理器這類可複選的按鈕先顯示前幾個（台數多的在前），其他收在「＋N」裡。"},{"id":"step.req_fly","t":"step","b":"req","k":"anim","tab":"anim","label":"需求從對話飛到需求匯總","on":"回覆裡的需求一個接一個飛到右邊的需求匯總。","off":"需求直接出現在右邊。"},{"id":"step.weight_panel","t":"step","b":"weights","k":"anim","tab":"anim","label":"權重抽屜滑出來","on":"系統自動調權重時，權重抽屜滑出來再收回去。","off":"抽屜直接出現、消失。"},{"id":"step.weights_auto","t":"step","b":"weights","k":"anim","tab":"anim","label":"權重滑桿自己動","on":"系統調權重時，滑桿和百分比跟著移動，被調的那一列亮一下。","off":"直接跳到新數字。"},{"id":"step.count","t":"step","b":"pool","k":"anim","tab":"anim","label":"台數跳動","on":"符合的台數一格一格跳到新數字。","off":"直接換成新數字。"},{"id":"step.cards_dim","t":"step","b":"pool","k":"anim","tab":"anim","label":"不符合的卡片變灰離開","on":"被篩掉的卡片先變灰，再離開。","off":"直接消失。"},{"id":"step.score_change","t":"step","b":"pool","k":"anim","tab":"anim","label":"分數跳動","on":"卡片上的分數跳到新分數。","off":"直接換成新分數。"},{"id":"step.reorder","t":"step","b":"pool","k":"anim","tab":"anim","label":"卡片滑到新位置","on":"排名變了時，卡片從舊位置滑到新位置。","off":"直接換位置。"},{"id":"step.cards_enter","t":"step","b":"pool","k":"anim","tab":"anim","label":"新上榜的卡片淡入","on":"重新排序時，新進來的卡片淡入。","off":"直接出現。"},{"id":"step.highlight_top","t":"step","b":"pool","k":"anim","tab":"anim","label":"第一名換人時亮一下","on":"第一名換人時外框發光、名次徽章彈一下。","off":"不亮。"},{"id":"step.followup","t":"step","b":"cards","k":"anim","tab":"anim","label":"追問卡出現的動畫","on":"追問卡淡入，選項一個接一個出現。","off":"直接出現。","legacy":"只影響舊對話"},{"id":"step.example_fly","t":"step","b":"welcome","k":"anim","tab":"anim","label":"點範例句，句子飛進輸入框","on":"用戶點首頁的範例句，句子從按鈕飛進輸入框（整句飛或一個字一個字飛），落地後游標停在句尾。怎麼飛在動效頁的「範例句飛入的細項」調。（「點範例句就直接送出」關著才作用）","off":"句子直接出現在輸入框。"},{"id":"step.welcome_out","t":"step","b":"welcome","k":"anim","tab":"anim","label":"送出第一句時，歡迎區淡出","on":"還沒開始對話時送出第一句，歡迎區先淡出，再換成對話。","off":"歡迎區直接換成對話。"},{"id":"step.user_fly","t":"step","b":"bubble","k":"anim","tab":"anim","label":"用戶的泡泡飛進對話","on":"送出時，用戶的藍色泡泡從他按的地方（選項、建議回覆或輸入框）飛進對話裡。","off":"泡泡直接出現在對話裡。"},{"id":"step.dock_enter","t":"step","b":"secondary","k":"anim","tab":"anim","label":"次候選池泡泡從下面滑上來","on":"結果換上時，底部的「不符合需求」泡泡從下往上滑入。","off":"直接出現。"},{"id":"opt.enabled","t":"step","b":"x","k":"order","tab":"anim","label":"動畫總開關","on":"右邊的動畫照下面的設定播。","off":"右邊完全不播動畫，結果直接換上。"},{"id":"opt.speed","t":"th","b":"x","k":"order","tab":"anim","label":"整體速度","desc":"整套動畫的速度倍數（1＝原速，2＝快一倍）；會再乘上用戶自己選的速度。","unit":"倍"},{"id":"opt.autoOpenWeights","t":"step","b":"weights","k":"anim","tab":"anim","label":"權重變了就自動打開權重抽屜","on":"系統調權重時，自動打開抽屜給用戶看，播完收回。","off":"不打開，只在背後變。"},{"id":"opt.smoothSliders","t":"step","b":"weights","k":"anim","tab":"anim","label":"權重滑桿平滑滑動","on":"滑桿平滑滑過去。","off":"滑桿一格一格跳。"},{"id":"opt.quickSmallNumbers","t":"step","b":"pool","k":"anim","tab":"anim","label":"數字差一點點時跑快一點","on":"台數、分數只差一點時跳得快，不會像卡住。","off":"照設定的時間慢慢跳。"},{"id":"opt.deferInDrawer","t":"step","b":"x","k":"order","tab":"anim","label":"抽屜開著時右邊先不動","on":"用戶開著篩選或權重時，右邊先不換；關上那一刻一次播完。","off":"每點一下，右邊就在後面換一次。"},{"id":"opt.shiftMoves","t":"step","b":"pool","k":"anim","tab":"anim","label":"只是往前遞補也滑動","on":"上面幾台被篩掉、大家往前補時，也播滑動。","off":"只有名次順序真的變了才滑動。"},{"id":"opt.flyIn","t":"step","b":"pool","k":"anim","tab":"anim","label":"補位用飛入","on":"原本看不到的卡（包括清單後面還沒畫出來的）都從畫面外飛進來；被篩掉的先飛走（有泡泡飛進泡泡，沒有就往下飛出畫面）。怎麼飛在動效頁的「補位飛入的細項」調。","off":"留下的卡滑到新位置（最遠 320px），沒畫出來的卡原地淡入。"},{"id":"set.welcome","t":"set","b":"welcome","k":"show","tab":"show","label":"歡迎詞與範例句","desc":"還沒開始對話時看到的歡迎詞和範例需求按鈕。"},{"id":"set.progressCopy","t":"set","b":"progress","k":"show","tab":"show","label":"進度行的文字","desc":"11 種情況（我聽懂了、符合幾台、正在整理回覆…）各寫幾句，系統隨機挑。"},{"id":"set.cardPreview","t":"set","b":"cards","k":"show","tab":"show","label":"每種卡片長什麼樣","desc":"用示範資料看每種卡片。"},{"id":"set.cardAnim","t":"set","b":"cards","k":"anim","tab":"anim","label":"每張卡片怎麼動","desc":"每種卡片選一種出現方式：不動、輕巧、重演過程、先講重點。"},{"id":"set.replyAnim","t":"set","b":"bubble","k":"anim","tab":"anim","label":"回覆出現的方式（選一種）","desc":"穩定框、想完再說、逐句浮現、打字機等，選一種，可以示範播放。"},{"id":"set.motionScheme","t":"set","b":"x","k":"order","tab":"anim","label":"動畫方案","desc":"選用哪一套動畫設定、複製一套來改。"},{"id":"set.reqTypes","t":"set","b":"req","k":"show","tab":"show","label":"每種需求長什麼樣","desc":"17 種需求標籤和各自的修改表單（只能看）。"},{"id":"set.w2std","t":"set","b":"weights","k":"rule","tab":"rule","label":"規格分數怎麼換算成 0～100","desc":"每項規格的原始數字，照全部機型的分布換成 0～100 分。"},{"id":"set.w2subs","t":"set","b":"weights","k":"rule","tab":"rule","label":"每一大項由哪些細項組成","desc":"例如「性能」算哪些跑分、每個細項預設多重要。"},{"id":"set.w2calc","t":"set","b":"weights","k":"rule","tab":"rule","label":"七大項預設權重與算法","desc":"七大項預設各占多少、分數怎麼合起來，可以試算比較。"},{"id":"set.filterUi","t":"set","b":"filter","k":"show","tab":"show","label":"篩選用哪一種（方案 1／方案 2）","desc":"切換篩選的樣子，以及各自的設定。"},{"id":"set.filterItems","t":"set","b":"filter","k":"show","tab":"show","label":"進階條件有哪些、分幾層","desc":"每層放哪些條件、哪些畫分布圖。"},{"id":"set.poolScheme","t":"set","b":"pool","k":"show","tab":"show","label":"候選池的樣子","desc":"列表或圖片、電腦／手機一行幾張。"},{"id":"set.tags","t":"set","b":"pool","k":"show","tab":"show","label":"小標籤外觀與數量","desc":"卡片規格、需求標籤、優勢的樣子；電腦和手機各先顯示幾個。"},{"id":"set.poolRules","t":"set","b":"req","k":"rule","tab":"rule","label":"模糊需求對到哪一項規格","desc":"例如「輕薄」對到重量、「續航長」對到電池時間，以及各自篩掉多少。"},{"id":"set.agentHome","t":"set","b":"agent","k":"ai","tab":"rule","label":"代理總覽","desc":"回覆時間表和整體狀況。"},{"id":"set.agentGraph","t":"set","b":"agent","k":"ai","tab":"rule","label":"一句話經過哪些步驟（節點圖）","desc":"畫出一句話進來後經過的每一步。"},{"id":"set.agentDocs","t":"set","b":"agent","k":"ai","tab":"rule","label":"說明書與手冊","desc":"代理讀的說明書、分層、各版本。"},{"id":"set.agentTools","t":"set","b":"agent","k":"ai","tab":"rule","label":"代理的工具","desc":"代理能用哪些工具、每個工具的說明。"},{"id":"set.agentIntents","t":"set","b":"agent","k":"ai","tab":"rule","label":"每句話的意圖紀錄","desc":"代理每輪判斷這句話是什麼意思。"},{"id":"set.agentNeeds","t":"set","b":"agent","k":"ai","tab":"rule","label":"每輪記下的需求","desc":"代理每輪記了哪些需求。"},{"id":"set.agentDecisions","t":"set","b":"agent","k":"ai","tab":"rule","label":"推薦判斷","desc":"代理什麼時候推薦、為什麼。"},{"id":"set.agentContext","t":"set","b":"agent","k":"ai","tab":"rule","label":"每輪給代理看的東西","desc":"每輪送給代理的上文。"},{"id":"set.kb","t":"set","b":"kb","k":"ai","tab":"rule","label":"知識條目","desc":"知識條目、試搜、最近查不到的問題、找知識用的模型。"},{"id":"set.models","t":"set","b":"models","k":"ai","tab":"rule","label":"用哪個模型","desc":"模型廠商、金鑰、連線檢查。"},{"id":"set.laptops","t":"set","b":"data","k":"rule","tab":"rule","label":"機型資料庫","desc":"總表、新增與修改規格、指標排行。"},{"id":"set.catalog","t":"set","b":"data","k":"rule","tab":"rule","label":"規格欄位清單","desc":"每一項規格的名稱、單位、能不能當條件。"},{"id":"set.software","t":"set","b":"data","k":"rule","tab":"rule","label":"軟體庫","desc":"50 套軟體各需要什麼配置。"},{"id":"set.dashboard","t":"set","b":"log","k":"admin","tab":"show","label":"總覽","desc":"最近的對話數和問題。"},{"id":"set.conv","t":"set","b":"log","k":"admin","tab":"show","label":"對話紀錄","desc":"每段對話的完整過程、重播。"},{"id":"set.stats","t":"set","b":"log","k":"admin","tab":"show","label":"執行分析","desc":"代理每輪花多久、哪裡出問題。"},{"id":"set.audit","t":"set","b":"log","k":"admin","tab":"show","label":"誰改了什麼設定","desc":"誰在什麼時候改了哪些設定。"},{"id":"set.lab","t":"set","b":"lab","k":"admin","tab":"show","label":"權重敏感度","desc":"每一項權重上下調，看前幾名怎麼變（只試算）。"}],"V":{"rule.budget":true,"rule.size":true,"rule.weight":true,"rule.brand":true,"rule.os":true,"rule.ram":true,"rule.dgpu":true,"rule.refresh":true,"rule.software_hard":true,"rule.catalog":true,"rule.spec":true,"rule.spec_user_any":true,"rule.spec_missing_as_pass":true,"card.requirements":true,"card.software":true,"card.count":false,"card.followup":false,"card.recommend":false,"card.compare":true,"card.relax":false,"card.edge":false,"card.feedback":false,"card.skip_note":true,"card.ask_preference":false,"card.stretch":false,"reason.show_strengths":true,"reason.show_tradeoffs":true,"reason.show_versus":true,"reason.show_weight_change":true,"reason.show_numbers":true,"reason.rank_pct":false,"reason.show_evidence":true,"reason.show_contrib":true,"reason.use_software_risk":true,"reason.baseline_mean":false,"followup.option_weight":true,"followup.skip_button":false,"followup.skip_all_button":false,"followup.progress":false,"followup.show_why":false,"followup.option_counts":false,"show.scores":false,"show.value":true,"show.dim_bars":false,"show.reasons":false,"show.measurements":true,"show.video_link":false,"show.weight_panel":true,"show.advanced_weights":true,"show.profile_source":true,"show.profile_quote":true,"show.undo_exclude":false,"show.example_autosend":false,"show.example_arrow_down":true,"show.soft_note":true,"show.followup_quote":false,"show.profile_confidence":false,"show.sidebar_collapse":true,"show.filter_drawer":true,"filter.new_drawer":true,"filter.counts":true,"filter.price_histogram":true,"filter.brand_exclude":true,"filter.advanced":true,"filter.adv_ram":true,"filter.adv_ssd":true,"filter.adv_hz":true,"filter.adv_panel":true,"filter.adv_batt":true,"filter.adv_noise":true,"filter.adv_ts":true,"filter.layers":true,"filter.adv_search":true,"filter.histograms":true,"filter.fast_preview":true,"filter.instant_preview":true,"filter.zero_rescue":true,"filter.source_tag":true,"show.result_search":true,"show.result_sort":true,"show.list_layout":false,"show.settings":true,"show.vs_top":true,"show.judge":false,"show.funnel":false,"show.compare_tray":true,"show.spec_pills":true,"show.weight_why":true,"show.weight_busy_hint":true,"show.weight_busy_lock":true,"show.detail_against":true,"logic.purpose_weight":true,"logic.model_thinking_off":true,"logic.weight_combine":true,"logic.software_weight":true,"logic.software_subs":true,"logic.purpose_perfsubs":true,"logic.purpose_implied":true,"logic.stale_cards":false,"logic.assume_unsure":false,"logic.auto_resort":true,"logic.run_snapshot":true,"exclude.same_group":true,"admin.intent_trace":true,"admin.conv_intent":true,"admin.weight_trace":true,"admin.ask_trace":true,"admin.weight_lab":true,"admin.weight_lab_filter":true,"logic.weight_schemes":true,"logic.weight2":true,"show.weight2_actual_pct":false,"show.weight2_more_items":true,"agent2.weight2_subs":true,"admin.laptops_table":true,"admin.laptops_edit":true,"admin.laptops_rank":true,"admin.laptops_rank_chart":true,"admin.laptops_rank_std":true,"admin.catalog_page":true,"admin.provider_presets":true,"admin.provider_check":true,"admin.provider_models":true,"data.check_same_model":true,"data.check_price_extreme":true,"data.check_not_laptop":true,"data.check_fields":true,"admin.conv_result":true,"admin.conv_top_pick":true,"admin.conv_feedback":true,"admin.conv_tags":true,"admin.conv_filters":true,"admin.detail_split":true,"admin.detail_chat":true,"admin.detail_calls":true,"admin.detail_call_text":true,"admin.detail_trace":true,"admin.prompt_code_sync":true,"admin.detail_summary":true,"admin.detail_highlight":true,"admin.detail_profile_diff":true,"admin.detail_candidates":true,"admin.detail_contrib":true,"admin.detail_raw":true,"admin.conv_browser":true,"admin.detail_ops":true,"admin.chat_user_view":true,"admin.pool_user_view":true,"admin.replay_run_flags":true,"admin.view_drift_note":true,"admin.view_flag_diff":true,"admin.pool_page":true,"admin.display_page_legacy":false,"admin.replay_pool_then":true,"admin.timeline_events":true,"admin.page_flags":true,"admin.module_nav":true,"admin.map_nav":true,"show.my_actions":true,"show.my_actions_brief":true,"show.my_action_weights_apply":true,"show.my_action_weights_reset":true,"show.my_action_filter_set":true,"show.my_action_profile_edit":true,"show.my_action_profile_remove":true,"show.my_action_exclude_on":false,"show.my_action_exclude_off":false,"show.my_action_compare_on":false,"show.my_action_compare_off":false,"show.my_action_favorite_on":false,"show.my_action_favorite_off":false,"show.my_action_stretch_decline":false,"show.my_action_view_detail":false,"show.my_action_open_compare":false,"show.my_action_open_favorites":false,"show.my_action_sort":false,"show.my_action_search":false,"show.my_action_layout":false,"show.my_action_expand_group":false,"show.my_action_load_more":false,"show.my_action_open_weights":false,"show.my_action_open_filter":false,"show.my_action_open_settings":false,"show.my_action_setting":false,"show.my_action_feedback":false,"show.my_action_understood":false,"show.my_action_suggestion_click":false,"show.my_action_conversation_new":false,"show.my_action_conversation_switch":false,"show.my_action_tab":false,"show.my_action_sidebar":false,"show.my_action_login":false,"show.my_action_register":false,"show.my_action_logout":false,"show.chat_head":false,"show.assistant_bubble":true,"pace.stream":true,"pace.show_understood":true,"pace.show_count":true,"pace.count_only_on_change":true,"pace.reveal_text":true,"pace.reveal_cards":true,"pace.keep_steps":false,"pace.live_reply":true,"pace.custom_copy":true,"pace.fade_out":true,"pace.smooth_typing":true,"show.bubble_smooth_height":true,"pace.hide_rejected_draft":true,"pace.status_done":true,"pace.status_anim":true,"pace.fade_out_lines":true,"pace.stage_req":true,"pace.stage_weights":true,"pace.bubble_handoff":true,"pace.line_grow":true,"pace.line_slot":true,"pace.wait_count":true,"pace.mark_typing":true,"pace.early_results":true,"pace.typing_catchup":true,"show.req_box_grow":true,"show.req_fly_morph":true,"show.interleave":true,"card.weight_change":true,"card.weight_change_agent":true,"card.weight_change_dumbbell":false,"card.weight_change_columns":false,"card.weight_change_stacked":true,"card.fit":true,"card.near_miss":true,"card.term":true,"card.software_fit":true,"card.choice":true,"card.choice_counts":true,"card.choice_decide":false,"card.choice_count_basis":true,"card.choice_req_match":true,"card.choice_apply_req":true,"card.size_ref":false,"card.mark_fact":true,"card.fact_open":false,"card.fact_bar":false,"card.fact_rank":true,"card.mark_laptop":true,"card.mark_user":false,"card.compare_diff":true,"card.compare_care":true,"card.compare_winner":true,"card.anim":true,"card.anim_replay_after_reset":true,"show.card_inline":false,"card.suggest":false,"suggest.autosend":true,"suggest.kind_compare_top2":true,"suggest.kind_cheaper":false,"suggest.kind_lighter":false,"suggest.kind_why_top":false,"suggest.kind_pick_one":false,"suggest.kind_example":true,"show.photos":true,"show.gallery_fullscreen_compare":true,"show.gallery_charts":true,"show.gallery_score":true,"show.gallery_action_menu":true,"show.gallery_action_hover":true,"log.llm_text":true,"log.step_timings":true,"log.reply_timing":true,"log.budget_skip":true,"log.pool_snapshot":true,"log.chat_exclude_event":true,"log.events":true,"log.event_weights_apply":true,"log.event_weights_reset":true,"log.event_filter_set":true,"log.event_profile_edit":true,"log.event_profile_remove":true,"log.event_exclude_on":true,"log.event_exclude_off":true,"log.event_compare_on":true,"log.event_compare_off":true,"log.event_favorite_on":true,"log.event_favorite_off":true,"log.event_stretch_decline":true,"log.event_view_detail":true,"log.event_open_compare":true,"log.event_open_favorites":true,"log.event_sort":true,"log.event_search":true,"log.event_layout":true,"log.event_expand_group":true,"log.event_load_more":true,"log.event_open_weights":true,"log.event_open_filter":true,"log.event_open_settings":true,"log.event_setting":true,"log.event_feedback":true,"log.event_understood":true,"log.event_suggestion_click":true,"log.event_conversation_new":true,"log.event_conversation_switch":true,"log.event_tab":true,"log.event_sidebar":true,"log.event_login":true,"log.event_register":true,"log.event_logout":true,"agent.tool_profile":true,"agent.tool_sort":true,"agent.tool_sql":true,"agent.card_recommend":true,"agent.card_compare":true,"agent.card_suggest":true,"agent.compare_tray":true,"agent.all_columns":true,"agent.engine_reason":true,"show.sort_value":true,"admin.detail_agent":true,"agent.json_repair":true,"agent.trace_full":true,"agent.trace_thinking":true,"agent.trace_detail":true,"admin.agent_first":true,"admin.agent_story":true,"admin.agent_timeline":true,"admin.agent_timeline_first":false,"admin.agent_issues":true,"admin.agent_received":true,"admin.agent_thinking":true,"admin.agent_context":true,"admin.agent_tokens":true,"admin.agent_view_sql":true,"admin.agent_view_profile":true,"admin.agent_view_rank":true,"admin.agent_view_reply":true,"admin.agent_stats":true,"kb.enabled":true,"kb.vector":true,"kb.keyword":true,"kb.dup_check":true,"kb.model_download":true,"kb.stopwords":true,"kb.trace_scores":true,"admin.knowledge":true,"admin.knowledge_bulk":true,"admin.knowledge_try":true,"admin.knowledge_misses":true,"agent.tool_kb":true,"agent.reply_blocks":true,"agent.recommend_notes":true,"agent.note_hides_reason":true,"pool.two_pools":true,"rule.soft_budget_filter":true,"rule.soft_brand_filter":true,"rule.vague_pctl":true,"alert.secondary":true,"alert.skip_user_excluded":true,"alert.when_empty":true,"pool.fav_section":true,"show.pool_alerts":false,"show.exclusion_detail":false,"show.secondary_cards":true,"cardspec.ai":true,"cardspec.reuse":true,"cardspec.message_only":true,"cardspec.early_start":true,"cardspec.no_block":true,"cardspec.no_thinking":false,"show.toolbar_inline":true,"show.advanced_more":true,"show.advanced_auto_more":true,"show.pool_auto_more":true,"show.pool_step_more":true,"show.weight_confirm_close":true,"show.cardspec_banner":false,"show.cardspec_mark":true,"show.cardspec_why_tip":true,"show.cardspec_igpu":true,"show.tag_styles":true,"reason.secondary_pros":true,"admin.card_specs_page":true,"admin.filter_items_page":true,"admin.requirement_types_page":true,"admin.pool_rules_page":true,"agent.tool_pool_query":true,"agent.tool_pool_what_if":true,"card.knowledge":false,"admin.agent_view_kb":true,"admin.agent2":true,"agent2.intent_required":true,"agent2.need_check":true,"agent2.prestep_recorded":true,"agent2.gate_hard":true,"agent2.ctx_state":true,"agent2.ctx_note":true,"agent2.ctx_history":true,"agent2.ctx_tool_log":true,"agent2.ctx_top":true,"agent2.ctx_events":true,"agent2.ctx_kb":true,"agent2.ctx_dist":true,"agent2.tool_manual":true,"agent2.docs_layers":false,"agent2.docs_dir_tools":true,"admin.agent2_graph":true,"admin.agent_graph":true,"agent2.tool_find_columns":true,"agent2.tool_compare":true,"agent2.tool_sensitivity":true,"agent2.tool_recall":true,"agent2.fast_prep":true,"agent2.fast_columns":true,"show.need_effects":true,"show.req_compact":true,"show.req_sticky":false,"show.req_range_merge":true,"show.req_line_style":false,"show.req_edit_filter_style":true,"show.req_hint":false,"show.req_expand_all":false,"show.swap_panes":false,"show.secondary_dock":false,"show.secondary_dock_resize":true,"show.secondary_dock_autoclose":true,"show.chat_resize":true,"card.understood":false,"card.understood_every":false,"hardMinConfidence":0.65,"budgetTolPct":0.08,"budgetTolAbs":2000,"sizeTol":0.7,"weightTol":0.15,"refreshTol":30,"reasonMaxStrengths":2,"reasonMaxTradeoffs":2,"reasonMinContrib":0.5,"reasonTradeoffWeightFloor":10,"reasonMinWeightChange":3,"softwareMaxExtraSub":40,"adminConvPageSize":50,"adminConvCandidates":10,"agentTurnBudgetMs":0,"agentMaxRounds":200,"agentMaxTokens":0,"agentCallTimeoutMs":0,"agent2NoteMaxChars":1000,"agent2RecallKeep":200,"agent2RecallMaxChars":60000,"agent2SensTopN":10,"agent2SensStep":10,"agentTopN":25,"agentSqlTimeoutMs":10000,"agentSqlMaxRows":200,"agentHistoryTurns":15,"agentHistoryMaxChars":0,"agentToolResultMaxChars":60000,"agentEventsMax":30,"agentThinkingMaxChars":0,"agentSlowRoundMs":10000,"paceStepMinMs":2000,"paceSentenceMs":350,"paceCardMs":400,"paceBeforeResultsMs":1500,"paceLineInMs":800,"paceLineRisePx":16,"paceDotsMs":400,"paceFadeOutMs":200,"paceTypingCps":25,"paceCatchUpMs":1500,"bubbleGrowMs":100,"paceMaxTotalMs":6000,"suggestMax":3,"chatWidthPct":35,"secondaryDockPct":20,"secondaryDockOpenPct":65,"poolMoreSpinMs":300,"kbTopN":5,"kbCandidateN":50,"kbMinScore":0,"kbKeywordWeight":0.3,"kbRrfK":5,"kbDupScore":0.95,"kbMaxChars":200,"pctlDefaultPct":30,"alertGainAbs":3,"alertMaxReasons":1,"alertBudgetOverPct":0.15,"alertMax":3,"cardSpecMax":6,"cardSpecGraceMs":0,"cardSpecTimeoutMs":30000,"secondaryProsTopPct":30,"advMoreBatch":8,"filterHistBins":24,"filterChipMax":10,"step.req_fly":true,"step.weight_panel":true,"step.weights_auto":true,"step.count":true,"step.cards_dim":true,"step.score_change":true,"step.reorder":true,"step.cards_enter":true,"step.highlight_top":false,"step.followup":true,"step.example_fly":true,"step.welcome_out":true,"step.user_fly":true,"step.dock_enter":true,"opt.enabled":true,"opt.speed":1,"opt.autoOpenWeights":true,"opt.smoothSliders":true,"opt.quickSmallNumbers":true,"opt.deferInDrawer":true,"opt.shiftMoves":true,"opt.flyIn":true,"$replyAnim":"current","$filterUi":"option2","$tagMark":"bg","$chartRadar":true,"$chartBars":true,"$progressOff":false},"copyChanged":9,"replyAnims":[{"id":"current","name":"方案 0 現在"},{"id":"steady","name":"方案 1 穩定框"},{"id":"whole","name":"方案 2 想完再說"},{"id":"sentence","name":"方案 3 逐句浮現"},{"id":"typewriter","name":"方案 4 打字機"}],"built":"2026-12-15","counts":{"flag":427,"th":69,"step":21,"set":34}};
+/*
+ * 開關合併 Demo：每一組「該合起來」的開關（2026-12-15，對照 v2.1.23 的程式逐條查過）。
+ *
+ * type：
+ *   one   單選合併：幾個開關有些組合會被另一個蓋掉或沒意義，其實是同一題的幾個答案 → 一個單選選單。
+ *   same  兩個開關是同一件事：程式是「兩個都開才算開」 → 一個開關。
+ *   page  開關＋另一頁的設定是同一件事（例：關／系統預設／自訂）→ 一個單選選單，細節照樣去那一頁。
+ *   multi 多選：好幾個並列的開關回答同一個問題（例：代理可以用哪些工具）→ 一張勾選清單。
+ *   alt   開／關其實是兩種做法（不是「有／沒有」）→ 兩個選項都寫出名字。
+ *
+ * 單選類（one／same／page）的 opts：l 名稱、d 說明、s 選它時要設成什麼（沒寫的開關＝選它時不作用）。
+ * 以 $ 開頭的是「另一頁的設定」：$replyAnim 回覆出現的方式、$filterUi 篩選方案、$tagMark AI 挑的標法、
+ * $chartRadar／$chartBars 對比畫哪幾種圖、$progressOff 進度文字全關（新的，現在做不到）。
+ * deps：只在某幾個選項時才作用的細項（on＝選項的序號，從 0 起算）。
+ */
+const T = true, F = false;
+const MY_ACTION_KINDS = (items) => items.filter((i) => i.id.startsWith("show.my_action_")).map((i) => [i.label, i.id]);
+const LOG_EVENT_KINDS = (items) => items.filter((i) => i.id.startsWith("log.event_")).map((i) => [i.label, i.id]);
+
+const OPTION1_ONLY = ["filter.counts", "filter.price_histogram", "filter.brand_exclude", "filter.advanced", "filter.adv_ram", "filter.adv_ssd", "filter.adv_hz", "filter.adv_panel", "filter.adv_batt", "filter.adv_noise", "filter.adv_ts", "filter.layers", "filter.adv_search", "filter.histograms", "filter.zero_rescue", "filter.source_tag", "filterHistBins", "filterChipMax"];
+
+function buildGroups(items) {
+  return [
+    /* ============ 開場 ============ */
+    {
+      id: "example", type: "one", b: "welcome", tab: "show", title: "點範例句之後",
+      flags: ["show.example_autosend", "show.example_arrow_down"],
+      why: "「箭頭改成往下」是在提示「會填進輸入框」；直接送出時程式根本不看它。兩個開關 4 種組合，只有 3 種有意義。",
+      opts: [
+        { l: "直接送出（箭頭 →）", s: { "show.example_autosend": T } },
+        { l: "填進輸入框（箭頭 →）", s: { "show.example_autosend": F, "show.example_arrow_down": F } },
+        { l: "填進輸入框（箭頭 ↓）", s: { "show.example_autosend": F, "show.example_arrow_down": T } },
+      ],
+      deps: [{ id: "step.example_fly", on: [1, 2] }],
+    },
+
+    /* ============ 進度行 ============ */
+    {
+      id: "progressCopy", type: "page", b: "progress", tab: "show", title: "進度行的文字",
+      flags: ["pace.custom_copy"], pages: ["set.progressCopy"],
+      why: "開關只管「用不用後台寫的句子」，句子本身在「進度行的文字」那一頁。你要的「關」現在的開關做不到，是新的狀態。",
+      opts: [
+        { l: "關", d: "一個字都不顯示，只留跳動的點", s: { $progressOff: T }, isNew: T },
+        { l: "系統預設", d: "正在理解你的話、符合條件的有 N 台…（系統內建的句子）", s: { $progressOff: F, "pace.custom_copy": F } },
+        { l: "自訂", d: "照「進度行的文字」那一頁寫的；同一種情況寫了好幾句就隨機挑", s: { $progressOff: F, "pace.custom_copy": T }, go: "set.progressCopy" },
+      ],
+    },
+    {
+      id: "countLine", type: "one", b: "progress", tab: "show", title: "報「符合條件的有 N 台」",
+      flags: ["pace.show_count", "pace.count_only_on_change"],
+      why: "「需求沒變就不報台數」只在要報台數時才有意義；兩個開關其實是同一題的 3 個答案。",
+      opts: [
+        { l: "不報", s: { "pace.show_count": F } },
+        { l: "每一輪都報", s: { "pace.show_count": T, "pace.count_only_on_change": F } },
+        { l: "需求有變才報", s: { "pace.show_count": T, "pace.count_only_on_change": T } },
+      ],
+    },
+    {
+      id: "paceLeave", type: "one", b: "progress", tab: "anim", title: "回覆出來時，進度行怎麼讓位",
+      flags: ["pace.bubble_handoff", "pace.fade_out", "pace.fade_out_lines"],
+      why: "程式裡「泡泡從進度行的位置長出來」開著時，兩種淡出都不作用；「一行一行淡出」又要先開「淡出」。三個開關 8 種組合，實際只有 4 種做法。",
+      opts: [
+        { l: "瞬間消失", s: { "pace.bubble_handoff": F, "pace.fade_out": F } },
+        { l: "整塊一起淡出", s: { "pace.bubble_handoff": F, "pace.fade_out": T, "pace.fade_out_lines": F } },
+        { l: "一行一行往上淡出", s: { "pace.bubble_handoff": F, "pace.fade_out": T, "pace.fade_out_lines": T } },
+        { l: "交棒：泡泡從進度行的位置長出來", s: { "pace.bubble_handoff": T } },
+      ],
+      deps: [{ id: "paceFadeOutMs", on: [1, 2, 3] }],
+    },
+
+    /* ============ 對話 ============ */
+    {
+      id: "replyWay", type: "page", b: "bubble", tab: "anim", title: "回覆文字怎麼出現",
+      flags: ["pace.live_reply", "pace.reveal_text", "pace.smooth_typing", "pace.typing_catchup"], pages: ["set.replyAnim"],
+      why: "「回覆出現的方式」那一頁選方案 1～4 時，這 4 個開關全部不作用（它們只管方案 0）。方案 0 裡又是一層蓋一層：「邊寫邊出字」開著時「一句一句出現」不作用，「固定速度打字」要先開「邊寫邊出字」，「落後時加速」要先開「固定速度打字」。合起來是 9 選 1。",
+      opts: [
+        { g: "方案 0", l: "寫完整段一次出現", s: { $replyAnim: "current", "pace.live_reply": F, "pace.reveal_text": F } },
+        { g: "方案 0", l: "寫完後一句一句出現", s: { $replyAnim: "current", "pace.live_reply": F, "pace.reveal_text": T } },
+        { g: "方案 0", l: "邊寫邊出字（送來多少貼多少）", s: { $replyAnim: "current", "pace.live_reply": T, "pace.smooth_typing": F } },
+        { g: "方案 0", l: "邊寫邊打字（固定速度）", s: { $replyAnim: "current", "pace.live_reply": T, "pace.smooth_typing": T, "pace.typing_catchup": F } },
+        { g: "方案 0", l: "邊寫邊打字，落後時加速追上", s: { $replyAnim: "current", "pace.live_reply": T, "pace.smooth_typing": T, "pace.typing_catchup": T } },
+        { g: "其他方案", l: "方案 1 穩定框", s: { $replyAnim: "steady" }, go: "set.replyAnim" },
+        { g: "其他方案", l: "方案 2 想完再說", s: { $replyAnim: "whole" }, go: "set.replyAnim" },
+        { g: "其他方案", l: "方案 3 逐句浮現", s: { $replyAnim: "sentence" }, go: "set.replyAnim" },
+        { g: "其他方案", l: "方案 4 打字機", s: { $replyAnim: "typewriter" }, go: "set.replyAnim" },
+      ],
+      deps: [
+        { id: "paceSentenceMs", on: [1] }, { id: "paceTypingCps", on: [3, 4] }, { id: "paceCatchUpMs", on: [4] },
+        { id: "pace.mark_typing", on: [3, 4] }, { id: "pace.hide_rejected_draft", on: [2, 3, 4] },
+      ],
+      note: "「邊寫邊出字」另外要先開「進度行 › 邊做邊顯示進度」；「回覆卡片 › 卡片一張一張出現」也只在「寫完才出現」的兩種有作用。",
+    },
+    {
+      id: "myActions", type: "one", b: "bubble", tab: "show", title: "對話裡顯示用戶自己做過的操作",
+      flags: ["show.my_actions", "show.my_actions_brief"],
+      why: "「只寫做了哪一類」要先開「顯示操作」；兩個開關＝不顯示／簡短／完整三種。",
+      opts: [
+        { l: "不顯示", s: { "show.my_actions": F } },
+        { l: "只寫做了哪一類（例：手動調整了權重）", s: { "show.my_actions": T, "show.my_actions_brief": T } },
+        { l: "完整句子（和後台一樣）", s: { "show.my_actions": T, "show.my_actions_brief": F } },
+      ],
+      note: "下面 34 種操作各自的開關也要先開這個（「多選」那一類會把它們收成一張勾選清單）。",
+    },
+    {
+      id: "bubbleLook", type: "one", b: "bubble", tab: "show", title: "系統回覆的樣子",
+      flags: ["show.assistant_bubble", "show.card_inline"],
+      why: "「卡片和文字融成一則」放在「回覆卡片」那一塊，但程式只在「系統回覆包在泡泡裡」開著時才用它。",
+      opts: [
+        { l: "不包泡泡，直接鋪在對話區", s: { "show.assistant_bubble": F } },
+        { l: "包在泡泡裡，卡片是獨立的白卡", s: { "show.assistant_bubble": T, "show.card_inline": F } },
+        { l: "包在泡泡裡，卡片和文字融成一則", s: { "show.assistant_bubble": T, "show.card_inline": T } },
+      ],
+    },
+    {
+      id: "blocks", type: "one", b: "bubble", tab: "show", title: "文字和卡片怎麼排",
+      flags: ["agent.reply_blocks", "show.interleave"],
+      why: "「照順序穿插」在對話這一塊，「代理可以分段回」在 AI 代理那一頁；代理不分段時，穿插開關沒有東西可以排。",
+      opts: [
+        { l: "一段文字，卡片全部排在下面", s: { "agent.reply_blocks": F } },
+        { l: "代理分段交，但畫面還是文字在上、卡片在下", s: { "agent.reply_blocks": T, "show.interleave": F } },
+        { l: "照代理排的順序穿插", s: { "agent.reply_blocks": T, "show.interleave": T } },
+      ],
+      deps: [{ id: "agent.recommend_notes", on: [1, 2] }],
+    },
+    {
+      id: "factMark", type: "one", b: "bubble", tab: "show", title: "回覆裡的判斷可以點開看數字",
+      flags: ["card.mark_fact", "card.fact_open"],
+      why: "「一出現就展開」要先開「可以點開」。",
+      opts: [
+        { l: "不標", s: { "card.mark_fact": F } },
+        { l: "畫虛線，點了才展開", s: { "card.mark_fact": T, "card.fact_open": F } },
+        { l: "一出現就展開", s: { "card.mark_fact": T, "card.fact_open": T } },
+      ],
+      deps: [{ id: "card.fact_bar", on: [1, 2] }, { id: "card.fact_rank", on: [1, 2] }],
+    },
+
+    /* ============ 回覆卡片 ============ */
+    {
+      id: "weightCard", type: "one", b: "cards", tab: "show", title: "權重變化卡",
+      flags: ["card.weight_change", "card.weight_change_stacked", "card.weight_change_columns", "card.weight_change_dumbbell"],
+      why: "三種畫法只會畫一種（比例長條優先，再來前後兩欄、啞鈴圖），三個同時開也只看得到一種；再加上「出不出這張卡」，正好 5 選 1。",
+      opts: [
+        { l: "不出", s: { "card.weight_change": F } },
+        { l: "原本的畫法", s: { "card.weight_change": T, "card.weight_change_stacked": F, "card.weight_change_columns": F, "card.weight_change_dumbbell": F } },
+        { l: "兩條比例長條", s: { "card.weight_change": T, "card.weight_change_stacked": T } },
+        { l: "前後兩欄", s: { "card.weight_change": T, "card.weight_change_stacked": F, "card.weight_change_columns": T } },
+        { l: "啞鈴圖", s: { "card.weight_change": T, "card.weight_change_stacked": F, "card.weight_change_columns": F, "card.weight_change_dumbbell": T } },
+      ],
+      deps: [{ id: "card.weight_change_agent", on: [1, 2, 3, 4] }],
+    },
+    {
+      id: "recCard", type: "same", b: "cards", tab: "show", title: "推薦卡", absorb: "m_cardKinds",
+      flags: ["card.recommend", "agent.card_recommend"],
+      why: "程式是「兩個都開才出」：這裡一個、AI 代理那頁一個，任何一個關著代理就不能出推薦卡。",
+    },
+    {
+      id: "cmpCard", type: "same", b: "cards", tab: "show", title: "對比卡", absorb: "m_cardKinds",
+      flags: ["card.compare", "agent.card_compare"],
+      why: "和推薦卡一樣，程式是「兩個都開才出」。",
+      deps: [{ id: "agent.compare_tray", on: [1] }],
+    },
+    {
+      id: "understood", type: "one", b: "cards", tab: "show", title: "問「我有聽懂你嗎？」",
+      flags: ["card.understood", "card.understood_every"],
+      why: "「每則都問」要先開「推薦後問」。",
+      opts: [
+        { l: "不問", s: { "card.understood": F } },
+        { l: "有推薦卡的回覆才問", s: { "card.understood": T, "card.understood_every": F } },
+        { l: "每一則回覆都問", s: { "card.understood": T, "card.understood_every": T } },
+      ],
+    },
+    {
+      id: "choiceCount", type: "one", b: "cards", tab: "show", title: "選項卡旁寫剩幾台",
+      flags: ["card.choice_counts", "card.choice_count_basis"],
+      why: "「照什麼條件算的」寫在台數旁邊，沒有台數就沒地方寫。",
+      opts: [
+        { l: "不寫", s: { "card.choice_counts": F } },
+        { l: "寫「剩 N 台」", s: { "card.choice_counts": T, "card.choice_count_basis": F } },
+        { l: "寫「剩 N 台」，再寫是照什麼條件算的", s: { "card.choice_counts": T, "card.choice_count_basis": T } },
+      ],
+    },
+
+    /* ============ 建議回覆 ============ */
+    {
+      id: "suggest", type: "one", b: "input", tab: "show", title: "建議回覆按鈕",
+      flags: ["card.suggest", "agent.card_suggest"],
+      why: "程式是：兩個都開＝代理自己寫；只開「建議回覆按鈕」＝程式寫；「建議回覆按鈕」關＝都沒有。另一個開關放在 AI 代理那頁。",
+      opts: [
+        { l: "不顯示", s: { "card.suggest": F } },
+        { l: "程式照這輪做了什麼寫", s: { "card.suggest": T, "agent.card_suggest": F } },
+        { l: "代理自己寫", s: { "card.suggest": T, "agent.card_suggest": T } },
+      ],
+      deps: [
+        { id: "suggest.kind_compare_top2", on: [1] }, { id: "suggest.kind_cheaper", on: [1] }, { id: "suggest.kind_lighter", on: [1] },
+        { id: "suggest.kind_why_top", on: [1] }, { id: "suggest.kind_pick_one", on: [1] }, { id: "suggest.kind_example", on: [1] },
+        { id: "suggestMax", on: [1, 2] }, { id: "suggest.autosend", on: [1, 2] },
+      ],
+    },
+
+    /* ============ 需求匯總 ============ */
+    {
+      id: "reqSource", type: "one", b: "req", tab: "show", title: "需求標籤寫出從哪來的",
+      flags: ["show.profile_source", "show.profile_quote"],
+      why: "原話是接在來源後面的；來源不寫，原話也不會出現。",
+      opts: [
+        { l: "不寫", s: { "show.profile_source": F } },
+        { l: "寫來源（例：你說的、依用途推定的）", s: { "show.profile_source": T, "show.profile_quote": F } },
+        { l: "寫來源，再引用用戶原話", s: { "show.profile_source": T, "show.profile_quote": T } },
+      ],
+    },
+
+    /* ============ 權重 ============ */
+    {
+      id: "weightAlgo", type: "one", b: "weights", tab: "rule", title: "權重怎麼算",
+      flags: ["logic.weight2", "logic.weight_schemes"],
+      why: "「用新的權重計算」開著時，「用舊的權重計算方案」不作用；三種算法只能用一種。",
+      opts: [
+        { l: "權重計算 2.0", s: { "logic.weight2": T } },
+        { l: "舊算法：照存下的計算方案", s: { "logic.weight2": F, "logic.weight_schemes": T } },
+        { l: "舊算法：照現行設定", s: { "logic.weight2": F, "logic.weight_schemes": F } },
+      ],
+      deps: [
+        { id: "show.weight2_actual_pct", on: [0] }, { id: "show.weight2_more_items", on: [0] }, { id: "agent2.weight2_subs", on: [0] },
+        { id: "show.advanced_more", on: [1, 2] }, { id: "show.advanced_auto_more", on: [1, 2] }, { id: "advMoreBatch", on: [1, 2] }, { id: "softwareMaxExtraSub", on: [1, 2] },
+      ],
+    },
+
+    /* ============ 篩選 ============ */
+    {
+      id: "filterKind", type: "page", b: "filter", tab: "show", title: "篩選",
+      flags: ["show.filter_drawer", "filter.new_drawer"], pages: ["set.filterUi"],
+      why: "「新版篩選」關著時用舊版；開著時再看「篩選用哪一種」那一頁選方案 1 還是 2。這一塊另外 16 個開關、2 個數值只有方案 1 會讀。",
+      opts: [
+        { l: "不給用戶篩選", s: { "show.filter_drawer": F } },
+        { l: "舊版固定按鈕", s: { "show.filter_drawer": T, "filter.new_drawer": F } },
+        { l: "方案 1", s: { "show.filter_drawer": T, "filter.new_drawer": T, $filterUi: "option1" } },
+        { l: "方案 2", s: { "show.filter_drawer": T, "filter.new_drawer": T, $filterUi: "option2" }, go: "set.filterUi" },
+      ],
+      deps: [...OPTION1_ONLY.map((id) => ({ id, on: [2] })), { id: "show.req_edit_filter_style", on: [3] }],
+    },
+
+    /* ============ 候選池 ============ */
+    {
+      id: "actionMenu", type: "one", b: "pool", tab: "show", title: "收藏／對比／不考慮按鈕放哪",
+      flags: ["show.gallery_action_menu", "show.gallery_action_hover"],
+      why: "「移上去就展開」要先有角落的「⋯」。",
+      opts: [
+        { l: "卡片底部排三顆", s: { "show.gallery_action_menu": F } },
+        { l: "收進圖片角落「⋯」，點了展開", s: { "show.gallery_action_menu": T, "show.gallery_action_hover": F } },
+        { l: "收進圖片角落「⋯」，滑鼠移上去就展開", s: { "show.gallery_action_menu": T, "show.gallery_action_hover": T } },
+      ],
+    },
+    {
+      id: "specMark", type: "page", b: "pool", tab: "show", title: "AI 挑的規格怎麼標",
+      flags: ["show.cardspec_mark"], pages: ["set.tags"],
+      why: "開關管「標不標」，「小標籤外觀與數量」那一頁的「AI 挑的標法」管「怎麼標」；那一頁自己也寫著「要完全不標，關開關」。",
+      opts: [
+        { l: "不標", s: { "show.cardspec_mark": F } },
+        { l: "跟隨風格（原本的強調色）", s: { "show.cardspec_mark": T, $tagMark: "skin" } },
+        { l: "底色", s: { "show.cardspec_mark": T, $tagMark: "bg" } },
+        { l: "粗框", s: { "show.cardspec_mark": T, $tagMark: "thick" } },
+        { l: "小圓點", s: { "show.cardspec_mark": T, $tagMark: "dot" } },
+      ],
+      note: "「底色、粗框、小圓點」另外要開「小標籤照後台設定畫」。",
+    },
+    {
+      id: "charts", type: "page", b: "pool", tab: "show", title: "對比畫圖表",
+      flags: ["show.gallery_charts"], pages: ["set.poolScheme"],
+      why: "開關管畫不畫，「候選池的樣子」那一頁管畫哪幾種；兩邊都有才畫得出來。",
+      opts: [
+        { l: "不畫", s: { "show.gallery_charts": F } },
+        { l: "七大項雷達圖", s: { "show.gallery_charts": T, $chartRadar: T, $chartBars: F } },
+        { l: "價格、重量長條圖", s: { "show.gallery_charts": T, $chartRadar: F, $chartBars: T } },
+        { l: "兩種都畫", s: { "show.gallery_charts": T, $chartRadar: T, $chartBars: T } },
+      ],
+    },
+    {
+      id: "specStart", type: "one", b: "pool", tab: "rule", title: "卡片規格什麼時候開始挑",
+      flags: ["cardspec.early_start", "cardspec.no_block"],
+      why: "程式是「兩個都開」才不擋回覆；「不擋回覆」單獨開沒作用。",
+      opts: [
+        { l: "方案整個跑完才挑（比較慢）", s: { "cardspec.early_start": F } },
+        { l: "排好名就開始挑，回覆等它挑完", s: { "cardspec.early_start": T, "cardspec.no_block": F } },
+        { l: "排好名就開始挑，來不及就先用上一次的", s: { "cardspec.early_start": T, "cardspec.no_block": T } },
+      ],
+      deps: [{ id: "cardSpecGraceMs", on: [2] }],
+    },
+
+    /* ============ 次候選池 ============ */
+    {
+      id: "secList", type: "one", b: "secondary", tab: "show", title: "次候選池怎麼列",
+      flags: ["show.secondary_cards", "show.secondary_dock"],
+      why: "泡泡裡放的就是淡色卡片；「淡色卡片」關著時，泡泡開了也不出現。",
+      opts: [
+        { l: "只列分組文字", s: { "show.secondary_cards": F } },
+        { l: "淡色卡片，接在主候選池下面", s: { "show.secondary_cards": T, "show.secondary_dock": F } },
+        { l: "右邊底部的泡泡", s: { "show.secondary_cards": T, "show.secondary_dock": T } },
+      ],
+      deps: [
+        { id: "show.secondary_dock_resize", on: [2] }, { id: "show.secondary_dock_autoclose", on: [2] },
+        { id: "secondaryDockPct", on: [2] }, { id: "secondaryDockOpenPct", on: [2] }, { id: "step.dock_enter", on: [2] },
+      ],
+    },
+    {
+      id: "alerts", type: "one", b: "secondary", tab: "show", title: "次候選池裡值得看的機型",
+      flags: ["alert.secondary", "show.pool_alerts"],
+      why: "一個在「規則」（找不找），一個在「顯示」（給不給用戶看）；沒找就沒東西可顯示。",
+      opts: [
+        { l: "不找", s: { "alert.secondary": F } },
+        { l: "找出來，只給後台和代理看", s: { "alert.secondary": T, "show.pool_alerts": F } },
+        { l: "找出來，也在右邊列給用戶看", s: { "alert.secondary": T, "show.pool_alerts": T } },
+      ],
+      deps: ["alert.skip_user_excluded", "alert.when_empty", "alertGainAbs", "alertMaxReasons", "alertBudgetOverPct", "alertMax"].map((id) => ({ id, on: [1, 2] })),
+    },
+
+    /* ============ 播放順序 ============ */
+    {
+      id: "stage", type: "one", b: "x", tab: "anim", title: "右邊什麼時候播需求和權重",
+      flags: ["pace.early_results", "pace.stage_req", "pace.stage_weights"],
+      why: "「右邊不等回覆」開著時，兩個「打到一半先播」都不作用。三個開關 8 種組合，實際只有 5 種做法。",
+      opts: [
+        { l: "回覆寫完才播", s: { "pace.early_results": F, "pace.stage_req": F, "pace.stage_weights": F } },
+        { l: "回覆打到一半，先停下來播需求", s: { "pace.early_results": F, "pace.stage_req": T, "pace.stage_weights": F } },
+        { l: "回覆打到一半，先停下來播權重", s: { "pace.early_results": F, "pace.stage_req": F, "pace.stage_weights": T } },
+        { l: "回覆打到一半，先停下來播需求和權重", s: { "pace.early_results": F, "pace.stage_req": T, "pace.stage_weights": T } },
+        { l: "不等回覆，需求記好就先播", s: { "pace.early_results": T } },
+      ],
+      deps: [{ id: "paceBeforeResultsMs", on: [0, 1, 2, 3] }],
+      note: "「打到一半先播」還要先開「回覆照固定速度一個字一個字打」。",
+    },
+
+    /* ============ AI 代理 ============ */
+    {
+      id: "recNotes", type: "one", b: "agent", tab: "rule", title: "推薦卡附什麼說明",
+      flags: ["agent.recommend_notes", "agent.engine_reason", "agent.note_hides_reason"],
+      why: "「有說明時不附系統理由」只在兩種都開時有意義；三個開關 8 種組合，實際只有 5 種結果。",
+      opts: [
+        { l: "都不附", s: { "agent.recommend_notes": F, "agent.engine_reason": F } },
+        { l: "只附系統算的理由", s: { "agent.recommend_notes": F, "agent.engine_reason": T } },
+        { l: "只附代理寫的說明", s: { "agent.recommend_notes": T, "agent.engine_reason": F } },
+        { l: "代理寫了就用它，沒寫才附系統理由", s: { "agent.recommend_notes": T, "agent.engine_reason": T, "agent.note_hides_reason": T } },
+        { l: "兩個都附", s: { "agent.recommend_notes": T, "agent.engine_reason": T, "agent.note_hides_reason": F } },
+      ],
+      note: "系統理由另外要開「候選池 › 卡片顯示推薦理由」（開發庫現在關著，所以系統理由目前不會出現）；代理說明要先開「代理可以把文字和卡片穿插著回」。",
+    },
+    {
+      id: "manual", type: "one", b: "agent", tab: "rule", title: "手冊怎麼給代理",
+      flags: ["agent2.tool_manual", "agent2.fast_prep", "agent2.fast_columns"],
+      why: "快速版要先開「可以讀手冊」，「所有規格名稱」又要先開快速版，一層蓋一層。",
+      opts: [
+        { l: "不給手冊", s: { "agent2.tool_manual": F } },
+        { l: "只給目錄，需要時自己讀", s: { "agent2.tool_manual": T, "agent2.fast_prep": F } },
+        { l: "一開始就給全部手冊", s: { "agent2.tool_manual": T, "agent2.fast_prep": T, "agent2.fast_columns": F } },
+        { l: "全部手冊，再加所有規格名稱", s: { "agent2.tool_manual": T, "agent2.fast_prep": T, "agent2.fast_columns": T } },
+      ],
+    },
+
+    /* ============ 知識庫 ============ */
+    {
+      id: "kbSearch", type: "one", b: "kb", tab: "rule", title: "代理查知識庫",
+      flags: ["kb.enabled", "agent.tool_kb", "kb.vector", "kb.keyword"],
+      why: "程式依序看：知識庫總開關 → 代理工具「查知識庫」（在 AI 代理那頁）→ 兩種找法至少開一種，少一個就不查。三個地方的 4 個開關，實際只有 4 種結果。",
+      opts: [
+        { l: "不查", s: { "kb.enabled": F }, m: (v) => !v["kb.enabled"] || !v["agent.tool_kb"] || (!v["kb.vector"] && !v["kb.keyword"]) },
+        { l: "只用「意思相近」找", s: { "kb.enabled": T, "agent.tool_kb": T, "kb.vector": T, "kb.keyword": F } },
+        { l: "只用「字面相同」找", s: { "kb.enabled": T, "agent.tool_kb": T, "kb.vector": F, "kb.keyword": T } },
+        { l: "兩種一起找", s: { "kb.enabled": T, "agent.tool_kb": T, "kb.vector": T, "kb.keyword": T } },
+      ],
+      deps: [
+        { id: "kb.stopwords", on: [2, 3] }, { id: "kbMinScore", on: [1, 3] }, { id: "kbKeywordWeight", on: [3] }, { id: "kbCandidateN", on: [3] },
+        { id: "kb.model_download", on: [1, 3] }, { id: "kbTopN", on: [1, 2, 3] }, { id: "agent2.ctx_kb", on: [1, 2, 3] }, { id: "card.knowledge", on: [1, 2, 3] },
+      ],
+    },
+
+    /* ============ 對話紀錄與分析 ============ */
+    {
+      id: "agentView", type: "one", b: "log", tab: "show", title: "代理過程怎麼排",
+      flags: ["admin.agent_story", "admin.agent_timeline", "admin.agent_timeline_first"],
+      why: "「瀑布圖放在前面」只在兩樣都顯示時才有前後。",
+      opts: [
+        { l: "都不顯示", s: { "admin.agent_story": F, "admin.agent_timeline": F } },
+        { l: "只看一步一張卡", s: { "admin.agent_story": T, "admin.agent_timeline": F } },
+        { l: "只看瀑布圖", s: { "admin.agent_story": F, "admin.agent_timeline": T } },
+        { l: "一步一張卡在前，瀑布圖在後", s: { "admin.agent_story": T, "admin.agent_timeline": T, "admin.agent_timeline_first": F } },
+        { l: "瀑布圖在前", s: { "admin.agent_story": T, "admin.agent_timeline": T, "admin.agent_timeline_first": T } },
+      ],
+    },
+
+    /* ============ 後台頁面 ============ */
+    {
+      id: "adminNav", type: "one", b: "admin", tab: "show", title: "後台怎麼排",
+      flags: ["admin.map_nav", "admin.module_nav"],
+      why: "「畫面地圖」開著時比「按畫面模組」優先。側欄最上面已經是三選一，只有這裡還是兩個開關。",
+      opts: [
+        { l: "畫面地圖", s: { "admin.map_nav": T } },
+        { l: "按畫面模組", s: { "admin.map_nav": F, "admin.module_nav": T } },
+        { l: "舊排法", s: { "admin.map_nav": F, "admin.module_nav": F } },
+      ],
+    },
+
+    /* ============ 開／關其實是兩種做法 ============ */
+    { id: "d_stream", type: "alt", b: "progress", tab: "show", title: "進度行怎麼出現", flag: "pace.stream", off: "只顯示一句「正在整理你的需求」，做完才一次出現", on: "一步一步顯示（聽懂了什麼、符合幾台…）" },
+    { id: "d_reqCompact", type: "alt", b: "req", tab: "show", title: "需求匯總的樣子", flag: "show.req_compact", off: "每條需求一張卡", on: "一排標籤，點了才看細節" },
+    { id: "d_catalog", type: "alt", b: "req", tab: "rule", title: "8 種條件怎麼比", flag: "rule.catalog", off: "程式寫死的比法", on: "照「規格欄位清單」比" },
+    { id: "d_missing", type: "alt", b: "req", tab: "rule", title: "機型缺這項資料時", flag: "rule.spec_missing_as_pass", off: "當作不符合，排除", on: "當作符合，不排除" },
+    { id: "d_cardAnim", type: "alt", b: "cards", tab: "anim", title: "卡片出現時", flag: "card.anim", off: "整張一次出現，都不動", on: "照「每張卡片怎麼動」那一頁" },
+    { id: "d_fast", type: "alt", b: "filter", tab: "rule", title: "篩選試算", flag: "filter.fast_preview", off: "一台一台試算（慢）", on: "每台只判一次再組合（快）" },
+    { id: "d_rankPct", type: "alt", b: "pool", tab: "rule", title: "推薦理由的名次寫法", flag: "reason.rank_pct", off: "寫「第 3 名」", on: "寫「前 5%」" },
+    { id: "d_baseline", type: "alt", b: "pool", tab: "rule", title: "推薦理由跟誰比", flag: "reason.baseline_mean", off: "跟候選的中位數比", on: "跟候選的平均比" },
+    { id: "d_sameGroup", type: "alt", b: "pool", tab: "rule", title: "用戶不考慮一台時", flag: "exclude.same_group", off: "只拿掉那一台", on: "同款其他配置一起拿掉" },
+    { id: "d_msgOnly", type: "alt", b: "pool", tab: "rule", title: "按鈕操作後要不要重挑規格", flag: "cardspec.message_only", off: "需求或權重一變就重挑", on: "只在用戶說話時才重挑" },
+    { id: "d_tagStyles", type: "alt", b: "pool", tab: "show", title: "小標籤外觀", flag: "show.tag_styles", off: "跟著整站外觀（數量用「候選池的樣子」頁的舊值）", on: "照「小標籤外觀與數量」那一頁" },
+    { id: "d_swap", type: "alt", b: "layout", tab: "show", title: "對話區放哪一邊", flag: "show.swap_panes", off: "對話區在左", on: "對話區在右" },
+    { id: "d_layers", type: "alt", b: "agent", tab: "rule", title: "說明書的樣子", flag: "agent2.docs_layers", off: "核心說明書＋7 本手冊", on: "分三層" },
+    { id: "d_gate", type: "alt", b: "agent", tab: "rule", title: "推薦卡沒寫「為什麼現在可以推薦」時", flag: "agent2.gate_hard", off: "只記提醒，不攔", on: "退回補寫，再沒有就拿掉推薦卡" },
+    { id: "d_split", type: "alt", b: "log", tab: "show", title: "對話詳情的版面", flag: "admin.detail_split", off: "單欄長頁", on: "左右兩欄" },
+
+    /* ============ 多選 ============ */
+    { id: "m_rules", type: "multi", b: "req", tab: "rule", title: "哪些需求拿來篩機型", items: [["預算", "rule.budget"], ["尺寸", "rule.size"], ["重量上限", "rule.weight"], ["品牌", "rule.brand"], ["Windows／macOS", "rule.os"], ["記憶體下限", "rule.ram"], ["要獨顯", "rule.dgpu"], ["螢幕更新率", "rule.refresh"], ["軟體最低配置", "rule.software_hard"], ["其他規格", "rule.spec"]] },
+    { id: "m_soft", type: "multi", b: "req", tab: "rule", title: "兩池模式時，這些也拿來篩", items: [["大概的預算", "rule.soft_budget_filter"], ["品牌偏好", "rule.soft_brand_filter"], ["「要輕」「性能好」這種模糊需求", "rule.vague_pctl"]] },
+    { id: "m_reqTag", type: "multi", b: "req", tab: "show", title: "需求標籤另外標出", items: [["「只供參考」的需求", "show.soft_note"], ["有多確定（用顏色）", "show.profile_confidence"], ["它造成的影響", "show.need_effects"]] },
+    { id: "m_myActions", type: "multi", b: "bubble", tab: "show", title: "用戶看得到哪幾種操作", items: MY_ACTION_KINDS(items) },
+    { id: "m_cardKinds", type: "multi", b: "cards", tab: "show", title: "回覆裡可以出哪些卡", items: [["需求辨識卡", "card.requirements"], ["推薦卡", ["card.recommend", "agent.card_recommend"]], ["對比卡", ["card.compare", "agent.card_compare"]], ["需求對照卡", "card.fit"], ["差一點卡", "card.near_miss"], ["名詞解釋卡", "card.term"], ["軟體跑不跑得動卡", "card.software_fit"], ["選項卡", "card.choice"], ["實物比例卡", "card.size_ref"], ["知識出處卡", "card.knowledge"], ["台數變化卡", "card.count"], ["差一點符合的機型卡", "card.edge"]] },
+    { id: "m_cmp", type: "multi", b: "cards", tab: "show", title: "對比卡的細節", items: [["只列有差別的項目", "card.compare_diff"], ["把用戶在意的排前面", "card.compare_care"], ["標出每一列最好的", "card.compare_winner"]] },
+    { id: "m_suggestKinds", type: "multi", b: "input", tab: "show", title: "程式會建議哪幾句", items: [["第 1 名和第 2 名差在哪？", "suggest.kind_compare_top2"], ["有沒有便宜一點的？", "suggest.kind_cheaper"], ["有沒有輕一點的？", "suggest.kind_lighter"], ["為什麼第 1 名是它？", "suggest.kind_why_top"], ["那我該選哪一台？", "suggest.kind_pick_one"], ["還沒說需求時的範例句", "suggest.kind_example"]] },
+    { id: "m_advItems", type: "multi", b: "filter", tab: "show", title: "進階條件有哪幾項（方案 1）", items: [["記憶體", "filter.adv_ram"], ["硬碟", "filter.adv_ssd"], ["螢幕更新率", "filter.adv_hz"], ["螢幕面板", "filter.adv_panel"], ["續航", "filter.adv_batt"], ["滿載噪音", "filter.adv_noise"], ["遊戲效能", "filter.adv_ts"]] },
+    { id: "m_filterOpt1", type: "multi", b: "filter", tab: "show", title: "方案 1 另外有", items: [["選項旁寫有幾台", "filter.counts"], ["價格分布圖", "filter.price_histogram"], ["品牌可以排除", "filter.brand_exclude"], ["進階條件分很多層", "filter.layers"], ["進階條件可以搜尋", "filter.adv_search"], ["數值條件分布圖", "filter.histograms"], ["標出條件是從哪來的", "filter.source_tag"]] },
+    { id: "m_reasons", type: "multi", b: "pool", tab: "show", title: "推薦理由寫哪幾段", items: [["為什麼是它", "reason.show_strengths"], ["你要接受的", "reason.show_tradeoffs"], ["和第 2 名比", "reason.show_versus"], ["權重為什麼變", "reason.show_weight_change"], ["寫分數", "reason.show_numbers"], ["引用實測", "reason.show_evidence"], ["分數條旁寫加減多少", "reason.show_contrib"]] },
+    { id: "m_cardShow", type: "multi", b: "pool", tab: "show", title: "機型卡上還顯示", items: [["總分", "show.scores"], ["性價比", "show.value"], ["七大項分數條", "show.dim_bars"], ["推薦理由", "show.reasons"], ["規格小標籤", "show.spec_pills"]] },
+    { id: "m_poolTools", type: "multi", b: "pool", tab: "show", title: "候選池的工具", items: [["搜尋", "show.result_search"], ["換排序", "show.result_sort"], ["卡片／清單切換", "show.list_layout"], ["下方的對比匣", "show.compare_tray"], ["最上面的收藏區", "pool.fav_section"]] },
+    { id: "m_poolAnim", type: "multi", b: "pool", tab: "anim", title: "右邊播哪幾段動畫", items: [["台數跳動", "step.count"], ["不符合的變灰離開", "step.cards_dim"], ["分數跳動", "step.score_change"], ["卡片滑到新位置", "step.reorder"], ["新上榜的淡入", "step.cards_enter"], ["第一名換人時亮一下", "step.highlight_top"]] },
+    { id: "m_tools", type: "multi", b: "agent", tab: "rule", title: "代理可以用哪些工具", items: [["改需求和權重", "agent.tool_profile"], ["換候選池的排序", "agent.tool_sort"], ["直接查機型資料庫", "agent.tool_sql"], ["查候選池", "agent.tool_pool_query"], ["試算「如果改條件會怎樣」", "agent.tool_pool_what_if"], ["找資料庫有哪些規格", "agent2.tool_find_columns"], ["比較幾台機型", "agent2.tool_compare"], ["看權重稍微變會怎樣", "agent2.tool_sensitivity"], ["拿回前幾輪查過的結果", "agent2.tool_recall"]] },
+    { id: "m_ctx", type: "multi", b: "agent", tab: "rule", title: "每輪給代理看什麼", items: [["目前的需求、權重、候選池", "agent2.ctx_state"], ["上一輪留的便條", "agent2.ctx_note"], ["之前的對話", "agent2.ctx_history"], ["之前查過什麼", "agent2.ctx_tool_log"], ["主候選池前幾名", "agent2.ctx_top"], ["用戶最近在畫面上做了什麼", "agent2.ctx_events"], ["知識庫有哪些分類", "agent2.ctx_kb"], ["價格、重量等的分布", "agent2.ctx_dist"]] },
+    { id: "m_dataCheck", type: "multi", b: "data", tab: "rule", title: "資料健檢查哪些", items: [["同款價格差太多", "data.check_same_model"], ["價格太極端", "data.check_price_extreme"], ["可能不是筆電", "data.check_not_laptop"], ["數字不合理", "data.check_fields"]] },
+    { id: "m_laptopsAdmin", type: "multi", b: "data", tab: "show", title: "機型資料庫有哪些分頁", items: [["總表", "admin.laptops_table"], ["新增、修改機型", "admin.laptops_edit"], ["指標排行", "admin.laptops_rank"]] },
+    { id: "m_provider", type: "multi", b: "models", tab: "show", title: "填模型時的幫手", items: [["直接選常見廠商", "admin.provider_presets"], ["先測試", "admin.provider_check"], ["向廠商拿模型清單", "admin.provider_models"]] },
+    { id: "m_kbAdmin", type: "multi", b: "kb", tab: "show", title: "知識庫頁另外有", items: [["一次貼很多條", "admin.knowledge_bulk"], ["試搜", "admin.knowledge_try"], ["最近查不到的問題", "admin.knowledge_misses"]] },
+    { id: "m_convList", type: "multi", b: "log", tab: "show", title: "對話列表顯示", items: [["結果", "admin.conv_result"], ["最後推薦的第一名", "admin.conv_top_pick"], ["按了幾次有幫助", "admin.conv_feedback"], ["標籤", "admin.conv_tags"], ["篩選列", "admin.conv_filters"]] },
+    { id: "m_detail", type: "multi", b: "log", tab: "show", title: "對話詳情顯示哪些區塊", items: [["這句話被判成什麼", "admin.intent_trace"], ["每輪權重怎麼變", "admin.weight_trace"], ["重現用戶看到的畫面", "admin.detail_chat"], ["每次叫模型", "admin.detail_calls"], ["送給模型的原文", "admin.detail_call_text"], ["原始追蹤資料", "admin.detail_trace"], ["每輪一段白話摘要", "admin.detail_summary"], ["這輪改了哪些需求", "admin.detail_profile_diff"], ["這輪前幾台", "admin.detail_candidates"], ["前 5 名每項加了多少分", "admin.detail_contrib"], ["原始資料", "admin.detail_raw"], ["回覆前用戶做了什麼", "admin.detail_ops"], ["代理每一步做了什麼", "admin.detail_agent"]] },
+    { id: "m_replay", type: "multi", b: "log", tab: "show", title: "重播時", items: [["對話用用戶看到的樣子", "admin.chat_user_view"], ["候選池用用戶看到的樣子", "admin.pool_user_view"], ["照當時的設定畫", "admin.replay_run_flags"], ["提示哪裡和當時不同", "admin.view_drift_note"], ["列出當時和現在不同的設定", "admin.view_flag_diff"], ["照當時的候選池樣子畫", "admin.replay_pool_then"], ["時間軸插入用戶操作", "admin.timeline_events"]] },
+    { id: "m_agentView", type: "multi", b: "log", tab: "show", title: "代理過程顯示哪些", items: [["自動標出問題", "admin.agent_issues"], ["模型實際收到什麼", "admin.agent_received"], ["模型的思考", "admin.agent_thinking"], ["說明書每一段多長", "admin.agent_context"], ["每一步讀了多少字", "admin.agent_tokens"], ["查詢結果畫成表格", "admin.agent_view_sql"], ["改需求前後的權重和台數", "admin.agent_view_profile"], ["改需求前後的名次", "admin.agent_view_rank"], ["回覆畫成用戶看到的樣子", "admin.agent_view_reply"], ["查知識庫畫成表", "admin.agent_view_kb"], ["可以看成節點圖", "admin.agent_graph"]] },
+    { id: "m_store", type: "multi", b: "log", tab: "show", title: "存下哪些資料", items: [["每輪當時的候選池", "logic.run_snapshot"], ["送給模型和模型回的全文", "log.llm_text"], ["每一步花多久", "log.step_timings"], ["用戶看到回覆花了多久", "log.reply_timing"], ["時間不夠沒叫模型時也記一筆", "log.budget_skip"], ["當時候選池用哪一種樣子", "log.pool_snapshot"], ["用戶說「不要這台」也記成操作", "log.chat_exclude_event"], ["代理查到的完整結果", "agent.trace_full"], ["模型的思考", "agent.trace_thinking"], ["每一步的時間和改之前的樣子", "agent.trace_detail"], ["知識庫每條的分數和名次", "kb.trace_scores"]] },
+    { id: "m_logEvents", type: "multi", b: "log", tab: "show", title: "記錄哪幾種用戶操作", items: LOG_EVENT_KINDS(items) },
+    { id: "m_adminPages", type: "multi", b: "admin", tab: "show", title: "後台出現哪些頁", items: [["權重敏感度實驗頁", "admin.weight_lab"], ["規格欄位清單", "admin.catalog_page"], ["候選池的樣子", "admin.pool_page"], ["舊「候選機型顯示」入口", "admin.display_page_legacy"], ["執行分析", "admin.agent_stats"], ["知識庫", "admin.knowledge"], ["卡片規格", "admin.card_specs_page"], ["篩選項目", "admin.filter_items_page"], ["需求種類", "admin.requirement_types_page"], ["候選池規則", "admin.pool_rules_page"], ["「代理」整組頁面", "admin.agent2"], ["節點圖", "admin.agent2_graph"]] },
+  ];
+}
+
+/* 看過、但決定不合併的（給分析報告用）。 */
+const NOT_MERGED = [
+  ["進度行「新的一行淡入」＋「新的一行從下面長出來」", "兩個可以同時開（邊長出來邊淡入），4 種組合都看得出差別。"],
+  ["「需求沒變就不重挑規格」＋「只在用戶說話時才重挑規格」", "一個管需求沒變時、一個管按鈕操作時，4 種組合都有意義（後者放進「兩種做法」）。"],
+  ["「需求改成一排標籤」＋「往下捲時黏在頂端」", "程式寫明各自獨立，兩個都能單獨開。"],
+  ["「候選池捲到底自動載入」＋「符合需求的也一批一批顯示」", "各管一份清單，4 種組合都合理。"],
+  ["「回覆中按鈕顯示回覆中」＋「回覆中不能拖權重」", "一個是提示、一個是鎖住，各管一件事。"],
+  ["「篩選試算用快的算法」＋「點了條件立刻算台數」", "一個管怎麼算、一個管什麼時候算。"],
+  ["「動畫總開關」＋每一段動畫", "總開關一次關掉全部，比逐段關方便；屬於上下層，不是同一題。"],
+  ["「用戶可以自己調權重」＋「權重裡有進階細項」等上下層", "下層要先開上層，但上層開著時下層開或關都合理，是「先開才看得到」，不是同一題的幾個答案。"],
+  ["只影響舊對話的 23 個開關", "新對話用不到，留在每塊最下面，沒有動。"],
+];
+
+/* 同一個數字兩個地方設（分析報告用；Demo 面板不動它們）。 */
+const TWO_PLACES = [
+  ["卡片規格先顯示幾項", "「候選池的樣子」頁：10 項；「小標籤外觀與數量」頁：電腦 5 項、手機 6 項", "「小標籤照後台設定畫」開著時只看後者，前者的 10 現在沒作用。"],
+  ["優勢最多幾條", "「候選池的樣子」頁：2；「小標籤外觀與數量」頁：電腦 2、手機 2", "同上，現在只看小標籤頁。"],
+];
+
+
+
+</script>
+<script>
+(() => {
+  "use strict";
+  const ITEMS = DATA.items;
+  const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+  const GROUPS = buildGroups(ITEMS);
+  const GROUP = Object.fromEntries(GROUPS.map((g) => [g.id, g]));
+  const V0 = DATA.V;
+  let V = { ...V0 };
+  const TABS = [{ k: "show", l: "顯示" }, { k: "anim", l: "動畫" }, { k: "rule", l: "規則" }];
+  const PLACES = [
+    ...DATA.blocks.map((b) => ({ ...b, kind: "screen" })),
+    { key: "x", label: "播放順序", desc: "只在播放順序裡的項目（右邊什麼時候播、整體速度…）", kind: "order" },
+    ...DATA.sys.map((s) => ({ ...s, kind: "sys" })),
+  ];
+  const PLACE = Object.fromEntries(PLACES.map((p) => [p.key, p]));
+  const TYPE_LABEL = { one: "單選", same: "同一件事", page: "開關＋那一頁", multi: "多選", alt: "兩種做法" };
+  const LAYERS = [
+    { k: "one", l: "單選合併", d: "有些組合會被蓋掉或沒意義的幾個開關" },
+    { k: "page", l: "開關＋那一頁", d: "像「關／系統預設／自訂」" },
+    { k: "same", l: "同一件事", d: "兩個都開才算開" },
+    { k: "alt", l: "兩種做法", d: "開／關其實是兩種做法，寫出名字" },
+    { k: "multi", l: "多選", d: "並列的開關收成一張勾選清單" },
+  ];
+  const STORE = "laptop-switch-merge-v1";
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const ls = { get() { try { return JSON.parse(localStorage.getItem(STORE) || "null"); } catch { return null; } }, set(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); return true; } catch { return false; } } };
+
+  const saved = ls.get() || {};
+  const ui = {
+    view: "panel", place: "progress", tab: "show", focus: null, mob: "right",
+    layers: saved.layers || { one: true, page: true, same: true, alt: false, multi: false },
+  };
+  let marks = saved.marks || {};
+  let dirty = false;
+
+  /* ---------- 組 ---------- */
+  const memberIds = (g) => g.type === "multi" ? g.items.flatMap(([, f]) => (Array.isArray(f) ? f : [f])) : g.type === "alt" ? [g.flag] : g.flags;
+  function activeGroups() {
+    return GROUPS.filter((g) => ui.layers[g.type] && !(g.absorb && ui.layers.multi && GROUP[g.absorb]));
+  }
+  /** 每個開關現在被哪一組吃掉（單選類優先，多選吃剩下的）。 */
+  function claims() {
+    const c = {};
+    const act = activeGroups();
+    for (const g of act) if (g.type !== "multi") for (const f of memberIds(g)) c[f] = g.id;
+    for (const g of act) if (g.type === "multi") for (const f of memberIds(g)) if (!c[f]) c[f] = g.id;
+    return c;
+  }
+  const multiItems = (g, c) => g.items.filter(([, f]) => (Array.isArray(f) ? f : [f]).every((x) => c[x] === g.id));
+  function curIndex(g) {
+    if (g.type === "same") return g.flags.every((f) => V[f]) ? 1 : 0;
+    if (g.type === "alt") return V[g.flag] ? 1 : 0;
+    if (g.type === "multi") return null;
+    for (let i = 0; i < g.opts.length; i++) {
+      const o = g.opts[i];
+      if (o.m ? o.m(V) : Object.entries(o.s).every(([k, v]) => V[k] === v)) return i;
+    }
+    return null;
+  }
+  const optsOf = (g) => g.type === "same" ? [{ l: "不出", s: Object.fromEntries(g.flags.map((f) => [f, false])) }, { l: "出", s: Object.fromEntries(g.flags.map((f) => [f, true])) }]
+    : g.type === "alt" ? [{ l: g.off, s: { [g.flag]: false } }, { l: g.on, s: { [g.flag]: true } }] : g.opts;
+  /** 現在選的選項底下，這組有哪些開關／細項「撥了也沒反應」。 */
+  function deadOf(g) {
+    const out = new Set();
+    if (g.type === "multi" || g.type === "alt" || g.type === "same") return out;
+    const i = curIndex(g);
+    if (i === null) return out;
+    const o = g.opts[i];
+    for (const f of g.flags) if (!(f in o.s)) out.add(f);
+    for (const d of g.deps || []) if (!d.on.includes(i)) out.add(d.id);
+    return out;
+  }
+  function allDead() {
+    const m = {};
+    for (const g of activeGroups()) for (const id of deadOf(g)) (m[id] ||= []).push(g.id);
+    return m;
+  }
+  function depOwner() {
+    const m = {};
+    for (const g of activeGroups()) for (const d of g.deps || []) (m[d.id] ||= []).push({ g, d });
+    return m;
+  }
+
+  /* ---------- 項目排序（照畫面地圖：整塊設定 → 開關／動畫段 → 數值；成組的收起來；舊的放最下面） ---------- */
+  const order = (it) => (it.t === "set" ? 0 : it.t === "th" ? 2 : 1);
+  const itemsAt = (place, tab) => ITEMS.filter((i) => i.b === place && i.tab === tab).map((it, n) => ({ it, n })).sort((a, b) => order(a.it) - order(b.it) || a.n - b.n).map((x) => x.it);
+  const countable = (i) => i.t !== "set";
+  function tabsOf(place) { return TABS.filter((t) => ITEMS.some((i) => i.b === place && i.tab === t.k)); }
+
+  /* ---------- 數字：左邊幾項 → 右邊幾項 ---------- */
+  function rightCount(place, tab, c) {
+    const list = ITEMS.filter((i) => i.b === place && (!tab || i.tab === tab) && countable(i));
+    const absorbed = list.filter((i) => c[i.id]).length;
+    const homes = activeGroups().filter((g) => g.b === place && (!tab || g.tab === tab) && (g.type !== "multi" || multiItems(g, c).length)).length;
+    return list.length - absorbed + homes;
+  }
+
+  /* ---------- 畫一列（左右共用） ---------- */
+  const valText = (v) => (v === null || v === undefined ? "—" : v);
+  function setValue(it) {
+    switch (it.id) {
+      case "set.replyAnim": return `那一頁現在：${DATA.replyAnims.find((r) => r.id === V.$replyAnim)?.name ?? V.$replyAnim}`;
+      case "set.filterUi": return `那一頁現在：${V.$filterUi === "option2" ? "方案 2" : "方案 1"}`;
+      case "set.tags": return `那一頁的「AI 挑的標法」現在：${{ skin: "跟隨風格", bg: "底色", thick: "粗框", dot: "小圓點" }[V.$tagMark]}`;
+      case "set.poolScheme": return `那一頁的「對比畫哪些圖」現在：${[V.$chartRadar && "雷達圖", V.$chartBars && "長條圖"].filter(Boolean).join("、") || "都不畫"}`;
+      case "set.progressCopy": return V.$progressOff ? "「關」（一個字都不顯示）：現在的開關做不到，要新做" : `那一頁現在：11 種情況裡改了 ${DATA.copyChanged} 種`;
+      default: return "";
+    }
+  }
+  function rowHtml(it, side, ctx) {
+    const { hl, dead, deps, claimG } = ctx;
+    if (it.t === "set") {
+      const sv = setValue(it);
+      return `<div class="set${hl === "m" ? " hl-m" : ""}" data-id="${it.id}">
+        <span class="chip">整塊設定</span>
+        <div class="body"><div class="name">${esc(it.label)}</div><div class="oo" style="color:var(--ink-3)">${esc(it.desc || "")}</div>${sv ? `<div class="setv${V.$progressOff && it.id === "set.progressCopy" ? " new" : ""}">${esc(sv)}</div>` : ""}</div>
+        <span class="open">打開 →</span></div>`;
+    }
+    const isBool = it.t === "flag" || (it.t === "step");
+    const on = isBool ? !!V[it.id] : null;
+    const chips = [];
+    if (it.t === "step") chips.push(`<span class="chip motion">動效方案</span>`);
+    if (it.legacy) chips.push(`<span class="chip legacy">${esc(it.legacy)}</span>`);
+    if (side === "L" && claimG && ui.focus === claimG.id) chips.push(`<span class="chip merged">併入「${esc(claimG.title)}」</span>`);
+    if (dead) chips.push(`<span class="chip dead">現在撥了沒反應</span>`);
+    if (side === "R" && deps) for (const { g, d } of deps) {
+      const names = d.on.map((i) => optsOf(g)[i]?.l).filter(Boolean);
+      chips.push(`<span class="chip depchip" title="只在「${esc(g.title)}」選這幾個時作用：${esc(names.join("／"))}">跟著「${esc(g.title)}」</span>`);
+    }
+    const cls = ["row", isBool ? (on ? "is-on" : "is-off") : "", hl === "m" ? "hl-m" : hl === "d" ? "hl-d" : "", dead ? "is-dead" : ""].filter(Boolean).join(" ");
+    const ctl = isBool
+      ? `<label class="sw" title="${on ? "開" : "關"}"><input type="checkbox" data-flag="${it.id}" ${on ? "checked" : ""} aria-label="${esc(it.label)}"><i></i></label>`
+      : `<div class="num"><input type="text" inputmode="decimal" data-num="${it.id}" value="${esc(valText(V[it.id]))}" aria-label="${esc(it.label)}"></div>`;
+    const oo = it.t === "th" ? (it.desc ? `<div class="oo" style="color:var(--ink-3)">${esc(it.desc)}</div>` : "")
+      : `${it.on ? `<div class="oo on"><b>開</b><span>${esc(it.on)}</span></div>` : ""}${it.off ? `<div class="oo off"><b>關</b><span>${esc(it.off)}</span></div>` : ""}`;
+    return `<div class="${cls}" data-id="${it.id}">${it.t === "th" ? "" : ctl}
+      <div class="body"><div class="name">${esc(it.label)}${chips.join("")}</div>${oo}${it.need ? `<div class="need">要先開「${esc(it.need)}」</div>` : ""}</div>${it.t === "th" ? ctl : ""}</div>`;
+  }
+
+  /* ---------- 畫合併後的卡 ---------- */
+  function groupHtml(g, c) {
+    const n = memberIds(g).filter((f) => c[f] === g.id).length;
+    const focus = ui.focus === g.id ? " focus" : "";
+    const mk = marks[g.id] || {};
+    const verdict = `<div class="verdict" data-g="${g.id}"><span class="vh">你覺得</span>
+      ${[["yes", "要"], ["no", "不要"], ["maybe", "再想想"]].map(([k, l]) => `<button class="vb ${k}${mk.v === k ? " on" : ""}" data-v="${k}">${l}</button>`).join("")}
+      <input type="text" placeholder="備註（選填）" data-note="${g.id}" value="${esc(mk.note || "")}"></div>`;
+    const head = `<div class="g-h"><span class="type ${g.type}">${TYPE_LABEL[g.type]}</span><h4>${esc(g.title)}</h4><span class="chip merged">${g.type === "alt" ? "1 個開關" : `${n} 個開關`} → 1 ${g.type === "multi" ? "張清單" : "個選單"}</span></div>`;
+    const why = g.why ? `<div class="g-why">${esc(g.why)}</div>` : g.type === "alt" ? `<div class="g-why">現在叫「${esc(ITEM[g.flag].label)}」，開和關是兩種做法；選單直接寫出兩種的名字。</div>` : "";
+    let body = "";
+    if (g.type === "multi") {
+      const its = multiItems(g, c);
+      const onN = its.filter(([, f]) => (Array.isArray(f) ? f : [f]).every((x) => V[x])).length;
+      body = `<div class="ms">${its.map(([l, f], k) => {
+        const fs = Array.isArray(f) ? f : [f];
+        const on = fs.every((x) => V[x]);
+        return `<button class="mi${on ? " on" : ""}" data-mi="${k}"><i></i>${esc(l)}</button>`;
+      }).join("")}</div><div class="ms-tools"><span style="color:var(--ink-3)">開著 ${onN}／${its.length}</span><button data-all="1">全選</button><button data-all="0">全不選</button></div>`;
+    } else {
+      const cur = curIndex(g);
+      const opts = optsOf(g);
+      let lastG = null;
+      const one = (o, i) => {
+        let pre = "";
+        if (o.g && o.g !== lastG) { pre = `<div class="og">${esc(o.g)}</div>`; lastG = o.g; }
+        return `${pre}<button class="opt${cur === i ? " on" : ""}" data-oi="${i}"><span class="rd"></span><span><span class="ol">${esc(o.l)}</span>${o.isNew ? `<span class="new">新的</span>` : ""}${o.d ? `<span class="od">${esc(o.d)}</span>` : ""}${o.go ? `<span class="go">細節在「${esc(ITEM[o.go]?.label)}」那一頁 →</span>` : ""}</span></button>`;
+      };
+      body = g.type === "alt" ? `<div class="altseg">${opts.map(one).join("")}</div>` : `<div class="opts">${opts.map(one).join("")}</div>`;
+      if (cur === null) body += `<div class="warnline">開發庫現在的組合不在這些選項裡：${esc(g.flags.map((f) => `${ITEM[f].label}＝${V[f] ? "開" : "關"}`).join("、"))}</div>`;
+      if (g.type === "same" && new Set(g.flags.map((f) => !!V[f])).size > 1) body += `<div class="warnline">現在兩個不一樣：${esc(g.flags.map((f) => `「${ITEM[f].label}」${V[f] ? "開" : "關"}`).join("、"))}，所以等於「不出」。</div>`;
+      if (g.deps?.length) {
+        const i = cur;
+        const chips = g.deps.map((d) => `<span class="chip${i !== null && !d.on.includes(i) ? " off" : ""}" title="只在選「${esc(d.on.map((k) => opts[k]?.l).join("／"))}」時作用">${esc(ITEM[d.id]?.label)}</span>`).join("");
+        const offN = i === null ? 0 : g.deps.filter((d) => !d.on.includes(i)).length;
+        body += g.deps.length > 8
+          ? `<div class="deps"><details><summary>跟著它的細項 ${g.deps.length} 個${offN ? `（現在選的這個用不到其中 ${offN} 個，畫刪除線）` : ""}</summary><div>${chips}</div></details></div>`
+          : `<div class="deps">跟著它的細項：${chips}</div>`;
+      }
+    }
+    if (g.note) body += `<div class="noteline">${esc(g.note)}</div>`;
+    return `<div class="g${focus}" data-g="${g.id}">${head}${why}${body}${verdict}</div>`;
+  }
+
+  /* ---------- 面板 ---------- */
+  function renderNav(c) {
+    const sec = (title, list) => `<h3>${title}</h3>` + list.map((p) => {
+      const left = ITEMS.filter((i) => i.b === p.key && countable(i)).length;
+      const right = rightCount(p.key, null, c);
+      const gs = activeGroups().filter((g) => g.b === p.key).length;
+      return `<button data-place="${p.key}" class="${ui.place === p.key ? "on" : ""}">${gs ? `<i class="dot" title="${gs} 組"></i>` : `<i class="dot" style="visibility:hidden"></i>`}<span>${esc(p.label)}</span><span class="n">${left}${right !== left ? ` → ${right}` : ""}</span></button>`;
+    }).join("");
+    document.getElementById("nav").innerHTML = sec("畫面", PLACES.filter((p) => p.kind === "screen")) + sec("跨好幾塊", PLACES.filter((p) => p.kind === "order")) + sec("用戶看不到", PLACES.filter((p) => p.kind === "sys"));
+  }
+  function renderTabs(el, c, side) {
+    const ts = tabsOf(ui.place);
+    el.innerHTML = TABS.map((t) => {
+      const has = ts.some((x) => x.k === t.k);
+      const left = ITEMS.filter((i) => i.b === ui.place && i.tab === t.k && countable(i)).length;
+      const n = side === "L" ? left : rightCount(ui.place, t.k, c);
+      return `<button data-tab="${t.k}" class="${ui.tab === t.k ? "on" : ""}" ${has ? "" : "disabled"}>${t.l}<b>${has ? n : 0}</b></button>`;
+    }).join("");
+  }
+  function foldHtml(name, inner, hl, open) {
+    return `<details class="fold${hl ? " has-hl" : ""}"${open ? " open" : ""}><summary>${esc(name)}</summary><div>${inner}</div></details>`;
+  }
+  function renderLeft(c, dead, flash) {
+    const g = ui.focus ? GROUP[ui.focus] : null;
+    const members = g ? new Set(memberIds(g).filter((f) => c[f] === g.id)) : new Set();
+    const deps = g ? new Set((g.deps || []).map((d) => d.id).concat(g.pages || [])) : new Set();
+    const list = itemsAt(ui.place, ui.tab);
+    const live = list.filter((i) => !i.legacy || i.cluster), legacy = list.filter((i) => i.legacy && !i.cluster);
+    const row = (it) => rowHtml(it, "L", { hl: members.has(it.id) ? "m" : deps.has(it.id) ? (it.t === "set" ? "m" : "d") : "", dead: !!(g && dead[it.id]?.includes(g.id)), claimG: g && members.has(it.id) ? g : null });
+    let html = "";
+    if (g) {
+      const away = [...members, ...deps].filter((id) => ITEM[id] && (ITEM[id].b !== ui.place || ITEM[id].tab !== ui.tab));
+      const msg = `點到「${esc(g.title)}」：左邊亮橘框的 ${members.size} 個開關合成右邊這一張${deps.size ? `；藍色虛線是跟著它的細項` : ""}。`;
+      html += `<div class="elsewhere"><span>${msg}</span>${away.length ? `<span>另外在別的地方：</span>` + away.map((id) => `<button data-jump="${id}">${esc(PLACE[ITEM[id].b]?.label ?? "")} › ${esc(TABS.find((t) => t.k === ITEM[id].tab)?.l)}：${esc(ITEM[id].label)}</button>`).join("") : ""}<button class="x" data-unfocus title="取消">×</button></div>`;
+    }
+    const seen = new Set();
+    for (const it of live) {
+      if (it.cluster) {
+        if (seen.has(it.cluster)) continue;
+        seen.add(it.cluster);
+        const ms = live.filter((x) => x.cluster === it.cluster).sort((a, b) => (a.co ?? 1) - (b.co ?? 1));
+        const onN = ms.filter((x) => V[x.id]).length;
+        const hit = ms.some((x) => members.has(x.id) || deps.has(x.id));
+        html += foldHtml(`${it.cluster}（${ms.length} 個開關，開著 ${onN} 個）`, ms.map(row).join(""), hit, hit);
+      } else html += row(it);
+    }
+    if (legacy.length) {
+      const hit = legacy.some((x) => members.has(x.id) || deps.has(x.id));
+      html += foldHtml(`只影響舊對話、舊算法（${legacy.length} 項）`, legacy.map(row).join(""), hit, hit);
+    }
+    const body = document.getElementById("bodyL");
+    body.innerHTML = html || `<div class="empty">這一塊沒有這一類的設定。</div>`;
+    document.getElementById("paneL").classList.toggle("dim", !!g);
+    for (const id of flash || []) body.querySelector(`.row[data-id="${CSS.escape(id)}"]`)?.classList.add("flash");
+  }
+  function renderRight(c, dead) {
+    const list = itemsAt(ui.place, ui.tab);
+    const live = list.filter((i) => !i.legacy || i.cluster), legacy = list.filter((i) => i.legacy && !i.cluster);
+    const depMap = depOwner();
+    const placed = new Set();
+    const homeHere = (g) => g.b === ui.place && g.tab === ui.tab;
+    const cardOrStub = (it) => {
+      const g = GROUP[c[it.id]];
+      if (homeHere(g)) {
+        if (placed.has(g.id)) return "";
+        if (g.type === "multi" && !multiItems(g, c).length) return "";
+        placed.add(g.id);
+        return groupHtml(g, c);
+      }
+      return `<div class="stub" data-jumpg="${g.id}">↗ <span><b>${esc(it.label)}</b> 併到「${esc(g.title)}」（在 ${esc(PLACE[g.b]?.label)} › ${esc(TABS.find((t) => t.k === g.tab)?.l)}）</span></div>`;
+    };
+    const row = (it) => {
+      if (c[it.id]) return cardOrStub(it);
+      const own = it.t === "set" ? activeGroups().find((g) => homeHere(g) && !placed.has(g.id) && (g.pages || []).includes(it.id)) : null;
+      if (own) { placed.add(own.id); return rowHtml(it, "R", {}) + groupHtml(own, c); }
+      return rowHtml(it, "R", { dead: !!dead[it.id], deps: depMap[it.id] });
+    };
+    let html = "";
+    const seen = new Set();
+    for (const it of live) {
+      if (it.cluster) {
+        if (seen.has(it.cluster)) continue;
+        seen.add(it.cluster);
+        const ms = live.filter((x) => x.cluster === it.cluster).sort((a, b) => (a.co ?? 1) - (b.co ?? 1));
+        const loose = ms.filter((x) => !c[x.id]);
+        html += ms.filter((x) => c[x.id]).map(row).join("");
+        if (loose.length) html += foldHtml(`${it.cluster}（${loose.length} 個開關，開著 ${loose.filter((x) => V[x.id]).length} 個）`, loose.map(row).join(""), false, false);
+      } else html += row(it);
+    }
+    // 這一塊是家、但成員都在別的地方的組：放最上面。
+    const orphans = activeGroups().filter((g) => homeHere(g) && !placed.has(g.id) && (g.type !== "multi" || multiItems(g, c).length));
+    html = orphans.map((g) => groupHtml(g, c)).join("") + html;
+    if (legacy.length) html += foldHtml(`只影響舊對話、舊算法（${legacy.length} 項）`, legacy.map(row).join(""), false, false);
+    document.getElementById("bodyR").innerHTML = html || `<div class="empty">這一塊沒有這一類的設定。</div>`;
+  }
+  function renderPanels(flash) {
+    const c = claims(), dead = allDead();
+    const p = PLACE[ui.place];
+    if (!tabsOf(ui.place).some((t) => t.k === ui.tab)) ui.tab = tabsOf(ui.place)[0]?.k ?? "show";
+    renderNav(c);
+    for (const s of ["L", "R"]) {
+      document.getElementById("title" + s).textContent = p.label;
+      document.getElementById("desc" + s).textContent = p.desc || "";
+      renderTabs(document.getElementById("tabs" + s), c, s);
+    }
+    const left = ITEMS.filter((i) => i.b === ui.place && i.tab === ui.tab && countable(i)).length;
+    const right = rightCount(ui.place, ui.tab, c);
+    document.getElementById("deltaR").textContent = left === right ? "這一頁沒變" : `${left} 項 → ${right} 項`;
+    renderLeft(c, dead, flash);
+    renderRight(c, dead);
+    document.getElementById("paneL").classList.toggle("hide-m", ui.mob !== "left");
+    document.getElementById("paneR").classList.toggle("hide-m", ui.mob !== "right");
+  }
+
+  /* ---------- 頂部 ---------- */
+  function renderTop() {
+    const c = claims();
+    const act = activeGroups();
+    document.getElementById("layers").innerHTML = LAYERS.map((L) => {
+      const n = GROUPS.filter((g) => g.type === L.k).length;
+      return `<button class="layer${ui.layers[L.k] ? " on" : ""}" data-layer="${L.k}" title="${esc(L.d)}"><i></i>${L.l}<b>${n}</b></button>`;
+    }).join("");
+    const total = ITEMS.filter(countable).length;
+    const right = total - Object.keys(c).filter((id) => ITEM[id] && countable(ITEM[id])).length + act.filter((g) => g.type !== "multi" || multiItems(g, c).length).length;
+    const marked = act.filter((g) => marks[g.id]?.v).length;
+    document.getElementById("marks").textContent = `全部 ${total} 項 → ${right} 項 · 已標 ${marked}／${act.length} 組`;
+    document.querySelectorAll("#view button").forEach((b) => b.classList.toggle("on", b.dataset.v === ui.view));
+    document.querySelectorAll("#mobSeg button").forEach((b) => b.classList.toggle("on", b.dataset.p === ui.mob));
+    document.getElementById("panelView").hidden = ui.view !== "panel";
+    document.getElementById("reportView").hidden = ui.view !== "report";
+  }
+  function render(flash) {
+    renderTop();
+    if (ui.view === "panel") renderPanels(flash);
+    else renderReport();
+  }
+
+  /* ---------- 動作 ---------- */
+  function apply(patch) {
+    const changed = Object.keys(patch).filter((k) => V[k] !== patch[k]);
+    Object.assign(V, patch);
+    return changed;
+  }
+  function scrollToFocus(right) {
+    requestAnimationFrame(() => {
+      const first = document.querySelector("#bodyL .hl-m, #bodyL .hl-d");
+      if (first) document.getElementById("bodyL").scrollTo({ top: first.offsetTop - 70, behavior: "smooth" });
+      const card = right && document.querySelector("#bodyR .g.focus");
+      if (card) document.getElementById("bodyR").scrollTo({ top: card.offsetTop - 12, behavior: "smooth" });
+    });
+  }
+  function focusGroup(id, scroll = true) {
+    ui.focus = id;
+    render();
+    if (scroll && GROUP[id]) scrollToFocus(true);
+  }
+  function goPlace(place, tab) { ui.place = place; if (tab) ui.tab = tab; }
+  function markDirty() { dirty = true; document.getElementById("savedMsg").textContent = "未儲存"; }
+  function save() {
+    const ok = ls.set({ layers: ui.layers, marks });
+    dirty = !ok;
+    document.getElementById("savedMsg").textContent = ok ? "已儲存" : "這個瀏覽器不能存";
+  }
+  let toastT = 0;
+  function toast(msg) {
+    let el = document.querySelector(".toast");
+    if (!el) { el = document.createElement("div"); el.className = "toast"; document.body.appendChild(el); }
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2200);
+  }
+
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button, .g, .stub, .row, .set, label.sw, input");
+    if (!t) return;
+    if (t.matches("#view button")) { ui.view = t.dataset.v; render(); return; }
+    if (t.matches("#mobSeg button")) { ui.mob = t.dataset.p; render(); return; }
+    if (t.matches("[data-layer]")) { ui.layers[t.dataset.layer] = !ui.layers[t.dataset.layer]; if (ui.focus && !activeGroups().some((g) => g.id === ui.focus)) ui.focus = null; markDirty(); render(); return; }
+    if (t.matches("[data-place]")) { goPlace(t.dataset.place); ui.focus = null; render(); document.getElementById("bodyL").scrollTop = 0; document.getElementById("bodyR").scrollTop = 0; return; }
+    if (t.matches("[data-tab]")) { ui.tab = t.dataset.tab; render(); return; }
+    if (t.matches("[data-unfocus]")) { ui.focus = null; render(); return; }
+    if (t.matches("[data-jump]")) { const it = ITEM[t.dataset.jump]; goPlace(it.b, it.tab); render(); requestAnimationFrame(() => document.querySelector(`#bodyL [data-id="${CSS.escape(it.id)}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" })); return; }
+    if (t.matches(".stub")) { const g = GROUP[t.dataset.jumpg]; goPlace(g.b, g.tab); focusGroup(g.id); return; }
+    if (t.matches("#save")) { save(); return; }
+    if (t.matches("#reset")) { V = { ...V0 }; render(); toast("左右兩邊的值都回到開發庫現在的樣子"); return; }
+    if (t.matches("#copy")) { copyResult(); return; }
+    if (t.matches("[data-rowg]")) { const g = GROUP[t.dataset.rowg]; ui.view = "panel"; goPlace(g.b, g.tab); focusGroup(g.id); window.scrollTo({ top: 0 }); return; }
+    const gEl = t.closest(".g");
+    if (gEl) {
+      const g = GROUP[gEl.dataset.g];
+      const vb = e.target.closest(".vb");
+      if (vb) { const cur = marks[g.id] || {}; marks[g.id] = { ...cur, v: cur.v === vb.dataset.v ? undefined : vb.dataset.v }; markDirty(); save(); ui.focus = g.id; render(); return; }
+      if (e.target.closest("input")) return;
+      const oi = e.target.closest("[data-oi]");
+      const mi = e.target.closest("[data-mi]");
+      const all = e.target.closest("[data-all]");
+      let changed = [];
+      if (oi) changed = apply(optsOf(g)[+oi.dataset.oi].s);
+      else if (mi || all) {
+        const its = multiItems(g, claims());
+        const pick = all ? its : [its[+mi.dataset.mi]];
+        for (const [, f] of pick) {
+          const fs = Array.isArray(f) ? f : [f];
+          const to = all ? all.dataset.all === "1" : !fs.every((x) => V[x]);
+          changed.push(...apply(Object.fromEntries(fs.map((x) => [x, to]))));
+        }
+      }
+      ui.focus = g.id;
+      render(changed);
+      scrollToFocus(false);
+      if (window.matchMedia("(max-width: 760px)").matches && (oi || mi || all || !e.target.closest("button"))) toast("左邊已標出對應的開關，切到「原本」看");
+      return;
+    }
+    // 左邊點一列（不是點開關本身）：如果它屬於某一組，聚焦那一組。
+    const rowEl = t.closest("#bodyL .row, #bodyL .set");
+    if (rowEl && !e.target.closest("label.sw, input")) {
+      const c = claims();
+      const gid = c[rowEl.dataset.id] || activeGroups().find((g) => (g.deps || []).some((d) => d.id === rowEl.dataset.id) || (g.pages || []).includes(rowEl.dataset.id))?.id;
+      if (gid) { const g = GROUP[gid]; goPlace(g.b, g.tab); ui.focus = gid; render(); requestAnimationFrame(() => document.querySelector(`#bodyR .g[data-g="${gid}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" })); }
+    }
+  });
+  document.addEventListener("change", (e) => {
+    const f = e.target.dataset.flag;
+    if (f) { V[f] = e.target.checked; render([f]); return; }
+    const n = e.target.dataset.num;
+    if (n) { const x = Number(e.target.value); if (!Number.isNaN(x)) V[n] = x; render([n]); }
+  });
+  document.addEventListener("input", (e) => {
+    const id = e.target.dataset.note;
+    if (!id) return;
+    marks[id] = { ...(marks[id] || {}), note: e.target.value };
+    markDirty();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ui.focus) { ui.focus = null; render(); } });
+  window.addEventListener("beforeunload", () => { if (dirty) save(); });
+
+  /* ---------- 複製結果 ---------- */
+  function resultText() {
+    const act = activeGroups();
+    const line = (g) => {
+      const opts = g.type === "multi" ? "" : `（${optsOf(g).map((o) => o.l).join("／")}）`;
+      const note = marks[g.id]?.note ? `｜${marks[g.id].note}` : "";
+      return `- [${TYPE_LABEL[g.type]}] ${PLACE[g.b]?.label} › ${g.title}${opts}${note}`;
+    };
+    const by = (v) => act.filter((g) => marks[g.id]?.v === v);
+    const out = [`開關合併 Demo 標記（${new Date().toLocaleDateString("zh-TW")}）`];
+    for (const [v, l] of [["yes", "要"], ["no", "不要"], ["maybe", "再想想"]]) { const gs = by(v); if (gs.length) out.push("", `${l}（${gs.length}）：`, ...gs.map(line)); }
+    const none = act.filter((g) => !marks[g.id]?.v);
+    if (none.length) out.push("", `沒標（${none.length}）：${none.map((g) => g.title).join("、")}`);
+    const off = LAYERS.filter((L) => !ui.layers[L.k]).map((L) => L.l);
+    if (off.length) out.push("", `沒打開的類型：${off.join("、")}`);
+    return out.join("\n");
+  }
+  async function copyResult() {
+    const text = resultText();
+    save();
+    try { await navigator.clipboard.writeText(text); toast("已複製，貼回對話給 Lumi 就好"); return; } catch { /* 退回下面 */ }
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch { ok = false; }
+    ta.remove();
+    toast(ok ? "已複製，貼回對話給 Lumi 就好" : "瀏覽器不讓複製：請在「分析報告」最下面手動選取");
+  }
+
+  /* ---------- 分析報告 ---------- */
+  function renderReport() {
+    const c = claims();
+    const types = ["one", "page", "same", "alt", "multi"];
+    const byType = Object.fromEntries(types.map((t) => [t, GROUPS.filter((g) => g.type === t)]));
+    const flagsIn = (gs) => new Set(gs.flatMap(memberIds)).size;
+    const singleGroups = GROUPS.filter((g) => g.type === "one" || g.type === "page" || g.type === "same");
+    // 開發庫現在「撥了沒反應」：只算單選類的組（用開發庫的值算，不管你在面板上撥了什麼）。
+    const saveV = V; V = { ...V0 };
+    const deadNow = {};
+    for (const g of singleGroups) for (const id of deadOf(g)) (deadNow[id] ||= []).push(g);
+    const curNames = Object.fromEntries(GROUPS.map((g) => { const i = curIndex(g); return [g.id, g.type === "multi" ? null : i === null ? "（不在選項裡）" : optsOf(g)[i].l]; }));
+    const mismatch = GROUPS.filter((g) => g.type === "same" && new Set(g.flags.map((f) => !!V[f])).size > 1);
+    V = saveV;
+    const deadList = Object.keys(deadNow).filter((id) => ITEM[id] && countable(ITEM[id]));
+    const total = DATA.counts.flag + DATA.counts.th + DATA.counts.step;
+    const legacyN = ITEMS.filter((i) => i.legacy && countable(i)).length;
+    const kindCard = (t, title, desc, ex) => `<div class="kind"><span class="type ${t}">${TYPE_LABEL[t]}</span> <b>${title}</b><p>${desc}</p><div class="ex">${ex}</div><div class="ex">${byType[t].length} 組，吃掉 ${flagsIn(byType[t])} 個開關</div></div>`;
+    const placeOf = (g) => `${PLACE[g.b]?.label} › ${TABS.find((x) => x.k === g.tab)?.l}`;
+    const vtag = (g) => { const v = marks[g.id]?.v; return v ? `<span class="vtag ${v}">${{ yes: "要", no: "不要", maybe: "再想想" }[v]}</span>` : ""; };
+    const rows = GROUPS.map((g) => {
+      const n = memberIds(g).length;
+      const dead = g.type === "multi" ? [] : [...(function () { const s = V; V = { ...V0 }; const d = deadOf(g); V = s; return d; })()].filter((id) => ITEM[id] && countable(ITEM[id]));
+      const opts = g.type === "multi" ? `勾選清單（${g.items.length} 項）` : optsOf(g).map((o) => o.l).join("／");
+      return `<tr class="click" data-rowg="${g.id}"><td><span class="type ${g.type}">${TYPE_LABEL[g.type]}</span></td><td>${esc(placeOf(g))}</td><td><b>${esc(g.title)}</b><br><span style="color:var(--ink-3)">${esc(opts)}</span></td><td class="n">${n} → 1</td><td>${esc(curNames[g.id] ?? "—")}</td><td>${dead.length ? `${dead.length} 個：${esc(dead.map((id) => ITEM[id].label).join("、"))}` : ""}</td><td>${vtag(g)}</td></tr>`;
+    }).join("");
+    const finds = [
+      [`推薦卡：「AI 代理 › 代理可以出推薦卡」開著，「回覆卡片 › 推薦卡」關著`, `程式要兩個都開才出，所以現在完全不出推薦卡。連帶「推薦後問有幫助嗎」「問有沒有聽懂你」「推薦後的 4 種建議句型」也都碰不到。${mismatch.length ? `（現在不一致的「同一件事」共 ${mismatch.length} 組）` : ""}`],
+      [`篩選：開發庫選的是方案 2，「篩選」這一塊有 16 個開關、2 個數值只有方案 1 會讀`, `分布圖格數、按鈕先顯示幾個、進階 7 項、價格分布圖…現在撥了都沒反應。合併後它們變成「方案 1」底下的細項，一眼看得出現在用不到。`],
+      [`回覆出現的方式選方案 1～4 時，「對話 › 動畫」裡管回覆的 4 個開關全部不作用`, `它們只管方案 0；開發庫現在是方案 0，所以現在有作用。合併後是一份 9 選 1：方案 0 的 5 種做法＋方案 1～4。`],
+      [`權重：「用新的權重計算」開著，所以「用舊的權重計算方案」「細項載入更多」「捲到底自動載入」「載入更多一次幾項」「軟體最多替細項加多少」都沒反應`, `合併後「權重怎麼算」三選一，舊算法的細項跟著舊算法。`],
+      [`進度行讓位：「泡泡從進度行的位置長出來」開著，兩個淡出開關沒反應`, `三個開關 8 種組合，實際只有 4 種做法。`],
+      [`右邊什麼時候播：「右邊不等回覆」開著，兩個「回覆打到一半先播」沒反應`, `三個開關 8 種組合，實際只有 5 種做法。`],
+      [`推薦卡附系統算的理由：還要「候選池 › 卡片顯示推薦理由」開著，現在關著`, `所以就算有推薦卡，系統理由也不會出現；這是跨兩塊的前提，合併後寫在那張選單的備註。`],
+      [`同一個數字兩個地方設：${TWO_PLACES.map((x) => x[0]).join("、")}`, TWO_PLACES.map((x) => `${x[1]}。${x[2]}`).join(" ")],
+      [`你要的「進度文字：關」現在做不到`, `現在最少也會顯示一句「正在整理你的需求」。合併成「關／系統預設／自訂」時，「關」要新做。`],
+    ];
+    document.getElementById("reportView").innerHTML = `
+      <div class="card"><div class="eyebrow">一句話</div><h2>幾個開關「有些組合會被另一個蓋掉、或組合起來沒有意義」，它們就是同一題的幾個答案，應該合成一個選單。</h2>
+        <p class="lead">照這條規則，把後台畫面地圖的 <b>${DATA.counts.flag} 個開關、${DATA.counts.th} 個數值、${DATA.counts.step} 段動畫、${DATA.counts.set} 塊整塊設定</b>逐個對著 v2.1.23 的程式查：誰會蓋掉誰、誰要先開誰、哪一頁的選單其實在講同一件事。</p>
+        <div class="stats">
+          <div class="stat"><b>${singleGroups.length}</b><span>組改成單選（${flagsIn(singleGroups)} 個開關 → ${singleGroups.length} 個選單）</span></div>
+          <div class="stat"><b>${byType.alt.length}</b><span>個開關的開／關其實是兩種做法</span></div>
+          <div class="stat"><b>${byType.multi.length}</b><span>張勾選清單（${flagsIn(byType.multi)} 個並列的開關）</span></div>
+          <div class="stat"><b>${deadList.length}</b><span>個開關或數值，照開發庫現在的設定撥了沒反應（只算這 ${singleGroups.length} 組牽到的）</span></div>
+          <div class="stat"><b>${mismatch.length}</b><span>組「同一件事」兩邊不一致</span></div>
+        </div></div>
+      <div class="card"><div class="eyebrow">五種</div><h2>找到的分成五種</h2><div class="kinds">
+        ${kindCard("one", "單選合併", "幾個開關有一層蓋一層的關係，組合數比真正的做法多。合成一個選單，只列真的有的做法。", "例：進度行讓位（3 個開關 → 4 種做法）")}
+        ${kindCard("page", "開關＋那一頁", "開關管「要不要」，另一頁管「怎麼做」。合成「關／系統預設／自訂」這種選單，細節照樣去那一頁改。", "例：進度行的文字、篩選、AI 挑的規格怎麼標")}
+        ${kindCard("same", "同一件事", "程式是「兩個都開才算開」，放在兩個地方。合成一個開關。", "例：推薦卡、對比卡")}
+        ${kindCard("alt", "兩種做法", "開和關不是「有／沒有」，而是兩種做法。改成兩個選項、各寫名字，不用再猜「關」是什麼。", "例：名次寫「第 3 名」還是「前 5%」")}
+        ${kindCard("multi", "多選", "一排並列的開關在回答同一個問題。收成一張勾選清單。你原話說 multi-select，這種也做出來給你比。", "例：代理可以用哪些工具（9 個）")}
+      </div></div>
+      <div class="card"><div class="eyebrow">特別要看的</div><h2>開發庫現在的設定裡，這幾件事比較意外</h2><ol class="find">${finds.map(([a, b]) => `<li>${esc(a)}<small>${esc(b)}</small></li>`).join("")}</ol></div>
+      <div class="card"><div class="eyebrow">全部 ${GROUPS.length} 組</div><h2>清單（點一列到對照面板看）</h2>
+        <p style="margin:0 0 8px;color:var(--ink-3);font-size:12.5px">「開發庫現在」是照開發庫的值算出來落在哪個選項；「現在沒反應」是選那個選項時，這組裡撥了也看不出差別的開關。</p>
+        <div class="tbl-wrap"><table><colgroup><col style="width:92px"><col style="width:150px"><col><col style="width:56px"><col style="width:150px"><col style="width:26%"><col style="width:64px"></colgroup><thead><tr><th>種類</th><th>在哪</th><th>名稱與選項</th><th>開關</th><th>開發庫現在</th><th>現在沒反應</th><th>你的標記</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <div class="card"><div class="eyebrow">看過但沒合</div><h2>這幾對看起來像，但 4 種組合都有意義，所以不合</h2>
+        <div class="tbl-wrap"><table><tbody>${NOT_MERGED.map(([a, b]) => `<tr><td><b>${esc(a.replace("23", String(legacyN)))}</b></td><td>${esc(b)}</td></tr>`).join("")}</tbody></table></div></div>
+      <div class="card"><div class="eyebrow">做的話</div><h2>只換後台的樣子，開關本身不動</h2>
+        <ul class="how">
+          <li>選單背後照樣寫回原本那幾個開關：舊對話重播、預覽窗、測試、用戶端程式都不用改，也隨時能切回現在的樣子。</li>
+          <li>只有一個是新功能：「進度行的文字：關」（一個字都不顯示），要新做。</li>
+          <li>每個選單照規定接「預覽」：左＝原本、右邊點不同選項看效果（選項就是選單裡那幾個，不用另外寫）。</li>
+          <li>跨兩塊的（例：推薦卡在「回覆卡片」和「AI 代理」各一個），合併後放在用戶看得到的那一塊，另一塊留一行「已併到…」。</li>
+        </ul>
+        <h3>複製給 Lumi 的內容（也可以直接選取這裡）</h3>
+        <pre style="white-space:pre-wrap;background:var(--group);border-radius:14px;padding:12px 14px;font:12px/1.6 var(--mono);margin:0">${esc(resultText())}</pre>
+        <p style="color:var(--faint);font-size:12px;margin:10px 0 0">資料：v2.1.23 畫面地圖 ${ITEMS.length} 項＋開發庫 ${DATA.built} 的設定。左邊面板簡化了：系統頁（AI 代理、知識庫…）在真的後台是整頁，這裡一樣用顯示／動畫／規則三個分頁排。</p></div>`;
+  }
+
+  // 第一次打開：停在「進度行」，並點亮你問的那一組。
+  ui.focus = "progressCopy";
+  render();
+  scrollToFocus(true);
+})();
+</script>
+</body>
+</html>
