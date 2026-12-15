@@ -6,6 +6,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
+| 孤城Hardware · 笔记本微博时间线 v3 · 机型首发与新增配置 | https://mgitclau.github.io/mgitclau/laptop-weibo-timeline-v3.html | 2026-12-16 |
 | 孤城Hardware · 笔记本微博时间线 v2 · 系列配置与价格对比 | https://mgitclau.github.io/mgitclau/laptop-weibo-timeline-v2.html | 2026-12-16 |
 | 孤城Hardware · 笔记本微博时间线 | https://mgitclau.github.io/mgitclau/laptop-weibo-timeline.html | 2026-12-15 |
 | OneOnly Mic · 三套手机界面、双桌面与 iroh 架构模拟 | https://mgitclau.github.io/mgitclau/oneonly-mic.html | 2026-12-14 |
