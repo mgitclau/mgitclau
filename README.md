@@ -99,3 +99,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 常規對比頁第二版（第一版再加 ⑦ 全庫位置〔名次／跟一般筆電比／五格信號〕⑧ 預算內有沒有更好的 ⑨ 看不懂點 ⓘ ⑩ 按你在意的排序 ⑪ 有沒有全面比它好的 ⑫ 貴在哪 ⑬ 一樣的、不一樣的 ⑭ 只看你在意的 ⑮ 設一台為基準 ⑯ 續航畫成一天 ⑰ 接口畫成圖示；每項一個開關） | https://mgitclau.github.io/mgitclau/laptop-compare-demo/classic2.html | 2026-12-14 |
 | AI 筆電選購助手 · 常規對比頁第三版（第二版再加 ⑱ 照片換角度 ⑲ 你的一天 ⑳ 聽聽看風扇聲 ㉑ 手放的地方有多熱 ㉒ 螢幕畫出來 ㉓ 你玩的遊戲 ㉔ 適合誰、不適合誰 ㉕ 能做的事 ㉖ 快問快答 ㉗ 換配置 ㉘ 不要它並說原因 ㉙ 找規格；每項一個開關） | https://mgitclau.github.io/mgitclau/laptop-compare-demo/classic3.html | 2026-12-14 |
 | AI 筆電選購助手 · 補位飛入 Demo（前面很多台被篩掉時：被篩掉的飛進「不符合需求」泡泡、後面的卡怎麼飛上來；左現在右新方案、5 個方案＋起點／路徑／節奏／起步／離開先後混搭、3 個情境、可拖進度條與慢放） | https://mgitclau.github.io/mgitclau/laptop-reflow-demo.html | 2026-12-14 |
+| AI 筆電選購助手 · 範例句飛入 Demo（點範例句只填入輸入框時，讓字看得出飛進輸入框：A 整句飛入、B 按鈕變形、C 逐字飛入、D 光點＋打字，加「現在」對照；單看／並排比較、慢放、電腦／手機、落地提示等細節開關） | https://mgitclau.github.io/mgitclau/laptop-example-fly-demo.html | 2026-12-15 |

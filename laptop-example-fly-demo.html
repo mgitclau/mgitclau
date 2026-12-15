@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>範例句飛入 Demo</title>
+<style>
+/* White A 變數（照 apps/web/src/user/skins/whiteA.css） */
+:root {
+  --k-ground: #C6CDDC; --k-ground-2: #BAC3D5;
+  --k-panel: #EDF0F5; --k-chatbg: #E1E5EE; --k-card: #fff; --k-group: #EBEEF4; --k-group-2: #E2E7F0;
+  --k-edge: #2A2F3A; --k-signal: #F0602A; --k-signal-ink: #A8401A;
+  --k-sh-card: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16);
+  --k-sh-panel: 0 30px 60px -30px rgba(30, 40, 70, .35);
+  --k-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --k-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --k-mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+  --k-ease: cubic-bezier(.2, .7, .2, 1);
+  --k-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16 16 8M9 8h7v7'/%3E%3C/svg%3E");
+  --ink: #12151C; --ink-2: #454C5D; --ink-3: #5A6174;
+  --line: #D7DCE6; --accent: #2340C4; --accent-soft: #DDE4F7;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { background: #BAC3D5; }
+body {
+  min-height: 100vh; font: 14px/1.5 var(--k-sans); color: var(--ink);
+  background: radial-gradient(1200px 700px at 80% -10%, #D3D9E6 0%, transparent 60%), linear-gradient(180deg, var(--k-ground), var(--k-ground-2));
+  padding: 28px 20px 60px;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+.wrap { max-width: 1240px; margin: 0 auto; }
+
+/* ---------- 頁首 ---------- */
+.top { margin-bottom: 18px; }
+.eyebrow { display: flex; align-items: center; gap: 8px; font: 500 11px/1.2 var(--k-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--k-signal-ink); }
+.eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--k-signal); }
+.top h1 { margin: 8px 0 6px; font: 600 28px/1.15 var(--k-display); letter-spacing: -.035em; }
+.top p { margin: 0; max-width: 760px; color: var(--ink-2); font-size: 13.5px; line-height: 1.7; }
+
+/* ---------- 控制台 ---------- */
+.panel { background: var(--k-panel); border-radius: 26px; padding: 16px 18px; box-shadow: var(--k-sh-panel), inset 0 0 0 1px rgba(255,255,255,.6); }
+.controls { display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lab { font: 500 11px/1.3 var(--k-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-right: 4px; }
+.seg { padding: 6px 13px; border-radius: 999px; border: 1.3px solid var(--k-edge); background: #fff; font-size: 13px; font-weight: 500; line-height: 1.35; transition: background .15s, color .15s, scale .12s; }
+.seg:hover { background: var(--k-group); }
+.seg:active { scale: .97; }
+.seg[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tog { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 999px; border: 0; background: #fff; box-shadow: var(--k-sh-card); font-size: 13px; font-weight: 500; }
+.tog i { position: relative; width: 30px; height: 18px; border-radius: 999px; background: #B4BBC9; transition: background .15s; }
+.tog i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: translate .18s var(--k-ease); }
+.tog[aria-pressed="true"] i { background: var(--accent); }
+.tog[aria-pressed="true"] i::after { translate: 12px 0; }
+.primary { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 7px 0 18px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; box-shadow: 0 6px 16px -6px rgba(18,21,28,.55); transition: background .18s, scale .12s; }
+.primary::after { content: ""; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.14) var(--k-arrow) no-repeat center / 14px; }
+.primary:hover { background: #2C3343; }
+.primary:active { scale: .97; }
+.spacer { flex: 1; }
+.desc { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 16px; border-radius: 18px; background: #fff; box-shadow: var(--k-sh-card); }
+.desc b { font: 600 15px/1.3 var(--k-display); }
+.desc span { color: var(--ink-2); font-size: 13.5px; }
+.desc em { font: 500 11px/1.3 var(--k-mono); letter-spacing: .06em; color: var(--ink-3); font-style: normal; }
+.tip { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); }
+
+/* ---------- 版面：寬螢幕單看時，控制台在左、對話欄在右 ---------- */
+.layout { display: grid; gap: 20px; }
+@media (min-width: 1000px) {
+  .layout.single { grid-template-columns: minmax(320px, 430px) 1fr; align-items: start; gap: 28px; }
+  .layout.single .side { position: sticky; top: 20px; }
+}
+
+/* ---------- 舞台 ---------- */
+.stage { display: flex; justify-content: center; }
+.stage.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; justify-items: center; }
+.cell { width: 100%; max-width: 400px; }
+.cell-lab { display: flex; align-items: baseline; gap: 8px; margin: 0 6px 8px; }
+.cell-lab b { font: 600 14px/1.3 var(--k-display); }
+.cell-lab span { font: 500 11px/1.3 var(--k-mono); color: var(--ink-3); letter-spacing: .06em; }
+
+/* ---------- 一個對話欄（照首頁歡迎區） ---------- */
+.fr { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--k-chatbg); border-radius: 28px; box-shadow: var(--k-sh-panel), inset 0 0 0 1px rgba(255,255,255,.55); }
+.fr.desk { width: min(520px, 100%); height: min(700px, calc(100vh - 48px)); min-height: 560px; }
+.fr.phone { width: min(390px, 100%); height: min(740px, calc(100vh - 66px)); min-height: 600px; border-radius: 40px; box-shadow: var(--k-sh-panel), 0 0 0 8px #12151C, 0 0 0 9px #3A3F4B; margin: 9px; }
+.fr.mini { width: 100%; height: 440px; }
+/* 並排時省掉副標和基礎需求卡，5 欄才放得進一個畫面 */
+.fr.mini .w-sub, .fr.mini .bases { display: none; }
+.fr.mini h2 { margin-bottom: 12px; }
+.fr-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 14px 18px 6px; font: 500 11px/1.2 var(--k-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.fr.phone .fr-head { padding-top: 22px; }
+.fr-head::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0 0 5px var(--ink), inset 0 0 0 7px #fff; }
+.fr-scroll { flex: 1; min-height: 0; overflow: auto; padding: 6px 16px 12px; scrollbar-width: none; }
+.fr-scroll::-webkit-scrollbar { display: none; }
+.fr.phone .fr-scroll, .fr.mini .fr-scroll { padding: 4px 10px 10px; }
+.w-eyebrow { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font: 500 11px/1.2 var(--k-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--k-signal-ink); }
+.fr h2 { margin: 0; font: 600 26px/1.15 var(--k-display); letter-spacing: -.035em; text-wrap: balance; }
+.fr.mini h2, .fr.phone h2 { font-size: 23px; }
+.fr .w-sub { margin: 8px 0 14px; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+.exs { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 7px; }
+.ex {
+  position: relative; display: block; width: 100%; text-align: left; padding: 10px 46px 10px 16px; border: 1.5px solid transparent; border-radius: 16px;
+  background: var(--k-card); box-shadow: var(--k-sh-card); font-size: 14px; font-weight: 500; line-height: 1.5;
+  transition: border-color .15s, scale .12s, background-color .25s, box-shadow .25s;
+}
+.ex-t { display: block; }
+.ex::after {
+  content: "→"; position: absolute; right: 12px; top: 50%; translate: 0 -50%; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--k-group); font-size: 13px; transition: translate .15s, background .15s, color .15s, opacity .2s;
+}
+.arrow-down .ex::after { content: "↓"; }
+.ex:hover, .ex.pressed { border-color: var(--ink); }
+.ex:hover::after, .ex.pressed::after { translate: 2px -50%; background: var(--ink); color: #fff; }
+.arrow-down .ex:hover::after, .arrow-down .ex.pressed::after { translate: 0 calc(-50% + 2px); }
+.ex:active, .ex.pressed { scale: .99; }
+/* B：整顆按鈕離開後留下的空位 */
+.ex.ghost { background-color: rgba(255,255,255,0); box-shadow: inset 0 0 0 1.5px rgba(90,97,116,.35); border-color: transparent; }
+.ex.ghost .ex-t { opacity: 0; }
+.ex.ghost::after { opacity: 0; }
+.ex .ex-t { transition: opacity .3s; }
+.bases { display: grid; gap: 8px; }
+.base { padding: 12px 14px 14px; border-radius: 20px; background: var(--k-panel); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+.base h3 { margin: 0 0 8px; font: 600 15px/1.3 var(--k-display); letter-spacing: -.01em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 4px 12px; border-radius: 999px; border: 1.3px solid var(--k-edge); background: #fff; font-size: 13px; font-weight: 500; line-height: 1.35; }
+
+/* 輸入框 */
+.cp { position: relative; flex: none; display: flex; align-items: flex-end; gap: 10px; margin: 0 16px 16px; padding: 8px 8px 8px 18px; border: 1.5px solid transparent; border-radius: 24px; background: var(--k-card); box-shadow: var(--k-sh-card); transition: border-color .15s; }
+.fr.phone .cp, .fr.mini .cp { margin: 0 10px 10px; }
+.fr.phone .cp { margin-bottom: 22px; }
+.cp:focus-within, .cp.is-focus { border-color: var(--ink); }
+.ta { flex: 1; min-width: 0; min-height: 42px; margin: 0; padding: 10px 0; border: 0; outline: 0; resize: none; overflow: hidden; background: transparent; font: 400 14px/1.5 var(--k-sans); color: var(--ink); }
+.ta::placeholder { color: #6A7184; transition: color .15s; }
+.ta.noph::placeholder { color: transparent; }
+.send { flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 8px 0 20px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; font-size: 14px; box-shadow: 0 6px 16px -6px rgba(18,21,28,.55); transition: background .25s, box-shadow .25s, color .25s; }
+.send::after { content: ""; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.14) var(--k-arrow) no-repeat center / 14px; }
+.send:disabled { background: #B4BBC9; color: #F2F4F8; box-shadow: none; cursor: default; }
+
+/* 動畫層 */
+.ov { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+.ov > * { position: absolute; left: 0; top: 0; }
+.fly-a { font: 500 14px/1.5 var(--k-sans); color: var(--ink); transform-origin: 0 0; will-change: transform; }
+.fly-a .pill { padding: 3px 7px; margin: 0 -7px; border-radius: 9px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.fly-b { overflow: hidden; background: #fff; box-shadow: var(--k-sh-card); font: 500 14px/1.5 var(--k-sans); color: var(--ink); will-change: left, top, width, height; }
+.fly-b .t { position: absolute; }
+.fly-b .arr { position: absolute; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: 13px; }
+.fly-c { font: 500 14px/normal var(--k-sans); color: var(--ink); white-space: pre; transform-origin: 50% 60%; will-change: transform; }
+.dot-d { border-radius: 50%; background: var(--accent); will-change: transform; }
+.mirror { visibility: hidden; white-space: pre-wrap; overflow-wrap: break-word; font: 400 14px/1.5 var(--k-sans); }
+.caret { width: 2px; border-radius: 1px; background: var(--ink); animation: blink 1.05s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.hint { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 13px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 500; white-space: nowrap; box-shadow: 0 14px 28px -12px rgba(18,21,28,.7); }
+.hint::after { content: ""; position: absolute; left: 22px; bottom: -5px; width: 10px; height: 10px; background: var(--ink); rotate: 45deg; border-radius: 2px; }
+.hint kbd { font: 500 10.5px/1 var(--k-mono); padding: 4px 6px; border-radius: 6px; background: rgba(255,255,255,.16); }
+.toast { padding: 8px 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12.5px; white-space: nowrap; box-shadow: 0 16px 32px -14px rgba(18,21,28,.7); }
+.ptr { width: 22px; height: 22px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.3)); transform-origin: 3px 3px; }
+
+@media (max-width: 600px) {
+  body { padding: 18px 16px 40px; }
+  .top h1 { font-size: 23px; }
+  .fr.desk, .fr.phone { height: 680px; }
+  .fr.phone { margin: 9px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .seg, .tog i::after, .primary { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="layout single" id="layout">
+ <aside class="side">
+  <header class="top">
+    <div class="eyebrow">Demo · 範例句飛入</div>
+    <h1>點範例句，字自己飛進輸入框</h1>
+    <p>「點範例直接送出」關閉時，點範例句只會把句子填進輸入框，現在是字直接冒出來，用戶看不出發生了什麼。下面 4 種動畫都在做同一件事：讓用戶看到<b>按鈕上那句話本身</b>移到了輸入框，落地後游標停在句尾、送出鍵亮起，知道可以改一改再送。</p>
+  </header>
+
+  <section class="panel controls" aria-label="控制台">
+    <div class="row">
+      <div class="grp" role="group" aria-label="看法"><span class="lab">看法</span>
+        <button class="seg" data-view="single" aria-pressed="true">單看一種</button>
+        <button class="seg" data-view="grid" aria-pressed="false">並排比較</button>
+      </div>
+      <div class="grp" id="schemeGrp" role="group" aria-label="方案"><span class="lab">方案</span></div>
+    </div>
+    <div class="row">
+      <div class="grp" role="group" aria-label="速度"><span class="lab">速度</span></div>
+      <div class="grp" id="widthGrp" role="group" aria-label="寬度"><span class="lab">寬度</span>
+        <button class="seg" data-width="desk" aria-pressed="true">電腦</button>
+        <button class="seg" data-width="phone" aria-pressed="false">手機</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="grp" role="group" aria-label="細節"><span class="lab">細節</span></div>
+      <span class="spacer"></span>
+      <button class="primary" id="replay">重播（游標示範）</button>
+    </div>
+  </section>
+
+  <div class="desc" id="desc"></div>
+  <div class="tip" id="tip"></div>
+ </aside>
+
+  <main class="stage" id="stage"></main>
+ </div>
+</div>
+
+<template id="frameTpl">
+  <div class="fr">
+    <div class="fr-head">AI 筆電選購助手</div>
+    <div class="fr-scroll">
+      <div class="w-eyebrow">Start · 開始選購</div>
+      <h2>你想買什麼樣的筆電呢？買來玩遊戲or辦公呢？</h2>
+      <p class="w-sub">可以告訴我你的需求，我會給你推薦最適合你的筆電。有其他問題也可以和我說～</p>
+      <ul class="exs"></ul>
+      <div class="bases">
+        <div class="base"><h3>預算大概多少？</h3><div class="chips"><span class="chip">7 千以下</span><span class="chip">7 千–1 萬</span><span class="chip">1–1.5 萬</span><span class="chip">1.5 萬以上</span></div></div>
+        <div class="base"><h3>主要拿來做什麼？</h3><div class="chips"><span class="chip">辦公學習</span><span class="chip">設計</span><span class="chip">剪輯</span><span class="chip">遊戲</span></div></div>
+        <div class="base"><h3>你多常帶著它出門？</h3><div class="chips"><span class="chip">每天背著走</span><span class="chip">偶爾帶出門</span><span class="chip">幾乎都放桌上</span></div></div>
+      </div>
+    </div>
+    <div class="cp">
+      <textarea class="ta" rows="2" maxlength="2000" aria-label="輸入你的需求" placeholder="例如：預算 5 萬，剪片，每天背去上課"></textarea>
+      <button type="button" class="send" disabled>送出</button>
+    </div>
+    <div class="ov"></div>
+  </div>
+</template>
+
+<script>
+"use strict";
+/* ================= 設定 ================= */
+const EXAMPLES = [
+  "預算 4 萬，平常上課寫報告，每天要背去學校",
+  "我要剪 4K 影片，常用 Premiere Pro，預算 7 萬以內",
+  "想買一台打遊戲的筆電，3 萬 5 左右",
+];
+const SCHEMES = [
+  { id: "now", name: "現在", short: "現在（對照）", desc: "字直接出現在輸入框，沒有動畫。拿來對照。", time: "0 秒" },
+  { id: "A", name: "A 整句飛入", short: "A 整句飛入", desc: "按鈕上的字離開按鈕（按鈕變淡），帶著淺藍底色沿弧線飛到輸入框，落地時輸入框亮一圈。", time: "約 0.65 秒" },
+  { id: "B", name: "B 按鈕變形", short: "B 按鈕變形", desc: "整顆白色按鈕離開原位（原位留下虛框），邊飛邊變成輸入框的大小和圓角，融進輸入框後按鈕再長回來。", time: "約 0.7 秒" },
+  { id: "C", name: "C 逐字飛入", short: "C 逐字飛入", desc: "字一個接一個從按鈕飛出，飛的時候是藍色，落進輸入框排好後變回黑色，像自己打進去。", time: "約 0.9 秒" },
+  { id: "D", name: "D 光點＋打字", short: "D 光點＋打字", desc: "按鈕右邊的箭頭射出一個藍色光點，滑到輸入框後變成游標，接著句子逐字打出來。按鈕上的字不動。", time: "約 1.3 秒" },
+];
+const SPEEDS = [0.25, 0.5, 1, 1.5, 2];
+const TOGGLES = [
+  { key: "hint", label: "落地提示「可以改一改再送出」", on: true },
+  { key: "sendPulse", label: "送出鍵亮一下", on: true },
+  { key: "arrowDown", label: "範例按鈕箭頭改成 ↓", on: false },
+];
+const state = { view: "single", scheme: "A", width: "desk", speed: 1, hint: true, sendPulse: true, arrowDown: false };
+let frames = [];
+
+/* ================= 小工具 ================= */
+function cubicBezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t, dsx = t => (3 * ax * t + 2 * bx) * t + cx;
+  return x => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x; if (Math.abs(e) < 1e-5) return sy(t); const d = dsx(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+    let lo = 0, hi = 1; t = x;
+    for (let i = 0; i < 30; i++) { if (sx(t) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+    return sy(t);
+  };
+}
+const quad = (p0, c, p1, t) => ({ x: (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * c.x + t * t * p1.x, y: (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * c.y + t * t * p1.y });
+const steps = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i / n));
+const lerp = (a, b, t) => a + (b - a) * t;
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const CARD_SH = "0 1px 2px rgba(22,30,52,.05), 0 12px 32px -10px rgba(22,30,52,.16)";
+
+/* ================= 一個對話欄 ================= */
+class Frame {
+  constructor(host, scheme, size, opts = {}) {
+    this.root = document.getElementById("frameTpl").content.firstElementChild.cloneNode(true);
+    this.root.classList.add(size);
+    host.appendChild(this.root);
+    this.scheme = scheme;
+    this.realFocus = !!opts.realFocus;
+    this.onExample = opts.onExample;
+    this.ta = this.root.querySelector(".ta");
+    this.cp = this.root.querySelector(".cp");
+    this.send = this.root.querySelector(".send");
+    this.ov = this.root.querySelector(".ov");
+    this.btns = EXAMPLES.map((ex, i) => {
+      const li = el("li"), b = el("button", "ex"); b.type = "button"; b.dataset.i = i;
+      const t = el("span", "ex-t", ex); b.appendChild(t); li.appendChild(b);
+      this.root.querySelector(".exs").appendChild(li);
+      b.addEventListener("click", () => (this.onExample ? this.onExample(i) : this.start(i, false)));
+      return b;
+    });
+    this.anims = []; this.timers = []; this.token = 0; this.lastIdx = 0;
+    this.ta.addEventListener("input", () => { this.syncSend(); this.dropHelpers(); });
+    this.ta.addEventListener("focus", () => this.ov.querySelectorAll(".caret").forEach(c => c.remove()));
+    this.send.addEventListener("click", () => this.fakeSend());
+  }
+  get speed() { return state.speed; }
+  live(tk) { return tk === this.token; }
+  rel(r) { const f = this.root.getBoundingClientRect(); return { x: r.left - f.left, y: r.top - f.top, w: r.width, h: r.height }; }
+  anim(target, kf, o = {}) {
+    const k = o.raw ? 1 : this.speed;
+    const a = target.animate(kf, { fill: "both", easing: "linear", ...o, duration: (o.duration || 0) / k, delay: (o.delay || 0) / k });
+    this.anims.push(a);
+    return a.finished.catch(() => {});
+  }
+  wait(ms, raw) { return new Promise(r => this.timers.push(setTimeout(r, raw ? ms : ms / this.speed))); }
+  syncSend() { this.send.disabled = !this.ta.value.trim(); }
+
+  cancel() {
+    this.token++;
+    this.anims.forEach(a => a.cancel()); this.anims = [];
+    this.timers.forEach(clearTimeout); this.timers = [];
+    this.ov.replaceChildren();
+    this.btns.forEach(b => { b.classList.remove("ghost", "pressed"); const t = b.querySelector(".ex-t"); t.textContent = EXAMPLES[b.dataset.i]; });
+    this.cp.classList.remove("is-focus");
+    this.ta.classList.remove("noph");
+  }
+  dropHelpers() { this.ov.querySelectorAll(".hint, .caret").forEach(n => n.remove()); }
+
+  /* 文字在輸入框裡的起點（第一行的左上角） */
+  taStart() {
+    const r = this.rel(this.ta.getBoundingClientRect()), cs = getComputedStyle(this.ta);
+    return { x: r.x + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth), y: r.y + parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth), w: this.ta.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) };
+  }
+  /* 一個和輸入框排版一模一樣、看不見的影子，用來量每個字會落在哪 */
+  mirror() {
+    const s = this.taStart(), m = el("div", "mirror");
+    m.style.left = s.x + "px"; m.style.top = s.y + "px"; m.style.width = s.w + "px";
+    this.ov.appendChild(m);
+    return m;
+  }
+  caretAt(text) {
+    const m = this.mirror(); m.appendChild(document.createTextNode(text));
+    const mk = el("span", null, "​"); m.appendChild(mk);
+    const r = this.rel(mk.getBoundingClientRect()); m.remove();
+    return { x: r.x, y: r.y + 1, h: Math.max(16, r.h - 2) };
+  }
+  showCaret(text) {
+    if (this.realFocus) return;
+    this.ov.querySelectorAll(".caret").forEach(c => c.remove());
+    const p = this.caretAt(text), c = el("div", "caret");
+    c.style.left = p.x + "px"; c.style.top = p.y + "px"; c.style.height = p.h + "px";
+    this.ov.appendChild(c);
+  }
+  focusEnd(text) {
+    this.cp.classList.add("is-focus");
+    if (this.realFocus) { this.ta.focus({ preventScroll: true }); const n = this.ta.value.length; this.ta.setSelectionRange(n, n); }
+    else this.showCaret(text);
+  }
+  clearInput() {
+    this.ta.classList.add("noph");
+    if (!this.ta.value) return;
+    const a = this.ta.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120 / this.speed, fill: "both" });
+    this.anims.push(a);
+    a.finished.then(() => { this.ta.value = ""; this.syncSend(); a.cancel(); }).catch(() => {});
+  }
+
+  /* 落地之後共用的收尾：輸入框亮一圈、送出鍵亮一下、提示 */
+  ring() {
+    this.anim(this.cp, [{ boxShadow: `${CARD_SH}, 0 0 0 0 rgba(35,64,196,.45)` }, { boxShadow: `${CARD_SH}, 0 0 0 10px rgba(35,64,196,0)` }], { duration: 560, easing: "cubic-bezier(.2,.7,.2,1)", fill: "none" });
+  }
+  async finish(tk, text) {
+    this.ta.classList.remove("noph");
+    this.syncSend();
+    this.focusEnd(text);
+    if (state.sendPulse) {
+      this.anim(this.send, [
+        { transform: "scale(1)", boxShadow: "0 6px 16px -6px rgba(18,21,28,.55), 0 0 0 0 rgba(18,21,28,.35)" },
+        { transform: "scale(1.07)", offset: .35 },
+        { transform: "scale(1)", boxShadow: "0 6px 16px -6px rgba(18,21,28,.55), 0 0 0 9px rgba(18,21,28,0)" },
+      ], { duration: 480, delay: 120, easing: "ease-out", fill: "none" });
+    }
+    if (state.hint) {
+      await this.wait(160);
+      if (!this.live(tk)) return;
+      const cp = this.rel(this.cp.getBoundingClientRect());
+      const h = el("div", "hint"); h.innerHTML = "可以改一改，再按送出 <kbd>Enter ↵</kbd>";
+      h.style.left = (cp.x + 8) + "px"; h.style.top = (cp.y - 44) + "px";
+      this.ov.appendChild(h);
+      this.anim(h, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.7,.2,1)", raw: true });
+      await this.wait(2800, true);
+      if (!this.live(tk) || !h.isConnected) return;
+      await this.anim(h, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, raw: true });
+      h.remove();
+    }
+  }
+
+  /* ---------- 入口 ---------- */
+  async start(i, viaPointer) {
+    this.cancel();
+    const tk = this.token;
+    this.lastIdx = i;
+    const btn = this.btns[i], text = EXAMPLES[i];
+    if (viaPointer) {
+      this.ta.value = ""; this.syncSend(); this.ta.blur();
+      await this.pointer(btn, tk);
+      if (!this.live(tk)) return;
+    }
+    const fn = { now: this.sNow, A: this.sA, B: this.sB, C: this.sC, D: this.sD }[this.scheme];
+    await fn.call(this, tk, btn, text);
+  }
+  async pointer(btn, tk) {
+    const f = this.root.getBoundingClientRect(), b = this.rel(btn.getBoundingClientRect());
+    const p = el("div", "ptr");
+    p.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2.5 19 13l-6.4 1.2 3.6 6.8-2.6 1.3-3.6-6.9L4 20z" fill="#fff" stroke="#12151C" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    this.ov.appendChild(p);
+    const from = { x: f.width - 60, y: f.height - 150 }, to = { x: b.x + b.w * .62, y: b.y + b.h * .55 };
+    const E = cubicBezier(.3, .1, .2, 1), c = { x: lerp(from.x, to.x, .6) + 40, y: lerp(from.y, to.y, .3) };
+    await this.anim(p, steps(20, t => { const q = quad(from, c, to, E(t)); return { transform: `translate(${q.x}px,${q.y}px)`, opacity: Math.min(1, t * 5) }; }), { duration: 720, raw: true });
+    if (!this.live(tk)) return;
+    btn.classList.add("pressed");
+    await this.anim(p, [{ transform: `translate(${to.x}px,${to.y}px) scale(1)` }, { transform: `translate(${to.x}px,${to.y}px) scale(.82)` }, { transform: `translate(${to.x}px,${to.y}px) scale(1)` }], { duration: 160, raw: true });
+    btn.classList.remove("pressed");
+    this.anim(p, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 500, raw: true }).then(() => p.remove());
+  }
+
+  /* ---------- 現在：直接出現 ---------- */
+  async sNow(tk, btn, text) {
+    this.ta.value = text; this.syncSend(); this.focusEnd(text);
+  }
+
+  /* ---------- A：整句飛入 ---------- */
+  async sA(tk, btn, text) {
+    this.clearInput();
+    const span = btn.querySelector(".ex-t");
+    const src = this.rel(span.getBoundingClientRect()), dst = this.taStart();
+    const fly = el("div", "fly-a"), pill = el("span", "pill", text);
+    fly.appendChild(pill); fly.style.width = src.w + "px";
+    this.ov.appendChild(fly);
+    const dx = dst.x - src.x, dy = dst.y - src.y;
+    const P0 = { x: src.x, y: src.y }, P1 = { x: dst.x, y: dst.y };
+    const C = { x: lerp(src.x, dst.x, .5) + Math.min(70, this.root.clientWidth * .14), y: src.y - Math.max(28, Math.abs(dy) * .12) };
+    const E = cubicBezier(.42, 0, .2, 1);
+    this.anim(span, [{ opacity: 1 }, { opacity: .22 }], { duration: 140 });
+    this.anim(pill, [
+      { backgroundColor: "rgba(221,228,247,0)", boxShadow: "0 0 0 rgba(22,30,52,0)" },
+      { backgroundColor: "rgba(221,228,247,1)", boxShadow: "0 10px 20px -8px rgba(22,30,52,.35)", offset: .16 },
+      { backgroundColor: "rgba(221,228,247,1)", boxShadow: "0 10px 20px -8px rgba(22,30,52,.35)", offset: .72 },
+      { backgroundColor: "rgba(221,228,247,0)", boxShadow: "0 0 0 rgba(22,30,52,0)" },
+    ], { duration: 640 });
+    await this.anim(fly, steps(28, t => {
+      const q = quad(P0, C, P1, E(t)), s = 1 + .06 * Math.sin(Math.PI * t);
+      return { transform: `translate(${q.x}px,${q.y}px) scale(${s})` };
+    }), { duration: 640 });
+    if (!this.live(tk)) return;
+    this.ta.value = text;
+    this.anim(this.ta, [{ opacity: 0 }, { opacity: 1 }], { duration: 140 });
+    this.anim(fly, [{ opacity: 1 }, { opacity: 0 }], { duration: 140 }).then(() => fly.remove());
+    this.ring();
+    this.anim(span, [{ opacity: .22 }, { opacity: 1 }], { duration: 320, delay: 140 });
+    await this.finish(tk, text);
+  }
+
+  /* ---------- B：按鈕變形成輸入框 ---------- */
+  async sB(tk, btn, text) {
+    this.clearInput();
+    const b = this.rel(btn.getBoundingClientRect()), cp = this.rel(this.cp.getBoundingClientRect()), sb = this.rel(this.send.getBoundingClientRect());
+    const dst = this.taStart();
+    const span = btn.querySelector(".ex-t"), ts = this.rel(span.getBoundingClientRect());
+    const to = { x: cp.x + 1.5, y: cp.y + 1.5, w: (sb.x - 4) - (cp.x + 1.5), h: cp.h - 3 };
+    const fly = el("div", "fly-b"), t = el("div", "t", text), arr = el("div", "arr", state.arrowDown ? "↓" : "→");
+    fly.append(t, arr); this.ov.appendChild(fly);
+    const pad0 = { l: ts.x - b.x, t: ts.y - b.y, r: 46 }, pad1 = { l: dst.x - to.x, t: dst.y - to.y, r: 8 };
+    btn.classList.add("ghost");
+    const E = cubicBezier(.3, .6, .2, 1);
+    const P0 = { x: b.x, y: b.y }, P1 = { x: to.x, y: to.y }, C = { x: lerp(b.x, to.x, .5) + Math.min(50, this.root.clientWidth * .1), y: b.y - 24 };
+    const kfs = steps(28, tt => {
+      const e = E(tt), q = quad(P0, C, P1, e), w = lerp(b.w, to.w, e), h = lerp(b.h, to.h, e);
+      const lift = Math.sin(Math.PI * tt);
+      return {
+        left: q.x + "px", top: q.y + "px", width: w + "px", height: h + "px",
+        borderRadius: lerp(16, 22, e) + "px",
+        boxShadow: `0 1px 2px rgba(22,30,52,.05), 0 ${12 + 14 * lift}px ${32 + 14 * lift}px -10px rgba(22,30,52,${.16 + .14 * lift})`,
+      };
+    });
+    const tf = steps(28, tt => { const e = E(tt); return { left: lerp(pad0.l, pad1.l, e) + "px", top: lerp(pad0.t, pad1.t, e) + "px", width: lerp(ts.w, dst.w, e) + "px" }; });
+    const af = steps(28, tt => { const e = E(tt); return { left: lerp(b.w - 12 - 26, to.w - 34, e) + "px", top: (lerp(b.h, to.h, e) / 2 - 13) + "px", opacity: Math.max(0, 1 - tt * 2.6) }; });
+    this.anim(t, tf, { duration: 680 });
+    this.anim(arr, af, { duration: 680 });
+    await this.anim(fly, kfs, { duration: 680 });
+    if (!this.live(tk)) return;
+    this.ta.value = text;
+    this.anim(this.ta, [{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+    this.anim(fly, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 }).then(() => fly.remove());
+    this.ring();
+    this.timers.push(setTimeout(() => btn.classList.remove("ghost"), 160 / this.speed));
+    await this.finish(tk, text);
+  }
+
+  /* ---------- C：逐字飛入 ---------- */
+  async sC(tk, btn, text) {
+    this.clearInput();
+    const chars = Array.from(text);
+    const span = btn.querySelector(".ex-t");
+    span.replaceChildren(...chars.map(c => el("span", null, c)));
+    const srcSpans = [...span.children];
+    const srcR = srcSpans.map(s => this.rel(s.getBoundingClientRect()));
+    const m = this.mirror();
+    m.replaceChildren(...chars.map(c => el("span", null, c)));
+    const dstR = [...m.children].map(s => this.rel(s.getBoundingClientRect()));
+    m.remove();
+    const n = chars.length, stagger = Math.min(18, 440 / n), dur = 460;
+    const E = cubicBezier(.45, .05, .25, 1);
+    const flyers = [];
+    let last = Promise.resolve();
+    chars.forEach((c, i) => {
+      if (!c.trim()) return;
+      const f = el("span", "fly-c", c);
+      f.style.left = "0px"; f.style.top = "0px";
+      this.ov.appendChild(f); flyers.push(f);
+      const P0 = { x: srcR[i].x, y: srcR[i].y }, P1 = { x: dstR[i].x, y: dstR[i].y };
+      const C = { x: lerp(P0.x, P1.x, .5) + 26 + (i % 5) * 6, y: Math.min(P0.y, P1.y) - 26 - (i % 3) * 8 };
+      const d = i * stagger;
+      this.anim(srcSpans[i], [{ opacity: 1 }, { opacity: .2 }], { duration: 120, delay: d });
+      last = this.anim(f, steps(18, t => {
+        const q = quad(P0, C, P1, E(t)), s = 1 + .22 * Math.sin(Math.PI * t);
+        const col = t < .12 ? "#12151C" : t > .86 ? "#12151C" : "#2340C4";
+        return { transform: `translate(${q.x}px,${q.y}px) scale(${s})`, color: col };
+      }), { duration: dur, delay: d });
+    });
+    this.cp.classList.add("is-focus");
+    await last;
+    if (!this.live(tk)) return;
+    this.ta.value = text;
+    flyers.forEach(f => f.remove());
+    span.textContent = text;
+    this.anim(span, [{ opacity: .2 }, { opacity: 1 }], { duration: 320 });
+    this.ring();
+    await this.finish(tk, text);
+  }
+
+  /* ---------- D：光點＋打字 ---------- */
+  async sD(tk, btn, text) {
+    this.clearInput();
+    const b = this.rel(btn.getBoundingClientRect()), dst = this.taStart();
+    btn.classList.add("pressed");
+    const P0 = { x: b.x + b.w - 12 - 13, y: b.y + b.h / 2 }, P1 = { x: dst.x + 1, y: dst.y + 10.5 };
+    const C = { x: Math.max(P0.x, P1.x) + 10, y: lerp(P0.y, P1.y, .55) };
+    const E = cubicBezier(.5, 0, .2, 1);
+    const dots = [{ s: 11, o: 1, d: 0 }, { s: 8, o: .45, d: 30 }, { s: 6, o: .28, d: 60 }, { s: 4, o: .16, d: 90 }];
+    let main = null, mainDone = null;
+    dots.forEach((dt, k) => {
+      const dot = el("div", "dot-d");
+      dot.style.width = dot.style.height = dt.s + "px";
+      if (k === 0) dot.style.boxShadow = "0 0 0 4px rgba(35,64,196,.18), 0 4px 12px rgba(35,64,196,.5)";
+      this.ov.appendChild(dot);
+      const p = this.anim(dot, steps(22, t => {
+        const q = quad(P0, C, P1, E(t)), grow = Math.min(1, t * 6);
+        return { transform: `translate(${q.x - dt.s / 2}px,${q.y - dt.s / 2}px) scale(${grow})`, opacity: dt.o };
+      }), { duration: 440, delay: dt.d });
+      if (k === 0) { main = dot; mainDone = p; } else p.then(() => this.anim(dot, [{ opacity: dt.o }, { opacity: 0 }], { duration: 120 })).then(() => dot.remove());
+    });
+    this.timers.push(setTimeout(() => btn.classList.remove("pressed"), 260 / this.speed));
+    await mainDone;
+    if (!this.live(tk)) return;
+    this.ring();
+    // 光點落地變成游標
+    const cx = P1.x - 1, cy = dst.y + 1.5;
+    await this.anim(main, [
+      { transform: `translate(${P1.x - 5.5}px,${P1.y - 5.5}px)`, width: "11px", height: "11px", borderRadius: "50%", backgroundColor: "#2340C4" },
+      { transform: `translate(${cx}px,${cy}px)`, width: "2px", height: "18px", borderRadius: "1px", backgroundColor: "#12151C", boxShadow: "0 0 0 0 rgba(35,64,196,0)" },
+    ], { duration: 160, easing: "cubic-bezier(.3,.7,.2,1)" });
+    if (!this.live(tk)) return;
+    main.remove();
+    this.ta.value = ""; this.focusEnd("");
+    const chars = Array.from(text);
+    for (let i = 1; i <= chars.length; i++) {
+      this.ta.value = chars.slice(0, i).join("");
+      this.syncSend();
+      if (this.realFocus) this.ta.setSelectionRange(this.ta.value.length, this.ta.value.length);
+      else this.showCaret(this.ta.value);
+      const c = chars[i - 1];
+      await this.wait(/[，,。、]/.test(c) ? 110 : 30 + (i * 7 % 11));
+      if (!this.live(tk)) return;
+    }
+    await this.finish(tk, text);
+  }
+
+  async fakeSend() {
+    this.cancel();
+    const tk = this.token;
+    this.ta.value = ""; this.syncSend();
+    const cp = this.rel(this.cp.getBoundingClientRect());
+    const t = el("div", "toast", "Demo 只示範填入，不會真的送出");
+    this.ov.appendChild(t);
+    t.style.left = (cp.x + 8) + "px"; t.style.top = (cp.y - 46) + "px";
+    await this.anim(t, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 200, raw: true });
+    await this.wait(1600, true);
+    if (!this.live(tk)) return;
+    await this.anim(t, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, raw: true });
+    t.remove();
+  }
+}
+
+/* ================= 控制台 ================= */
+const $ = s => document.querySelector(s);
+function buildControls() {
+  const sg = $("#schemeGrp");
+  SCHEMES.forEach(s => { const b = el("button", "seg", s.short); b.dataset.scheme = s.id; sg.appendChild(b); });
+  const spg = document.querySelectorAll(".controls .grp")[2];
+  SPEEDS.forEach(v => { const b = el("button", "seg", v === 1 ? "1×" : (v < 1 ? `慢放 ${v}×` : `${v}×`)); b.dataset.speed = v; spg.appendChild(b); });
+  const tg = document.querySelectorAll(".controls .grp")[4];
+  TOGGLES.forEach(t => { const b = el("button", "tog"); b.dataset.tog = t.key; b.append(el("i"), document.createTextNode(t.label)); tg.appendChild(b); });
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !b.closest(".controls")) return;
+    if (b.dataset.view) { state.view = b.dataset.view; render(true); }
+    else if (b.dataset.scheme) { state.scheme = b.dataset.scheme; render(true); }
+    else if (b.dataset.width) { state.width = b.dataset.width; render(true); }
+    else if (b.dataset.speed) { state.speed = +b.dataset.speed; syncControls(); }
+    else if (b.dataset.tog) { state[b.dataset.tog] = !state[b.dataset.tog]; syncControls(); if (b.dataset.tog !== "arrowDown") replayAll(); }
+  });
+  $("#replay").addEventListener("click", replayAll);
+}
+function syncControls() {
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === state.view));
+  document.querySelectorAll("[data-scheme]").forEach(b => b.setAttribute("aria-pressed", b.dataset.scheme === state.scheme));
+  document.querySelectorAll("[data-width]").forEach(b => b.setAttribute("aria-pressed", b.dataset.width === state.width));
+  document.querySelectorAll("[data-speed]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.speed === state.speed));
+  document.querySelectorAll("[data-tog]").forEach(b => b.setAttribute("aria-pressed", !!state[b.dataset.tog]));
+  $("#schemeGrp").hidden = state.view !== "single";
+  $("#widthGrp").hidden = state.view !== "single";
+  document.body.classList.toggle("arrow-down", state.arrowDown);
+  const d = $("#desc");
+  if (state.view === "single") {
+    const s = SCHEMES.find(x => x.id === state.scheme);
+    d.innerHTML = `<b>${s.name}</b><span>${s.desc}</span><em>1× 時長 ${s.time}</em>`;
+    $("#tip").textContent = "直接點對話欄裡的範例句試試，或按「重播」看游標示範。輸入框裡可以真的打字；送出鍵只會清空，不會真的聊天。";
+  } else {
+    d.innerHTML = `<b>並排比較</b><span>5 個對話欄同時播。點任何一欄的範例句，5 欄會一起播同一句。</span>`;
+    $("#tip").textContent = "並排時游標是畫出來的（真的游標一次只能在一個輸入框）。想看真的游標、真的能改字，切回「單看一種」。";
+  }
+}
+function render(autoplay) {
+  frames.forEach(f => f.cancel()); frames = [];
+  const st = $("#stage"); st.replaceChildren();
+  $("#layout").className = "layout " + state.view;
+  syncControls();
+  if (state.view === "single") {
+    st.className = "stage";
+    frames.push(new Frame(st, state.scheme, state.width, { realFocus: true }));
+  } else {
+    st.className = "stage grid";
+    SCHEMES.forEach(s => {
+      const cell = el("div", "cell");
+      const lab = el("div", "cell-lab"); lab.append(el("b", null, s.short), el("span", null, s.time));
+      cell.appendChild(lab); st.appendChild(cell);
+      frames.push(new Frame(cell, s.id, "mini", { onExample: i => frames.forEach(f => f.start(i, false)) }));
+    });
+  }
+  if (autoplay) setTimeout(replayAll, 350);
+}
+function replayAll() {
+  const i = frames[0] ? frames[0].lastIdx : 0;
+  frames.forEach(f => f.start(i, true));
+}
+
+buildControls();
+render(false);
+setTimeout(replayAll, 700);
+</script>
+</body>
+</html>
