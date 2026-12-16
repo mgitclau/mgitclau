@@ -6,6 +6,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
+| 孤城Hardware · 笔记本微博时间线 v5 · 博主原文与配置对照 | https://mgitclau.github.io/mgitclau/laptop-weibo-timeline-v5.html | 2026-12-16 |
 | 孤城Hardware · 笔记本微博时间线 v4 · 原帖清单与历史报价 | https://mgitclau.github.io/mgitclau/laptop-weibo-timeline-v4.html | 2026-12-16 |
 | 孤城Hardware · 笔记本微博时间线 v3 · 机型首发与新增配置 | https://mgitclau.github.io/mgitclau/laptop-weibo-timeline-v3.html | 2026-12-16 |
 | 孤城Hardware · 笔记本微博时间线 v2 · 系列配置与价格对比 | https://mgitclau.github.io/mgitclau/laptop-weibo-timeline-v2.html | 2026-12-16 |
