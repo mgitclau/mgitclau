@@ -106,3 +106,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 補位飛入 Demo（前面很多台被篩掉時：被篩掉的飛進「不符合需求」泡泡、後面的卡怎麼飛上來；左現在右新方案、5 個方案＋起點／路徑／節奏／起步／離開先後混搭、3 個情境、可拖進度條與慢放） | https://mgitclau.github.io/mgitclau/laptop-reflow-demo.html | 2026-12-14 |
 | AI 筆電選購助手 · 範例句飛入 Demo（點範例句只填入輸入框時，讓字看得出飛進輸入框：A 整句飛入、B 按鈕變形、C 逐字飛入、D 光點＋打字，加「現在」對照；單看／並排比較、慢放、電腦／手機、落地提示等細節開關） | https://mgitclau.github.io/mgitclau/laptop-example-fly-demo.html | 2026-12-15 |
 | AI 筆電選購助手 · 開關合併 Demo（左＝現在後台畫面地圖的開關，右＝合併後；點右邊一張卡，左邊亮出對應的開關、換選項左邊跟著撥；71 組分五種：單選、開關＋那一頁、同一件事、兩種做法、多選，可分開打開；附分析報告與標記「要／不要／再想想」） | https://mgitclau.github.io/mgitclau/laptop-switch-merge.html | 2026-12-15 |
+| AI 筆電選購助手 · 權重變化卡動畫 Demo（左＝現況占比堆疊條＋B 重演過程，右＝新的；視覺 5 種：改良堆疊條、一項一條＋原值虛影、增減分歧條、排名條、滑桿條 × 動畫 5 種：逐項重演、一起動、先講結論、流動、換位；同一個出場順序、開發庫 3 張真卡、可拖時間軸與慢放、電腦／手機、複製我的選擇） | https://mgitclau.github.io/mgitclau/laptop-weight-card-anim-demo.html | 2026-12-16 |
