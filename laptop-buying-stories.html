@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8f6">
+<title>Lumi 選購對話室</title>
+<style>
+:root{--ink:#1e302d;--muted:#62736f;--line:#e1e7e3;--green:#08735e;--dark:#065846;--mint:#e6f5ed;--pale:#f5f7f5;--amber:#99521a;--top:70px;--side:284px;--shadow:0 2px 5px #203e3110,0 12px 32px #203e3106}
+*{box-sizing:border-box}
+body,h1,h2,h3,h4,p,figure,blockquote,dl,dd{margin:0}
+body{background:#f7f8f6;color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{background:none;border:0;padding:0;display:inline-flex;align-items:center;gap:7px;justify-content:center;font-weight:550;line-height:1.45;transition:background .15s,border-color .15s,box-shadow .15s,color .15s}
+button[disabled]{opacity:.32;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #33ae93;outline-offset:3px}
+button,summary,input,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{color:var(--green)}
+svg{display:block;max-width:100%}
+svg.ico{flex:none;display:inline-block;vertical-align:middle}
+small,.small{font-size:13px;line-height:1.55;color:var(--muted)}
+b,strong,h1,h2,h3,h4{font-weight:650}
+h1{font-size:25px;letter-spacing:-.7px;line-height:1.35}
+h2{font-size:19px;line-height:1.45}
+h3{font-size:16px;line-height:1.5}
+p,h1,h2,h3,h4,button{overflow-wrap:break-word}
+[hidden]{display:none!important}
+.row,.line,.cluster,.tools,.story,.panelhead,.brand,.toolbar,.pager,.author,.pill,.talk,.reason,.legend{display:flex;align-items:center;gap:10px}
+.line,.panelhead,.toolbar,.pager{justify-content:space-between}
+.cluster{flex-wrap:wrap;gap:7px}
+.col,.stack,.card,.answers,#history,.choiceList,.detail,.group,.dialogBody{display:flex;flex-direction:column;gap:14px;min-width:0}
+.stack{gap:4px;align-items:flex-start;text-align:left}
+.stack:only-child{width:100%}
+.stack strong{line-height:1.4}
+.flex{flex:1;min-width:0}
+.g8{gap:8px}.g20{gap:20px}
+.grid2,.grid3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.strong{color:var(--green);font-weight:650}
+.warn{color:var(--amber)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.icoBtn,.btn,.mainBtn,.tag,.soft,.chip,.flat{font-size:14px;border-radius:10px;padding:9px 14px;min-height:38px}
+.icoBtn{padding:8px;min-width:38px}
+.btn,.chip{border:1px solid #dbe3de;background:white}
+.mainBtn{background:var(--green);color:white;border:1px solid transparent}
+.soft{background:var(--mint);color:var(--dark)}
+.flat,.icoBtn{color:var(--muted)}
+button[aria-pressed=true]:is(.btn,.chip,.icoBtn,.flat){background:var(--mint);color:var(--dark);border-color:#8acbbb}
+.pill,.tag{display:inline-flex;flex:none;gap:5px;background:var(--mint);color:var(--dark);font-size:12px;font-weight:600;padding:4px 9px;border-radius:7px;min-height:0}
+.pill.neutral{background:#eff2f1;color:#5b6966}.pill.orange,.amber{background:#fff1df;color:var(--amber)}
+header{height:var(--top);position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:0 30px 0 26px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:16px;gap:10px}
+.brand>b{font-size:24px;letter-spacing:-1px;font-family:ui-rounded,"Arial Rounded MT Bold",Arial,sans-serif;font-weight:750}
+.brand>strong{border-left:1px solid #d8e1de;padding-left:16px;margin-left:6px;letter-spacing:.03em}
+.logo{flex:none}
+header .mainBtn i{background:#ffffff28;font-size:12px;padding:1px 7px;border-radius:7px;font-style:normal}
+.tools{gap:8px}
+aside{position:fixed;top:var(--top);bottom:0;left:0;width:var(--side);border-right:1px solid var(--line);background:white;overflow-y:auto;padding:26px 18px 18px;display:flex;flex-direction:column;gap:17px;z-index:3}
+.asideTitle{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.04em;padding:0 10px}
+#stories{display:flex;flex-direction:column;gap:7px;flex:1}
+.story{padding:11px 12px;width:100%;gap:12px;justify-content:flex-start;text-align:left;border-radius:14px}
+.story.active{background:#e7f5ef;color:#075f4d}
+.story.active small{color:#3c786b}
+.story .stack{gap:3px}
+.story small{font-weight:450;font-size:12.5px}
+.avatar{flex:none;width:43px;height:auto}
+.track{margin:6px 0 6px 15px;position:relative}
+.track:before{content:"";position:absolute;top:18px;bottom:18px;left:16px;border-left:1px solid #dce4e1}
+.step{position:relative;width:100%;padding:9px 9px 9px 0;gap:9px;font-size:14px;border-radius:10px;color:var(--muted);justify-content:flex-start;text-align:left}
+.step [data-dot]{position:relative;display:grid;place-items:center;width:33px;flex:none}
+.step [data-dot]:before{content:"";width:6px;height:6px;border-radius:50%;border:1.5px solid #b7c7c1;background:white;box-shadow:0 0 0 4px white}
+.step[aria-current=page]{color:var(--green);font-weight:670}
+.step[aria-current=page] [data-dot]:before{width:9px;height:9px;background:var(--green);border:1px solid white;box-shadow:0 0 0 3px #d3f1e5}
+.step svg{margin-left:auto;color:var(--green)}
+.asideInfo{margin-top:auto;border-top:1px solid var(--line);padding:14px 9px 0;color:var(--muted);font-size:13px;justify-content:flex-start}
+main{margin-left:var(--side)}
+#reader{max-width:820px;margin:auto;padding:32px 40px 28px}
+.toolbar{gap:14px}
+.kicker{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:13px;margin-bottom:6px;font-weight:500}
+.kicker b{color:var(--green);font-size:13px;font-weight:700;letter-spacing:.02em}
+.dot{background:#acbdb6;display:inline-block;width:3px;height:3px;border-radius:50%;vertical-align:middle}
+.device{background:#e9eeeb;padding:3px;border-radius:11px;display:flex}
+.device button{border-radius:8px;padding:8px;color:#6f807b}
+.device [aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 4px #354a3d1f}
+#switchStory{display:none}
+#stage{margin:21px auto 0;container:chat / inline-size}
+#stage.phone{max-width:404px;background:#fafbf9;border:1px solid #cedad4;padding:14px 12px;border-radius:24px;box-shadow:0 4px 18px #253e3310}
+.prevline{display:flex;align-items:center;gap:12px;margin:0 0 18px}
+.prevline:before,.prevline:after{content:"";height:1px;flex:1;background:#dce4df}
+.prevline .inner{display:flex;align-items:center;gap:5px}.prevline .inner>i{background:#cedad3;width:1px;height:13px}.prevline button{color:var(--muted);font-size:13px;padding:3px 7px;gap:6px;border-radius:7px}
+.talk{justify-content:flex-end;align-items:flex-start;gap:12px;margin:0 0 19px}
+.talk p{background:#e2f2ea;color:#20473e;max-width:85%;font-size:16px;line-height:1.65;border-radius:18px 5px 18px 18px;padding:12px 18px}
+.talk .avatar{width:37px}
+.author{font-size:16px;font-weight:700;gap:7px;margin-bottom:6px}
+.author small{font-size:12px;font-weight:450;margin-left:auto}
+#lead{font-size:16px;line-height:1.75;margin-bottom:14px}
+.card{border:1px solid #dce5df;border-radius:22px;background:white;padding:23px 24px 20px;box-shadow:var(--shadow);gap:17px}
+.panelhead{gap:8px;align-items:baseline}
+.panelhead small{flex:none;font-size:12px}
+.under{margin-top:10px;display:flex;gap:5px;flex-wrap:wrap}
+.under .flat{padding:6px 9px;min-height:34px;font-size:13px}
+.under .flat:last-child{margin-left:auto}
+.reason{align-items:flex-start;font-size:14px;padding:14px 18px;background:#edf1ee;border-radius:12px;margin-top:8px;color:#405a52}
+.pager{border-top:1px solid #dce4df;margin-top:22px;padding-top:20px}
+.pager .flat{padding-left:4px}
+.pager .mainBtn{min-height:44px;padding-inline:18px}
+.pager .num{font-size:13px;color:var(--muted)}
+.result{background:#edf8f2;display:flex;gap:10px;padding:14px;border-radius:13px;color:#175c4d;line-height:1.6;font-size:14px;align-items:flex-start}
+.result.caution{background:#fff5e9;color:#834820}
+.result svg{margin-top:2px}
+.result b{display:block;margin-bottom:2px;font-size:15px}
+.result small{display:block;color:inherit;font-size:14px}
+.result .stack{gap:1px}
+.result .stack strong{font-size:15px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16352d;color:white;border-radius:12px;font-size:14px;padding:12px 19px;z-index:25;box-shadow:var(--shadow);max-width:90vw;width:max-content}
+dialog{border:1px solid #d9e4dd;border-radius:22px;padding:0;width:min(560px,94vw);max-width:94vw;max-height:90dvh;box-shadow:0 18px 70px #182c2440;color:inherit}
+dialog::backdrop{background:#13272160;backdrop-filter:blur(4px)}
+dialog[open]{display:flex;flex-direction:column}
+dialog.big{width:min(930px,95vw)}
+.modalTop,.modalFoot{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:14px 22px;flex:none}
+.modalFoot{border:0;border-top:1px solid var(--line)}
+.dialogBody{overflow-y:auto;overscroll-behavior:contain;padding:22px;gap:18px;scrollbar-gutter:stable}
+.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.catalog button{padding:8px 10px}.catalog .group{gap:5px}.chatLog .chosen{background:#fff;border:1px solid #cce5dc;color:var(--dark);font-size:13px}.chatLog .chosen b{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}.screen>div{overflow:auto;scrollbar-width:thin}
+.catalog .group{gap:6px}
+.catalog .row{margin-bottom:4px}
+.catalog button,.jumpLink{display:flex;gap:9px;justify-content:flex-start;align-items:center;text-align:left;border-radius:10px;padding:10px;background:#f5f7f5;font-size:14px}
+.catalog button small{color:var(--green);font-weight:650}
+.catalog button.active{color:var(--green);background:var(--mint)}
+.catalog .ico{margin-left:auto}
+.chatLog{display:grid;gap:10px;font-size:14px}
+.chatLog p{background:var(--pale);padding:10px 13px;border-radius:12px;max-width:93%;white-space:pre-line}
+.chatLog p.me{margin-left:auto;background:var(--mint);color:#124e41}
+.chatLog small{align-self:center;text-align:center}
+.chatLog .jumpLink{font-size:13px;color:var(--green);background:#f7f9f7;width:fit-content}
+textarea{resize:vertical;border:1px solid #cbd9d2;border-radius:10px;padding:10px;width:100%;font-size:14px}
+summary{cursor:pointer;color:var(--green);font-size:14px;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.detailsopen{padding:12px 14px;background:var(--pale);border-radius:12px}
+.choice,.tile{border:1px solid #dae3de;border-radius:14px;padding:13px;display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;position:relative;color:var(--ink);font-size:14px}
+.choice[aria-pressed=true],.tile[aria-pressed=true]{background:#f2faf6;border-color:#118268;box-shadow:0 0 0 .7px #118268}
+.choice small,.tile small{font-size:13px;font-weight:400}
+.choice .stack,.tile .stack{flex:1;gap:4px}
+.choiceList{gap:9px}
+.check{display:grid;place-items:center;color:white;width:19px;height:19px;border-radius:6px;border:1.5px solid #c4d1cc;background:white;flex:none}
+.check.round{border-radius:100%}
+[aria-pressed=true] .check{background:var(--green);border-color:var(--green)}
+[aria-pressed=false] .check .ico{visibility:hidden}
+.segment{background:#eef2f0;border-radius:11px;padding:4px;display:flex;gap:3px;flex-wrap:wrap}
+.segment button{padding:8px 10px;flex:1;border-radius:8px;color:var(--muted);font-size:14px;white-space:nowrap}
+.segment button[aria-pressed=true]{color:var(--green);background:#fff;box-shadow:0 1px 4px #192f2220;font-weight:650}
+.box,.paper,.quote{padding:15px;border-radius:13px;background:#f4f7f5}
+.paper{border:1px solid #ebdfc7;background:#fffbf2;color:#56432b}
+.quote{white-space:pre-line;border-left:3px solid #9dccb9;font-size:14px}
+.dataRow{padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);font-size:14px}
+.dataRow:last-child{border-bottom:0;padding-bottom:0}
+.dataRow:first-child{padding-top:0}
+.dataRow b{text-align:right}
+.bigValue{font-size:28px;line-height:1.3;font-weight:670;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.bar{height:9px;border-radius:4px;background:#e7eeea;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bar,#3fa185);border-radius:4px}
+.fine{font-size:12.5px;color:var(--muted)}
+.badgeIcon{display:grid;place-items:center;border-radius:10px;background:#e5f4ec;color:var(--green);width:36px;height:36px;flex:none}
+.illustrated{align-items:stretch;padding:7px 7px 13px;flex-direction:column;gap:10px;justify-content:flex-start}
+.illustrated svg.art{display:block;width:100%;height:auto;border-radius:10px}
+.illustrated .stack{padding:0 5px}
+.illustrated .stack strong{font-size:15px}
+.illustrated .check{position:absolute;right:14px;top:14px;width:21px;height:21px}
+.illustrated .stack small{font-size:13px;line-height:1.5}
+.legend{gap:13px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--sw)}
+.stamp{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+@media(hover:hover){
+ .icoBtn:not(:disabled):hover,.story:not(.active):hover,.flat:not(:disabled):hover,.catalog button:hover,.prevline button:hover{color:var(--green);background:#edf5f0}
+ .step:hover,.asideInfo:hover{color:var(--green)}
+ .btn:hover,.chip:hover,.choice:hover,.tile:hover{border-color:#5ba08a;background:#f7fcf9}
+ .mainBtn:hover{background:var(--dark)}.soft:hover{background:#d4f1e4}
+}
+@media(max-width:1150px){:root{--side:256px}aside{padding-inline:12px}#reader{padding-inline:30px}}
+@media(max-width:940px){:root{--side:220px}.avatar{width:37px}.story{padding:10px 6px;gap:8px}.story .stack{font-size:14px}.story small{font-size:12px}aside{padding-inline:10px}.track{margin-left:8px}#reader{padding-inline:23px}}
+@media(max-width:800px){
+ :root{--top:60px}
+ header{padding:0 16px}.brand{gap:6px}.brand>b{font-size:22px}.brand>strong{font-size:15px;padding-left:10px;margin-left:4px}
+ header .tools{gap:4px}header .mainBtn{padding:8px 10px}
+ aside,.device{display:none}main{margin:0}#reader{max-width:740px;padding:16px 19px 24px}
+ #switchStory{display:flex;width:100%;justify-content:flex-start;gap:9px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:8px 12px;margin-bottom:18px;font-weight:600;font-size:14px}
+ #switchStory .avatar{width:31px}#switchStory .ico{margin-left:auto;color:var(--muted)}
+ #stage.phone{border:0;box-shadow:none;padding:0;max-width:none;background:none}
+ .toolbar{gap:5px}h1{font-size:23px}.kicker{margin-bottom:5px}
+ .pager{margin-top:17px;padding-top:16px}.catalog{grid-template-columns:1fr}
+}
+@media(max-width:590px){header .hide,.brand>strong{display:none}header .flat{padding-inline:8px}.panelhead small{flex-shrink:1}#reader{padding:12px 14px 18px}.tools{gap:5px}#stage{margin-top:14px}.prevline{margin-bottom:13px}.dialogBody{padding:15px}.modalTop,.modalFoot{padding:12px 15px}.modalTop h2{font-size:17px}.modalFoot button{flex:none}.pager .mainBtn{padding-inline:12px}.pager .num{display:none}.pager .flat{padding-right:4px}}
+@container chat (max-width:530px){
+ .card{padding:17px 14px;gap:14px;border-radius:17px}.talk{gap:7px;margin-bottom:14px}.talk .avatar{width:32px}.talk p{font-size:15px;padding:10px 13px}
+ #lead{font-size:15px;line-height:1.65}.panelhead h2{font-size:17px}.panelhead small{font-size:11.5px}
+ .grid3.ill{grid-template-columns:1fr;gap:8px}
+ .illustrated{padding:6px 9px 6px 6px;flex-direction:row;align-items:center;gap:6px}
+ .illustrated svg.art{width:29%;flex:none;border-radius:8px}
+ .illustrated .stack{padding-inline:4px;gap:2px}.illustrated .stack strong{font-size:14px}.illustrated .stack small{font-size:12px}
+ .illustrated .check{position:static;margin-left:auto;width:18px;height:18px;order:3}
+ .under .flat{padding:5px 6px;font-size:12px;gap:4px}.result{padding:11px;gap:7px}.result small{font-size:13px}
+ .result b{font-size:14px}.grid2,.grid3{gap:7px}.choice,.tile:not(.illustrated){padding:10px;gap:8px}
+ .chip,.segment button{font-size:13px;padding:7px 8px}.segment button{padding-inline:6px}
+ .box,.quote,.paper{padding:12px}.bigValue{font-size:23px}.choice small{font-size:12px}
+ .grid3.collapse,.grid2.collapse{grid-template-columns:1fr}.line.wrap{align-items:flex-start;flex-wrap:wrap;gap:7px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.strip{display:flex;gap:4px;height:24px}.strip i{display:block;border-radius:5px;background:#e2e9e5}.strip .on{background:#45a388}
+.mock{background:#dcefe9;padding:18px 15px 12px;border-radius:15px}
+.screen{margin:auto;border:6px solid #243d38;border-radius:11px 11px 3px 3px;background:#d3ddd9;display:flex;overflow:hidden;gap:3px;max-width:490px;box-shadow:0 6px 12px #21463916;aspect-ratio:2.35}
+.screen>div{background:white;padding:9px;text-align:left;min-width:0;overflow:hidden;font-size:11px;line-height:1.65;color:#53605d}
+.screen h4{font-size:13px;color:#20433b;margin-bottom:5px}.screen p{border-top:1px solid #dedede;padding-top:5px}
+.screen i{display:inline-block;vertical-align:bottom;background:#81c1aa;width:13%;margin-right:5%}
+.base{width:94%;background:#60736b;height:7px;margin:auto;border-radius:0 0 12px 12px}
+.plot{border-radius:12px;overflow:hidden;background:#f2f6f3;padding:10px 12px 12px}
+.plot svg{width:100%;height:auto;max-height:190px}
+.chartLabel{display:flex;justify-content:space-between;gap:7px;align-items:center;margin-bottom:6px;font-size:13px}
+.stat{background:var(--pale);border-radius:12px;padding:13px;text-align:left;display:flex;flex-direction:column;gap:5px}
+.stat .bigValue{font-size:23px}
+.figureRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:12px}
+.vs{display:grid;place-items:center;color:var(--muted);font-size:12px}
+.paper button{display:inline;padding:1px 4px;background:#ffebbb;color:#82570d;text-align:left;font-size:inherit;border-radius:4px}
+.paper button[aria-pressed=true]{background:#115f4f;color:white}
+.paper p{line-height:2;font-size:15px}
+.transcript{padding:15px;border-radius:13px;background:#f1f1fe;color:#433f70;font-size:14px;white-space:pre-line}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.flow>div{display:flex;gap:6px;flex-direction:column;align-items:center;justify-content:flex-start;border-radius:12px;padding:12px 7px;text-align:center;background:var(--mint);color:var(--dark);font-size:14px}
+.flow .stop{background:#fff1df;color:var(--amber)}.flow .later{background:#eff1ef;color:var(--muted)}
+.flow small{color:inherit;font-size:12px}
+.pinrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pinrow button{flex-direction:column;gap:4px;padding:10px 6px}
+.pinrow button .check{width:17px;height:17px}
+.machine{width:72px}
+.scope{border:1px dashed #b396de;padding:12px;background:#faf7ff;border-radius:12px;display:flex;flex-direction:column;gap:12px}
+.scope h3{color:#73589c}
+@container chat (max-width:440px){.pinrow{grid-template-columns:repeat(2,1fr)}.pinrow button{display:grid;grid-template-columns:1fr auto;gap:3px;font-size:13px;text-align:left}.pinrow button .machine{display:none}.pinrow button .check{grid-column:2;grid-row:1/3}.pinrow button small{font-size:11px}.stat{padding:10px}.stat .bigValue{font-size:19px}.figureRow{gap:6px}.screen{aspect-ratio:1.7}.screen>div{padding:6px;font-size:10px}.screen h4{font-size:11px}.mock{padding:11px 9px}.flow>div{font-size:13px}.paper p{font-size:14px}.chartLabel{font-size:12px}.plot{padding:8px}.dataRow{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="brand" id="brand"></div><div id="toptools" class="tools"></div></header>
+<aside><div class="line asideTitle"><span>選購故事</span><span>5 位買家</span></div><nav aria-label="依角色瀏覽" id="stories"></nav><button class="asideInfo" data-act="about" id="about"></button></aside>
+<main><div id="reader">
+<button id="switchStory" data-act="all" aria-label="切換選購故事"></button>
+<div class="toolbar"><div><div id="kicker" class="kicker"></div><h1 id="title"></h1></div><div class="tools" id="preview"></div></div>
+<div id="stage">
+<div class="prevline" id="past"></div>
+<div class="talk" id="ask"></div>
+<div class="author" id="author"></div>
+<p id="lead"></p>
+<section class="card" id="card" aria-labelledby="cardTitle"></section>
+<div class="under" id="under"></div>
+<div id="insight" hidden></div>
+</div>
+<div id="paging" class="pager"></div>
+</div></main>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div role="status" id="toast" hidden></div>
+<noscript>請開啟 JavaScript 體驗互動對話。</noscript>
+<script>
+'use strict';
+
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths={
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ bookmark:'M6 4a1 1 0 011-1h10a1 1 0 011 1v17l-6-4-6 4z',
+ next:'m9 6 6 6-6 6',back:'m15 6-6 6 6 6',down:'m6 9 6 6 6-6',up:'m6 15 6-6 6 6',
+ arrow:'M4 12h16m-7-7 7 7-7 7',check:'m4 13 5 5L20 6',ok:'M22 12a10 10 0 11-20 0 10 10 0 0120 0M7.5 12.5l3 3 6-7',
+ info:'M22 12a10 10 0 11-20 0 10 10 0 0120 0M12 11v5m0-9v.1',
+ close:'M6 6l12 12M6 18 18 6',reset:'M3 4v6h6M3 10a9 9 0 11.7 6',
+ desktop:'M3 3h18v13H3zM12 16v5m-5 0h10',phone:'M7 2h10a1 1 0 011 1v18a1 1 0 01-1 1H7a1 1 0 01-1-1V3a1 1 0 011-1M11 18h2',
+ bulb:'M9 18h6M10 21h4M9 15c0-3-4-3-4-7a7 6 0 0114 0c0 4-4 4-4 7z',
+ copy:'M9 9h12v12H9zM15 5V3H3v12h2',history:'M3 5v5h5M3 10a9 9 0 11.8 6M12 7v5l3 2',
+ chat:'M3 3h18v14H9l-6 4zM8 8h8m-8 4h5',book:'M3 4c4-1 6-1 9 1 3-2 5-2 9-1v15c-4-1-6-1-9 1-3-2-5-2-9-1zM12 5v15',
+ clock:'M21 12a9 9 0 11-18 0 9 9 0 0118 0M12 7v5l4 2',edit:'m4 16 12-12 4 4-12 12H4zM13 7l4 4',
+ file:'M6 3h8l5 5v13H6zM14 3v6h5M9 13h6m-6 4h4',alert:'M12 3 2 20h20zM12 9v4m0 3v.1',
+ home:'M3 11l9-8 9 8M5 10v11h14V10M10 21v-7h4v7',chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+ send:'M21 3 3 11l7 3 3 7zM10 14 21 3',link:'m10 14 4-4m-7 2-3 3a4 4 0 005.5 5.5l3-3m-1-11 3-3a4 4 0 015.5 5.5l-3 3'
+};
+const ic=(k,n=17,fill=false)=>`<svg class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+const logo=n=>`<svg class="logo" aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 40 40"><path fill="#08735e" d="M18 5q3-9 7 0l2 6 7 1q9 1 2 8l-4 4 1 8q1 9-8 4l-5-3-6 4q-9 4-7-6l1-6-5-5q-6-7 3-8l7-1z"/><path d="M15 17v3m10-3v3" stroke="white" stroke-width="2.7" stroke-linecap="round"/><path d="M17 24q3 3 6 0" stroke="#fff" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+function portrait(i){
+ const bg=['#ffdfaa','#d7e7f9','#e0ddfa','#daead5','#f7dace'][i],cloth=['#cf6550','#4368a2','#3b3b66','#548678','#9f535d'][i],hair=['#483227','#2c3849','#282631','#58534e','#352a2d'][i],skin=['#ffcc9c','#f2bc90','#ffcca3','#e9b78a','#f9bf90'][i];
+ const haircuts=['M13 30Q8 5 33 6Q56 5 51 34L49 24Q35 25 27 13Q24 24 13 30','M13 34Q6 3 38 7L49 5 46 10Q56 15 50 34L45 20Q25 28 19 23Z','M12 32 8 19 14 18 10 12 21 12 27 4 32 8 43 4 42 9 54 14 50 19 53 29 47 31 44 21 37 24 34 18 21 26 19 22Z','M13 34Q7 6 31 6Q55 5 50 34L44 23Q35 21 30 17Q25 22 18 23Z','M12 37Q6 14 21 10Q33 1 41 10Q55 13 51 37L47 28Q36 25 29 16Q24 23 15 26Z'];
+ return `<svg class="avatar" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${bg}"/><g style="clip-path:circle(50% at 50% 50%)">
+ ${i===0||i===4?`<path d="M12 29Q10 9 32 8Q54 9 52 30L57 57H6Z" fill="${hair}"/>`:''}
+ <path d="M6 68Q7 48 32 48T58 68" fill="${cloth}"/><path d="M27 42v9q5 6 10 0v-9" fill="${skin}"/>
+ <g fill="${skin}"><circle cx="16" cy="32" r="5"/><circle cx="48" cy="32" r="5"/><rect x="16" y="12" width="32" height="36" rx="15"/></g>
+ <path d="${haircuts[i]}" fill="${hair}"/>
+ <path d="M24 30v2m16-2v2" stroke="#2f2926" stroke-width="3" stroke-linecap="round"/>
+ <path d="M28 39q4 4 8 0" fill="none" stroke="#964731" stroke-linecap="round" stroke-width="1.8"/>
+ ${i===1||i===3||i===4?`<g stroke="#393833" stroke-width="1.65" fill="none"><rect x="16" y="26" width="14" height="10" rx="4"/><rect x="34" y="26" width="14" height="10" rx="4"/><path d="M30 30h4"/></g>`:`<path d="M19 36h4m18 0h4" stroke="#ed9976" stroke-width="3" stroke-linecap="round"/>`}
+ ${i===2?'<path d="M10 27Q11 5 32 5T54 27M11 28v9m42-9v9" stroke="#7d72d4" stroke-width="6" fill="none" stroke-linecap="round"/>':''}
+ ${i===4?'<circle cx="38" cy="9" r="9" fill="#352a2d"/>':''}
+ </g></svg>`
+}
+function clipArt(n){
+ const scene=`<rect width="100" height="60" rx="4" fill="#abdcd7"/><circle cx="70" cy="18" r="10" fill="#ffdf83"/><path d="M0 43 30 15 67 50 100 22V60H0" fill="#42978a"/><path d="M0 42Q28 29 56 46T100 38V60H0" fill="#216d5f"/><path d="M0 52Q44 56 100 42V60H0" fill="#f2ae62"/>`;
+ const star=(x,y)=>`<path d="M${x} ${y}l3 7 7 3-7 3-3 8-3-8-7-3 7-3z" fill="#fff"/>`;
+ const play=`<circle r="12" fill="white"/><path d="M-3-6 6 0-3 6" fill="#1c584e"/>`;
+ const scenes=[`<g transform="rotate(-9 86 57)"><rect x="56" y="11" width="58" height="95" rx="10" fill="#243c40"/><rect x="60" y="15" width="50" height="86" rx="7" fill="#a4dedd"/><circle cx="93" cy="40" r="9" fill="#fff4ba"/><path d="M60 68 73 44 110 76V93H60" fill="#367c6e"/><path d="M60 68Q93 71 110 55V94H60" fill="#55ae96"/><path d="M60 82Q82 85 110 67V97Q110 101 104 101H66Q60 100 60 96Z" fill="#f5ae72"/><rect x="77" y="15" width="17" height="4" rx="2" fill="#243c40"/><g transform="translate(85 60)">${play}</g></g>${star(37,21)}<path d="M132 60v-25l16-5v23m-16 7a6 5 0 11-2-4m18-3a6 5 0 11-2-4" stroke="#d58a33" stroke-width="4" fill="#d58a33" stroke-linecap="round"/>`,
+ `<rect x="22" y="16" width="136" height="85" rx="8" fill="#29484b"/><g transform="translate(29 23) scale(1.22 .8)">${scene}</g><rect x="52" y="56" width="75" height="10" rx="2" fill="#27413c"/><path d="M59 61h42m4 0h15" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M31 80h46m5 0h28m5 0h33" stroke="#f0bb78" stroke-width="6"/><path d="M31 90h100" stroke="#6abfac" stroke-width="5"/><path d="M92 73v23" stroke="white" stroke-width="2"/>${star(158,12)}`,
+ `<g transform="translate(46 13) rotate(6 50 27)"><rect width="110" height="65" rx="7" fill="#7061ad"/><g transform="translate(5 5) scale(1 .9)">${scene}</g></g><g transform="translate(22 28) rotate(-5 50 28)"><rect width="105" height="67" rx="6" fill="#333351"/><rect x="5" y="5" width="95" height="56" rx="4" fill="#9893de"/><path d="M5 49 32 22 55 39 73 17 100 43V61H5" fill="#5d56a6"/><g transform="translate(52 33)">${play}</g></g><rect x="79" y="66" width="80" height="35" rx="5" fill="white"/><path d="M86 74h18m3 0h31m-47 9h31m3 0h28m-67 9h44" stroke="#8d7bd2" stroke-width="5"/><path d="M115 68v31" stroke="#e47362" stroke-width="2"/>${star(27,6)}`];
+ return `<svg aria-hidden="true" class="art" viewBox="0 0 180 116"><rect width="180" height="116" fill="${['#ffebbe','#cceee2','#e6e0fc'][n]}"/>${scenes[n]}</svg>`
+}
+const profiles=[
+ ['宇晴','企管系新生','第一次買筆電','想把爸媽給的三萬元花在真正會用到的地方。'],
+ ['俊傑','電商營運','舊電腦老是卡','每天同時開訂單、試算表和通訊軟體。想知道換電腦能不能解決問題。'],
+ ['阿凱','桌機玩家','出差也想玩遊戲','熟悉桌機，第一次挑電競筆電。希望跑完整場比賽都夠順。'],
+ ['文傑','家長','幫女兒選電腦','女兒念視覺傳達設計，爸爸出錢，學校、同學和女兒各有想法。'],
+ ['子瑜','自由工作者','比了十台還沒選','已經看過好幾輪名單，想知道那些結論是怎麼來的。']
+];
+const initial=()=>[
+ {film:-1},{day:[true,false,true,true,false]},{desk:0,ratio:1},{future:0},
+ {moment:1},{tryOp:0},{sample:0},{part:0,wait:0},
+ {align:[false,false,false]},{section:0},{test:0},{target:1,mode:0},
+ {passage:0},{voice:[0,1,2]},{ask:[true,true,true],reply:0},{path:0,proof:0},
+ {list:0,pair:[2,3]},{reason:0},{budget:1,official:0},{priority:0}
+];
+const pad=n=>String(n).padStart(2,'0'),money=v=>'NT$ '+Number(v).toLocaleString('en-US');
+const btn=(a,content,c='btn',label='',ex='')=>`<button type="button" data-act="${a}" class="${c}" ${label?`aria-label="${esc(label)}" title="${esc(label)}"`:''} ${ex}>${content}</button>`;
+const toggle=(a,html,on,c='chip',label='')=>btn(a,html,c,label,`aria-pressed="${on}"`);
+const stack=(a,b='')=>`<span class="stack"><strong>${a}</strong>${b?`<small>${b}</small>`:''}</span>`;
+const pill=(t,c='')=>`<span class="pill ${c}">${t}</span>`,tick=(round=true)=>`<span class="check${round?' round':''}">${ic('check',14)}</span>`;
+const opt=(k,j,on,a,b='',c='choice',prefix='')=>toggle(`set:${k}:${j}`,prefix+stack(a,b)+tick(),on===j,c);
+const multi=(k,j,on,a,b='',prefix='')=>toggle(`flip:${k}:${j}`,tick(false)+prefix+stack(a,b),on,'choice');
+const seg=(k,arr,sel,label)=>`<div class="segment" role="group" aria-label="${label}">${arr.map((t,j)=>toggle(`set:${k}:${j}`,t,j===sel,'')).join('')}</div>`;
+const split=(a,b)=>`<div class="dataRow"><span>${a}</span><b>${b}</b></div>`;
+const stat=(label,value,desc='')=>`<div class="stat"><small>${label}</small><strong class="bigValue">${value}</strong>${desc?`<small>${desc}</small>`:''}</div>`;
+const bar=(pct,c)=>`<div class="bar" aria-hidden="true"><i style="width:${Math.min(100,Math.max(0,pct))}%;--bar:${c||'#36a386'}"></i></div>`;
+const iconBox=n=>`<span class="badgeIcon">${ic(n,21)}</span>`;
+const result=(a,b,caution=false)=>({a,b,caution});
+const scene=(title,before,question,lead,name,hint,html,out,why,choice='')=>({title,before,question,lead,name,hint,html,out,why,choice});
+const times=[['08:30','通識課，跟著投影片做筆記',1.5],['10:00','統計課，老師發紙本講義',2],['13:00','到圖書館查資料',2],['15:00','分組做簡報',1.5],['16:30','在社辦等同學，整理影片',1]];
+let states=initial();
+
+
+function student(){
+ const [{film:f},{day},{desk,ratio},{future}]=states;
+ const films=[['旅遊短片','手機拍幾段，配音樂發限動'],['社團紀錄','訪談穿插活動畫面，加字幕'],['多機剪輯','同步幾個角度，疊動畫、調色']];
+ const filmText=films[f]?.[0]||'還不確定',hours=times.reduce((n,t,i)=>n+(day[i]?t[2]:0),0);
+ const splitPct=[35,50,65][ratio], splitName=['報告多一點','各一半','講義多一點'][ratio];
+ const lesson=`<div style="width:${desk===0?splitPct:100}%"><h4>行銷學講義</h4>三個地區的來客數比較<br>${[20,37,24,44,29].map(h=>`<i style="height:${h}px"></i>`).join('')}<p>樣本取自校園附近的五間店，觀察上午與傍晚的人流差異。</p></div>`,report=`<div style="width:${desk===0?100-splitPct:100}%"><h4>期中報告｜商圈調查</h4><p>一、我們觀察到的現象</p>離學校最近的店，來客數不一定最多。小組先從上課時間切入，整理人流和交通動線。<br>二、下一步的訪談對象</div>`;
+ const fears=['上課時畫面太擠','偶爾要剪很大的專案','檔案愈存愈多','怕花太多，結果用不到'];
+ const remedies=[['先到店裡跟著做一次','把講義和報告一起打開，字調到舒服的大小。出門時沒辦法把內建螢幕變大，先親自看過再選尺寸。'],['先試一份最難的作業',f===2?'你選了多機剪輯。用同樣的素材和軟體試播、拖曳，再決定要不要為它加價。':'先問社團能不能借剪輯室。偶爾一份作業能在學校做，和每週都得帶回宿舍做，買法會不同。'],['可以等真的存滿再處理','先算現有影片大小。能接受外接硬碟的話，擴充檔案空間可以留到以後，別忘了備份。'],['先留著沒用到的預算',f===2?'多機剪輯可能值得加錢。先拿一段素材測試，再決定多花的錢有沒有解決卡頓。':'先把基本課業和螢幕確認好。未來才可能用到的功能，等有具體作業再評估。']];
+ return [
+ scene('從成品認出需求',[
+ ['企管系大一要買哪一台？我爸說三萬以內都可以。','你有想過，除了上課和做簡報，還會拿它做什麼嗎？'],
+ ['追劇吧。還有剪片，可是我都用手機剪。','那就從你手機裡做過的東西看起。']
+ ],'學長說要剪片就得買獨顯。我偶爾剪一下也要嗎？','偶爾剪手機短片，我會先把這筆錢留著。你想做的影片，跟下面哪一種最像？','你想剪出什麼樣的影片？','選最接近的',
+ `<div class="grid3 ill">${films.map(([t,sub],i)=>opt('film',i,f,t,sub,'tile illustrated',clipArt(i))).join('')}</div><div class="line wrap">${toggle('set:film:3','還不確定，以後可能會用',f===3,'chip')}<small>可以隨時改選</small></div>`,
+ [result('先看日常使用就好','只有剪接、配樂的話，先不把獨顯列為必備。你每天帶去上課，實際開機多久更值得先算。'),result('先留意剪輯時會一起開什麼','字幕、訪談和簡報可能同時開。先確認社團用哪套軟體，再看需不需要獨顯。'),result('先拿一小段素材試播','同步幾條影片時，素材格式和軟體都會影響順暢度。把這項列為買前要實測的工作。'),result('先保留這個可能','暫時不為未知的課程加價。等有範例作業，再拿來確認。')][f]||null,
+ '她認得作品，卻說不出軌道數和編碼格式。先讓她挑看得懂的成品。「還不確定」會保留未知，不會替她加上獨顯需求。',f<0?'':filmText),
+ scene('九小時課表拆解',[
+ [f===2?'社團有剪輯室，平常主要還是上課。':f===0?'那先不用管剪片了，我比較怕上一整天沒電。':'課還沒開始，我也不知道老師會用什麼。先看上課好了。','好，先算你最常過的那一天。']
+ ],'我早上八點半到下午五點半都在學校，要找能用九小時的嗎？','人在學校九小時，筆電可能只開了半天。把真的會掀開螢幕的時段勾起來試試。','哪幾堂課會打開筆電？','可複選',
+ `<div class="box col g8"><div class="line"><small>08:30 到校</small><strong class="strong">開機 ${hours} 小時</strong><small>17:30 下課</small></div><div class="strip" aria-hidden="true">${times.slice(0,4).map((t,i)=>`<i class="${day[i]?'on':''}" style="flex:${t[2]}"></i>${i===1?'<i style="flex:1"></i>':''}`).join('')}<i style="flex:1" class="${day[4]?'on':''}"></i></div><small>灰色是休息或不開機的時間，午休 1 小時。</small></div><div class="choiceList">${times.map(([t,a,h],i)=>multi('day',i,day[i],a,'',`<span class="stamp">${t}</span>`).replace('</button>',`<small>${h} h</small></button>`)).join('')}</div>`,
+ result(hours?`一天實際開機 ${hours} 小時`:'這天還沒排到用電腦的時段',!hours?'如果大多用手機，可以等拿到課綱再選。':day[4]?`其中 1 小時在整理影片。先把它和另外 ${hours-1} 小時分開估，不能全套用文書續航。`:`比待在學校的時間少 ${9-hours} 小時。挑選時可以用 ${hours} 小時當基準，再預留臨時加課的電量。`),
+ '她從到校算到放學，很容易把整天都當成連續使用。讓她直接取消紙本課程，比問「你需要幾小時續航」更容易回答。',day.map((v,i)=>v?times[i][1]:'').filter(Boolean).join('、')||'當天不開機'),
+ scene('把作業攤在螢幕上',[
+ [hours>0?`原來才 ${hours} 小時。我想買小一點的，比較好帶。`:'有些課真的不會用。可是要寫報告的時候呢？','你寫報告時會在講義跟文件之間切來切去嗎？'],
+ ['我習慣邊看講義邊打字。','那就拿一份講義和一份報告來試。']
+ ],'小台的會不會擠到我根本沒辦法做報告？','先把兩個視窗排成你習慣的樣子。縮窄一邊，看看哪一邊的字先開始難讀。','試排你的讀書桌面','版面示意',
+ `${seg('desk',['並排看','只看講義','只寫報告'],desk,'視窗排列')}<div class="mock"><div class="screen">${desk!==2?lesson:''}${desk!==1?report:''}</div><div class="base"></div></div>${desk===0?seg('ratio',['報告多一點','各一半','講義多一點'],ratio,'左右比例'):''}<small>這裡只模擬視窗分配。實際字體大小要到實機上調整。</small>`,
+ result(desk===0?`講義 ${splitPct}% · 報告 ${100-splitPct}%`:'一次專心看一份文件',desk===0?'到門市用這個比例，把字放大到看得舒服。若要一直左右捲動，再試大一點的螢幕。':'若習慣在視窗之間切換，小螢幕就比較不會限制同時閱讀的空間。'),
+ '她關心的是能不能一邊讀、一邊寫。讓版面隨她的操作重新換行，比用螢幕吋數代替閱讀體驗有用。',desk===0?'並排，'+splitName:desk===1?'只看講義':'只寫報告'),
+ scene('以後還能補救嗎',[
+ ['我爸覺得買好一點才不會後悔，乾脆把三萬花完。','你最怕買回去才發現哪件事？有些可以晚一點補，有些現在就值得試。']
+ ],'如果我現在省一點，哪個地方最可能以後想補也補不了？','我會先確認出門用的螢幕。容量還有外接的選擇，內建螢幕的尺寸買了就定了。','你最擔心哪一件事？','選一項',
+ `<div class="cluster">${fears.map((v,i)=>toggle('set:future:'+i,v,future===i)).join('')}</div><div class="box col g8">${split('之前提到的影片',filmText)}${split('在校開機',hours+' 小時')}${split('寫報告的習慣',desk===0?'並排，'+splitName:'單一視窗')}</div>`,
+ result(...remedies[future]),'她在替未來的不確定性付錢。把擔心翻成一件今天能做的事，讓她知道哪個決定可以晚點再做。',fears[future])
+ ];
+}
+
+
+function worker(){
+ const [{moment:m},{tryOp:op},{sample:t},{part:p,wait:w}]=states.slice(4,8);
+ const points=[['09:00','剛開機',23,46,15],['11:20','切回訂單表',38,96,8],['15:10','匯出報表',99,78,19]];
+ const point=points[m],ram=point[3],cpu=point[2];
+ const ops=[['關閉閒置分頁','記憶體用量暫時下降',-18,0],['移走 50 GB 影片','硬碟多出 50 GB 空間',0,-50],['維持原樣','回到剛才的記憶體用量',0,0]];
+ const remain=512-442-ops[op][3];
+ const samples=m===2?[[38,30],[38,38],[38,null]]:m===0?[[2,1.8],[2,2],[2,null]]:[[12,3],[12,12],[12,null]];
+ const [before,after]=samples[t],strong=m===1&&t===0,labels=['有變快','一樣慢','還沒試'];
+ const parts=[['型號還沒確認',null],['有空插槽，能擴充',1500],['記憶體焊在主機板上，沒有擴充槽',null]];
+ const batt=2100,repair=parts[p][1],price=24600,loss=w*1800;
+ const resolve=strong&&p===1;
+ return [
+ scene('卡住的那一刻',[
+ ['有沒有不會卡的筆電？我這台快把我氣死了。','你今天工作到哪一步，最想把它換掉？'],
+ ['中午要回客人，一切到訂單就卡住。可是早上都好好的。','如果能看到當時的工作管理員，就可以先找出值得檢查的地方。']
+ ],'我截了三張圖。上面數字那麼多，到底該看哪一個？','先對準你覺得卡的那一刻。不同時間的截圖，指向的原因可能不一樣。','同一天的三張截圖','點時間切換',
+ `<div class="grid3">${points.map(([time,a],i)=>toggle('set:moment:'+i,stack(time,a),m===i,'tile')).join('')}</div><div class="box col">${['處理器','記憶體','磁碟活動'].map((v,i)=>`<div class="col g8"><div class="line"><span>${v}</span><strong>${point[i+2]}%</strong></div>${bar(point[i+2],point[i+2]>90?'#da8b46':'#399e85')}</div>`).join('')}</div><small>三張工作管理員畫面均為模擬資料。磁碟活動代表忙碌程度。</small>`,
+ result([`早上還沒出現明顯壓力`,`切回訂單時，記憶體用到 ${ram}%`,`匯出當下，處理器用到 ${cpu}%`][m],['這張看不出中午卡在哪裡。切到 11:20 看看。','先試著減少同時開啟的分頁，再切回同一張訂單。單張截圖還不能確定原因。','這是另一項工作。匯出報表慢，和切換分頁慢，可能有不同原因。'][m]),
+ '同一台電腦可能在不同時刻出現不同瓶頸。他可以切換截圖，分辨哪個數字和自己抱怨的那一刻有關。',point[0]+' '+point[1]),
+ scene('兩個容量分開試',[
+ [m===1?'你說記憶體快滿了，可是我還有空間啊。':`我再看了中午那張，記憶體是 96%。`,'你看到的兩個容量各是多少？']
+ ],'寫 8 GB，下面又寫 512 GB。如果我把影片刪掉會不會比較順？','影片移走，空出的是存檔案的地方。先在這裡試試看兩種操作各改變哪個數字。','分頁和影片放在哪裡？','模擬操作',
+ `<div class="cluster">${ops.map(([v],i)=>toggle('set:tryOp:'+i,v,i===op)).join('')}</div><div class="grid2 collapse"><div class="stat">${iconBox('chip')}<small>記憶體 · 同時做的事</small><strong class="bigValue">${96+ops[op][2]}%</strong>${bar(96+ops[op][2])}<small>總共 8 GB，原先用了 96%</small></div><div class="stat">${iconBox('file')}<small>硬碟 · 存放的檔案</small><strong class="bigValue">剩 ${remain} GB</strong>${bar((512-remain)*100/512,'#8982cd')}<small>總共 512 GB，原先剩 70 GB</small></div></div><small>以中午的狀態試算，沒有更動你的電腦。實際釋放量因分頁而異。</small>`,
+ result(ops[op][1],['分頁關掉後，工作空間有餘裕了，存好的影片仍在原處。','開著的程式仍在使用記憶體。先不用為了這件事刪掉影片。','同樣的工作全開回來，記憶體又接近用滿。'][op]),
+ '兩個容量都寫 GB。讓他看見「做一件事，只有一邊變動」，比再多解釋一個硬體名詞容易理解。',ops[op][0]),
+ scene('只改一件事',[
+ ['那我直接買 32 GB 不就好了？','先讓同一件工作跑兩次，只改一個條件。這樣比較知道加錢有沒有幫助。'],
+ [m===2?'我先試匯出報表。':m===0?'我先試早上開機後打開訂單。':'我就拿中午那張訂單試。','先儲存工作，再關閉閒置分頁，其他程式和檔案都保持原樣。']
+ ],'我照做了。怎樣才看得出是記憶體的問題？','比較同一個操作等了多久。記憶體用量降了，等待時間也縮短，才值得沿著這條線繼續查。','關分頁前後，等了多久？','切換試驗結果',
+ `${seg('sample',labels,t,'試驗結果')}<div class="box col"><div class="line"><strong>${point[1]}</strong><small>同一份檔案</small></div>${[before,after].map((n,i)=>`<div class="col g8"><div class="line"><span>${i?'關掉閒置分頁後':'原本的狀態'}</span><b>${n===null?'待測':n+' 秒'}</b></div>${n===null?'':bar(n*100/before,i?'#36a386':'#91a9a0')}</div>`).join('')}</div>`,
+ result(after===null?'還不能判斷':`這次少等 ${+(before-after).toFixed(1)} 秒`,strong?'有改善，值得再重複幾次，並核對記憶體用量。關分頁也會減少其他負載，還不能直接保證升級的效果。':after===null?'先記下同一個動作的等待時間，不急著買。':m===1?'這次沒改善，先別只憑 96% 就買更大的記憶體。':`這是${point[1]}的結果。先回到 11:20 的訂單，再決定是否要升級。`,!strong),
+ '這裡提供一個能推翻建議的試驗。只有症狀、測試時機和結果都對得上，才把擴充列入下一步。',labels[t]),
+ scene('值得送修嗎',[
+ ['等一下，我是不是可以只換零件？電池其實也只剩一個小時。','先把電池問題和卡頓分開算，再確認舊機能不能擴充。']
+ ],'如果送修要幾天，我沒電腦就接不了單，這也要算進去吧？','會。我把送修期間比換新機多停工的天數也算進去。先看看維修單上是哪種情況。','修舊機前，還差哪個答案？','示範報價',
+ `<div class="choiceList">${parts.map(([v],i)=>opt('part',i,p,v)).join('')}</div><div class="col g8"><small>比換機多停工幾天？假設一天少賺 1,800 元</small>${seg('wait',['有備機','1 天','2 天','3 天'],w,'額外停工天數')}</div><div>${split('更換電池',money(batt))}${split('擴充記憶體',repair?money(repair):p?'這台無法加裝':'待確認')}${split('額外停工',money(loss))}${split(repair?'假設兩項都修':'僅換電池與停工',money(batt+(repair||0)+loss))}${split('新機報價',money(price))}</div>`,
+ result(resolve?'先請維修店試裝、重做剛才的操作':!p?'先查完整型號，別急著送修':p===2?'換電池能改善續航，無法增加記憶體':'先保留升級費用',resolve?`若試裝有效，這份估價比換新少 ${money(price-batt-repair-loss)}。請店家確認相容性、工期和保固。`:!p?'看底部標籤的完整型號，或請店家確認記憶體插槽。上方只算了能確定的項目。':p===2?'先確認卡頓原因。若確實需要更大的記憶體，再評估換機。':'前一次試驗還沒證實這筆錢能改善中午的問題。電池可以單獨處理。',!resolve),
+ '把待確認的零件、可解決的症狀和無法接單的損失分開。若試驗沒改善，即使可擴充，也不會鼓勵他多花這筆錢。',parts[p][0]+'，額外停工 '+w+' 天')
+ ];
+}
+
+
+const frames=[92,96,94,92,92,87,90,86,87,83,70,52,46,49,51,60,73,78,83,84,88,86,90,83,84,88,86,86,91,90];
+function plot(values,lo,hi,start,end,threshold,labels){
+ const W=520,H=134,top=14,step=W/(values.length-1),y=n=>top+(hi-n)/(hi-lo)*H;
+ const pts=values.map((n,i)=>n===null?'':`${i*step},${y(n)}`).join(' ');
+ return `<div class="plot"><svg viewBox="-5 0 530 164" preserveAspectRatio="none" role="img" aria-label="折線數據 ${values.map(n=>n??'缺測').join('、')}"><rect x="${Math.max(0,start*step-step/2)}" y="3" height="153" width="${Math.min(W,(end+.5)*step)-Math.max(0,start*step-step/2)}" rx="7" fill="#d4ebdf"/>${[lo,(lo+hi)/2,hi].map(n=>`<path d="M0 ${y(n)}h520" stroke="#d1dfd8"/>`).join('')}<path d="M0 ${y(threshold)}h520" stroke="#cf793d" stroke-width="2" stroke-dasharray="6 5"/><polyline stroke="#0a8068" stroke-width="3.6" fill="none" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>${values.map((n,i)=>n===null?`<path d="M${step*i-4} 70l8 8m0-8-8 8" stroke="#8b9792" stroke-width="2"/>`:`<circle cx="${step*i}" cy="${y(n)}" r="${values.length<10?5:2.6}" fill="${n<threshold?'#ca6d32':'#08735e'}"/>`).join('')}</svg><div class="line fine">${labels.map(n=>`<span>${n}</span>`).join('')}</div></div>`;
+}
+function gamer(){
+ const [{align},{section:z},{test:x},{target:t,mode:m}]=states.slice(8,12);
+ const conditions=[['解析度','1080p','1440p'],['畫質','中','高'],['插幀','開啟','關閉']],left=align.filter(v=>!v).length;
+ const part=frames.slice(z*10,z*10+10),low=Math.min(...part),avg=arr=>Math.round(arr.reduce((a,b)=>a+b,0)/arr.length);
+ const traces=[[92,91,83,78,72,70,69],[92,91,null,null,null,null,null],[87,86,87,85,84,83,84]][x];
+ const sceneNames=['起跑直線','第一個彎','出彎加速'],tempNames=['標準模式','另一篇短測','散熱優先'];
+ const goal=[50,60,75][t],settings=['1080p 中','1080p 高','1440p 高'];
+ const rigs=[['R14',29800,[55,46,36]],['R15',34400,[69,53,41]],['R16',39800,[84,67,57]]],hit=rigs.find(r=>r[2][m]>=goal);
+ return [
+ scene('兩份評測能比嗎',[
+ ['平常組桌機，最近出差想買台四萬內的電競筆電。','你最常玩哪一款？'],
+ ['就這款賽車。我桌機開得很順，筆電版顯卡名字一樣。','那就先對照同一款遊戲、同一段賽道的測試。']
+ ],'我桌機有 142 幀，這篇筆電評測只有 81。差這麼多合理嗎？','兩邊目前有三個測法不同。把桌機條件逐一調成跟筆電相同，看看還缺什麼。','把測試條件對齊','點選要同步的項目',
+ `<div class="figureRow">${stat('我的桌機',align.some(Boolean)?'待重測':'142 FPS',align.some(Boolean)?'原數值屬於舊設定':'原始紀錄')}<div class="vs">與</div>${stat('R16 筆電','81 FPS','評測原始紀錄')}</div><div class="choiceList">${conditions.map(([q,a,b],i)=>multi('align',i,align[i],q,`桌機 ${align[i]?b:a}　／　筆電 ${b}`)).join('')}</div>${btn('align',left?'一次對齊三項':'還原桌機設定','soft')}`,
+ result(left?`還有 ${left} 項不一致`:'設定對齊了，分數還沒重測',left?'不能直接把兩個數字的差距歸給顯卡。改設定後，原分數不再適用。':'用新設定在桌機重跑相同片段，並確認版本和測試方式。現在還算不出硬體差距。',true),
+ '他想用熟悉的桌機當基準。切換測試條件時要讓失效的舊數字退場，避免把猜測包裝成效能換算。',left?`還有 ${left} 項未對齊`:'已同步三項'),
+ scene('卡的是哪一個彎',[
+ [left?'那先不跟桌機比。':'好，我回家再重測桌機。','先單看 R16 跑同一段賽道時的變化。']
+ ],'平均八十幾幀，為什麼過彎的時候還是會頓一下？','整段平均會把短暫的掉速藏起來。點一下賽道的不同位置，看看你打方向盤時發生了什麼。','重播這 30 秒','每秒一筆 · FPS',
+ `<div class="legend"><span><i style="--sw:#08735e"></i>全段平均 ${avg(frames)} FPS</span><span><i style="--sw:#cf793d"></i>60 FPS 參考線</span></div>${plot(frames,30,110,z*10,z*10+9,60,['0 秒','10 秒','20 秒','29 秒'])}${seg('section',sceneNames,z,'賽道路段')}<div class="grid2">${stat('選取片段的最低值',low+' FPS')}${stat('低於 60 的樣本',part.filter(v=>v<60).length+' / 10')}</div>`,
+ result(low<60?'第一個彎有連續掉速':`${sceneNames[z]}這段都在 60 以上`,low<60?'第 11 到 14 秒的取樣低於 60。要查清楚原因，還要對照當時的幀時間和負載。':'切到「第一個彎」，就能找到同一次測試裡不順的片段。最低取樣值和 1% Low 是兩個不同指標。',low<60),
+ '他能精確指出「轉彎時」。顯示同一輪測試的局部片段，讓他查到平均值無法回答的問題。',sceneNames[z]),
+ scene('玩到半小時後',[
+ [z===1?'第一個彎真的有掉，這還只是開場。':'那我回去再看過彎那十秒。還有個問題。','你是擔心連跑幾場後的表現嗎？'],
+ ['對，我出差晚上至少玩一小時。','有三份不同長度的資料。我先標出每隔五分鐘的取樣。']
+ ],'評測都跑兩三分鐘，怎麼知道半小時後還剩多少？','短測看不到後半段。切到不同紀錄，沒有測到的地方我會留白。','測試跑了多長？','1080p 中畫質',
+ `${seg('test',tempNames,x,'測試紀錄')}<div class="chartLabel"><b>R16 · 每段平均 FPS</b><small>虛線 75 FPS</small></div>${plot(traces,50,100,5,6,75,['開始','10 分','20 分','30 分'])}<div class="line wrap">${pill('開始 '+traces[0]+' FPS','neutral')}${pill(traces[6]===null?'30 分鐘未測':'30 分鐘 '+traces[6]+' FPS',x===2?'':'orange')}<small>× 表示缺資料</small></div>`,
+ result(x===1?'只測了 5 分鐘，不能外推':`到第 30 分鐘，比開始少 ${traces[0]-traces[6]} FPS`,['數值往下走，不能只靠這條線就斷言是過熱。先核對功耗、溫度與風扇設定。','這份資料只能回答剛開場的狀況。切換到有 30 分鐘紀錄的模式。','長時間的平均表現較穩定。若你在意旅館裡的風扇聲，還需要同模式的噪音資料。'][x]+' 一小時表現仍未知。',x===1),
+ '把沒有測的部分留空，明確區分成績變差與資料中斷。他可以回頭核對自己願意開的模式。',tempNames[x]),
+ scene('降一級還夠嗎',[
+ [x===1?'短測的先不算。':'那我想看長測，畫質可以退一步。','下面用另一組同場景、插電、散熱優先的半小時測試，對照最後五分鐘的 1% Low。']
+ ],'我想要過彎別突然卡。那有沒有機會少花幾千塊？','先選你願意接受的畫質和低幀表現，再從最便宜的機型往上找。','最低要買到哪一台？','上限 NT$ 40,000',
+ `<div class="col g8"><small>畫質</small>${seg('mode',settings,m,'解析度和畫質')}</div><div class="col g8"><small>1% Low 目標 · 較慢的那 1% 畫面</small>${seg('target',['50 FPS','60 FPS','75 FPS'],t,'低幀目標')}</div><div class="col">${rigs.map(([n,c,f])=>`<div class="col g8"><div class="line"><b>${n}　${money(c)}</b>${pill(f[m]+' FPS · '+(f[m]>=goal?'達標':'未達'),f[m]>=goal?'':'neutral')}</div>${bar(f[m],f[m]>=goal?'#2c957b':'#b7c5bd')}</div>`).join('')}</div>`,
+ result(hit?`${hit[0]} 是這組最便宜的達標機型`:'三台都沒達到這個目標',hit?(hit===rigs[2]?'這個設定下，再往下選就會低於你的目標。':`比 R16 少花 ${money(rigs[2][1]-hit[1])}。`)+` 1% Low 達標仍可能有瞬間低於 ${goal} FPS。`:'可以退一級畫質再試。即使願意花滿預算，也不會把沒過門檻的機型列為達標。',!hit),
+ '玩家把目標從「最強」改成「夠順就好」。這時要找的是通過他設定的門檻後最省錢的選項。',settings[m]+'、1% Low 至少 '+goal+' FPS')
+ ];
+}
+
+
+const familyQs=['老師有指定系統或一定得裝的外掛嗎？','如果同樣都能交作業，妳自己比較想用哪一種？','妳想玩的遊戲一定要在新筆電上玩嗎？'];
+function family(){
+ const [{passage:k},{voice:v},{ask,reply:r},{path,proof}]=states.slice(12,16);
+ const refs=['記憶體至少 16 GB','建議 32 GB 及獨立顯示卡','依授課教師指定格式繳交可編輯原始檔'];
+ const tags=['學校明訂','建議配備','交件規則'];
+ const voices=['爸爸','女兒','同學'],wishes=['四萬元以內','想用 Mac','選和班上一樣的系統比較方便'];
+ const quotes=['「這次我出錢，希望在四萬內。」','「我覺得 Mac 好看，想用那台。」','「我們一組都用同一套，互相教比較快。」'];
+ const aligned=v.every((n,i)=>n===i),qs=familyQs.filter((_,i)=>ask[i]);
+ const prepare='想幫妳挑一台上課真的好用的筆電，想跟妳確認一下～\n'+qs.map((q,i)=>`${i+1}. ${q}`).join('\n');
+ const lines=[['老師沒指定系統，但要能交有圖層的原始檔。','我喜歡 Mac，想自己帶去學校。','遊戲可以回家再玩。'],['下學期會用一個外掛，老師還沒給名稱。','哪個系統都可以，作業能交比較重要。','我想在筆電上玩，也要確認遊戲支援。']];
+ const response=lines[r].filter((_,i)=>ask[i]).join('');
+ const single=['原始檔','匯出圖片','附外掛的專案'][path],needsPlugin=ask[0]&&r===1;
+ const pass=path===0&&proof===1,more=[needsPlugin?'外掛名稱':!ask[0]?'老師的系統要求':'',ask[2]&&r===1?'遊戲相容性':''].filter(Boolean);
+ const copies={message:qs.length?prepare:''};
+ return [
+ scene('從校方原文找要求',[
+ ['女兒剛上視傳系，說班上很多人都要買 Mac。','系上有發課程需要的規格或軟體清單嗎？'],
+ ['有，這是系辦傳的通知，麻煩你幫我看。','我先把通知裡的用字分開看。']
+ ],'所以這張有寫一定要買 Mac，還要買到 32 GB 嗎？','這份通知沒指定作業系統。記憶體寫的是至少 16 GB，32 GB 是建議。點標記可以看每一句會影響什麼。','系辦通知裡的關鍵字','模擬文件',
+ `<div class="paper col"><div class="line"><strong>${ic('file',19)}　視傳系｜新生準備事項</strong><small>節錄</small></div><p>自備電腦${toggle('set:passage:0',refs[0],k===0,'')}。如需多圖層合成，${toggle('set:passage:1',refs[1],k===1,'')}。期末作業須${toggle('set:passage:2',refs[2],k===2,'')}。</p></div><div class="line wrap">${pill(tags[k],k===1?'orange':'')}<small>已選取第 ${k+1} 段</small></div>`,
+ result(['16 GB 是明確下限','32 GB 是給多圖層合成的建議','先確認老師能不能打開檔案'][k],['低於 16 GB 才會因為這一句被排除。還要另外看課程軟體。','先保留 16 GB 的選擇，等知道作業規模，再決定這筆加價。','通知要求能繼續編輯。只有輸出成圖片的話，即使打得開，也不能當作原始檔交。'][k]),
+ '把「至少」「建議」「須」放回原文。家長可以檢查限制由誰訂，避免把傳聞升格成學校規定。',tags[k]+' · '+refs[k]),
+ scene('這是誰的想法',[
+ ['奇怪，那怎麼同學都說要用同一種？我只跟她說四萬以內。','同學可能是為了互相教操作。女兒自己怎麼說？'],
+ ['她自己是說 Mac 比較漂亮。','那這裡有三種不同的考量，先把話放回說話的人身上。']
+ ],'我有點搞混了，哪些是她自己要的，哪些是別人說的？','我先照你的轉述整理。說話的人如果放錯，可以直接改，這些都不會變成系辦規定。','誰提出這個條件？','點人名修正',
+ `<div class="col">${wishes.map((t,i)=>`<div class="col g8"><div class="line wrap"><b>${t}</b>${pill(i===0?'預算':i===1?'偏好':'合作便利性','neutral')}</div>${seg('voice.'+i,voices,v[i],t)}<small>${quotes[i]}</small></div>`).join('')}</div>`,
+ result(aligned?'先守住爸爸的預算，保留女兒的偏好':`有 ${v.filter((n,i)=>n!==i).length} 句和前面轉述的來源不同`,aligned?'同學用什麼，影響的是她找人討論的便利性。可以直接問她願不願意為此多花錢。':`目前標成女兒提出的有「${wishes.filter((_,i)=>v[i]===1).join('、')||'尚無'}」。如果是剛收到的更正，以你標記的為準。`,!aligned),
+ '付錢的人、實際使用的人和提供建議的人不同。允許修正來源，避免把所有話都算成同一個人的硬性要求。',wishes.map((n,i)=>voices[v[i]]+'說'+n).join('、')),
+ scene('把問題帶回家',[
+ [aligned?'她還說想玩遊戲，可是我連遊戲叫什麼都不知道。':'有幾句我也記不清楚，她好像還想玩遊戲。','先把會改變選擇的問題留給她本人。']
+ ],'她現在不在旁邊，你幫我寫一段我可以直接傳給她的，好嗎？','可以。把已經知道的取消勾選，底下就會變成一段可以直接複製的訊息。','要問女兒哪幾件事？','可複選',
+ `<div class="cluster">${['課程限制','自己喜歡的系統','遊戲需求'].map((a,i)=>toggle('flip:ask:'+i,tick(false)+a,ask[i])).join('')}</div>${qs.length?`<div class="quote">${prepare}</div>${btn('copy:message',ic('copy')+'複製給女兒','mainBtn')}`:'<p class="fine">選一項就能產生訊息，沒有問題也可以先略過。</p>'}${qs.length?`<div class="col g8"><small>試看她可能怎麼回答 · 模擬回覆</small>${seg('reply',['比較在意外觀','課程需求優先'],r,'模擬女兒的回覆')}<div class="transcript">${response}</div></div>`:''}`,
+ result(qs.length?'下一步先確認作業怎麼交':'保留還沒問過的問題',qs.length?(ask[2]?r?'她想在筆電玩，確認遊戲名稱之前先別下單。':'依這次回答，遊戲可以留在家裡玩。':'遊戲是否必須在新筆電玩還不知道。'):'沒有收到她的回覆前，先不要替她決定系統。'),
+ '有些問題需要另一個人回答。訊息只帶走會改變選擇的問題。畫面提供兩種回覆供試看，不會真的傳送訊息。',response?'模擬女兒回答「'+response+'」':'還沒問她'),
+ scene('跟著作業走一遍',[
+ [response?'女兒回我了。'+response:'先不等她回。假如要跟同學分組做期末作業呢？','可以先拿一份示範作業，看同學接手時能不能繼續改。'],
+ ['有同學說輸出一張圖就可以了。','系辦通知有寫「可編輯原始檔」，我們依這個要求來看。']
+ ],'她做完能打開，跟交給同學、老師能繼續改，是兩回事嗎？','是。把檔案送到另一台電腦，請同學改一行字、再存回來，才能驗證這條交件流程。','作業交到別人手上會怎樣？','模擬交件',
+ `${seg('path',['原始檔','單張圖片','含外掛'],path,'交件格式')}${path===0?seg('proof',['尚未互測','已互改並存回'],proof,'試交結果'):''}<div class="flow">${[['女兒製作',single,'edit',''],['同學接手',pass?'可改圖層':path===0?'待試開':path===1?'無原始圖層':'外掛待確認',pass?'ok':'alert',pass?'':'stop'],['老師收件',pass?'保留原始檔':'先別送出',pass?'file':'clock',pass?'':'later']].map(([a,b,c,d])=>`<div class="${d}">${ic(c,23)}<b>${a}</b><small>${b}</small></div>`).join('')}</div>`,
+ result(pass?'這份範例通過交接測試':path===1?'單張圖片不符合原始檔要求':path===2?'先問清楚外掛名稱和版本':'還需要跨機試開一次',(pass?'先保留這組能互改的版本。':path===1?'請把可編輯的檔案一起保留。':path===2?'兩端都要能處理同一個專案。':'試開、改字、存回，三個動作都要完成。')+(more.length?'另外還要確認'+more.join('和')+'。':ask[1]&&r===0?'若課程需求和預算都符合，就可以把她喜歡 Mac 這件事算進選擇。':'再依課程要求和預算挑系統。'),!pass),
+ '把「系統相容嗎」換成一份作業實際流經的三個人。測試通過只代表這份檔案，並保留上一輪尚未確認的條件。',single+'，'+(pass?'已互改並存回':'待處理'))
+ ].map((a,i)=>i===2?{...a,copies}:a)
+}
+
+
+const units=[
+ ['禾 14',29800,1230,10,'#77a598'],['嶼 13',27800,1190,8,'#9294c7'],['青 14',31200,1030,11,'#df9e69'],['森 15',30600,1520,13,'#7298c4']
+];
+const orderBy=field=>[0,1,2,3].sort((a,b)=>(units[a][field]-units[b][field])*(field===3?-1:1));
+const unitPic=i=>`<svg viewBox="0 0 100 62" aria-hidden="true" class="machine"><rect x="10" y="3" width="80" height="51" rx="4" fill="#35423d"/><rect x="13" y="6" width="74" height="45" rx="2.5" fill="${units[i][4]}"/><path d="M13 36Q40 4 61 30L87 45V51H13" fill="#ffffff50"/><path d="M13 46Q67 41 87 17V51H13" fill="#19273245"/><path d="M2 54H98L92 59H8Z" fill="#849089"/><path d="M45 55h10" stroke="#fff" stroke-width="2"/></svg>`;
+const storyOrder=[[0,1,2,3],orderBy(2)];
+const caps=[32000,30000,28000];
+function shopper(){
+ const [{list,pair},{reason:j},{budget:d,official:o},{priority:p}]=states.slice(16);
+ const names=ids=>ids.map(i=>units[i][0]).join('、')||'沒有機型';
+ const focus=storyOrder[list].filter(n=>pair.includes(n)),old=storyOrder[0],fresh=storyOrder[1],orders=[fresh,orderBy(1),orderBy(3)],sorts=['重量','價格','文書續航'];
+ const sorted=orders[j],fmt=(i,k)=>[units[i][2]+' g',money(units[i][1]),units[i][3]+' 小時'][k];
+ const anchor=focus.find(i=>old.indexOf(i)!==fresh.indexOf(i))??focus[0],pos=(ids,n)=>ids.indexOf(n)+1;
+ const trial=focus.filter(n=>units[n][1]<=caps[d]),official=focus.filter(n=>units[n][1]<=caps[o]);
+ const by=[orderBy(2),orderBy(3),orderBy(1)][p],winner=by.find(n=>official.includes(n)),other=focus.find(n=>n!==winner);
+ const field=[2,3,1][p],diff=(a,b,k)=>Math.abs(units[a][k]-units[b][k]);
+ const margin=winner===undefined?'':p===0?`輕 ${diff(winner,other,field)} g`:p===1?`文書續航多 ${diff(winner,other,field)} 小時`:`省 ${money(diff(winner,other,field))}`;
+ const min=Math.min(...focus.map(i=>units[i][1])),only=focus.find(n=>units[n][1]===min);
+ const trade=winner===undefined?'':[(units[winner][2]<units[other][2]?'輕':'重')+diff(winner,other,2)+' g','文書續航'+(units[winner][3]>units[other][3]?'多':'少')+diff(winner,other,3)+' 小時',(units[winner][1]>units[other][1]?'貴':'便宜')+money(diff(winner,other,1))].filter((_,i)=>i!==p).join('，');
+ const priorities=['每天少背一點','在外少找插座','留錢買配件'];
+ const pick=winner===undefined?`先不買，這兩台都超過 ${money(caps[o])}`:`我會選${units[winner][0]}`;
+ return [
+ scene('找回剛才那兩台',[
+ ['我跑客戶，三萬二以內，之前看的四台是哪幾台？','當時的順序是'+names(old)+'。'],
+ ['原本第三台和第四台先留著。可以把整份名單照重量排一次嗎？','可以。由輕到重是'+names(fresh)+'。'],
+ ['所以第三跟第四到底哪台比較適合我？','依照剛排好的名單，我先比較禾 14 和森 15。']
+ ],'等等，我說第三台跟第四台，你怎麼拿了別台出來？','你說的是重排前的青 14 和森 15。我先把這兩台圈起來。若你指的是另一份名單，也能在那一份裡重選。','回到你指的那一版','固定兩台',
+ `${seg('list',['重排前的名單','按重量重排後'],list,'選擇名單')}<div class="pinrow">${storyOrder[list].map((n,i)=>toggle('pair:'+n,`<small>第 ${i+1} 台</small>${unitPic(n)}<strong>${units[n][0]}</strong>${tick(false)}`,focus.includes(n),'tile')).join('')}</div><div class="line wrap">${btn('positions','選這一版的第 3、4 台','soft')}${btn('original','回到原來兩台','flat')}</div><small>點其他機型會換掉最早選取的那台。切換名單時，已選的兩台會跟著機名走。</small>`,
+ result(`接著只談${names(focus)}`,`這兩台在目前畫面是第 ${focus.map(n=>pos(storyOrder[list],n)).join('、')} 台。後續名單再怎麼排，都會保留這一組。`),
+ '「第三台」是當時畫面的位置。她在糾正助手時，先把她看到過的名單還給她，不要再塞一張新的推薦表。',names(focus)),
+ scene('名次跑去哪了',[
+ [`對，是${names(focus)}。先不要又換掉。`,'記住了，接下來只比較這兩台。']
+ ],pos(old,anchor)===pos(fresh,anchor)?`那${units[anchor][0]}怎麼剛好沒動，旁邊幾台卻換了順序？`:`那${units[anchor][0]}原本第 ${pos(old,anchor)}，剛剛怎麼變第 ${pos(fresh,anchor)}？規格有變嗎？`,'規格沒變，剛才把整份名單改成由輕到重。你可以試排別的欄位，看它會移到哪裡。','沿著線找同一台','只試排，不換對象',
+ `${seg('reason',sorts,j,'暫時排序條件')}${rankFlow(old,sorted,focus,j)}<div class="line wrap"><small>深色為固定的兩台</small>${pill('試排依據 · '+sorts[j],'neutral')}</div>`,
+ result(`${units[anchor][0]} · 第 ${pos(old,anchor)} 名 → 第 ${pos(sorted,anchor)} 名`,`${sorts[j]}是 ${fmt(anchor,j)}。${pos(sorted,anchor)===1?'這次它排在最前面。':`排在它前面的是${names(sorted.slice(0,pos(sorted,anchor)-1))}。`}比較對象仍是${names(focus)}。`),
+ '把兩份名單用同一台機器連起來。使用者能看清名次改變的直接原因，也能確認自己選的機型沒有被換掉。',`按${sorts[j]}試排`),
+ scene('假如少花兩千',[
+ [`我試了按${sorts[j]}排。那如果預算再低一點呢？`,'我先另外試算。除非你決定採用，正式預算會留在原來的金額。'],
+ ['我只是想知道省兩千會少掉什麼。','一開始是三萬二，可以先看三萬以內的結果。']
+ ],'你先不要真的幫我改喔，上次我問完那台就消失了。','好。試算區會把超出的機型留在原位，下面有單獨的按鈕，按下才會修改正式預算。','把「如果」和決定分開','原先上限 NT$ 32,000',
+ `<div class="line wrap"><strong>正式預算</strong>${pill(money(caps[o]))}</div><div class="scope"><h3>只試算看看</h3>${seg('budget',['32,000','30,000','28,000'],d,'試算預算')}<div>${focus.map(n=>split(units[n][0]+' · '+money(units[n][1]),trial.includes(n)?'可保留':`超出 ${money(units[n][1]-caps[d])}`)).join('')}</div></div><div class="cluster">${btn('adopt',o===d?'已是正式預算':'採用 '+money(caps[d]),'mainBtn','',o===d?'disabled':'')}${btn('restore','恢復原本三萬二','btn')}</div>`,
+ result(`試算符合 ${trial.length} 台，正式條件符合 ${official.length} 台`,(o===d?'目前兩邊的金額相同。':'試算不會更動下一張的結論。')+`正式預算內${official.length?'有'+names(official):'沒有這兩台'}。`),
+ '問「如果」是在試探代價。試算金額只存在這一張，採用後才會帶進最後結論，並且可以撤回。',`試算 ${money(caps[d])}，正式預算 ${money(caps[o])}`),
+ scene('只回答我選哪台',[
+ [`那你記得我最後確定的是多少嗎？`,'正式上限是 '+money(caps[o])+'，比較的是'+names(focus)+'。']
+ ],'好。這兩台到底哪台適合我？不用再給一整張表了。',pick+'。'+(official.length===2?`如果你要${priorities[p]}，它比${units[other][0]}${margin}。`:official.length?'只有這台在你最後確認的預算內。':'如果預算不能動，就先留下這個結論。'),'什麼情況會讓我改口？','只改一個考量',
+ `<div class="cluster">${priorities.map((s,i)=>toggle('set:priority:'+i,s,p===i)).join('')}</div><div class="box row">${unitPic(winner??only)}<div class="stack"><small>${winner===undefined?'最接近預算':'按已確認的條件'}</small><h2>${units[winner??only][0]} · ${money(units[winner??only][1])}</h2><small>${winner===undefined?`還差 ${money(min-caps[o])}`:`和${units[other][0]}相比，${trade}。`}</small></div></div>${btn('go:18',ic('back',15)+'回到預算試算','flat')}`,
+ winner===undefined?result('兩台都超過預算，換偏好也不會改口',`要讓${units[only][0]}重新入選，至少要把上限調到 ${money(min)}。`,true):official.length===1?result('只改偏好，答案不會變',`${units[other][0]}超出 ${money(units[other][1]-caps[o])}。先決定能否調整預算。`):result('我會改選另一台的條件',`${[0,1,2].filter(a=>[orderBy(2),orderBy(3),orderBy(1)][a].find(n=>focus.includes(n))===other).map(a=>priorities[a]).join('或')}變得比較重要時，我會改選${units[other][0]}。`),
+ '她第二次追問「到底哪一台」時，要的是明確結論。只說贏在哪裡、放棄什麼和何時會改口，不再重排全部機器。',priorities[p])
+ ];
+}
+function rankFlow(old,sorted,focus,j){
+ return `<svg viewBox="0 0 360 183" role="img" aria-label="${old.map(n=>units[n][0]+'由第'+(old.indexOf(n)+1)+'變第'+(sorted.indexOf(n)+1)).join('、')}"><g fill="#667c73" font-size="12"><text x="5" y="14">原本順序</text><text x="213" y="14">試排結果</text></g>${old.map((n,i)=>{
+ const pos=sorted.indexOf(n),y=i*41+42,y2=pos*41+42,c=focus.includes(n)?'#08735e':'#9baba4';
+ return `<path d="M94 ${y}C143 ${y} 154 ${y2} 204 ${y2}" fill="none" stroke="${c}" stroke-width="${focus.includes(n)?2.8:1.3}"/><g fill="${c}"><circle cx="94" cy="${y}" r="3.5"/><circle cx="204" cy="${y2}" r="3.5"/></g><g font-size="14" font-weight="${focus.includes(n)?650:450}" fill="${focus.includes(n)?c:'#697b73'}"><text x="5" y="${y+5}">${i+1}　${units[n][0]}</text><text x="213" y="${y2+5}">${pos+1}　${units[n][0]}</text><text x="356" text-anchor="end" font-size="12" y="${y2+5}">${[units[n][2]+' g',money(units[n][1]),units[n][3]+' h'][j]}</text></g>`
+ }).join('')}</svg>`;
+}
+
+
+const makers=[student,worker,gamer,family,shopper];
+const titles=makers.flatMap(f=>f().map(s=>s.title)),total=titles.length;
+const url='https://mgitclau.github.io/mgitclau/laptop-buying-stories.html',key='lumi:stories:v1';
+const fromURL=()=>{const n=Number(location.hash.match(/^#card-(\d+)$/)?.[1]);return n>=1&&n<=total?n-1:0};
+const group=()=>Math.floor(current/4),anchor=i=>'#card-'+(i+1);
+let current=fromURL(),phone=false,why=false,showResults=true,saved={},storage=true,timer,modalMode='';
+const dialog=$('#modal');
+try{const data=JSON.parse(localStorage.getItem(key)||'{}');for(let i=0;i<total;i++)if(typeof data?.[i]==='string')saved[i]=data[i].slice(0,360)}catch{storage=false}
+const picked=i=>Object.hasOwn(saved,i),selection=()=>Object.keys(saved).map(Number);
+function persist(){try{localStorage.setItem(key,JSON.stringify(saved));storage=true}catch{storage=false}}
+function notice(t){const n=$('#toast');clearTimeout(timer);n.textContent=t;n.hidden=false;timer=setTimeout(()=>{n.hidden=true},2300)}
+function renderTop(){
+ $('#brand').innerHTML=logo(34)+'<b>Lumi</b><strong>選購對話室</strong>';
+ $('#toptools').innerHTML=btn('about',ic('info',18),'icoBtn','示範說明')+btn('all',ic('grid')+'<span>總覽</span>','flat','瀏覽全部 20 張卡片')+btn('saved',ic('bookmark',16)+'已選 <i>'+selection().length+'</i>','mainBtn','已選清單，'+selection().length+' 張');
+ $('#about').innerHTML=ic('info',16)+'關於這個互動示範';
+}
+function nav(){
+ const g=group();
+ $('#stories').innerHTML=profiles.map(([name,role,topic],i)=>{
+ const steps=titles.slice(i*4,i*4+4).map((title,k)=>{const n=i*4+k;return btn('go:'+n,`<span data-dot></span>${title}${picked(n)?ic('bookmark',13,true):''}`,'step','第 '+(n+1)+' 張，'+title,n===current?'aria-current="page"':'')}).join('');
+ return `<div>${btn('go:'+4*i,portrait(i)+stack(topic,name+' · '+role),'story'+(g===i?' active':''),name+'，'+role+'，'+topic,`aria-expanded="${g===i}"`)}${g===i?`<div class="track">${steps}</div>`:''}</div>`
+ }).join('');
+ $('#switchStory').innerHTML=portrait(g)+`<span>${profiles[g][0]} · ${profiles[g][2]}</span>`+ic('down');
+ const link=$('.step[aria-current]'),side=$('aside');
+ if(side.clientHeight&&link){const rect=link.getBoundingClientRect();if(rect.top<side.getBoundingClientRect().top+10||rect.bottom>innerHeight-12)side.scrollTop+=rect.top-side.getBoundingClientRect().top-side.clientHeight/2}
+}
+function controls(){
+ $('#preview').innerHTML=`<div class="device" role="group" aria-label="預覽寬度">${toggle('wide',ic('desktop'),!phone,'','桌面寬度')}${toggle('phone',ic('phone'),phone,'','手機寬度')}</div>`+toggle('save',ic('bookmark',17,picked(current))+(picked(current)?'已選用':'選用'),picked(current),'btn','選用這張卡片');
+ $('#stage').classList.toggle('phone',phone);
+ $('#under').innerHTML=toggle('why',ic('bulb',15)+'設計想法',why,'flat')+toggle('outcome',ic('chat',15)+(showResults?'隱藏回應':'顯示回應'),!showResults,'flat')+btn('reset',ic('reset',14)+'重設','flat','重設這張卡片');
+ $('#insight').hidden=!why;
+}
+function storyNow(){
+ const story=makers[group()](),k=current%4,card=story[k];
+ return {story,card,k,turn:story.slice(0,k+1).reduce((n,s)=>n+s.before.length+1,0)}
+}
+function paint(){
+ const {story,card:s,k,turn}=storyNow(),g=group(),[name,role]=profiles[g];
+ const on=(n,h)=>{$(n).innerHTML=h};
+ document.title=s.title+' · Lumi 選購對話室';
+ on('#kicker',`<b>卡片 ${pad(current+1)}</b><i class="dot"></i>${name}的第 ${turn} 輪`);
+ $('#title').textContent=s.title;
+ on('#past',`<div class="inner">${btn('past',ic('history',15)+'回看前 '+(turn-1)+' 輪','')}<i></i>${btn('finish','整段對話'+ic('book',14),'')}</div>`);
+ on('#ask',`<p>${s.question}</p>${portrait(g)}`);
+ on('#author',logo(25)+'Lumi<small>模擬對話與數據</small>');
+ $('#lead').textContent=s.lead;
+ const r=s.out;
+ on('#card',`<div class="panelhead"><h2 id="cardTitle">${s.name}</h2><small>${s.hint}</small></div>${s.html}${r&&showResults?`<div class="result${r.caution?' caution':''}" role="status">${ic(r.caution?'info':'ok',18)}${stack(r.a,r.b)}</div>`:''}`);
+ on('#insight',`<div class="reason">${ic('bulb',19)}<div>${s.why}</div></div>`);
+ on('#paging',btn('prev',ic('back')+'上一張','flat','上一張',current===0?'disabled':'')+btn('all',`<span>${pad(current+1)} / ${total}</span>`,'num flat','全部卡片')+btn(current===total-1?'finish':'next',(current===total-1?'看完這段對話':k===3?'下一位 · '+profiles[g+1][0]:'下一張 · '+story[k+1].title)+ic('arrow',16),'mainBtn'));
+}
+function render(){
+ renderTop();nav();controls();paint()
+}
+function go(i,write=true){
+ if(i<0||i>=total)return;
+ if(dialog.open)dialog.close();
+ current=i;
+ $('#toast').hidden=true;
+ if(write&&location.hash!==anchor(i)){try{history.pushState(null,'',anchor(i))}catch{location.hash=anchor(i)}}
+ render();window.scrollTo(0,0);
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#stage').animate([{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:160,easing:'ease-out'});
+}
+function popup(title,body,mode,foot='',large=false){
+ modalMode=mode;
+ dialog.className=large?'big':'';
+ dialog.innerHTML=`<div class="modalTop"><h2 id="modalTitle">${title}</h2>${btn('close',ic('close',20),'icoBtn','關閉')}</div><div class="dialogBody">${body}</div>${foot?`<div class="modalFoot">${foot}</div>`:''}`;
+ if(!dialog.open)dialog.showModal();
+}
+function catalog(){
+ const groups=profiles.map(([name,role,topic],g)=>`<section class="group"><div class="row">${portrait(g)}${stack(topic,`${name} · ${role}`)}</div>${titles.slice(g*4,g*4+4).map((s,k)=>{const i=4*g+k;return btn('go:'+i,`<small>${pad(i+1)}</small>${s}${ic(picked(i)?'bookmark':'next',15,picked(i))}`,i===current?'active':'')}).join('')}</section>`).join('');
+ popup('5 個故事 · 20 張互動卡片',`<div class="catalog">${groups}</div>`,'all','',true);
+}
+function past(full=false){
+ const {story,k,turn}=storyNow(),g=group();
+ const log=[];let n=0;
+ const add=(q,a,extra='')=>log.push(`<div class="chatLog"><small>第 ${++n} 輪</small><p class="me">${esc(q)}</p><p>${esc(a)}</p>${extra}</div>`);
+ story.slice(0,full?4:k+1).forEach((s,i)=>{
+ s.before.forEach(([q,a])=>add(q,a));
+ if(i!==k||full)add(s.question,s.lead,btn('go:'+(4*g+i),ic('grid',14)+s.title+ic('next',13),'jumpLink')+(s.choice?`<p class="me chosen"><b>卡片選擇</b>${esc(s.choice)}</p>`:'')+(s.out?`<p>${esc(s.out.a)}<br>${esc(s.out.b)}</p>`:''))
+ });
+ popup(`${profiles[g][0]}的${full?'完整對話 · '+n+' 輪':'前 '+(turn-1)+' 輪對話'}`,`<div class="row">${portrait(g)}${stack(profiles[g][1],profiles[g][3])}</div>`+log.join(''),'past',`<small>依目前卡片選擇重建</small>${btn('close','回到卡片','mainBtn')}`);
+}
+function about(){
+ popup('Lumi 選購對話室',`<p>從 5 位買家的問題出發，試用 20 張不同的互動回覆卡片。每段故事有 4 個可以操作的時刻，中間的問答可以從「整段對話」讀到。</p><p>改變前一張的選項，後面的對話和判斷也會跟著變。可隨時回頭改選，或隱藏卡片底下的回應，單看操作介面。</p><p>這是離線互動示範。人物、對話、課程、機型、價格、維修條件與效能數據均為模擬，未連接商品資料庫或即時 AI，也不會代你傳訊息。</p><p>已選卡片與備註只存在此瀏覽器。操作分支只保留到重新整理為止，分享連結會開啟該張卡片的預設狀態。用鍵盤左右鍵可切換卡片。</p>`,'about',`<small>重新開始本段會保留已選清單。</small>${btn('restart','重設這段故事','btn')}`);
+}
+function savedList(){
+ const ids=selection(),body=ids.map(i=>`<section class="col g8"><div class="line">${btn('go:'+i,`${pad(i+1)}　${titles[i]}`+ic('next',15),'jumpLink')}${btn('remove:'+i,'移除','flat','移除'+titles[i])}</div><textarea rows="2" maxlength="360" placeholder="想保留或調整的地方…" aria-label="${titles[i]}的備註" data-note="${i}">${esc(saved[i])}</textarea></section>`).join('');
+ popup('已選卡片 · '+ids.length,body||`<p>看到想保留的設計，點標題旁的「選用」，就能在這裡加備註、複製連結。</p>${btn('close','繼續瀏覽','mainBtn')}`,'saved',ids.length?`<small id="hint">${storage?'只儲存在這個瀏覽器':'本機儲存失敗，請先複製'}</small>${btn('copy:saved',ic('copy',16)+'複製清單','mainBtn')}`:'');
+}
+const saveText=()=>`Lumi 選購對話室 · 已選 ${selection().length} 張\n\n`+selection().map(i=>`${pad(i+1)} ${titles[i]}（${profiles[Math.floor(i/4)][0]}）\n${url+anchor(i)}${saved[i]?'\n'+saved[i]:''}`).join('\n\n');
+async function copyValue(type){
+ const value=type==='saved'?saveText():storyNow().card.copies?.message;
+ if(!value)return;
+ try{await navigator.clipboard.writeText(value)}
+ catch{
+  const box=document.createElement('textarea');box.value=value;box.setAttribute('aria-label','複製文字');box.readOnly=true;
+  (dialog.open?$('.dialogBody'):$('#card')).append(box);box.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch{}
+  if(!ok){box.scrollIntoView({block:'nearest'});return}box.remove()
+ }
+ if(dialog.open&&$('#hint'))$('#hint').textContent='已複製卡片連結和備註';
+ else notice('已複製文字，沒有傳送訊息')
+}
+document.addEventListener('input',e=>{if(e.target.matches('[data-note]')){saved[e.target.dataset.note]=e.target.value;persist();if(!storage)$('#hint').textContent='無法儲存，請先複製'}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-act]');
+ if(!b||b.disabled)return;
+ const action=b.dataset.act,[a,k,j]=action.split(':'),s=states[current],wasFocused=document.activeElement===b;
+ switch(a){
+ case 'go':return go(+k);
+ case 'next':return go(current+1);
+ case 'prev':return go(current-1);
+ case 'close':return dialog.close();
+ case 'saved':return savedList();
+ case 'past':return past();
+ case 'finish':return past(true);
+ case 'about':return about();
+ case 'all':return catalog();
+ case 'copy':return copyValue(k);
+ case 'remove':delete saved[k];persist();renderTop();nav();controls();return savedList();
+ case 'save':
+  if(picked(current)){delete saved[current];notice('已從清單移除')}else{saved[current]='';notice('已選用「'+titles[current]+'」')}
+  persist();renderTop();nav();controls();break;
+ case 'phone':case 'wide':phone=a==='phone';controls();break;
+ case 'why':why=!why;controls();break;
+ case 'outcome':showResults=!showResults;controls();paint();break;
+ case 'reset':states[current]=initial()[current];paint();notice('已重設這張卡片');break;
+ case 'restart':states.splice(4*group(),4,...initial().slice(4*group(),4*group()+4));return go(group()*4);
+ case 'flip':s[k][+j]=!s[k][+j];paint();break;
+ case 'set':{
+   const [field,idx]=k.split('.');
+   if(idx===undefined)s[field]=+j;else s[field][+idx]=+j;
+   paint();break
+ }
+ case 'align':s.align.fill(!s.align.every(Boolean));paint();break;
+ case 'positions':s.pair=storyOrder[s.list].slice(2);paint();break;
+ case 'original':s.list=0;s.pair=[2,3];paint();break;
+ case 'pair':
+  if(s.pair.includes(+k))return notice('已選取這台，點另一台就能替換');
+  s.pair=[s.pair[1],+k];paint();break;
+ case 'adopt':s.official=s.budget;paint();notice('正式預算已改為 '+money(caps[s.official]));break;
+ case 'restore':s.budget=0;s.official=0;paint();break;
+ }
+ if(wasFocused)$(`button[data-act="${action}"]`)?.focus({preventScroll:true})
+});
+dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
+document.addEventListener('keydown',e=>{
+ if(dialog.open||e.metaKey||e.altKey||e.ctrlKey||e.target.matches('input,textarea,select'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(current+(e.key==='ArrowRight'?1:-1))}
+});
+window.addEventListener('popstate',()=>go(fromURL(),false));
+window.addEventListener('hashchange',()=>{if(fromURL()!==current)go(fromURL(),false)});
+render();
+
+</script>
+</body>
+</html>
