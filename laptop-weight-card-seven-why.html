@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>權重卡：七項全列與調整理由</title>
+<style>
+/* 這一頁是 Demo：不連系統、不真的聊天；資料是開發庫 3 張真的權重變化卡。
+   M 2026-12-17：
+   1. 七項權重全部留在卡上（不再收成「其他沒什麼變」）。
+   2. ＋／− 只標在系統有意調整的項（WeightChangeItem.because 有理由的）；為了湊 100% 被動跟著變的項，滑桿照動、數字照變，但不標。
+   3. 滑鼠移到 ＋／− 上：小浮窗說為什麼調高／調低。
+   影子用 M 在影子調整台給的那組數字。外觀照 White A。 */
+:root {
+  --panel: #EDF0F5; --chatbg: #E1E5EE; --group: #EBEEF4; --group2: #E2E7F0; --inner: #F2F4F8;
+  --edge: #2A2F3A; --bedge: #C3CADB; --ink: #12151C; --ink2: #454C5D; --ink3: #5A6174;
+  --accent: #2340C4; --accent-ink: #1A2F96; --accent-soft: #DDE4F7; --signal: #F0602A; --good: #1D7349;
+  --line: #D7DCE6;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+  --sh-card: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16);
+  --cw: 500px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--panel); color: var(--ink); font: 14px/1.6 var(--sans); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 80px; }
+h1 { font: 700 22px/1.3 var(--display); margin: 0 0 4px; }
+.lead { color: var(--ink2); margin: 0 0 10px; max-width: 78ch; }
+
+/* 控制列 */
+.bar { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gl { font: 600 12px var(--sans); color: var(--ink3); margin-right: 2px; }
+.btn { appearance: none; min-height: 32px; padding: 0 12px; border: 1.3px solid var(--edge); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px var(--sans); cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--group); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn .k { font: 600 11px var(--mono); opacity: .55; margin-right: 5px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-ink); }
+.btn.sm { min-height: 28px; padding: 0 10px; font-size: 12.5px; }
+label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+.scrub { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 260px; }
+.scrub input { flex: 1; min-width: 120px; accent-color: var(--accent); }
+.scrub output { font: 12px var(--mono); color: var(--ink2); min-width: 8.5em; text-align: right; }
+.picks { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+.picks .gname { font: 600 12px var(--sans); color: var(--ink3); white-space: nowrap; }
+.picks .gname small { display: block; font-weight: 400; font-size: 11px; }
+
+.desc { margin-top: 12px; background: #fff; border-radius: 16px; padding: 10px 14px; box-shadow: var(--sh-card); font-size: 13px; color: var(--ink2); }
+.desc b.h { display: block; font: 600 14px var(--display); color: var(--ink); margin-bottom: 2px; }
+.desc p { margin: 0; }
+.desc ul { margin: 2px 0 0; padding-left: 1.2em; }
+.desc em { font-style: normal; font-weight: 600; color: var(--ink); }
+
+/* 卡片骨架（White A） */
+.card { position: relative; background: var(--inner); border-radius: 16px; padding: 12px 14px; font-size: 13.5px; }
+.sec { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 15px; border-radius: 999px; background: #fff; border: 1.3px solid var(--edge); color: var(--ink); font: 500 13px var(--sans); cursor: pointer; }
+.wc2 .eb { display: flex; align-items: center; gap: 8px; font: 600 12px/1.3 var(--sans); color: var(--ink3); }
+.wc2 .eb::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
+.wc2 .st { margin-left: auto; font: 600 11px/1 var(--sans); font-style: normal; padding: 5px 9px; border-radius: 99px; background: var(--group2); color: var(--ink3); transition: background .25s, color .25s; }
+.wc2 .st.s1 { background: var(--accent-soft); color: var(--accent-ink); }
+.wc2 .st.s2 { background: var(--ink); color: #fff; }
+.grow { overflow: hidden; height: 0; opacity: 0; }
+.grow > .in { padding-top: 12px; }
+.wc2 .body { padding-top: 12px; }
+.wc2 .concl { margin: 0; font: 650 14.5px/1.5 var(--display); }
+.wc2 .concl-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--ink2); }
+.wc2 .foot .why { margin: 0; font-size: 12.5px; color: var(--ink2); line-height: 1.55; }
+.wc2 .foot .why b { font-weight: 600; color: var(--ink3); margin-right: 6px; }
+.wc2 .foot .rest { margin: 3px 0 0; font-size: 12px; color: var(--ink3); }
+.wc2 .foot .fr { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.wc2 .foot .key { font-size: 11.5px; color: var(--ink3); flex: 1; min-width: 12em; }
+
+/* ================= 滑桿列（現在的樣子，不放小三角和「原 11」） =================
+   每一列 JS 只寫幾個數：--p0 原本、--p 現在、--lo/--hi 兩者之間那一段、--on 輪到這一列了沒、--far 圓鈕離原位夠遠了沒。
+   下面每個細節只是用這幾個數多畫一點東西。.live 高 30px、中線 y＝15；軌道 y 12～18；圓鈕 y 5～25。 */
+.sr .box { background: #fff; border-radius: 18px; padding: 2px 14px; box-shadow: var(--sh-card); }
+.sr .r { position: relative; display: grid; grid-template-columns: 2.7em minmax(0, 1fr) auto 3.1em; grid-template-areas: "lb sl out dc"; column-gap: 10px; align-items: center; min-height: 58px; }
+.sr .r + .r { border-top: 1px dashed var(--line); }
+.sr .r::before { content: ""; position: absolute; inset: 4px -8px; border-radius: 12px; background: var(--accent-soft); opacity: calc(var(--hl, 0) * .5); pointer-events: none; }
+.sr .lb { grid-area: lb; position: relative; font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+.sr .sl { grid-area: sl; position: relative; margin: 0 11px; min-width: 0; }
+.sr output { grid-area: out; position: relative; min-width: 2.5em; text-align: right; font: 600 19px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr output small { font-size: 11px; font-weight: 500; color: var(--ink3); margin-left: 1px; }
+.sr .dc { grid-area: dc; position: relative; justify-self: start; display: inline-block; font: 700 12px/20px var(--mono); padding: 0 7px; border-radius: 999px; white-space: nowrap; font-style: normal; font-variant-numeric: tabular-nums; opacity: 0; }
+.sr .dc.up { background: var(--accent); color: #fff; }
+.sr .dc.dn { background: #fff; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.sr.wide .r { grid-template-columns: auto 1fr auto auto; grid-template-areas: "lb . out dc" "sl sl sl sl"; row-gap: 3px; padding: 9px 0 12px; }
+.sr.wide .sl { margin: 0 12px; }
+.sr .live { position: relative; height: 30px; }
+.sr .tk { position: absolute; left: 0; right: 0; top: 12px; height: 6px; border-radius: 99px; background: #D5DAE4; overflow: hidden; }
+.sr .fl { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 100%); background: var(--ink); }
+.sr .th { position: absolute; top: 5px; left: calc(var(--p) * 100%); width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 0 0 calc(var(--hl, 0) * 6px) rgba(35, 64, 196, .2), 0 4px 10px -2px rgba(22, 30, 52, .35); z-index: 3; }
+
+
+
+/* ================= 版面 ================= */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; margin-top: 14px; }
+.stagebox { background: var(--chatbg); border-radius: 20px; padding: 14px; overflow: auto; }
+.stagebox .zoomer { width: var(--cw); max-width: none; margin: 0 auto; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; }
+.panel { background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: var(--sh-card); display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; }
+.panel h2 { margin: 0; font: 700 15px var(--display); }
+.opt { display: flex; flex-direction: column; gap: 6px; }
+.opt .gl { font-size: 12.5px; color: var(--ink); }
+.opt p { margin: 0; font-size: 12px; color: var(--ink3); }
+.legend { font-size: 12.5px; color: var(--ink2); border-top: 1px solid var(--line); padding-top: 10px; }
+.legend ul { margin: 4px 0 0; padding-left: 1.2em; }
+.legend li + li { margin-top: 3px; }
+.legend b { color: var(--ink); }
+.msg { font-size: 12.5px; color: var(--good); }
+.foot-note { margin-top: 18px; text-align: center; font-size: 12px; color: var(--ink3); }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .panel { position: static; } }
+
+/* ================= 影子（M 給的數字，固定） ================= */
+.card { --s-a: .13; --s-b: 3.4; --s-h: 58; --s-w: 1.54; --s-q: 1.2; --s-x: 0; --s-y: 1; --s-t: .32; }
+.sh { position: absolute; pointer-events: none; border-radius: 50%;
+  left: calc(var(--p0) * 100% + var(--s-x) * 1px); top: calc(15px + var(--s-y) * 1px);
+  width: calc(20px * var(--s-w)); height: calc(20px * var(--s-w) * var(--s-q)); transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgb(22 30 52) calc(var(--s-h) * 1%), rgb(22 30 52 / 0) 100%);
+  filter: blur(calc(var(--s-b) * 1px)); opacity: calc(var(--s-a) * var(--sf, 0)); }
+.card .sr .th { box-shadow: 0 0 0 calc(var(--hl, 0) * 6px) rgba(35, 64, 196, .2), 0 1.5px 3px rgba(22, 30, 52, calc(var(--s-t) * var(--on, 0))), 0 4px 10px -2px rgba(22, 30, 52, calc(.35 * (1 - var(--on, 0)))); }
+
+/* ================= 七項全列：被動跟著變的列 ================= */
+.sr .r { min-height: 50px; }
+.sr .r.passive .lb, .sr .r.passive output { color: var(--ink2); }
+.sr .r.passive.dim .lb, .sr .r.passive.dim output { color: var(--ink3); font-weight: 500; }
+.sr .r.passive.dim .fl { background: var(--ink3); }
+
+/* ================= ＋／− 標籤與理由浮窗 ================= */
+.sr .dc[hidden] { display: none; }
+.sr .dc.why { cursor: help; }
+.sr .dc.why:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tip { position: absolute; right: -4px; bottom: calc(100% + 10px); width: 236px; padding: 10px 12px; border-radius: 12px; background: var(--ink); color: #fff;
+  font: 400 12.5px/1.55 var(--sans); white-space: normal; text-align: left; letter-spacing: 0; box-shadow: 0 10px 28px -8px rgba(22, 30, 52, .55);
+  opacity: 0; transform: translateY(4px); transition: opacity .16s, transform .16s; pointer-events: none; z-index: 20; }
+.tip::after { content: ""; position: absolute; right: 18px; top: 100%; border: 6px solid transparent; border-top-color: var(--ink); }
+.tip b { display: block; font: 600 12.5px/1.4 var(--sans); margin-bottom: 3px; }
+.tip b span { font-family: var(--mono); font-weight: 500; opacity: .7; margin-left: 6px; }
+.tip.down { bottom: auto; top: calc(100% + 10px); }
+.tip.down::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--ink); }
+.dc.why:hover .tip, .dc.why:focus .tip, .dc.why.open .tip { opacity: 1; transform: none; }
+.r:has(.dc.why:hover), .r:has(.dc.why.open), .r:has(.dc.why:focus) { z-index: 10; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>權重卡：七項全列、只標系統調的、滑過看理由</h1>
+  <p class="lead">七項權重全部留在卡上。只有系統因為你說的話<b>有意調整</b>的項，才會出現 ＋／− 標籤；其他項是為了湊滿 100% 跟著變的，滑桿照動、數字照變，但不標。滑鼠移到 ＋／− 上（手機點一下），會跳出小浮窗說為什麼調。影子用你在調整台給的數字。</p>
+
+  <div class="layout">
+    <div>
+      <div class="stagebox"><div class="zoomer" id="zoomer"><div id="cardhost"></div></div></div>
+      <div class="ctl">
+        <div class="group" id="gSet"><span class="gl">資料</span></div>
+      </div>
+      <div class="ctl">
+        <div class="group" id="gZoom"><span class="gl">放大</span></div>
+        <div class="group" id="gSpeed"><span class="gl">速度</span></div>
+        <div class="group" id="gWidth"><span class="gl">寬度</span></div>
+        <label class="chk"><input type="checkbox" id="cLoop"> 自動重播</label>
+      </div>
+      <div class="ctl">
+        <button class="btn primary" id="bReplay" type="button">↻ 重播（R）</button>
+        <button class="btn" id="bPlay" type="button">❚❚ 暫停</button>
+        <div class="scrub"><input type="range" id="scrub" min="0" max="1000" step="10" value="0" aria-label="拖動看任一時間點"><output id="tOut">0.0 秒</output></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>可以切換看看</h2>
+      <div class="opt"><span class="gl">＋／− 標在哪些項</span><div class="group" id="gBadge"></div><p id="pBadge"></p></div>
+      <div class="opt"><span class="gl">七項的順序</span><div class="group" id="gOrder"></div><p id="pOrder"></p></div>
+      <div class="opt"><span class="gl">跟著變的項怎麼動</span><div class="group" id="gPassive"></div><p id="pPassive"></p></div>
+      <div class="opt"><span class="gl">跟著變的項的字</span><div class="group" id="gDim"></div><p id="pDim"></p></div>
+      <div class="legend" id="legend"></div>
+      <div class="row"><button class="btn primary" id="bCopy" type="button">複製我的選擇</button><span class="msg" id="copyMsg"></span></div>
+    </div>
+  </div>
+  <p class="foot-note">Demo 2026-12-17；速度 1× ＝ 系統裡的實際秒數；外觀照 White A</p>
+</div>
+
+<script>
+"use strict";
+/* ================= 資料：開發庫 3 張真的權重變化卡（vals＝7 維前後比重，items＝卡片上列出的項目） ================= */
+const LABELS = { performance: "性能", display: "螢幕", portability: "便攜", battery: "續航", thermal: "散熱", noise: "安靜", expandability: "擴充" };
+const ORDER = ["performance", "display", "portability", "battery", "thermal", "noise", "expandability"];
+const RAW = {
+  big: {
+    name: "大變動", hint: "性能 11→35",
+    user: "性能優先，重一點沒關係",
+    above: "好，那就往性能走。我把性能權重從 11 拉到 35、便攜從 29 降到 9，散熱維持在 22，CPU 多核和顯卡的重要度也一起調高了。你每天還是要背去學校，但既然你說重一點沒關係，這個取捨就照你的說法走。",
+    below: "先講現在的狀況：在你目前的條件下，主候選池只有 2 台，都是 14 吋的 ThinkPad T14p。純看性能，Ultra 7 356H 加 RTX 5060 那台分數高一點，但它散熱比較吃虧。",
+    because: "用戶說性能優先、重一點沒關係，所以把性能拉高、便攜降下來，散熱維持高檔",
+    vals: { performance: [11, 35], display: [22, 18], portability: [29, 9], battery: [11, 9], thermal: [25, 22], noise: [1, 5], expandability: [1, 2] },
+    items: ["performance", "portability", "display", "noise", "thermal"],
+  },
+  mid: {
+    name: "中等", hint: "便攜 10→20",
+    user: "幾乎每天都要帶著走",
+    above: "幾乎每天都要背著走，那重量就不能只看規格表上的數字了。我把便攜和續航調高一些，性能還是最重的一塊但降了一點，螢幕也保留份量。",
+    below: "照這樣排下來，前段還是效能取向的 16 吋機，但幾台輕的也追得很快。我挑 5 台，從「性能優先但要扛得動」到「真的輕」都有，每台卡片上寫了差在哪、要接受什麼。",
+    because: "每天背出門剪 4K：便攜與續航拉高，性能仍最重要但稍微讓位給重量",
+    vals: { performance: [36, 30], display: [20, 18], portability: [10, 20], battery: [8, 12], thermal: [12, 10], noise: [5, 5], expandability: [9, 5] },
+    items: ["portability", "performance", "battery", "expandability"],
+  },
+  small: {
+    name: "小幅", hint: "擴充 4→9",
+    user: "我要剪 4K 影片，常用 Premiere Pro，預算 7 萬以內",
+    above: "也因為你是剪片，而不是一般文書使用，我先把權重調成：性能、螢幕、散熱調高，擴充（記憶體、SSD）也拉高一些，便攜和續航相對放低。",
+    below: "不過在給你清單之前，想先確認一件事：這台會常帶出門嗎？如果幾乎都放桌上，就可以選 16 吋、散熱與顯卡都比較強的機器；如果要常帶，就得在重量上做點取捨。",
+    because: "剪 4K 影片：性能、螢幕、散熱最重要，擴充（記憶體、SSD）也比一般文書重要",
+    vals: { performance: [33, 36], display: [21, 20], portability: [14, 10], battery: [12, 8], thermal: [10, 12], noise: [6, 5], expandability: [4, 9] },
+    items: ["expandability", "portability", "battery", "performance"],
+  },
+};
+
+/* ================= 小工具 ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const pr = (t, s, d) => (s == null ? 0 : d <= 0 ? (t >= s ? 1 : 0) : clamp01((t - s) / d));
+const eio = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const eout = (k) => 1 - Math.pow(1 - k, 3);
+const sign = (d) => (d > 0 ? `＋${d}` : `−${Math.abs(d)}`);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const backOut = (k) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
+function popAt(el, k) {
+  if (k <= 0) { el.style.opacity = 0; el.style.transform = "scale(.6)"; return; }
+  el.style.opacity = clamp01(k * 3);
+  el.style.transform = k < 1 ? `scale(${(0.6 + 0.4 * backOut(k)).toFixed(3)})` : "";
+}
+function setupGrow(el) { el.style.height = "auto"; el._nat = el.firstElementChild ? el.firstElementChild.offsetHeight : 0; el.style.height = "0px"; }
+function growTo(el, k) { el.style.height = (el._nat * eout(k)).toFixed(1) + "px"; el.style.opacity = clamp01(k * 1.5); }
+
+function makeSet(key) {
+  const r = RAW[key];
+  const all = ORDER.map((dim, i) => ({ dim, i, label: LABELS[dim], from: r.vals[dim][0], to: r.vals[dim][1], d: r.vals[dim][1] - r.vals[dim][0] }));
+  const by = Object.fromEntries(all.map((a) => [a.dim, a]));
+  const items = r.items.map((d) => by[d]);
+  const rest = all.filter((a) => !r.items.includes(a.dim));
+  const idx = Object.fromEntries(all.map((a) => [a.dim, a.i]));
+  const F0 = Object.fromEntries(all.map((a) => [a.dim, a.from]));
+  const F1 = Object.fromEntries(all.map((a) => [a.dim, a.to]));
+  return { key, ...r, all, by, items, rest, idx, F0, F1 };
+}
+/** 變動最大的排前面（同樣大的保持原順序）；和系統 WeightChangeViews 一樣。 */
+const bySize = (list) => list.map((x, i) => ({ x, i })).sort((a, b) => Math.abs(b.x.d) - Math.abs(a.x.d) || a.i - b.i).map((o) => o.x);
+const sortByVals = (dims, vals, S) => [...dims].sort((a, b) => vals[b] - vals[a] || S.idx[a] - S.idx[b]);
+const rankOf = (dim, vals, S) => sortByVals(ORDER, vals, S).indexOf(dim) + 1;
+/** 尺的最大值：最大的數字往上取到 10 的倍數，至少 20（同系統 scaleMax）。 */
+const scaleMax = (list) => Math.max(20, Math.ceil((Math.max(0, ...list.flatMap((x) => [x.from, x.to])) + 1) / 10) * 10);
+
+/** 結論句：程式從數字算出來（最大的變化＋名次＋最在意的是誰）。 */
+function conclusion(S) {
+  const big = bySize(S.items)[0];
+  const r0 = rankOf(big.dim, S.F0, S), r1 = rankOf(big.dim, S.F1, S);
+  const top0 = sortByVals(ORDER, S.F0, S)[0], top1 = sortByVals(ORDER, S.F1, S)[0];
+  let main = r0 !== r1 ? `${big.label}從第 ${r0} 名${r1 < r0 ? "升" : "降"}到第 ${r1} 名` : `${big.label}${big.d > 0 ? "調高" : "調低"}了 ${Math.abs(big.d)}%`;
+  if (top1 !== top0) main += top1 === big.dim ? "，現在是你最在意的一項" : `，現在最在意的是${LABELS[top1]}`;
+  else main += top1 === big.dim ? "，仍是你最在意的一項" : `；最在意的仍是${LABELS[top1]}`;
+  const decs = bySize(S.items.filter((x) => x.d < 0)), incs = bySize(S.items.filter((x) => x.d > 0));
+  const sub = big.d > 0 ? (decs[0] ? `多出來的比重，主要是從${decs[0].label}挪過來的` : "") : (incs[0] ? `讓出來的比重，主要給了${incs[0].label}` : "");
+  return { main, sub };
+}
+
+
+/* ================= 系統有意調整的項＋理由（＝WeightChangeItem.because 有字的）=================
+   這裡是照每張卡上面那段話整理的；沒寫在這裡的項＝為了湊 100% 跟著變，不標 ＋／−。 */
+const WHY = {
+  big: {
+    performance: "你說性能優先、重一點沒關係，所以把性能拉到最重要。",
+    portability: "你說重一點沒關係，所以便攜可以讓出比重給性能。",
+  },
+  mid: {
+    portability: "你說幾乎每天都要帶著走，重量和大小要多算一點。",
+    battery: "每天帶出門，離開插座的時間比較長，續航跟著調高。",
+    performance: "性能還是最重的一塊，只是讓一點比重給便攜和續航。",
+  },
+  small: {
+    performance: "剪 4K、用 Premiere Pro，CPU 和顯卡會被吃滿，性能最重要。",
+    thermal: "剪片輸出常常一跑很久，散熱不好會降速。",
+    expandability: "4K 素材很吃記憶體和硬碟空間，之後能不能加很重要。",
+    portability: "剪片大多放在桌上，便攜可以先放低。",
+    battery: "剪片通常會插電，續航可以先放低。",
+  },
+};
+function makeSet7(key) {
+  const S = makeSet(key);
+  S.why = WHY[key];
+  S.items = S.all.filter((a) => S.why[a.dim]); // 有意調整的項（結論句只看這些）
+  return S;
+}
+
+/* ================= 時間表：有意調整的逐項演，跟著變的最後一起動（或和最後一項一起動） ================= */
+const T0 = 560; // 卡片 0～260ms 出場，停在「原本」到 560ms 才開始變
+const DUR = 520; // 圓鈕滑一次
+function plan(S, concl) {
+  const lead = 80, tail = 100;
+  const ord = bySize(S.items), passive = S.all.filter((a) => !S.why[a.dim]);
+  const R = {}, phases = [{ n: "原本", s: 0, e: T0 }];
+  let s = T0;
+  for (const x of ord) {
+    const ts = s + lead, e = ts + DUR + tail;
+    R[x.dim] = { s, ts, chip: ts + DUR * 0.9, hlEnd: e - 60 };
+    phases.push({ n: x.label, s, e });
+    s = e;
+  }
+  if (passive.length) {
+    if (state.passive === "after") {
+      const ts = s + 60, e = ts + DUR + tail;
+      for (const x of passive) R[x.dim] = { s, ts, chip: null, hlEnd: null, passive: true };
+      phases.push({ n: "其他跟著變", s, e });
+      s = e;
+    } else {
+      // 和每一項有意調整一起：每次有意調整，被動的項一起挪一點（照比例分攤）
+      for (const x of passive) R[x.dim] = { s: T0, ts: T0 + lead, chip: null, hlEnd: null, passive: true, spread: true, end: s - tail };
+    }
+  }
+  const tE = s + 160;
+  phases[phases.length - 1].e = tE;
+  const headBot = concl ? tE + 80 : null, foot = concl ? tE + 380 : tE + 80, end = foot + 360;
+  phases.push({ n: concl ? "結論＋說明" : "說明", s: tE, e: end });
+  return { R, ord, first: T0, tE, headBot, foot, end, phases };
+}
+
+/* ================= 滑桿列：七項全列 ================= */
+function buildRows(body, S, P, phone) {
+  const max = scaleMax(S.all);
+  const list = state.order === "fixed" ? S.all : [...P.ord, ...S.all.filter((a) => !S.why[a.dim])];
+  const badgeOn = (x) => x.d !== 0 && (state.badge === "all" || S.why[x.dim]);
+  body.innerHTML = `<div class="sr${phone ? " wide" : ""}"><div class="box">${list.map((x, i) => {
+    const p0 = (x.from / max).toFixed(4), ud = x.d > 0 ? "up" : "dn", why = S.why[x.dim];
+    const tip = why ? `<span class="tip${i === 0 ? " down" : ""}" role="tooltip"><b>${x.d > 0 ? "為什麼調高" : "為什麼調低"}<span>${x.from}→${x.to}%</span></b>${esc(why)}</span>` : "";
+    const chip = badgeOn(x) ? `<i class="dc ${ud}${why ? " why" : ""}"${why ? ` tabindex="0" aria-label="${x.label}${x.d > 0 ? "調高" : "調低"}的理由"` : ""}>${sign(x.d)}${tip}</i>` : `<i class="dc" hidden></i>`;
+    return `<div class="r ${ud}${why ? "" : " passive"}${!why && state.dim ? " dim" : ""}" data-dim="${x.dim}" style="--p0:${p0};--p:${p0}"><b class="lb">${x.label}</b>` +
+      `<div class="sl"><div class="live"><i class="sh"></i><div class="tk"><i class="fl"></i></div><i class="th"></i></div></div>` +
+      `<output><span class="num">${x.from}</span><small>%</small></output>${chip}</div>`;
+  }).join("")}</div></div>`;
+  const rows = list.map((x) => { const r = body.querySelector(`[data-dim="${x.dim}"]`); return { x, r, num: $(".num", r), dc: $(".dc", r) }; });
+  // 手機：點一下打開浮窗，點別的地方關掉
+  $$(".dc.why", body).forEach((el) => (el.onclick = (e) => { e.stopPropagation(); const was = el.classList.contains("open"); $$(".dc.open").forEach((o) => o.classList.remove("open")); el.classList.toggle("open", !was); }));
+  return {
+    update(t) {
+      for (const o of rows) {
+        const x = o.x, R = P.R[x.dim], st = o.r.style;
+        const k = R.spread ? pr(t, R.ts, R.end - R.ts) : pr(t, R.ts, DUR);
+        const kk = R.spread ? k : eio(k);
+        st.setProperty("--p", ((x.from + x.d * kk) / max).toFixed(4));
+        st.setProperty("--on", (R.passive ? pr(t, R.ts, 220) : pr(t, R.s, 220)).toFixed(3));
+        st.setProperty("--sf", (t >= R.ts ? 1 : 0).toFixed(3)); // 影子一直在圓鈕底下，圓鈕滑走就露出來
+        st.setProperty("--hl", R.passive ? "0" : Math.min(pr(t, R.s, 150), 1 - pr(t, R.hlEnd, 260)).toFixed(3));
+        o.num.textContent = Math.round(x.from + x.d * (R.spread ? k : eout(clamp01(k * 1.15))));
+        if (!o.dc.hidden) popAt(o.dc, R.chip != null ? pr(t, R.chip, 340) : pr(t, R.ts + DUR * 0.9, 340));
+      }
+    },
+  };
+}
+
+/* ================= 卡片 ================= */
+function buildCard(host, S, P) {
+  const C = conclusion(S);
+  const card = document.createElement("div");
+  card.className = "card wc2";
+  card.innerHTML = `
+    <div class="eb"><span>考量比重</span><em class="st">原本</em></div>
+    <div class="body"></div>
+    <div class="grow g-bot"><div class="in"><div><p class="concl">${C.main}</p>${C.sub ? `<p class="concl-sub">${C.sub}</p>` : ""}</div></div></div>
+    <div class="grow g-foot"><div class="in foot">
+      <p class="why"><b>為什麼</b>${esc(S.because)}</p>
+      <div class="fr"><button type="button" class="sec">自己調整比重</button><span class="key">7 項加起來固定 100%：一項多了，別項就得少</span></div>
+    </div></div>`;
+  host.appendChild(card);
+  const rows = buildRows($(".body", card), S, P, state.phone);
+  const stEl = $(".st", card), gBot = $(".g-bot", card), gFoot = $(".g-foot", card);
+  [gBot, gFoot].forEach(setupGrow);
+  return {
+    update(t) {
+      const ci = eout(pr(t, 0, 260));
+      card.style.opacity = ci; card.style.transform = ci < 1 ? `translateY(${((1 - ci) * 8).toFixed(1)}px)` : "";
+      const s = t < P.first ? 0 : t < P.tE ? 1 : 2;
+      stEl.textContent = ["原本", "調整中", "已調整"][s]; stEl.className = "st s" + s;
+      growTo(gBot, P.headBot != null ? pr(t, P.headBot, 360) : 0);
+      growTo(gFoot, pr(t, P.foot, 380));
+      rows.update(t);
+    },
+  };
+}
+
+/* ================= 狀態 ================= */
+const KEY = "wcard-seven-why-1";
+const state = { set: "big", speed: 1, phone: false, concl: true, zoom: 1, loop: false, badge: "why", order: "fixed", passive: "after", dim: true };
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const OPTS = {
+  badge: [{ id: "why", label: "只有系統調的", p: "有理由的項才標 ＋／−，滑過看理由（你要的做法）。" }, { id: "all", label: "有變就標（舊）", p: "舊做法：數字有變就標，跟著變的也標，但沒有理由可看。" }],
+  order: [{ id: "fixed", label: "固定順序", p: "七項永遠同一個順序，同一項每次都在同一個位置。" }, { id: "first", label: "系統調的排前面", p: "有意調整的照變動大小排前面，跟著變的排後面。" }],
+  passive: [{ id: "after", label: "最後一起動", p: "系統調的逐項演完，跟著變的再一起挪到新數字。" }, { id: "spread", label: "邊演邊跟著挪", p: "每演一項，跟著變的就同時慢慢挪一點，演完剛好到位。" }],
+  dim: [{ id: true, label: "淡一點", p: "跟著變的項名字和數字淡一點，一眼分得出哪些是系統調的。" }, { id: false, label: "一樣", p: "七項的字都一樣深，只靠 ＋／− 分。" }],
+};
+
+let stage = null, TOTAL = 1, T = 0, playing = true, last = null, hold = 0, hovering = false;
+const scrub = $("#scrub"), tOut = $("#tOut"), bPlay = $("#bPlay");
+function rebuild(keepTime) {
+  document.documentElement.style.setProperty("--cw", state.phone ? "375px" : "500px");
+  $("#zoomer").style.zoom = state.zoom;
+  const host = $("#cardhost"); host.innerHTML = "";
+  const S = makeSet7(state.set), P = plan(S, state.concl);
+  stage = buildCard(host, S, P);
+  $$(".dc.why", host).forEach((el) => { el.addEventListener("mouseenter", () => (hovering = true)); el.addEventListener("mouseleave", () => (hovering = false)); });
+  TOTAL = P.end + 200; scrub.max = Math.round(TOTAL);
+  renderControls(S);
+  if (keepTime) { T = Math.min(T, TOTAL); render(); } else replay();
+}
+function render() {
+  stage.update(T);
+  scrub.value = Math.round(T);
+  tOut.textContent = `${(T / 1000).toFixed(1)} / ${(TOTAL / 1000).toFixed(1)} 秒`;
+}
+function replay() { T = 0; hold = 0; playing = true; last = null; bPlay.textContent = "❚❚ 暫停"; render(); }
+function tick(now) {
+  if (playing) {
+    if (last == null) last = now;
+    const dt = now - last; last = now;
+    if (T >= TOTAL) {
+      if (!hovering && !$(".dc.open")) hold += dt; // 正在看理由時不重播
+      if (!state.loop) { playing = false; bPlay.textContent = "▶ 播放"; }
+      else if (hold > 2500) replay();
+    } else { T = Math.min(TOTAL, T + dt * state.speed); render(); }
+  } else last = null;
+  requestAnimationFrame(tick);
+}
+
+/* ================= 控制 ================= */
+function btnGroup(host, items, cur, onPick) {
+  $$(".btn", host).forEach((b) => b.remove());
+  for (const it of items) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn sm";
+    b.setAttribute("aria-pressed", String(it.id === cur));
+    b.innerHTML = it.label;
+    b.onclick = () => onPick(it.id);
+    host.appendChild(b);
+  }
+}
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+function renderControls(S) {
+  btnGroup($("#gZoom"), [1, 1.5, 2].map((s) => ({ id: s, label: `${s}×` })), state.zoom, (id) => { state.zoom = id; save(); rebuild(true); });
+  btnGroup($("#gSet"), Object.entries(RAW).map(([k, r]) => ({ id: k, label: `${r.name}<span class="k" style="margin:0 0 0 6px">${r.hint}</span>` })), state.set, (id) => { state.set = id; save(); rebuild(); });
+  btnGroup($("#gSpeed"), [0.5, 1].map((s) => ({ id: s, label: `${s}×` })), state.speed, (id) => { state.speed = id; save(); renderControls(S); });
+  btnGroup($("#gWidth"), [{ id: false, label: "電腦" }, { id: true, label: "手機" }], state.phone, (id) => { state.phone = id; save(); rebuild(); });
+  for (const k of Object.keys(OPTS)) {
+    btnGroup($("#g" + cap(k)), OPTS[k], state[k], (id) => { state[k] = id; save(); rebuild(); });
+    $("#p" + cap(k)).textContent = OPTS[k].find((o) => o.id === state[k]).p;
+  }
+  $("#cLoop").checked = state.loop;
+  const s = S || makeSet7(state.set);
+  $("#legend").innerHTML = `<b>這張卡系統有意調整的：</b><ul>${s.items.map((x) => `<li><b>${x.label} ${sign(x.d)}</b>　${esc(s.why[x.dim])}</li>`).join("")}</ul>` +
+    `<p style="margin:6px 0 0">跟著變、不標的：${s.all.filter((a) => !s.why[a.dim]).map((a) => `${a.label} ${a.from}→${a.to}`).join("、")}</p>`;
+}
+
+$("#cLoop").onchange = (e) => { state.loop = e.target.checked; save(); if (state.loop && T >= TOTAL) replay(); };
+$("#bReplay").onclick = replay;
+bPlay.onclick = () => {
+  if (!playing && T >= TOTAL) { replay(); return; }
+  playing = !playing; last = null; bPlay.textContent = playing ? "❚❚ 暫停" : "▶ 播放";
+};
+scrub.oninput = () => { playing = false; bPlay.textContent = "▶ 播放"; T = +scrub.value; render(); };
+document.addEventListener("click", () => $$(".dc.open").forEach((o) => o.classList.remove("open")));
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest && e.target.closest("input, textarea")) return;
+  if (e.key === "r" || e.key === "R") replay();
+  if (e.key === " ") { e.preventDefault(); bPlay.click(); }
+});
+$("#bCopy").onclick = async () => {
+  const pick = Object.keys(OPTS).map((k) => `${$("#g" + cap(k)).previousElementSibling ? "" : ""}${{ badge: "＋／− 標在", order: "順序", passive: "跟著變的怎麼動", dim: "跟著變的字" }[k]}：${OPTS[k].find((o) => o.id === state[k]).label}`).join("\n");
+  const text = `權重卡七項全列 Demo 我選：\n${pick}`;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    ta.remove();
+  }
+  $("#copyMsg").textContent = ok ? "已複製，貼給 Lumi 就好" : "複製失敗";
+};
+window.__demo = { seek(t) { playing = false; T = t; render(); }, get total() { return TOTAL; }, set(o) { Object.assign(state, o); rebuild(); } };
+
+rebuild();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

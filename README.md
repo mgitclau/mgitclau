@@ -111,4 +111,5 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 滑桿條「原本在哪」圖形細節 Demo（外觀不換＝滑桿條＋逐項重演；不放原值的數字或文字，只加圖形小細節讓人看得出圓鈕原本在哪；24 個細節分 7 種想法：痕跡、分身、軌道、光與層、連接、紋理、動作；每個一個開關可疊開；全部並排／放在對話裡、開發庫 3 張真卡、可拖時間軸與慢放、電腦／手機、複製我的選擇） | https://mgitclau.github.io/mgitclau/laptop-weight-slider-origin.html | 2026-12-17 |
 | AI 筆電選購助手 · 滑桿條「影子留下」「失焦」微調 Demo（從 24 個細節裡挑出來的兩個，想法不變只修小毛病；各有原版＋A／B／C 三個微調版，每一版比前一版多改一件事；全部並排／放在對話裡、開發庫 3 張真卡、可拖時間軸與慢放、電腦／手機、複製我的選擇） | https://mgitclau.github.io/mgitclau/laptop-weight-slider-origin-tune.html | 2026-12-17 |
 | AI 筆電選購助手 · 滑桿條「影子」參數調整台（只調影子：8 組預設起點＋深淺／擴散／硬度／大小／扁度／偏移／疊層／出現時間／貼地影滑桿即時看效果、可放大、複製這組參數） | https://mgitclau.github.io/mgitclau/laptop-weight-slider-shadow-tune.html | 2026-12-17 |
+| AI 筆電選購助手 · 權重卡七項全列與調整理由 Demo（七項都留在卡上；＋／− 只標系統有意調整的項、滑過看理由浮窗；影子用調整台定好的數字；可切換標法／順序／跟著變的動法與字色、開發庫 3 張真卡） | https://mgitclau.github.io/mgitclau/laptop-weight-card-seven-why.html | 2026-12-17 |
 | AI 筆電選購助手 · Lumi 選購對話室（5 位買家、20 張全新互動卡片。可回看完整對話，改選後觀察後續建議，支援手機預覽、選用、備註與複製清單） | https://mgitclau.github.io/mgitclau/laptop-buying-stories.html | 2026-12-17 |
