@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>滑桿條 × 逐項重演：8 種風格</title>
+<title>滑桿條 × 逐項重演：原本怎麼留</title>
 <style>
 /* 這一頁是 Demo：不連系統、不真的聊天；資料是開發庫 3 張真的權重變化卡。
    骨架固定＝「滑桿條」＋「逐項重演」（M 2026-12-17 選的）；這裡只換風格（材質＋動法）和「原本怎麼留」。
@@ -72,6 +72,7 @@ label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: 18px 16px; margin-top: 16px; align-items: start; }
 .cell h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px 2px; font: 600 14px var(--display); }
 .cell h3 .k { font: 600 12px var(--mono); color: var(--ink3); }
+.cell h3 small { font-weight: 400; font-size: 12px; color: var(--ink3); }
 .cell h3 button { margin-left: auto; min-height: 26px; font-size: 12px; padding: 0 10px; }
 .cell.cur h3 { color: var(--accent); }
 .cell .cellstage { background: #fff; border: 1.5px solid var(--bedge); border-radius: 18px; padding: 10px; }
@@ -288,6 +289,67 @@ label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px
 .sk-s8 .sr .t2 .f2 { background: none; height: 0; top: 7px; border-top: 2px dashed #8A93A6; border-radius: 0; }
 .sk-s8 .sr .t2 .n2 { font: 13px/14px var(--handnum); color: #6B7488; }
 
+/* ================= 「原本怎麼留」第 5～11 種（先只做在乾淨版上） ================= */
+.sr .arw, .sr .atk, .sr .frm, .sr .was, .sr .arr2, .sr .sdot { display: none; }
+/* 5 箭頭：從原本畫一支箭頭指到現在 */
+.keep-arrow .sr .gh, .keep-arrow .sr .tr, .keep-arrow .sr .om { display: none; }
+.keep-arrow .sr .sl { padding-top: 12px; }
+.keep-arrow .sr .arw { display: block; position: absolute; top: -8px; height: 3px; left: calc(var(--lo) * 100%); width: calc((var(--hi) - var(--lo)) * 100%); border-radius: 2px; opacity: var(--on, 0); z-index: 3; }
+.keep-arrow .sr .r.up .arw { background: var(--acc); }
+.keep-arrow .sr .r.dn .arw { background: repeating-linear-gradient(270deg, var(--acc) 0 5px, transparent 5px 9px); }
+.keep-arrow .sr .arw .hd { position: absolute; top: -5px; width: 0; height: 0; border: 6.5px solid transparent; opacity: var(--arr, 0); }
+.keep-arrow .sr .r.up .arw .hd { right: -1px; border-left: 10px solid var(--acc); border-right: 0; }
+.keep-arrow .sr .r.dn .arw .hd { left: -1px; border-right: 10px solid var(--acc); border-left: 0; }
+.keep-arrow .sr .atk { display: block; position: absolute; top: -12px; height: 23px; left: calc(var(--p0) * 100%); width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink3); opacity: var(--on, 0); }
+/* 6 外框：原本的長度留成空心框 */
+.keep-frame .sr .gh, .keep-frame .sr .om { display: none; }
+.keep-frame .sr .tk { height: 10px; top: calc(50% - 5px); }
+.keep-frame .sr .r.dn .tr { background: #fff; border: 0; border-radius: 0; }
+.keep-frame .sr .frm { display: block; position: absolute; left: -4px; width: calc(var(--p0) * 100% + 8px); top: calc(50% - 10px); height: 20px; border: 1.6px dashed var(--ink2); border-radius: 99px; opacity: var(--on, 0); z-index: 1; }
+.keep-frame .sr .oml { top: calc(50% + 13px); }
+/* 7 一格一格：一格 2%，差多少可以數 */
+.keep-cells .sr .gh { display: none; }
+.keep-cells .sr .tk { height: 12px; top: calc(50% - 6px); border-radius: 0; -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--cell) - 2px), transparent calc(var(--cell) - 2px) var(--cell)); mask: repeating-linear-gradient(90deg, #000 0 calc(var(--cell) - 2px), transparent calc(var(--cell) - 2px) var(--cell)); }
+.keep-cells .sr .r.dn .tr { border: 0; border-radius: 0; background: #A9B8F2; }
+.keep-cells .sr .om { top: calc(50% + 8px); }
+.keep-cells .sr .oml { top: calc(50% + 14px); }
+/* 8 數字直寫：條上不留記號，右邊寫「11 → 35」 */
+.keep-nums .sr .gh, .keep-nums .sr .tr, .keep-nums .sr .om, .keep-nums .sr .oml { display: none; }
+.keep-nums .sr .was { display: inline; font-size: 15px; font-weight: 500; color: var(--ink3); opacity: var(--on, 0); }
+.keep-nums .sr .arr2 { display: inline; margin: 0 4px; font-size: 13px; font-weight: 400; color: var(--ink3); opacity: var(--on, 0); }
+/* 9 輪廓線：原本的位置連成淡線、現在的位置連成實線 */
+.keep-profile .sr .box { position: relative; }
+.keep-profile .sr .fl, .keep-profile .sr .tr, .keep-profile .sr .om { display: none; }
+.keep-profile .sr .r + .r { border-top-color: transparent; }
+.keep-profile .sr .tk { height: 4px; top: calc(50% - 2px); }
+.keep-profile .sr .gh { width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 1.6px solid var(--ink3); background: #fff; }
+.keep-profile .sr .th { border-color: var(--acc); border-width: 2.5px; }
+.keep-profile .sr .oml { top: calc(50% + 8px); }
+.sr .prof { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.sr .prof .a { fill: var(--acc); opacity: .13; }
+.sr .prof .o { fill: none; stroke: var(--ink3); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.sr .prof .n { fill: none; stroke: var(--acc); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+/* 10 從哪裡來：調高的那段按來源分色 */
+.keep-source .sr .gh, .keep-source .sr .om { display: none; }
+.keep-source .sr .r { grid-template-columns: 3.7em minmax(0, 1fr) auto 3.1em; }
+.keep-source .sr .sdot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; }
+.keep-source .sr .tk { height: 14px; top: calc(50% - 7px); }
+.keep-source .sr .r.up .tr { display: flex; background: none; }
+.keep-source .sr .sg { flex: var(--g) 1 0; min-width: 0; overflow: hidden; background: var(--sc); color: #fff; font: 700 9.5px/14px var(--sans); font-style: normal; text-align: center; white-space: nowrap; }
+.keep-source .sr .sg + .sg { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .7); }
+.keep-source .sr .r.dn .tr { border: 1.5px dashed var(--sc); border-left: 0; background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--sc) 32%, #fff) 0 3px, #fff 3px 6px); }
+.keep-source .sr .oml { top: calc(50% + 13px); }
+/* 11 按一下看原本：畫面上不留記號，用「原本／現在」切換回頭看 */
+.keep-peek .sr .gh, .keep-peek .sr .tr, .keep-peek .sr .om, .keep-peek .sr .oml { display: none; }
+.pk { display: flex; justify-content: flex-end; margin-bottom: 8px; transition: opacity .2s; }
+.pk .seg { display: inline-flex; padding: 3px; border-radius: 99px; background: var(--group2); }
+.pk button { appearance: none; border: 0; background: none; min-height: 28px; padding: 0 14px; border-radius: 99px; font: 600 12.5px var(--sans); color: var(--ink2); cursor: pointer; }
+.pk button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(22, 30, 52, .22); }
+.pk button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pk.off { opacity: .5; pointer-events: none; }
+
+.only1 { font-size: 12.5px; color: var(--ink3); }
+
 /* 我選的 */
 .pick { margin-top: 24px; display: grid; gap: 8px; max-width: 760px; margin-left: auto; margin-right: auto; }
 .pick textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1.3px solid var(--line); border-radius: 14px; font: 13px/1.5 var(--sans); resize: vertical; background: #fff; }
@@ -302,12 +364,12 @@ label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px
   <filter id="rough" x="-0.08" y="-3" width="1.16" height="7"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
 </defs></svg>
 <div class="wrap">
-  <h1>滑桿條 × 逐項重演：8 種風格</h1>
-  <p class="lead">骨架不變：一項一條滑桿、一次只演一項（變最多的先），卡片先出、演完變化才長出結論和按鈕。這一頁換兩件事：<b>風格</b>（材質和動法）、<b>原本怎麼留</b>（原本和現在怎麼擺在一起看）。資料是開發庫 3 張真的權重卡；不連系統、不真的聊天。</p>
+  <h1>滑桿條 × 逐項重演：原本怎麼留</h1>
+  <p class="lead">骨架不變：一項一條滑桿、一次只演一項（變最多的先），卡片先出、演完變化才長出結論和按鈕。這一頁的重點是<b>原本怎麼留</b>：圓鈕滑走以後，用戶要能一眼答出「原本在哪、現在在哪、差多少」。這裡有 11 種做法，每種換一個想法；風格（材質和動法）8 種留著可以搭配。資料是開發庫 3 張真的權重卡；不連系統、不真的聊天。</p>
 
   <div class="bar" id="bar">
-    <div class="row"><div class="group" id="gStyle"><span class="gl">風格</span></div></div>
     <div class="row"><div class="group" id="gKeep"><span class="gl">原本怎麼留</span></div></div>
+    <div class="row"><div class="group" id="gStyle"><span class="gl">風格</span></div><span class="only1">第 5～11 種留法先只做在乾淨版上，選定留法後再套到喜歡的風格</span></div>
     <div class="row">
       <div class="group" id="gSet"><span class="gl">資料</span></div>
       <div class="group" id="gSpeed"><span class="gl">速度</span></div>
@@ -323,8 +385,8 @@ label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px
   </div>
 
   <div class="descs">
-    <div class="desc" id="dStyle"></div>
     <div class="desc" id="dKeep"></div>
+    <div class="desc" id="dStyle"></div>
   </div>
 
   <div class="stages" id="single">
@@ -337,7 +399,7 @@ label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px
 
   <div class="pick">
     <div class="row"><b>選好了？</b><span class="msg" id="copyMsg"></span></div>
-    <textarea id="note" placeholder="想補充的（例如：3 橡皮筋，但不要抖那麼多下）"></textarea>
+    <textarea id="note" placeholder="想補充的（例如：留法 6 外框，但框再粗一點；或 5 和 10 想合在一起）"></textarea>
     <div class="row"><span class="gl">複製後直接貼給 Lumi</span><button class="btn primary" id="bCopy" type="button">複製我的選擇</button></div>
   </div>
   <p class="foot-note">Demo 2026-12-17；速度 1× ＝ 系統裡的實際秒數；上一頁（13 種畫法）還在 laptop-weight-card-anim-demo.html</p>
@@ -379,11 +441,19 @@ const RAW = {
 };
 
 const KEEPS = [
-  { id: "tri", name: "小三角", desc: "上一頁的做法：圓鈕滑走後，原位只留一個小三角和「原 11」。原本幾乎看不到，差多少要自己記、自己減。", key: "小三角＝原本的位置" },
-  { id: "ghost", name: "殘影＋色段", desc: "原位留一個淡淡的殘影，<em>走過的那一段上色</em>：調高＝實心、調低＝虛線空心。差多少＝那一段有多長，不用讀數字。", key: "虛線記號＝原本；上色的那段＝變了多少" },
-  { id: "tag", name: "色段＋差值貼上去", desc: "和「殘影＋色段」一樣，但「＋24」直接貼在那一段上面，不放在最右邊，眼睛不用來回跑。", key: "虛線記號＝原本；上色的那段＝變了多少" },
-  { id: "two", name: "上下兩條", desc: "上面細條＝原本（不動），下面＝現在（會動）。兩條一比長短就知道。", key: "上面細條＝原本、下面＝現在" },
+  { id: "tri", name: "小三角", idea: "同一條線上留記號", desc: "上一頁的做法：圓鈕滑走後，原位只留一個小三角和「原 11」。原本幾乎看不到，差多少要自己記、自己減。", key: "小三角＝原本的位置" },
+  { id: "ghost", name: "殘影＋色段", idea: "同一條線上留記號", desc: "原位留一個淡淡的殘影，<em>走過的那一段上色</em>：調高＝實心、調低＝虛線空心。差多少＝那一段有多長，不用讀數字。", key: "虛線記號＝原本；上色的那段＝變了多少" },
+  { id: "tag", name: "色段＋差值貼上去", idea: "同一條線上留記號", desc: "和「殘影＋色段」一樣，但「＋24」直接貼在那一段上面，不放在最右邊，眼睛不用來回跑。", key: "虛線記號＝原本；上色的那段＝變了多少" },
+  { id: "two", name: "上下兩條", idea: "兩條對照", desc: "上面細條＝原本（不動），下面＝現在（會動）。兩條一比長短就知道。", key: "上面細條＝原本、下面＝現在" },
+  { id: "arrow", only1: true, name: "箭頭", idea: "把方向畫出來", desc: "從原本的位置畫一支箭頭指到現在：往右＝調高（實線）、往左＝調低（虛線）。<em>方向不用想</em>，箭頭多長就是差多少。", key: "箭頭從原本指到現在" },
+  { id: "frame", only1: true, name: "外框", idea: "原本當成一個容器", desc: "原本的長度留成一個虛線空心框。調高＝條<em>衝出框外</em>（衝出去的那截是藍的）；調低＝<em>框裡空了一截</em>。", key: "虛線框＝原本的長度" },
+  { id: "cells", only1: true, name: "一格一格", idea: "可以數", desc: "整條切成小格，<em>一格 2%</em>。變了的那幾格換顏色（調高深藍、調低淺藍），差多少可以直接數格子。", key: "一格＝2%；換了顏色的格子＝變了多少" },
+  { id: "nums", only1: true, name: "數字直寫", idea: "直接讀數字", desc: "條上什麼記號都不留，右邊直接寫「<em>11 → 35</em>」。畫面最單純，但要讀數字、自己比。", key: "灰色數字＝原本" },
+  { id: "profile", only1: true, name: "輪廓線", idea: "看整體形狀", desc: "把每一項原本的位置連成一條虛線、現在的位置連成一條藍線，中間塗淡藍。不是一項一項看，而是看<em>整體的形狀怎麼變</em>。", key: "虛線＝原本的輪廓、藍線＝現在" },
+  { id: "source", only1: true, name: "從哪裡來", idea: "看比重是誰讓出來的", desc: "比重加起來固定 100%，調高的一定是別項讓出來的。調低的項目各有一個顏色，調高的那一段<em>按「誰讓出多少」分色</em>，一眼看到多出來的是從哪裡挪來的。", key: "色塊＝這一段是誰讓出來的（照讓出的比例分）" },
+  { id: "peek", only1: true, name: "按一下看原本", idea: "用時間留，不占畫面", desc: "畫面上不留任何記號。卡片右上有「原本／現在」，演完之後<em>按「原本」圓鈕會滑回去</em>，再按「現在」滑回來。來回按幾次，差多少用看的。", key: "按「原本」可以回頭看調整前" },
 ];
+KEEPS.forEach((k, i) => (k.k = i + 1));
 
 /* ================= 小工具 ================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -604,54 +674,117 @@ function plan(S, St, concl) {
 
 /* ================= 滑桿列 ================= */
 const ODO = `<span class="odo"><i class="dg"><b>${"0123456789".split("").map((c) => `<span>${c}</span>`).join("")}</b></i><i class="dg"><b>${"01234567890".split("").map((c) => `<span>${c}</span>`).join("")}</b></i></span>`;
+const SRC_COLORS = ["#F0602A", "#1D7349", "#8A5BD6", "#B98500"];
+/** 「從哪裡來」：比重固定 100%，調高的每一段照「誰讓出多少」的比例分給各個調低的項目（沒列在卡片上的合成「其他」）。 */
+function sourcesOf(S) {
+  const decs = bySize(S.all.filter((a) => a.d < 0)), tot = decs.reduce((n, a) => n - a.d, 0) || 1;
+  const onCard = new Set(S.items.map((x) => x.dim)), list = [];
+  let other = 0, ci = 0;
+  for (const a of decs) {
+    if (onCard.has(a.dim)) list.push({ dim: a.dim, label: a.label, share: -a.d / tot, color: SRC_COLORS[ci++ % SRC_COLORS.length] });
+    else other += -a.d / tot;
+  }
+  if (other > 0) list.push({ dim: null, label: "其他", share: other, color: "#8A93A6" });
+  return { list, color: Object.fromEntries(list.filter((x) => x.dim).map((x) => [x.dim, x.color])) };
+}
 function buildRows(body, S, St, P, keep, phone) {
   const max = scaleMax(S.items), wide = St.wide || phone, ctx = { max, keep, S };
-  body.innerHTML = `<div class="sr${wide ? " wide" : ""}"><div class="box">${P.ord.map((x) => {
+  const src = keep === "source" ? sourcesOf(S) : null;
+  const peek = keep === "peek" ? `<div class="pk off"><div class="seg"><button type="button" data-w="1" aria-pressed="true">原本</button><button type="button" data-w="0" aria-pressed="false">現在</button></div></div>` : "";
+  body.innerHTML = `${peek}<div class="sr${wide ? " wide" : ""}"><div class="box" style="--cell:${((2 / max) * 100).toFixed(4)}%">${P.ord.map((x) => {
     const p0 = (x.from / max).toFixed(4), ud = x.d > 0 ? "up" : "dn";
-    return `<div class="r ${ud}" data-dim="${x.dim}" style="--p0:${p0};--p:${p0};--lo:${p0};--hi:${p0}"><b class="lb">${x.label}</b>` +
+    const sc = src ? src.color[x.dim] || "transparent" : "";
+    const segs = src && x.d > 0 ? src.list.map((g) => `<i class="sg" style="--g:${g.share.toFixed(4)};--sc:${g.color}" data-l="${g.label}"></i>`).join("") : "";
+    const num = keep === "nums" ? `<span class="was">${x.from}</span><span class="arr2">→</span><span class="num">${x.from}</span>` : St.odo ? ODO : `<span class="num">${x.from}</span>`;
+    return `<div class="r ${ud}" data-dim="${x.dim}" style="--p0:${p0};--p:${p0};--lo:${p0};--hi:${p0}${sc ? `;--sc:${sc}` : ""}"><b class="lb">${src ? `<i class="sdot" style="background:${sc}"></i>` : ""}${x.label}</b>` +
       `<div class="sl"><div class="t2"><i class="f2"></i><span class="n2">原 ${x.from}</span></div>` +
-      `<div class="live">${St.pre ? St.pre(x) : ""}<div class="tk"><i class="fl"></i><i class="tr"></i>${St.inTk ? St.inTk(x) : ""}</div><i class="gh"></i><i class="om"></i><span class="oml">原 ${x.from}</span><i class="th">${St.th || ""}</i>${St.extra ? St.extra(x) : ""}<span class="dl"><b class="${ud}">${sign(x.d)}</b></span></div></div>` +
-      `<output>${St.odo ? ODO : `<span class="num">${x.from}</span>`}<small>%</small></output><i class="dc ${ud}">${sign(x.d)}</i></div>`;
+      `<div class="live">${St.pre ? St.pre(x) : ""}<i class="frm"></i><div class="tk"><i class="fl"></i><i class="tr">${segs}</i>${St.inTk ? St.inTk(x) : ""}</div><i class="atk"></i><i class="arw"><i class="hd"></i></i><i class="gh"></i><i class="om"></i><span class="oml">原 ${x.from}</span><i class="th">${St.th || ""}</i>${St.extra ? St.extra(x) : ""}<span class="dl"><b class="${ud}">${sign(x.d)}</b></span></div></div>` +
+      `<output>${num}<small>%</small></output><i class="dc ${ud}">${sign(x.d)}</i></div>`;
   }).join("")}</div></div>`;
   const rows = P.ord.map((x) => {
     const r = body.querySelector(`[data-dim="${x.dim}"]`), live = $(".live", r);
     const o = { x, r, live, th: $(".th", r), num: $("output .num", r), dc: $(".dc", r), dl: $(".dl", r), dlb: $(".dl b", r), W: live.offsetWidth || 200, p0: x.from / max, p1: x.to / max, dir: Math.sign(x.d) };
+    o.pNow = o.p0;
+    for (const g of $$(".sg", r)) if ((+g.style.getPropertyValue("--g") * Math.abs(x.d) / max) * o.W >= 25) g.textContent = g.dataset.l; // 色塊夠寬才寫字
     if (St.init) St.init(o, ctx);
     return o;
   });
-  return {
+  // 輪廓線：一張蓋在整個白框上的圖，連起每一列的圓鈕中心
+  let prof = null;
+  if (keep === "profile") {
+    const box = $(".box", body);
+    box.insertAdjacentHTML("beforeend", `<svg class="prof" aria-hidden="true"><path class="a" fill-rule="evenodd"/><path class="o"/><path class="n"/></svg>`);
+    const bx = box.getBoundingClientRect();
+    for (const o of rows) { const lr = o.live.getBoundingClientRect(); o.lx = lr.left - bx.left; o.cy = lr.top - bx.top + lr.height / 2; }
+    prof = { a: $(".prof .a", box), o: $(".prof .o", box), n: $(".prof .n", box) };
+  }
+  // 按一下看原本：pk＝0 現在、1 原本；自己有一個小動畫，不跟時間軸走
+  const pkEl = $(".pk", body), pkBtns = pkEl ? $$("button", pkEl) : [];
+  let want = 0, pk = 0, lastT = 0, raf = 0;
+  const pressBtn = (w) => pkBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.w === w)));
+  pkBtns.forEach((b) => (b.onclick = () => {
+    want = +b.dataset.w; pressBtn(want);
+    if (raf) return;
+    let prev = performance.now();
+    const step = (now) => {
+      const dt = Math.min(50, now - prev); prev = now;
+      pk = want > pk ? Math.min(want, pk + dt / 380) : Math.max(want, pk - dt / 380);
+      api.update(lastT);
+      raf = pk === want ? 0 : requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }));
+  const api = {
     update(t) {
+      lastT = t;
+      if (pkEl) {
+        const done = t >= P.tE;
+        pkEl.classList.toggle("off", !done);
+        if (!done) { want = 0; pk = 0; pressBtn(t < P.first ? 1 : 0); }
+        else if (!raf && want === 0) pressBtn(0);
+      }
+      const q = eio(pk);
       for (const o of rows) {
         const x = o.x, R = P.R[x.dim], k = pr(t, R.ts, R.d);
         const e = k <= 0 ? 0 : k >= 1 ? 1 : St.ease(k);
-        const p = Math.max(0, Math.min(1.03, (x.from + x.d * e) / max));
+        const p = lerp(Math.max(0, Math.min(1.03, (x.from + x.d * e) / max)), o.p0, q);
         const f = {
           t, k, e, p, d: R.d, since: t - (R.ts + R.d),
-          on: pr(t, R.s, 220), hl: Math.min(pr(t, R.s, 150), 1 - pr(t, R.hlEnd, 260)), chip: pr(t, R.chip, 340),
+          on: pr(t, R.s, 220), hl: Math.min(pr(t, R.s, 150), 1 - pr(t, R.hlEnd, 260)), chip: pr(t, R.chip, 340) * (1 - q),
           vel: k > 0 && k < 1 ? (St.ease(Math.min(1, k + 0.012)) - St.ease(Math.max(0, k - 0.012))) / 0.024 : 0,
-          num: x.from + x.d * eout(clamp01(k * 1.15)),
+          num: lerp(x.from + x.d * eout(clamp01(k * 1.15)), x.from, q),
         };
+        o.pNow = p;
         const st = o.r.style;
         st.setProperty("--p", p.toFixed(4));
         st.setProperty("--lo", Math.min(o.p0, p).toFixed(4));
         st.setProperty("--hi", Math.max(o.p0, p).toFixed(4));
         st.setProperty("--on", f.on.toFixed(3));
         st.setProperty("--hl", f.hl.toFixed(3));
+        st.setProperty("--arr", clamp01((Math.abs(p - o.p0) * o.W - 4) / 8).toFixed(3));
         if (o.num) o.num.textContent = Math.round(f.num);
         popAt(o.dc, f.chip);
         o.dl.style.left = (((o.p0 + p) / 2) * 100).toFixed(2) + "%";
         popAt(o.dlb, f.chip);
         if (St.upd) St.upd(o, f, ctx);
       }
+      if (prof) {
+        const pt = (o, v) => `${(o.lx + v * o.W).toFixed(1)},${o.cy.toFixed(1)}`;
+        const old = rows.map((o) => pt(o, o.p0)), now = rows.map((o) => pt(o, o.pNow));
+        prof.o.setAttribute("d", "M" + old.join("L"));
+        prof.n.setAttribute("d", "M" + now.join("L"));
+        prof.a.setAttribute("d", "M" + old.join("L") + "L" + [...now].reverse().join("L") + "Z");
+      }
     },
   };
+  return api;
 }
 
 /* ================= 卡片：標題先出 → 演變化 → 結論、原因、按鈕最後長出來 ================= */
-function buildCard(host, S, P, St) {
-  const C = conclusion(S), K = KEEPS.find((k) => k.id === state.keep);
+function buildCard(host, S, P, St, keep) {
+  const C = conclusion(S), K = KEEPS.find((k) => k.id === keep);
   const card = document.createElement("div");
-  card.className = `card wc2 sk-${St.id} keep-${state.keep}`;
+  card.className = `card wc2 sk-${St.id} keep-${keep}`;
   card.innerHTML = `
     <div class="eb"><span>考量比重</span><em class="st">原本</em></div>
     <div class="body"></div>
@@ -662,7 +795,7 @@ function buildCard(host, S, P, St) {
       <div class="fr"><button type="button" class="sec">自己調整比重</button><span class="key">${K.key}${St.key ? "；" + St.key : ""}</span></div>
     </div></div>`;
   host.appendChild(card);
-  const rows = buildRows($(".body", card), S, St, P, state.keep, state.phone);
+  const rows = buildRows($(".body", card), S, St, P, keep, state.phone);
   const stEl = $(".st", card), gBot = $(".g-bot", card), gFoot = $(".g-foot", card);
   [gBot, gFoot].forEach(setupGrow);
   return {
@@ -679,15 +812,15 @@ function buildCard(host, S, P, St) {
 }
 
 /* ================= 舞台 ================= */
-const state = { style: "s1", keep: "ghost", set: "big", speed: 1, phone: false, all: false, concl: true };
-try { Object.assign(state, JSON.parse(localStorage.getItem("wslider-demo-1") || "{}")); } catch (e) {}
-const save = () => { try { localStorage.setItem("wslider-demo-1", JSON.stringify(state)); } catch (e) {} };
+const state = { style: "s1", keep: "ghost", set: "big", speed: 1, phone: false, all: "keeps", concl: true }; // all：false 放在對話裡／"keeps" 11 種留法並排／"styles" 8 種風格並排
+try { Object.assign(state, JSON.parse(localStorage.getItem("wslider-demo-2") || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem("wslider-demo-2", JSON.stringify(state)); } catch (e) {} };
 const CPS = 45; // 下文每秒打幾個字
 
-function makeStage(host, phHost, St, chat) {
+function makeStage(host, phHost, St, keep, chat) {
   const S = makeSet(state.set), P = plan(S, St, state.concl);
   host.innerHTML = chat ? `<div class="ub">${esc(S.user)}</div><div class="ab"><p class="tx">${esc(S.above)}</p><div class="cardhost"></div><p class="tx below" hidden></p></div>` : `<div class="cardhost"></div>`;
-  const card = buildCard($(".cardhost", host), S, P, St);
+  const card = buildCard($(".cardhost", host), S, P, St, keep);
   if (!chat) return { total: P.end, render: (t) => card.update(t) };
   const below = $(".below", host), chars = [...S.below];
   const typeStart = P.end + 250, total = typeStart + (chars.length / CPS) * 1000;
@@ -710,23 +843,37 @@ function makeStage(host, phHost, St, chat) {
 
 let stages = [], TOTAL = 1, T = 0, playing = true, last = null;
 const scrub = $("#scrub"), tOut = $("#tOut"), bPlay = $("#bPlay");
+const S1 = () => styleOf("s1");
+/** 第 5～11 種留法先只做在乾淨版上：選了它們就換回乾淨版；選了別的風格就換回「殘影＋色段」。 */
+function pickKeep(id) { state.keep = id; if (KEEPS.find((k) => k.id === id).only1) { state.style = "s1"; if (state.all === "styles") state.all = false; } }
+function pickStyle(id) { state.style = id; if (id !== "s1" && KEEPS.find((k) => k.id === state.keep).only1) state.keep = "ghost"; }
 function rebuild() {
   document.documentElement.style.setProperty("--cw", state.phone ? "375px" : "500px");
+  if (state.all === true) state.all = "styles";
   if (!STYLES.some((s) => s.id === state.style)) state.style = "s1";
   if (!KEEPS.some((k) => k.id === state.keep)) state.keep = "ghost";
-  const St = styleOf(state.style), K = KEEPS.find((k) => k.id === state.keep);
-  $("#single").hidden = state.all; $("#grid").hidden = !state.all;
+  let K = KEEPS.find((k) => k.id === state.keep);
+  if (K.only1 && state.style !== "s1") state.style = "s1";
+  if (K.only1 && state.all === "styles") { state.keep = "ghost"; K = KEEPS.find((k) => k.id === "ghost"); }
+  const St = styleOf(state.style);
+  $("#single").hidden = !!state.all; $("#grid").hidden = !state.all;
+  if (state.all) { $("#stNew").innerHTML = ""; $("#phNew").innerHTML = ""; } else $("#grid").innerHTML = ""; // 沒在看的那一邊清掉，不留舊卡片
   stages = [];
   if (state.all) {
-    const grid = $("#grid");
-    grid.innerHTML = STYLES.map((s) => `<section class="cell${s.id === state.style ? " cur" : ""}" style="${state.phone ? "max-width:375px" : ""}"><h3><span class="k">${s.k}</span>${s.name}<button type="button" class="btn" data-pick="${s.id}">只看這個</button></h3><div class="cellstage" id="cell-${s.id}"></div></section>`).join("");
-    for (const s of STYLES) stages.push(makeStage($(`#cell-${s.id}`), null, s, false));
-    $$("[data-pick]", grid).forEach((b) => (b.onclick = () => { state.style = b.dataset.pick; state.all = false; save(); rebuild(); window.scrollTo({ top: 0 }); }));
-  } else stages.push(makeStage($("#stNew"), $("#phNew"), St, true));
-  $("#dStyle").innerHTML = state.all
-    ? `<b class="h">8 種並排</b><p>同一個時間、同一張卡，8 種風格一起播。看到喜歡的按「只看這個」，會回到放在對話裡的樣子。</p>`
+    const grid = $("#grid"), byKeep = state.all === "keeps";
+    const cells = byKeep
+      ? KEEPS.map((k) => ({ id: k.id, k: k.k, name: k.name, sub: k.idea, St: k.only1 ? S1() : St, keep: k.id, cur: k.id === state.keep }))
+      : STYLES.map((s) => ({ id: s.id, k: s.k, name: s.name, sub: "", St: s, keep: state.keep, cur: s.id === state.style }));
+    grid.innerHTML = cells.map((c) => `<section class="cell${c.cur ? " cur" : ""}" style="${state.phone ? "max-width:375px" : ""}"><h3><span class="k">${c.k}</span>${c.name}${c.sub ? `<small>${c.sub}</small>` : ""}<button type="button" class="btn" data-pick="${c.id}">只看這個</button></h3><div class="cellstage" id="cell-${c.id}"></div></section>`).join("");
+    for (const c of cells) stages.push(makeStage($(`#cell-${c.id}`), null, c.St, c.keep, false));
+    $$("[data-pick]", grid).forEach((b) => (b.onclick = () => { if (byKeep) pickKeep(b.dataset.pick); else pickStyle(b.dataset.pick); state.all = false; save(); rebuild(); window.scrollTo({ top: 0 }); }));
+  } else stages.push(makeStage($("#stNew"), $("#phNew"), St, state.keep, true));
+  $("#dKeep").innerHTML = state.all === "keeps"
+    ? `<b class="h">11 種「原本怎麼留」並排</b><p>同一個時間、同一張卡，11 種一起播。每種標題旁邊的小字是它的想法。看到喜歡的按「只看這個」，會回到放在對話裡的樣子。第 11 種要等演完再按「原本」。</p>`
+    : `<b class="h">原本怎麼留 ${K.k}　${K.name}</b><p><em>想法</em>　${K.idea}</p><p>${K.desc}</p>`;
+  $("#dStyle").innerHTML = state.all === "styles"
+    ? `<b class="h">8 種風格並排</b><p>同一個時間、同一張卡，8 種風格一起播。看到喜歡的按「只看這個」。</p>`
     : `<b class="h">風格 ${St.k}　${St.name}</b><p><em>樣子</em>　${St.look}</p><p><em>動法</em>　${St.move}</p>`;
-  $("#dKeep").innerHTML = `<b class="h">原本怎麼留：${K.name}</b><p>${K.desc}</p>`;
   TOTAL = Math.max(...stages.map((s) => s.total)) + 300;
   scrub.max = Math.round(TOTAL);
   renderControls();
@@ -762,11 +909,11 @@ function btnGroup(host, items, cur, onPick) {
   }
 }
 function renderControls() {
-  btnGroup($("#gStyle"), STYLES.map((s) => ({ id: s.id, k: s.k, label: s.name })), state.all ? null : state.style, (id) => { state.style = id; state.all = false; save(); rebuild(); });
-  btnGroup($("#gKeep"), KEEPS.map((k) => ({ id: k.id, label: k.name })), state.keep, (id) => { state.keep = id; save(); rebuild(); });
+  btnGroup($("#gKeep"), KEEPS.map((k) => ({ id: k.id, k: k.k, label: k.name })), state.all === "keeps" ? null : state.keep, (id) => { pickKeep(id); if (state.all === "keeps") state.all = false; save(); rebuild(); });
+  btnGroup($("#gStyle"), STYLES.map((s) => ({ id: s.id, k: s.k, label: s.name })), state.all === "styles" ? null : state.style, (id) => { pickStyle(id); if (state.all === "styles") state.all = false; save(); rebuild(); });
   btnGroup($("#gSet"), Object.entries(RAW).map(([k, r]) => ({ id: k, label: `${r.name}<span class="k" style="margin:0 0 0 6px">${r.hint}</span>` })), state.set, (id) => { state.set = id; save(); rebuild(); });
   btnGroup($("#gSpeed"), [0.25, 0.5, 1, 1.5].map((s) => ({ id: s, label: `${s}×` })), state.speed, (id) => { state.speed = id; save(); renderControls(); });
-  btnGroup($("#gView"), [{ id: false, label: "放在對話裡" }, { id: true, label: "8 種並排" }], state.all, (id) => { state.all = id; save(); rebuild(); });
+  btnGroup($("#gView"), [{ id: "keeps", label: "11 種留法並排" }, { id: false, label: "放在對話裡" }, { id: "styles", label: "8 種風格並排" }], state.all, (id) => { state.all = id; save(); rebuild(); });
   btnGroup($("#gWidth"), [{ id: false, label: "電腦" }, { id: true, label: "手機" }], state.phone, (id) => { state.phone = id; save(); rebuild(); });
   $("#cConcl").checked = state.concl;
 }
@@ -786,7 +933,7 @@ let rt, lastW = window.innerWidth;
 window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rt); rt = setTimeout(() => { const keep = T, was = playing; rebuild(); T = keep; playing = was; render(); }, 200); });
 $("#bCopy").onclick = async () => {
   const St = styleOf(state.style), K = KEEPS.find((k) => k.id === state.keep), note = $("#note").value.trim();
-  const text = `滑桿風格 Demo 我選：\n風格：${St.k} ${St.name}\n原本怎麼留：${K.name}\n結論句：${state.concl ? "要" : "不要"}；速度：${state.speed}×；看的資料：${RAW[state.set].name}；寬度：${state.phone ? "手機" : "電腦"}${note ? `\n備註：${note}` : ""}`;
+  const text = `滑桿風格 Demo 我選：\n原本怎麼留：${K.k} ${K.name}\n風格：${St.k} ${St.name}\n結論句：${state.concl ? "要" : "不要"}；速度：${state.speed}×；看的資料：${RAW[state.set].name}；寬度：${state.phone ? "手機" : "電腦"}${note ? `\n備註：${note}` : ""}`;
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
     const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
