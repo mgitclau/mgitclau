@@ -114,3 +114,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 權重卡七項全列與調整理由 Demo（七項都留在卡上；＋／− 只標系統有意調整的項、滑過看理由浮窗；影子用調整台定好的數字；可切換標法／順序／跟著變的動法與字色、開發庫 3 張真卡） | https://mgitclau.github.io/mgitclau/laptop-weight-card-seven-why.html | 2026-12-17 |
 | AI 筆電選購助手 · Lumi 選購對話室（5 位買家、20 張全新互動卡片。可回看完整對話，改選後觀察後續建議，支援手機預覽、選用、備註與複製清單） | https://mgitclau.github.io/mgitclau/laptop-buying-stories.html | 2026-12-17 |
 | AI 筆電選購助手 · Lumi 選購對話室 第二期（餐飲店員、門市買家、婚禮快剪師、會計與錄音師，63 輪模擬對話、20 張全新互動卡片，可在對話中改選、試聽合成聲音與複製試機單） | https://mgitclau.github.io/mgitclau/laptop-buying-stories-2.html | 2026-12-17 |
+| AI 筆電選購助手 · 回覆卡片對照（左：我們 v2.1.26 真實卡片截圖；中：嵌入 Lumi Demo 對應卡片可直接操作；右：雙方優缺點與換我改的改法和優先順序） | https://mgitclau.github.io/mgitclau/laptop-cards-vs-lab.html | 2026-12-17 |

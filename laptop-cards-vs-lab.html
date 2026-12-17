@@ -1,0 +1,229 @@
+<meta charset="utf-8">
+<title>回覆卡片對照</title>
+<meta name="description" content="我們系統 v2.1.26 的回覆卡片 vs. Lumi 回覆卡片 Demo：左右並排、優缺點與改法">
+<style>
+:root{
+  --bg:#f6f6f4; --paper:#fff; --ink:#111; --ink2:#55585e; --ink3:#8a8d93; --line:#e3e3df; --line2:#cfcfca;
+  --accent:#1f3fd1; --accentBg:#eef1fd; --good:#1d7a4c; --goodBg:#e9f5ee; --bad:#a4451c; --badBg:#fbefe8; --plan:#111; --planBg:#fff7d6;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141517; --paper:#1d1f22; --ink:#f1f1ef; --ink2:#b4b7bc; --ink3:#83878d; --line:#2e3135; --line2:#3a3e43;
+  --accent:#8ea2ff; --accentBg:#232a45; --good:#6fcf98; --goodBg:#1b2c23; --bad:#f0a27c; --badBg:#33231b; --plan:#f1f1ef; --planBg:#3a321a; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#141517; --paper:#1d1f22; --ink:#f1f1ef; --ink2:#b4b7bc; --ink3:#83878d; --line:#2e3135; --line2:#3a3e43;
+  --accent:#8ea2ff; --accentBg:#232a45; --good:#6fcf98; --goodBg:#1b2c23; --bad:#f0a27c; --badBg:#33231b; --plan:#f1f1ef; --planBg:#3a321a; color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",system-ui,sans-serif;padding:0 20px;margin:0}
+.wrap{max-width:1680px;margin:0 auto;padding-block:36px 80px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:.01em}
+.sub{color:var(--ink2);margin:0 0 28px;max-width:62em}
+.sub a{color:var(--accent)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px}
+.toc a{font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line2);background:var(--paper);border-radius:999px;padding:5px 12px}
+.toc a:hover{border-color:var(--ink)}
+section.plan{background:var(--paper);border:1px solid var(--line2);border-radius:14px;padding:24px 28px;margin-bottom:40px}
+section.plan h2{margin:0 0 4px;font-size:20px}
+section.plan .lead{font-size:17px;margin:6px 0 18px;max-width:52em}
+.planGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.planGrid div{border-top:2px solid var(--ink);padding-top:10px}
+.planGrid b{display:block;margin-bottom:4px}
+.planGrid p{margin:0;color:var(--ink2);font-size:14px}
+h2.group{font-size:13px;letter-spacing:.12em;color:var(--ink3);margin:48px 0 12px;font-weight:600}
+.colhead{display:grid;grid-template-columns:minmax(0,1.1fr) 440px minmax(0,1fr);gap:20px;font-size:12px;color:var(--ink3);letter-spacing:.08em;padding:0 4px 8px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:2;padding-top:10px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) 440px minmax(0,1fr);gap:20px;padding:28px 0;border-bottom:1px solid var(--line);align-items:start}
+.cell{min-width:0}
+.ttl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.ttl b{font-size:16px}
+.ttl small{color:var(--ink3);font-size:12px}
+.ours img{width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#dfe3ee}
+.none{border:1px dashed var(--line2);border-radius:12px;padding:28px 16px;text-align:center;color:var(--ink3);font-size:14px;background:var(--paper)}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:13px;border:1px solid var(--line2);background:var(--paper);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.theirs .frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f5f7fb}
+.theirs iframe{width:100%;height:720px;border:0;display:block}
+.theirs .open{font-size:12px;color:var(--ink3);margin-top:6px}
+.theirs .open a{color:var(--accent)}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{width:5.2em;font-size:12px;color:var(--ink2);font-weight:600;white-space:nowrap}
+tr:last-child td,tr:last-child th{border-bottom:0}
+td ul{margin:0;padding-left:1.1em}
+td li{margin:2px 0}
+td li::marker{color:var(--ink3)}
+tr.good th{color:var(--good)} tr.bad th{color:var(--bad)}
+tr.plan td{background:var(--planBg)} tr.plan th{background:var(--planBg);color:var(--plan)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:5px;margin-left:4px;vertical-align:1px}
+.p1{background:var(--ink);color:var(--paper)} .p2{background:var(--accentBg);color:var(--accent)} .p3{border:1px solid var(--line2);color:var(--ink3)}
+.legend{font-size:13px;color:var(--ink2);margin:14px 0 0}
+@media (max-width:1180px){
+  .colhead{display:none}
+  .row{grid-template-columns:1fr 1fr}
+  .row .cell.tbl{grid-column:1/-1}
+}
+@media (max-width:760px){
+  .row{grid-template-columns:1fr}
+  .theirs iframe{height:640px}
+  section.plan{padding:18px}
+}
+</style>
+
+<div class="wrap">
+  <h1>回覆卡片對照：我們 vs. Lumi Demo</h1>
+  <p class="sub">左邊是我們系統 v2.1.26 後台「回覆卡片」頁的真實畫面（開發庫目前的設定）；中間直接嵌入 <a href="https://mgitclau.github.io/mgitclau/laptop-reply-cards-lab.html" target="_blank" rel="noopener">Lumi 回覆卡片 Demo</a> 對應那一張，可以直接點、拖、換機型；右邊是兩邊的優缺點，最後一列黃底是「換我改會怎麼改」。</p>
+
+  <section class="plan" id="plan">
+    <h2>如果換我改</h2>
+    <p class="lead">對方的卡在回答「用戶那句話」，我們的卡在展示「系統算了什麼」。所以要學的不是外觀，是順序：<b>先一句結論，卡片只放支持這句話的證據，差多少用真實單位寫出來</b>；我們的長處（程式算的真資料、跟需求／權重／候選池連在一起）保留。</p>
+    <div class="planGrid">
+      <div><b>1. 每張卡開頭有一句程式寫的結論</b><p>對方：「它輕了 420 克，要多花 NT$ 2,000」。我們多數卡沒有自己的結論，要靠代理的文字。結論句照「程式算事實、模型負責說」的分工，由程式填數字。</p></div>
+      <div><b>2. 把「差多少」寫出來，取代分數和百分比</b><p>對比卡加差值欄（輕 420 g、多 1 小時 48 分）；需求對照卡的 △ 改成「少 16 GB」；差一點卡、需求對照卡裡的「比 95% 好」「排第 1／42」拿掉。</p></div>
+      <div><b>3. 卡片裡的操作改的是同一份需求</b><p>對方卡片裡能換機型、勾條件、拖滑桿，但都只改卡片自己。我們要做的話，一律改到需求／權重，右邊候選池跟著播一輪，不另開一套狀態（「一次只演一件事」）。</p></div>
+      <div><b>4. 先改 6 張既有的卡，再加 2 張新卡</b><p>先改：對比、推薦、需求對照、差一點→放寬一項、候選數量→每一步剩幾台、需求辨識加「必須／加分」。新卡：一日續航、連接埠。其餘的先不做（理由在下面「對方有、我們沒有」）。</p></div>
+    </div>
+    <p class="legend">標籤：<span class="tag p1">先做</span> 影響大、資料已經有　<span class="tag p2">之後</span> 值得做、要多一點工　<span class="tag p3">先不做</span> 資料不夠或和既有的重複</p>
+  </section>
+
+  <nav class="toc" id="toc"></nav>
+  <div id="rows"></div>
+</div>
+
+<script>
+'use strict';
+const LAB='laptop-reply-cards-lab.html';
+const T=n=>({1:'加價取捨',2:'首選與備選',3:'三機比較',4:'需求核對',5:'同款選配',6:'預算試算',7:'購機總花費',8:'放寬一項',9:'篩選過程',10:'通勤重量',11:'一日續航',12:'軟體負載',13:'遊戲流暢度',14:'連接埠確認',15:'需求確認',16:'情境追問',17:'排序偏好',18:'下單核對'})[n];
+const P={1:'<span class="tag p1">先做</span>',2:'<span class="tag p2">之後</span>',3:'<span class="tag p3">先不做</span>'};
+
+const groups=[
+{title:'兩邊都有：對得上的卡',rows:[
+ {id:'compare',ours:['compare','對比卡'],theirs:[1,3],
+  og:['真的從資料庫拿 2～3 台並排，欄位跟著用戶在意的項目走','相同的項目自動收起來（「顯示相同的 3 項」），只看有差的','每列標出贏家'],
+  ob:['只有數值，沒有「差多少」，用戶要自己減','沒有一句結論：看完還是不知道該選哪台','沒有圖片，機型名太長時標題擠成兩三行'],
+  tg:['開頭一句就拍板：「每天都要背，我先看 Air 14，輕 420 克、多花 2,000」','中間一欄直接寫差值：輕 420 g、多 1 小時 48 分、少 16 GB','兩台能當場互換、換機型'],
+  tb:['只比三個固定欄位，不會依用戶需求挑欄位','兩台和三台是兩張不同的卡，邏輯重複'],
+  plan:'保留我們的「欄位跟需求走＋相同收起」，加上：開頭一句程式寫的結論、每列中間一欄差值（真實單位）、機型小圖。兩台時用對方的左右對決排法，三台時照現在的表格。',pri:1},
+ {id:'recommend',ours:['recommend','推薦卡'],theirs:[2],
+  og:['列出的就是候選池真實的前幾名','規格行（續航、螢幕、記憶體）一眼看完'],
+  ob:['三台一樣大，看不出誰是首選、為什麼是它','沒有「代價」：只說好話，用戶不知道要犧牲什麼','價格字最大，視覺重心落在錢上'],
+  tg:['首選一大張、第二選擇縮成一行，主次分明','一個優點＋一個代價（「13.3 吋並排文件會擠」），很誠實','上方可以換「最在意什麼」，首選跟著換'],
+  tb:['「最在意什麼」只有三個寫死的選項，不是用戶的權重','只排一個指標，不是綜合排序'],
+  plan:'首選放大＋一句為什麼＋一個代價（優點、代價都從推薦理由模組讀）；第 2、3 名縮成一行。上方的切換不做，因為「最在意什麼」我們已經有權重，改權重就會重排。',pri:1},
+ {id:'fit',ours:['fit','需求對照卡'],theirs:[4],
+  og:['逐條對上用戶自己說過的需求，有符合／差一點／不符合三種','右邊有這台的實際值'],
+  ob:['差一點只畫 △，沒說差多少','底下「排第 1／42」是內部名次，用戶不好懂'],
+  tg:['頂部一條進度（3／4 綠、1 橘），一眼看到合幾項','不合的寫「少 16 GB」，知道差距','每列有圖示和條件原文（最多 NT$ 27,000）'],
+  tb:['只有硬條件，沒有「偏好」那一類需求'],
+  plan:'△ 改寫成差多少（少 16 GB、重 90 克）；加頂部合幾項的小條；拿掉「排第 1／42」，改成一句「其他偏好它都做得不錯／某項偏弱」。',pri:1},
+ {id:'near_miss',ours:['near_miss','差一點卡'],theirs:[8,6],
+  og:['從次候選池找「只差一點、但換到很多」的機型，真的有算','「加進來比較」一鍵接著聊'],
+  ob:['一次只講一台，不是講條件','「比主候選池 95% 好」「佔考量 22%」都是內部數字'],
+  tg:['「放寬一項」逐條列：預算加 1,000 → 多 1 台、重量多 300 克 → 多 1 台','一次只動一個條件，其他保留，很好懂','「預算試算」拉滑桿看多一點預算能多選哪些'],
+  tb:['點了放寬只改卡片，不會真的改條件','示範只有 6 台，真的資料庫裡每條放寬的台數會差很多，要能處理「放寬也沒用」'],
+  plan:'改成「放寬一項」：程式對每個硬條件試算放寬一格會多幾台，列前 3 條；點一條就真的改需求，右邊候選池跟著換。原本的「那一台」放在條件下面當例子。預算試算的滑桿先不做（和右邊篩選重複）。',pri:1},
+ {id:'count',ours:['count','候選數量卡'],theirs:[9],
+  og:['簡單：從 371 台變成 42 台，馬上知道範圍縮小多少'],
+  ob:['只有頭尾兩個數，不知道是哪個條件砍掉最多','沒辦法從這裡回頭改條件'],
+  tg:['每一步剩幾台＋長條，看得到哪一關砍最多','可以勾掉某一條，看會變幾台'],
+  tb:['台數會因為條件順序不同而不一樣，容易誤會「是這條害的」'],
+  plan:'改成「每一步剩幾台」，但每條顯示的是「單獨拿掉這條會多幾台」（跟順序無關），砍最多的那條標出來。勾掉不做在卡片裡，點那條直接打開需求浮層修改。',pri:2},
+ {id:'size_ref',ours:['size_ref','實物比例卡'],theirs:[10],
+  og:['機身疊在 A4 上比，長寬很直覺','重量換成生活物品（一瓶鮮奶＋一顆蘋果）'],
+  ob:['只算筆電本身，沒算充電器','A4 框沒有放大縮小的參照，在手機上看不出實際大小'],
+  tg:['背包總重：機身＋充電器＋課本＋水壺，用戶可以勾','分色長條看出每一樣佔多少'],
+  tb:['背包和課本重量是假設，跟筆電選擇無關的東西佔了大半'],
+  plan:'保留 A4 和生活物品；多一行「加充電器共 X 公斤」（資料有充電器重量才顯示）。背包、課本那些不做。',pri:2},
+ {id:'software_fit',ours:['software_fit','軟體夠不夠卡'],theirs:[12],
+  og:['每套軟體一條「不夠／吃力／夠用」三段，很清楚','說明寫建議值和這台的值'],
+  ob:['只看記憶體，顯示卡、處理器沒看'],
+  tg:['可以切換「平常修照片／偶爾剪影片」看負載變化'],
+  tb:['軟體和負載是寫死的示範，不是軟體庫'],
+  plan:'外觀保留；說明句從知識庫的瓶頸條目讀（不只記憶體）。切換用途不做在卡片裡，用戶說了別的用途，代理再放一張。',pri:3},
+ {id:'requirements',ours:['requirements','需求辨識卡'],theirs:[15],
+  og:['把聽到的需求變成標籤，還會老實說「我還不認識：滿血顯卡」','標籤就是需求區用的那一套，前後一致'],
+  ob:['看不出哪條是「必須」、哪條只是「加分」','「常帶出門」被理解成什麼數字，用戶看不到'],
+  tg:['每條寫出換算：「輕」＝1.2 公斤內、「漂亮」＝OLED','每條旁邊有「必須符合／加分即可」，可以直接切','底下馬上看到符合幾台、第一名是誰'],
+  tb:['底部又放一份候選清單，和右邊候選池重複'],
+  plan:'每個標籤底下加一行換算（程式本來就有條件值），標籤加「必須／加分」兩種樣子（已有虛線／實線開關可沿用），點了切換就是改硬軟。底部清單不做。',pri:1},
+ {id:'choice',ours:['choice','選項卡'],theirs:[16],
+  og:['每個選項寫「選了剩幾台」，程式真的試算','點了直接記成需求'],
+  ob:['選項是規格（13～14 吋），用戶不一定知道自己要多大','「螢幕 16 吋以下 剩 40 台」這種換算說明有點亂'],
+  tg:['選項用生活情境說：每天通勤／一週帶幾次／幾乎放桌上','情境底下一行小字換算成條件（機身 ≤ 1.2 kg）'],
+  tb:['換算值寫死，對不同用戶不一定對'],
+  plan:'讓代理可以出「情境＋換算」的選項（我們的選項已經能帶條件，只差情境說法和一行換算小字），兩種都保留，代理看問題挑。',pri:2},
+ {id:'weight_change',ours:['weight_change','權重變化卡'],theirs:[17],
+  og:['七項全列，系統調的才加粗、標 +7','影子留下原本的位置，前後一看就懂','可以自己調整比重'],
+  ob:['看不到調完之後「排名變了什麼」'],
+  tg:['調完直接看到前三名怎麼換'],
+  tb:['顯示「66 分、65 分」分數，用戶會去比 1 分的差','只有三項，不是我們的七個維度'],
+  plan:'我們的保留。可學的只有一點：卡片底下加一行「調完後第一名換成 X」或「前三名不變」，不放分數。',pri:2},
+]},
+{title:'對方有、我們沒有',rows:[
+ {id:'battery',theirs:[11],tg:['用「白天上課、晚上視訊」換算成這台撐不撐得住，用戶最常問','時間軸看得到幾點沒電'],tb:['耗電量是假設值'],
+  plan:'值得做：用文書續航和用戶說的用途算一條時間軸，「撐到下午 4 點，晚上要充電」。是「真實單位、一句話拍板」的好例子。',pri:2},
+ {id:'ports',theirs:[14],tg:['逐項列要接的東西、這台有沒有那個孔、缺的要買什麼轉接器'],tb:['要有每台的連接埠清單才做得出來'],
+  plan:'值得做：我們的機型表有連接埠欄位，用戶提到要接螢幕、硬碟時代理放這張。',pri:2},
+ {id:'sku',theirs:[5],tg:['同一款升記憶體、升硬碟要加多少錢，一次看完'],tb:['要有同一款不同配置的價格'],
+  plan:'之後再看：我們有同款鍵，可以先把「同款其他配置」列出來，不做升級加價試算。',pri:3},
+ {id:'total',theirs:[7],tg:['把滑鼠、包包等配件算進總花費'],tb:['配件價格不是我們的資料，算出來容易不準'],plan:'先不做：和挑筆電無關的東西會分散焦點。',pri:3},
+ {id:'game',theirs:[13],tg:['畫質和解析度切換，看流暢度'],tb:['每款遊戲的幀數要另外的資料'],plan:'先不做：我們看 3DMark，沒有遊戲幀數；硬做會變成猜。',pri:3},
+ {id:'order',theirs:[18],tg:['用戶在賣場看到的型號，對一下是不是推薦的那台'],tb:['要賣場連結或型號比對'],plan:'先不做：等有購買連結再說。',pri:3},
+]},
+{title:'我們有、對方沒有',rows:[
+ {id:'text',ours:['text','文字段標記'],og:['回覆裡的句子可以點開看數據來源和名次','機型名變成可點的小標','「你最在意的應該是顏色」可以一鍵反駁'],ob:['可點的地方看起來不夠像能點'],plan:'保留，這是「被理解」最直接的地方。點開後的名次改成真實值（「100%，候選裡最好的一級」），不寫第幾名。',pri:2},
+ {id:'term',ours:['term','名詞解釋卡'],og:['規格名詞用白話講，加一句「對你的影響」'],ob:[],plan:'保留，不改。',pri:3},
+ {id:'knowledge',ours:['knowledge','知識出處卡'],og:['回答用到知識庫時列出處，可信度高'],ob:['用戶多半不看'],plan:'保留，預設收起來，只放一行「根據 2 條資料」。',pri:3},
+ {id:'suggest',ours:['suggest','建議回覆'],og:['給下一句可以說的話，新手不用想怎麼問'],ob:['目前幾種句型系統聽不懂，預設關著'],plan:'保留現況。',pri:3},
+]},
+];
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ul=a=>a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<span style="color:var(--ink3)">—</span>';
+const name=r=>r.ours?r.ours[1]:T(r.theirs[0]);
+
+function rowHTML(r){
+  const ours=r.ours?`<div class="ttl"><b>${esc(r.ours[1])}</b><small>我們 v2.1.26</small></div><img loading="lazy" src="laptop-cards-vs-lab/${r.ours[0]}.jpg" alt="我們的${esc(r.ours[1])}畫面">`
+    :`<div class="ttl"><b>我們沒有</b></div><div class="none">系統裡沒有對應的卡</div>`;
+  let theirs;
+  if(r.theirs){
+    const tabs=r.theirs.length>1?`<div class="tabs">${r.theirs.map((n,i)=>`<button type="button" data-n="${n}" aria-pressed="${i===0}">${String(n).padStart(2,'0')} ${T(n)}</button>`).join('')}</div>`:'';
+    theirs=`<div class="ttl"><b>${r.theirs.map(T).join('＋')}</b><small>Lumi Demo</small></div>${tabs}<div class="frame"><iframe loading="lazy" title="Lumi ${T(r.theirs[0])}" data-src="${LAB}#card-${r.theirs[0]}"></iframe></div><div class="open"><a href="${LAB}#card-${r.theirs[0]}" target="_blank" rel="noopener">在新分頁開這張</a></div>`;
+  } else theirs=`<div class="ttl"><b>對方沒有</b></div><div class="none">Demo 裡沒有對應的卡</div>`;
+  const rowsT=[];
+  if(r.ours){rowsT.push(['good','我們好在',ul(r.og)]);rowsT.push(['bad','我們不足',ul(r.ob)]);}
+  if(r.theirs){rowsT.push(['good','對方好在',ul(r.tg)]);rowsT.push(['bad','對方不足',ul(r.tb)]);}
+  rowsT.push(['plan','換我改',esc(r.plan)+' '+P[r.pri]]);
+  const tbl=`<div class="ttl"><b>優缺點</b></div><table>${rowsT.map(([c,h,d])=>`<tr class="${c}"><th>${h}</th><td>${d}</td></tr>`).join('')}</table>`;
+  return `<div class="row" id="r-${r.id}"><div class="cell ours">${ours}</div><div class="cell theirs">${theirs}</div><div class="cell tbl">${tbl}</div></div>`;
+}
+
+const rowsEl=document.getElementById('rows'), toc=document.getElementById('toc');
+rowsEl.innerHTML=groups.map(g=>`<h2 class="group">${esc(g.title)}</h2><div class="colhead"><span>我們的卡</span><span>對方的卡（可以直接操作）</span><span>優缺點與改法</span></div>`+g.rows.map(rowHTML).join('')).join('');
+toc.innerHTML='<a href="#plan">如果換我改</a>'+groups.flatMap(g=>g.rows).map(r=>`<a href="#r-${r.id}">${esc(name(r))}</a>`).join('');
+
+/* 嵌入的 Demo：同網域時藏掉它自己的頂欄和翻頁列，高度跟著卡片。 */
+function tidy(f){
+  try{
+    const d=f.contentDocument; if(!d||!d.body)return;
+    if(!d.getElementById('cmpTidy')){
+      const s=d.createElement('style'); s.id='cmpTidy';
+      s.textContent='#topbar,.pager,#rail,.workhead .tools,.skip{display:none!important}.shell{display:block!important}main#demo{padding-bottom:16px!important;min-height:0!important}';
+      d.head.appendChild(s);
+    }
+    const fit=()=>{const m=d.getElementById('demo');const h=Math.max(420,Math.min(1400,(m?m.scrollHeight:d.body.scrollHeight)+8));f.style.height=h+'px'};
+    fit(); setTimeout(fit,300); setTimeout(fit,1200);
+    if(!f._obs&&d.getElementById('stage')){f._obs=new MutationObserver(()=>requestAnimationFrame(fit));f._obs.observe(d.getElementById('stage'),{childList:true,subtree:true});}
+  }catch(e){/* 不同網域（例如本機直接開檔）就照原樣顯示 */}
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const f=e.target;if(!f.src){f.addEventListener('load',()=>tidy(f));f.src=f.dataset.src;}io.unobserve(f);}}),{rootMargin:'600px'});
+document.querySelectorAll('.theirs iframe').forEach(f=>io.observe(f));
+
+rowsEl.addEventListener('click',e=>{
+  const b=e.target.closest('.tabs button'); if(!b)return;
+  const cell=b.closest('.theirs'), f=cell.querySelector('iframe'), n=b.dataset.n;
+  cell.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  cell.querySelector('.open a').href=LAB+'#card-'+n;
+  try{ if(f.contentWindow&&f.contentDocument){ f.contentWindow.location.hash='card-'+n; setTimeout(()=>tidy(f),150); return; } }catch(_){}
+  f.src=LAB+'#card-'+n;
+});
+</script>
