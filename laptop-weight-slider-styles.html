@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滑桿條 × 逐項重演：8 種風格</title>
+<style>
+/* 這一頁是 Demo：不連系統、不真的聊天；資料是開發庫 3 張真的權重變化卡。
+   骨架固定＝「滑桿條」＋「逐項重演」（M 2026-12-17 選的）；這裡只換風格（材質＋動法）和「原本怎麼留」。
+   頁面外框照 White A；卡片裡的 8 種風格各有自己的材質。整頁畫面都由時間算出來，所以可以拖時間軸。 */
+:root {
+  --panel: #EDF0F5; --chatbg: #E1E5EE; --group: #EBEEF4; --group2: #E2E7F0; --inner: #F2F4F8;
+  --edge: #2A2F3A; --bedge: #C3CADB; --ink: #12151C; --ink2: #454C5D; --ink3: #5A6174;
+  --accent: #2340C4; --accent-ink: #1A2F96; --accent-soft: #DDE4F7; --signal: #F0602A; --good: #1D7349; --bad: #AE3626;
+  --line: #D7DCE6; --line2: #E4E8EF; --neu: #B4BBC9;
+  --acc: #2340C4; --acc-soft: #DDE4F7;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+  --hand: "Hannotate TC", "HanziPen TC", "Kaiti TC", "BiauKai", "DFKai-SB", cursive;
+  --handnum: "Bradley Hand", "Marker Felt", "Chalkboard SE", "Hannotate TC", "Segoe Print", cursive;
+  --sh-card: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16);
+  --cw: 500px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--panel); color: var(--ink); font: 14px/1.6 var(--sans); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 80px; }
+h1 { font: 700 22px/1.3 var(--display); margin: 0 0 4px; }
+.lead { color: var(--ink2); margin: 0 0 10px; max-width: 80ch; }
+
+/* 控制列 */
+.bar { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gl { font: 600 12px var(--sans); color: var(--ink3); margin-right: 2px; }
+.btn { appearance: none; min-height: 32px; padding: 0 12px; border: 1.3px solid var(--edge); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px var(--sans); cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--group); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn .k { font: 600 11px var(--mono); opacity: .55; margin-right: 5px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-ink); }
+label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+.scrub { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 260px; }
+.scrub input { flex: 1; min-width: 120px; accent-color: var(--accent); }
+.scrub output { font: 12px var(--mono); color: var(--ink2); min-width: 8.5em; text-align: right; }
+
+.descs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-top: 12px; }
+.desc { background: #fff; border-radius: 16px; padding: 10px 14px; box-shadow: var(--sh-card); font-size: 13px; color: var(--ink2); }
+.desc b.h { display: block; font: 600 14px var(--display); color: var(--ink); margin-bottom: 2px; }
+.desc p { margin: 0; }
+.desc p + p { margin-top: 3px; }
+.desc em { font-style: normal; font-weight: 600; color: var(--ink); }
+
+/* 舞台 */
+.stages { display: flex; justify-content: center; margin-top: 16px; }
+.col { flex: none; width: var(--cw); max-width: 100%; }
+.stage { background: var(--chatbg); border-radius: 20px; padding: 16px 12px 18px; min-height: 720px; display: flex; flex-direction: column; gap: 12px; }
+.ub { align-self: flex-end; max-width: 84%; margin-right: 6px; padding: 10px 15px; border-radius: 18px 18px 4px 18px; background: var(--accent); color: #fff; box-shadow: 0 2px 4px rgba(35, 64, 196, .25), 0 14px 28px -12px rgba(35, 64, 196, .75); }
+.ab { align-self: flex-start; width: 96%; margin-left: 4px; display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #fff; border: 1.5px solid var(--bedge); border-radius: 22px 22px 22px 6px; box-shadow: 0 2px 4px rgba(22, 30, 52, .08), 0 22px 44px -16px rgba(22, 30, 52, .42); }
+.ab p.tx { margin: 0; line-height: 1.75; }
+.ab p.tx.below.typing::after { content: ""; display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -2px; background: var(--ink); animation: blink .9s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.phs { margin: 10px 4px 0; }
+.phs .ptk { position: relative; display: flex; height: 22px; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: var(--sh-card); }
+.phs .ptk > span { flex: none; display: flex; align-items: center; justify-content: center; font: 500 10.5px var(--mono); color: var(--ink3); white-space: nowrap; overflow: hidden; border-right: 1px solid var(--line); }
+.phs .ptk > span.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+.phs .ptk > i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--signal); }
+
+/* 8 種並排 */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: 18px 16px; margin-top: 16px; align-items: start; }
+.cell h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px 2px; font: 600 14px var(--display); }
+.cell h3 .k { font: 600 12px var(--mono); color: var(--ink3); }
+.cell h3 button { margin-left: auto; min-height: 26px; font-size: 12px; padding: 0 10px; }
+.cell.cur h3 { color: var(--accent); }
+.cell .cellstage { background: #fff; border: 1.5px solid var(--bedge); border-radius: 18px; padding: 10px; }
+
+/* 卡片骨架（White A：泡泡裡的卡片底 #F2F4F8、圓角 16） */
+.card { position: relative; background: var(--inner); border-radius: 16px; padding: 12px 14px; font-size: 13.5px; }
+.sec { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 15px; border-radius: 999px; background: #fff; border: 1.3px solid var(--edge); color: var(--ink); font: 500 13px var(--sans); cursor: pointer; }
+.wc2 .eb { display: flex; align-items: center; gap: 8px; font: 600 12px/1.3 var(--sans); color: var(--ink3); }
+.wc2 .eb::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
+.wc2 .st { margin-left: auto; font: 600 11px/1 var(--sans); font-style: normal; padding: 5px 9px; border-radius: 99px; background: var(--group2); color: var(--ink3); transition: background .25s, color .25s; }
+.wc2 .st.s1 { background: var(--accent-soft); color: var(--accent-ink); }
+.wc2 .st.s2 { background: var(--ink); color: #fff; }
+.grow { overflow: hidden; height: 0; opacity: 0; }
+.grow > .in { padding-top: 12px; }
+.wc2 .body { padding-top: 12px; }
+.wc2 .concl { margin: 0; font: 650 14.5px/1.5 var(--display); }
+.wc2 .concl-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--ink2); }
+.wc2 .foot .why { margin: 0; font-size: 12.5px; color: var(--ink2); line-height: 1.55; }
+.wc2 .foot .why b { font-weight: 600; color: var(--ink3); margin-right: 6px; }
+.wc2 .foot .rest { margin: 3px 0 0; font-size: 12px; color: var(--ink3); }
+.wc2 .foot .fr { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.wc2 .foot .key { font-size: 11.5px; color: var(--ink3); flex: 1; min-width: 12em; }
+
+/* ================= 滑桿列：共用骨架 =================
+   每一列的 JS 只寫幾個數：--p0 原本、--p 現在、--lo/--hi 走過的那段兩端、--on 原本的記號出現了沒、--hl 這一列正在演。
+   各風格只是用這幾個數畫出不同的材質。 */
+.sr .box { background: #fff; border-radius: 18px; padding: 2px 14px; box-shadow: var(--sh-card); }
+.sr .r { position: relative; display: grid; grid-template-columns: 2.7em minmax(0, 1fr) auto 3.1em; grid-template-areas: "lb sl out dc"; column-gap: 10px; align-items: center; min-height: var(--rh, 58px); }
+.sr .r + .r { border-top: 1px dashed var(--line); }
+.sr .r::before { content: ""; position: absolute; inset: 4px -8px; border-radius: 12px; background: var(--acc-soft); opacity: calc(var(--hl, 0) * .6); pointer-events: none; }
+.sr .lb { grid-area: lb; position: relative; font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+.sr .sl { grid-area: sl; position: relative; margin: 0 11px; min-width: 0; }
+.sr output { grid-area: out; position: relative; min-width: 2.5em; text-align: right; font: 600 19px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr output small { font-size: 11px; font-weight: 500; color: var(--ink3); margin-left: 1px; }
+.sr .dc { grid-area: dc; position: relative; justify-self: start; display: inline-block; font: 700 12px/20px var(--mono); padding: 0 7px; border-radius: 999px; white-space: nowrap; font-style: normal; font-variant-numeric: tabular-nums; opacity: 0; }
+.sr .dc.up, .sr .dl b.up { background: var(--acc); color: #fff; }
+.sr .dc.dn, .sr .dl b.dn { background: #fff; color: var(--acc); box-shadow: inset 0 0 0 1.5px var(--acc); }
+.sr.wide .r { grid-template-columns: auto 1fr auto auto; grid-template-areas: "lb . out dc" "sl sl sl sl"; row-gap: 3px; padding: 9px 0 16px; }
+.sr.wide .sl { margin: 0 12px; }
+.sr.wide .dc { justify-self: end; }
+
+.sr .live { position: relative; height: var(--slh, 28px); }
+.sr .tk { position: absolute; left: 0; right: 0; top: calc(50% - 4px); height: 8px; border-radius: 99px; background: #D5DAE4; overflow: hidden; }
+.sr .fl { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 100%); background: var(--ink); }
+.sr .tr { position: absolute; top: 0; bottom: 0; left: calc(var(--lo) * 100%); width: calc((var(--hi) - var(--lo)) * 100%); opacity: var(--on, 0); }
+.sr .r.up .tr { background: var(--acc); }
+.sr .r.dn .tr { background: #fff; border: 1.5px dashed var(--acc); border-left: 0; border-radius: 0 99px 99px 0; }
+.sr .th { position: absolute; top: 50%; left: calc(var(--p) * 100%); width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 0 0 calc(var(--hl, 0) * 6px) rgba(35, 64, 196, .2), 0 4px 10px -2px rgba(22, 30, 52, .35); z-index: 2; }
+.sr .gh { position: absolute; top: 50%; left: calc(var(--p0) * 100%); width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 1.5px dashed var(--ink3); background: rgba(255, 255, 255, .55); opacity: var(--on, 0); z-index: 1; }
+.sr .om { position: absolute; top: calc(50% + 6px); left: calc(var(--p0) * 100%); width: 0; height: 0; margin-left: -4px; border: 4px solid transparent; border-top: 0; border-bottom: 5px solid var(--ink3); opacity: var(--on, 0); }
+.sr .oml { position: absolute; top: calc(50% + 12px); left: calc(var(--p0) * 100%); font: 10px/1.2 var(--mono); color: var(--ink3); transform: translateX(-50%); white-space: nowrap; opacity: var(--on, 0); }
+.sr .dl { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); display: none; z-index: 3; }
+.sr .dl b { display: inline-block; font: 700 11.5px/18px var(--mono); padding: 0 6px; border-radius: 99px; white-space: nowrap; opacity: 0; }
+.sr .t2 { display: none; position: relative; height: 13px; }
+.sr .t2 .f2 { position: absolute; left: 0; top: 5px; height: 5px; width: calc(var(--p0) * 100%); background: var(--neu); border-radius: 99px; }
+.sr .t2 .n2 { position: absolute; top: 0; left: calc(var(--p0) * 100% + 6px); font: 10px/14px var(--mono); color: var(--ink3); white-space: nowrap; }
+
+/* 原本怎麼留：tri 小三角／ghost 殘影＋色段／tag 色段＋差值貼上去／two 上下兩條 */
+.keep-tri .sr .gh, .keep-tri .sr .tr { display: none; }
+.keep-ghost .sr .om, .keep-tag .sr .om { display: none; }
+.keep-two .sr .gh, .keep-two .sr .tr, .keep-two .sr .om, .keep-two .sr .oml { display: none; }
+.keep-two .sr .t2 { display: block; }
+.keep-tag .sr .dc { display: none; }
+.keep-tag .sr .dl { display: block; }
+.keep-tag .sr .r { grid-template-columns: 2.7em minmax(0, 1fr) auto; grid-template-areas: "lb sl out"; }
+.keep-tag .sr.wide .r { grid-template-columns: auto 1fr auto; grid-template-areas: "lb . out" "sl sl sl"; }
+.keep-tag .sr .sl { padding-top: 12px; }
+
+/* ---------- 1 乾淨版：就是共用骨架 ---------- */
+
+/* ---------- 2 實體推子：鋁面板、黑滑槽、金屬帽、一排小燈 ---------- */
+.sk-s2 { --acc: #E8551F; --acc-soft: #fff; }
+.sk-s2 .sr .box { position: relative; padding: 4px 18px; border-radius: 12px; border: 1px solid #AEB5C1; background: linear-gradient(180deg, #ECEEF2, #D5D9E0); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #B9BFCA, var(--sh-card); }
+.sk-s2 .sr .box::before, .sk-s2 .sr .box::after { content: ""; position: absolute; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8D95A3); box-shadow: 0 1px 0 #fff; }
+.sk-s2 .sr .box::before { left: 6px; } .sk-s2 .sr .box::after { right: 6px; }
+.sk-s2 .sr .r { --rh: 72px; --slh: 40px; }
+.sk-s2 .sr .r + .r { border-top: 1px solid rgba(20, 24, 32, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8); }
+.sk-s2 .sr .r::before { opacity: calc(var(--hl, 0) * .5); }
+.sk-s2 .sr .lb { font: 700 13px var(--sans); color: #2A2F3A; text-shadow: 0 1px 0 #fff; }
+.sk-s2 .slot { position: absolute; left: -6px; right: -6px; top: 9px; height: 6px; border-radius: 3px; background: #14171D; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, .9); }
+.sk-s2 .ticks { position: absolute; left: 0; right: 0; top: 20px; height: 4px; background: repeating-linear-gradient(90deg, #6F7786 0 1px, transparent 1px 10%); border-right: 1px solid #6F7786; }
+.sk-s2 .sr .tk { top: 28px; height: 6px; border-radius: 0; background: #AEB4C0; -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(5% - 2px), transparent calc(5% - 2px) 5%); mask: repeating-linear-gradient(90deg, #000 0 calc(5% - 2px), transparent calc(5% - 2px) 5%); }
+.sk-s2 .sr .fl { background: #1B1F27; }
+.sk-s2 .sr .r.up .tr { background: var(--acc); filter: brightness(calc(1 + var(--flash, 0) * .5)); }
+.sk-s2 .sr .r.dn .tr { background: #E9ECF1; border: 0; border-top: 1.5px solid var(--acc); border-bottom: 1.5px solid var(--acc); border-radius: 0; }
+.sk-s2 .sr .th { top: 12px; width: 16px; height: 28px; margin: -14px 0 0 -8px; border-radius: 3px; border: 1px solid #4A515E; background: linear-gradient(180deg, #FCFCFD 0, #C6CBD5 44%, #F0F2F5 56%, #AEB4C0 100%); box-shadow: 0 calc(3px + var(--hl, 0) * 3px) calc(5px + var(--hl, 0) * 5px) rgba(0, 0, 0, .38); }
+.sk-s2 .sr .th::before { content: ""; position: absolute; left: 2px; right: 2px; top: 50%; height: 2px; margin-top: -1px; background: var(--acc); }
+.sk-s2 .sr .th::after { content: ""; position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: rgba(35, 64, 196, .16); border: 1.5px solid rgba(35, 64, 196, .4); opacity: var(--hl, 0); transform: scale(calc(1.25 - var(--hl, 0) * .25)); }
+.sk-s2 .sr .gh { top: 12px; width: 16px; height: 28px; margin: -14px 0 0 -8px; border-radius: 3px; border: 1.5px dashed #4A515E; background: rgba(255, 255, 255, .35); }
+.sk-s2 .sr .om { top: 36px; border-bottom-color: #2A2F3A; }
+.sk-s2 .sr .oml { top: 42px; color: #2A2F3A; }
+.sk-s2 .sr .dl { top: -21px; }
+.sk-s2 .sr output { min-width: 0; padding: 5px 6px 4px; border-radius: 5px; background: #17191E; color: #FFB25A; font: 600 15px/1 var(--mono); box-shadow: inset 0 1px 3px #000, 0 1px 0 #fff; }
+.sk-s2 .sr output small { color: #B37A3A; }
+.sk-s2 .sr .dc.dn, .sk-s2 .sr .dl b.dn { background: #F4F5F7; }
+.sk-s2 .sr .t2 .f2 { background: #8A919E; border-radius: 0; }
+
+/* ---------- 3 橡皮筋：原位釘一根釘子，圓珠和釘子之間拉一條筋 ---------- */
+.sk-s3 .sr .r { --slh: 30px; }
+.sk-s3 .sr .tk { top: calc(50% - 1.5px); height: 3px; background: #CBD1DD; }
+.sk-s3 .sr .fl { background: #8690A6; }
+.sk-s3 .sr .tr { display: none; }
+.sk-s3 .band { position: absolute; left: calc(var(--lo) * 100%); width: calc((var(--hi) - var(--lo)) * 100%); top: 50%; height: var(--bh, 8px); margin-top: calc(var(--bh, 8px) / -2); border-radius: 99px; opacity: var(--on, 0); transform: translateY(var(--by, 0px)); z-index: 1; }
+.sk-s3 .r.up .band { background: var(--acc); }
+.sk-s3 .r.dn .band { background: #fff; border: 1.5px solid var(--acc); }
+.sk-s3 .sr .gh { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border: 0; background: radial-gradient(circle at 35% 30%, #fff 0 14%, #6B7285 18%, #12151C 75%); box-shadow: 0 2px 3px rgba(22, 30, 52, .4); z-index: 2; }
+.sk-s3 .sr .th { width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 2.5px solid var(--acc); background: radial-gradient(circle at 35% 30%, #fff, #E9EDF6 60%, #CBD3E3); }
+.keep-tri .sk-s3 .band, .keep-two .sk-s3 .band, .keep-tri.sk-s3 .band, .keep-two.sk-s3 .band { display: none; }
+
+/* ---------- 4 小球軌道：球在溝槽裡滾，滾過的地方留下漆痕 ---------- */
+.sk-s4 .sr .r { --slh: 30px; }
+.sk-s4 .sr .tk { top: calc(50% - 6px); height: 12px; background: linear-gradient(180deg, #BEC5D3, #E8EBF1); box-shadow: inset 0 2px 3px rgba(22, 30, 52, .3); }
+.sk-s4 .sr .fl { display: none; }
+.sk-s4 .sr .tr { top: 4px; bottom: 4px; border-radius: 99px; }
+.sk-s4 .sr .r.dn .tr { border: 0; background: repeating-linear-gradient(90deg, var(--acc) 0 5px, transparent 5px 10px); }
+.sk-s4 .sr .th { width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 0; background: radial-gradient(circle at 34% 28%, #fff 0 7%, #7C92F2 20%, #2340C4 62%, #13278A 100%); box-shadow: 0 6px 6px -3px rgba(22, 30, 52, .5); overflow: hidden; }
+.sk-s4 .sr .th .spin { position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(90deg, transparent 40%, rgba(255, 255, 255, .8) 40% 60%, transparent 60%); mix-blend-mode: soft-light; }
+.sk-s4 .sr .gh { width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 0; background: radial-gradient(circle at 50% 30%, #A4ADBF, #DCE1EA); box-shadow: inset 0 2px 3px rgba(22, 30, 52, .4); }
+.sk-s4 .stop { position: absolute; top: 3px; bottom: 3px; width: 5px; margin-left: -2.5px; border-radius: 2px; background: #12151C; opacity: var(--on, 0); z-index: 1; }
+
+/* ---------- 5 算盤珠：一顆珠大約 3%，算進來的靠左 ---------- */
+.sk-s5 { --acc: #C2452D; --acc-soft: #F8E6DF; }
+.sk-s5 .sr .box { padding: 0 12px; border: 5px solid #6E4B30; border-radius: 10px; background: #FBF8F2; box-shadow: inset 0 0 0 1px #4E3320, var(--sh-card); }
+.sk-s5 .sr .r + .r { border-top: 1px solid #E6DDCD; }
+.sk-s5 .sr .tk, .sk-s5 .sr .th, .sk-s5 .sr .gh { display: none; }
+.sk-s5 .sr .live { height: 32px; }
+.sk-s5 .rod { position: absolute; left: -12px; right: -12px; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: linear-gradient(#C9A27A, #8E6A46); }
+.sk-s5 .bd { position: absolute; top: 50%; height: 26px; margin-top: -13px; border-radius: 50% / 42%; }
+.sk-s5 .bd { background: radial-gradient(ellipse at 38% 24%, #F1E8DA 0, #D9C9B0 45%, #BBA689 100%); box-shadow: inset 0 -2px 2px rgba(0, 0, 0, .18), 0 1px 1px rgba(0, 0, 0, .22); }
+.sk-s5 .bd.on { background: radial-gradient(ellipse at 38% 24%, #727A8E 0, #23262F 50%, #0E1016 100%); }
+.sk-s5 .bd.new { background: radial-gradient(ellipse at 38% 24%, #F29078 0, #C2452D 50%, #8A2A18 100%); }
+.sk-s5 .bd.gone { background: rgba(255, 255, 255, .6); border: 1.5px dashed var(--acc); box-shadow: none; }
+.sk-s5 .sr .om { top: calc(50% + 15px); }
+.sk-s5 .sr .oml { top: calc(50% + 21px); }
+.sk-s5 .sr .t2 { height: 16px; }
+.sk-s5 .sr .t2 .b0 { position: absolute; top: 2px; width: 7px; height: 11px; border-radius: 50% / 42%; background: #A9B0BE; }
+.sk-s5 .sr .t2 .n2 { top: 1px; }
+.sk-s5 .sr.wide .r { padding-bottom: 22px; }
+.keep-two.sk-s5 .sr.wide .r { padding-bottom: 12px; }
+
+/* ---------- 6 液體管：玻璃管裡的液體，前端一顆浮球 ---------- */
+.sk-s6 .sr .r { --slh: 30px; }
+.sk-s6 .sr .tk { top: calc(50% - 9px); height: 18px; border: 1.5px solid #97A2B9; background: linear-gradient(180deg, #fff, #EDF0F6); box-shadow: inset 0 -2px 3px rgba(22, 30, 52, .08); }
+.sk-s6 .sr .tk::after { content: ""; position: absolute; left: 7px; right: 7px; top: 2px; height: 3px; border-radius: 99px; background: rgba(255, 255, 255, .7); z-index: 3; }
+.sk-s6 .sr .fl { background: linear-gradient(180deg, #A9BAF7, #7C91E8); border-radius: 0 7px 7px 0 / 0 50% 50% 0; }
+.sk-s6 .sr .r.up .tr { background: linear-gradient(180deg, #4763E4, #2340C4); border-radius: 0 7px 7px 0 / 0 50% 50% 0; }
+.sk-s6 .sr .r.dn .tr { border: 0; border-right: 1.5px dashed var(--acc); border-radius: 0; background-color: rgba(124, 145, 232, .14); background-image: radial-gradient(circle at 18% 66%, rgba(92, 116, 222, .7) 0 2px, transparent 2.6px), radial-gradient(circle at 47% 30%, rgba(92, 116, 222, .6) 0 1.5px, transparent 2.1px), radial-gradient(circle at 76% 62%, rgba(92, 116, 222, .7) 0 2.2px, transparent 2.8px), radial-gradient(circle at 92% 28%, rgba(92, 116, 222, .5) 0 1.3px, transparent 1.9px); }
+.sk-s6 .bub { position: absolute; width: 4px; height: 4px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .95); opacity: 0; z-index: 2; }
+.sk-s6 .sr .th { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border: 2px solid var(--acc); background: #fff; box-shadow: 0 2px 4px rgba(22, 30, 52, .3); transform: translateY(var(--bob, 0px)); }
+.sk-s6 .sr .gh { width: 0; height: 26px; margin: -13px 0 0 -1px; border: 0; border-left: 2px solid #12151C; border-radius: 0; background: none; }
+
+/* ---------- 7 活潑版：貼紙風、每項一個顏色、圓鈕是一張臉 ---------- */
+.sk-s7 { --acc: #12151C; --acc-soft: #FFF3B8; }
+.sk-s7 .sr .box { padding: 2px 14px; border: 2.5px solid #12151C; border-radius: 22px; box-shadow: 5px 6px 0 #12151C; margin: 0 6px 6px 0; }
+.sk-s7 .sr .r { --rh: 64px; --slh: 34px; }
+.sk-s7 .sr .r + .r { border-top: 2px dotted rgba(18, 21, 28, .22); }
+.sk-s7 .sr .lb { font-weight: 800; }
+.sk-s7 .sr .tk { top: calc(50% - 8px); height: 16px; border: 2.5px solid #12151C; background: color-mix(in srgb, var(--c) 16%, #fff); }
+.sk-s7 .sr .fl { background: var(--c); }
+.sk-s7 .sr .r.up .tr { background: repeating-linear-gradient(-55deg, #fff 0 4px, var(--c) 4px 9px); }
+.sk-s7 .sr .r.dn .tr { border: 0; border-radius: 0; background: #fff radial-gradient(circle, #12151C 1.3px, transparent 1.8px) 2px 50% / 8px 8px repeat-x; }
+.sk-s7 .sr .th { width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 2.5px solid #12151C; background: #FFE14D; box-shadow: 2px 3px 0 #12151C; transform: scale(var(--sx, 1), var(--sy, 1)); }
+.sk-s7 .eyes { position: absolute; top: 8px; left: 50%; width: 4px; height: 5px; margin-left: -7px; border-radius: 50%; background: #12151C; box-shadow: 10px 0 0 #12151C; transform: translateX(var(--look, 0px)); }
+.sk-s7 .mouth { position: absolute; left: 50%; top: 15px; width: 10px; height: 5px; margin-left: -5px; border: 2px solid #12151C; border-top: 0; border-radius: 0 0 10px 10px; }
+.sk-s7 .r[data-mood="o"] .mouth { width: 6px; height: 6px; margin-left: -3px; border: 2px solid #12151C; border-radius: 50%; }
+.sk-s7 .r[data-mood="grin"] .mouth { width: 12px; height: 7px; margin-left: -6px; background: #12151C; border-radius: 0 0 12px 12px; }
+.sk-s7 .r[data-mood="grin"] .eyes { height: 2px; top: 10px; border-radius: 2px; }
+.sk-s7 .sr .gh { width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 2px dotted #12151C; background: rgba(255, 255, 255, .75); }
+.sk-s7 .star { position: absolute; left: 0; top: 50%; width: 0; height: 0; opacity: 0; z-index: 4; font: 14px/0 var(--sans); color: var(--c); text-shadow: 0 0 0 #12151C; }
+.sk-s7 .star::before { content: "✦"; position: absolute; left: -7px; top: 0; }
+.sk-s7 .sr .oml { top: calc(50% + 15px); font-weight: 700; color: #12151C; }
+.sk-s7 .sr .om { top: calc(50% + 9px); border-bottom-color: #12151C; }
+.sk-s7 .sr output { font-weight: 800; }
+.sk-s7 .odo { display: inline-flex; height: 1em; overflow: hidden; vertical-align: -0.08em; }
+.sk-s7 .odo .dg { display: block; width: .62em; text-align: center; font-style: normal; }
+.sk-s7 .odo .dg b { display: block; font-weight: inherit; line-height: 1; }
+.sk-s7 .odo .dg b span { display: block; height: 1em; }
+.sk-s7 .sr .dc, .sk-s7 .sr .dl b { border: 2px solid #12151C; line-height: 18px; box-shadow: 2px 2px 0 #12151C; color: #12151C; }
+.sk-s7 .sr .dc.up, .sk-s7 .sr .dl b.up { background: #FFE14D; color: #12151C; }
+.sk-s7 .sr .dc.dn, .sk-s7 .sr .dl b.dn { background: #fff; box-shadow: 2px 2px 0 #12151C; }
+.sk-s7 .sr .dl { top: -20px; }
+.sk-s7 .sr .t2 .f2 { background: color-mix(in srgb, var(--c) 45%, #fff); height: 6px; top: 4px; }
+
+/* ---------- 8 手繪版：方格紙、鋼筆線、螢光筆 ---------- */
+.sk-s8 { --acc: #D23B2A; --acc-soft: #FFF2A8; }
+.sk-s8 .sr .box { position: relative; padding: 6px 14px 4px; border-radius: 3px; background-color: #FFFEFA; background-image: linear-gradient(rgba(108, 142, 205, .2) 1px, transparent 1px), linear-gradient(90deg, rgba(108, 142, 205, .2) 1px, transparent 1px); background-size: 14px 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 12px 22px -12px rgba(0, 0, 0, .3); transform: rotate(-.35deg); }
+.sk-s8 .sr .box::before { content: ""; position: absolute; left: 50%; top: -9px; width: 74px; height: 18px; margin-left: -37px; background: rgba(255, 226, 120, .6); box-shadow: 0 1px 1px rgba(0, 0, 0, .1); transform: rotate(-2deg); }
+.sk-s8 .sr .r { --rh: 68px; --slh: 34px; }
+.sk-s8 .sr .r + .r { border-top: 0; }
+.sk-s8 .sr .r::before { background: rgba(255, 226, 120, .35); border-radius: 30px 8px 26px 10px; }
+.sk-s8 .sr .lb { font: 600 17px var(--hand); color: #1F2A44; }
+.sk-s8 .sr .tk { top: calc(50% - 1.2px); height: 2.4px; border-radius: 2px; background: #1F2A44; overflow: visible; filter: url(#rough); }
+.sk-s8 .sr .tk::before, .sk-s8 .sr .tk::after { content: ""; position: absolute; top: -4px; width: 2.2px; height: 10px; background: #1F2A44; }
+.sk-s8 .sr .tk::before { left: 0; } .sk-s8 .sr .tk::after { right: 0; }
+.sk-s8 .sr .fl { display: none; }
+.sk-s8 .sr .tr { top: -6px; bottom: auto; height: 14px; }
+.sk-s8 .sr .r.up .tr { background: rgba(255, 214, 10, .62); border-radius: 3px 7px 4px 8px; mix-blend-mode: multiply; transform: rotate(-.5deg); }
+.sk-s8 .sr .r.dn .tr { border: 0; border-radius: 0; background: repeating-linear-gradient(-58deg, transparent 0 3px, rgba(60, 70, 92, .6) 3px 4.3px); }
+.sk-s8 .sr .th { width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 2.4px solid #1F2A44; border-radius: 52% 48% 55% 45% / 47% 54% 46% 53%; background: #FFFEFA; box-shadow: none; filter: url(#rough); transform: rotate(var(--wob, 0deg)); }
+.sk-s8 .sr .th::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #1F2A44; }
+.sk-s8 .sr .gh { width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 1.8px dashed #8A93A6; border-radius: 48% 52% 45% 55% / 54% 47% 53% 46%; background: none; }
+.sk-s8 .arc { position: absolute; left: calc(var(--lo) * 100%); width: calc((var(--hi) - var(--lo)) * 100%); top: calc(50% - 27px); height: 13px; border: 2px solid var(--acc); border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; opacity: var(--on, 0); filter: url(#rough); }
+.sk-s8 .ah { position: absolute; left: calc(var(--p) * 100%); top: calc(50% - 21px); width: 8px; height: 8px; margin-left: -4px; border-right: 2px solid var(--acc); border-bottom: 2px solid var(--acc); transform: rotate(45deg); opacity: var(--arr, 0); }
+.keep-tri .sk-s8 .arc, .keep-tri .sk-s8 .ah, .keep-two .sk-s8 .arc, .keep-two .sk-s8 .ah, .keep-tag .sk-s8 .arc, .keep-tag .sk-s8 .ah,
+.keep-tri.sk-s8 .arc, .keep-tri.sk-s8 .ah, .keep-two.sk-s8 .arc, .keep-two.sk-s8 .ah, .keep-tag.sk-s8 .arc, .keep-tag.sk-s8 .ah { display: none; }
+.sk-s8 .sr .om { border-bottom-color: #8A93A6; top: calc(50% + 9px); }
+.sk-s8 .sr .oml { font: 13px/1.1 var(--handnum); color: #6B7488; top: calc(50% + 13px); }
+.sk-s8 .sr output { font: 700 25px/1 var(--handnum); color: #1F2A44; letter-spacing: 0; }
+.sk-s8 .sr output small { font: 600 13px var(--handnum); color: #6B7488; }
+.sk-s8 .sr .dc, .sk-s8 .sr .dl b { background: none; box-shadow: none; color: var(--acc); font: 700 17px/22px var(--handnum); padding: 0 6px; border: 2px solid currentColor; border-radius: 55% 45% 52% 48% / 48% 55% 45% 52%; filter: url(#rough); rotate: -5deg; }
+.sk-s8 .sr .dc.dn, .sk-s8 .sr .dl b.dn { color: #2848C8; background: none; box-shadow: none; }
+.sk-s8 .sr .dc.up, .sk-s8 .sr .dl b.up { color: var(--acc); background: none; }
+.sk-s8 .sr .dl { top: -22px; }
+.sk-s8 .sr .t2 .f2 { background: none; height: 0; top: 7px; border-top: 2px dashed #8A93A6; border-radius: 0; }
+.sk-s8 .sr .t2 .n2 { font: 13px/14px var(--handnum); color: #6B7488; }
+
+/* 我選的 */
+.pick { margin-top: 24px; display: grid; gap: 8px; max-width: 760px; margin-left: auto; margin-right: auto; }
+.pick textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1.3px solid var(--line); border-radius: 14px; font: 13px/1.5 var(--sans); resize: vertical; background: #fff; }
+.pick .row { justify-content: space-between; }
+.pick .msg { font-size: 12.5px; color: var(--good); }
+.foot-note { margin-top: 18px; text-align: center; font-size: 12px; color: var(--ink3); }
+@media (max-width: 560px) { .stage { min-height: 0; } h1 { font-size: 19px; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="rough" x="-0.08" y="-3" width="1.16" height="7"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
+<div class="wrap">
+  <h1>滑桿條 × 逐項重演：8 種風格</h1>
+  <p class="lead">骨架不變：一項一條滑桿、一次只演一項（變最多的先），卡片先出、演完變化才長出結論和按鈕。這一頁換兩件事：<b>風格</b>（材質和動法）、<b>原本怎麼留</b>（原本和現在怎麼擺在一起看）。資料是開發庫 3 張真的權重卡；不連系統、不真的聊天。</p>
+
+  <div class="bar" id="bar">
+    <div class="row"><div class="group" id="gStyle"><span class="gl">風格</span></div></div>
+    <div class="row"><div class="group" id="gKeep"><span class="gl">原本怎麼留</span></div></div>
+    <div class="row">
+      <div class="group" id="gSet"><span class="gl">資料</span></div>
+      <div class="group" id="gSpeed"><span class="gl">速度</span></div>
+      <div class="group" id="gView"><span class="gl">看法</span></div>
+      <div class="group" id="gWidth"><span class="gl">寬度</span></div>
+      <label class="chk"><input type="checkbox" id="cConcl"> 結論句</label>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="bReplay" type="button">↻ 重播（R）</button>
+      <button class="btn" id="bPlay" type="button">❚❚ 暫停</button>
+      <div class="scrub"><input type="range" id="scrub" min="0" max="1000" step="10" value="0" aria-label="拖動看任一時間點"><output id="tOut">0.0 / 0.0 秒</output></div>
+    </div>
+  </div>
+
+  <div class="descs">
+    <div class="desc" id="dStyle"></div>
+    <div class="desc" id="dKeep"></div>
+  </div>
+
+  <div class="stages" id="single">
+    <section class="col">
+      <div class="stage" id="stNew"></div>
+      <div class="phs" id="phNew"></div>
+    </section>
+  </div>
+  <div class="grid" id="grid" hidden></div>
+
+  <div class="pick">
+    <div class="row"><b>選好了？</b><span class="msg" id="copyMsg"></span></div>
+    <textarea id="note" placeholder="想補充的（例如：3 橡皮筋，但不要抖那麼多下）"></textarea>
+    <div class="row"><span class="gl">複製後直接貼給 Lumi</span><button class="btn primary" id="bCopy" type="button">複製我的選擇</button></div>
+  </div>
+  <p class="foot-note">Demo 2026-12-17；速度 1× ＝ 系統裡的實際秒數；上一頁（13 種畫法）還在 laptop-weight-card-anim-demo.html</p>
+</div>
+
+<script>
+"use strict";
+/* ================= 資料：開發庫 3 張真的權重變化卡（vals＝7 維前後比重，items＝卡片上列出的項目） ================= */
+const LABELS = { performance: "性能", display: "螢幕", portability: "便攜", battery: "續航", thermal: "散熱", noise: "安靜", expandability: "擴充" };
+const ORDER = ["performance", "display", "portability", "battery", "thermal", "noise", "expandability"];
+const RAW = {
+  big: {
+    name: "大變動", hint: "性能 11→35",
+    user: "性能優先，重一點沒關係",
+    above: "好，那就往性能走。我把性能權重從 11 拉到 35、便攜從 29 降到 9，散熱維持在 22，CPU 多核和顯卡的重要度也一起調高了。你每天還是要背去學校，但既然你說重一點沒關係，這個取捨就照你的說法走。",
+    below: "先講現在的狀況：在你目前的條件下，主候選池只有 2 台，都是 14 吋的 ThinkPad T14p。純看性能，Ultra 7 356H 加 RTX 5060 那台分數高一點，但它散熱比較吃虧。",
+    because: "用戶說性能優先、重一點沒關係，所以把性能拉高、便攜降下來，散熱維持高檔",
+    vals: { performance: [11, 35], display: [22, 18], portability: [29, 9], battery: [11, 9], thermal: [25, 22], noise: [1, 5], expandability: [1, 2] },
+    items: ["performance", "portability", "display", "noise", "thermal"],
+  },
+  mid: {
+    name: "中等", hint: "便攜 10→20",
+    user: "幾乎每天都要帶著走",
+    above: "幾乎每天都要背著走，那重量就不能只看規格表上的數字了。我把便攜和續航調高一些，性能還是最重的一塊但降了一點，螢幕也保留份量。",
+    below: "照這樣排下來，前段還是效能取向的 16 吋機，但幾台輕的也追得很快。我挑 5 台，從「性能優先但要扛得動」到「真的輕」都有，每台卡片上寫了差在哪、要接受什麼。",
+    because: "每天背出門剪 4K：便攜與續航拉高，性能仍最重要但稍微讓位給重量",
+    vals: { performance: [36, 30], display: [20, 18], portability: [10, 20], battery: [8, 12], thermal: [12, 10], noise: [5, 5], expandability: [9, 5] },
+    items: ["portability", "performance", "battery", "expandability"],
+  },
+  small: {
+    name: "小幅", hint: "擴充 4→9",
+    user: "我要剪 4K 影片，常用 Premiere Pro，預算 7 萬以內",
+    above: "也因為你是剪片，而不是一般文書使用，我先把權重調成：性能、螢幕、散熱調高，擴充（記憶體、SSD）也拉高一些，便攜和續航相對放低。",
+    below: "不過在給你清單之前，想先確認一件事：這台會常帶出門嗎？如果幾乎都放桌上，就可以選 16 吋、散熱與顯卡都比較強的機器；如果要常帶，就得在重量上做點取捨。",
+    because: "剪 4K 影片：性能、螢幕、散熱最重要，擴充（記憶體、SSD）也比一般文書重要",
+    vals: { performance: [33, 36], display: [21, 20], portability: [14, 10], battery: [12, 8], thermal: [10, 12], noise: [6, 5], expandability: [4, 9] },
+    items: ["expandability", "portability", "battery", "performance"],
+  },
+};
+
+const KEEPS = [
+  { id: "tri", name: "小三角", desc: "上一頁的做法：圓鈕滑走後，原位只留一個小三角和「原 11」。原本幾乎看不到，差多少要自己記、自己減。", key: "小三角＝原本的位置" },
+  { id: "ghost", name: "殘影＋色段", desc: "原位留一個淡淡的殘影，<em>走過的那一段上色</em>：調高＝實心、調低＝虛線空心。差多少＝那一段有多長，不用讀數字。", key: "虛線記號＝原本；上色的那段＝變了多少" },
+  { id: "tag", name: "色段＋差值貼上去", desc: "和「殘影＋色段」一樣，但「＋24」直接貼在那一段上面，不放在最右邊，眼睛不用來回跑。", key: "虛線記號＝原本；上色的那段＝變了多少" },
+  { id: "two", name: "上下兩條", desc: "上面細條＝原本（不動），下面＝現在（會動）。兩條一比長短就知道。", key: "上面細條＝原本、下面＝現在" },
+];
+
+/* ================= 小工具 ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const pr = (t, s, d) => (s == null ? 0 : d <= 0 ? (t >= s ? 1 : 0) : clamp01((t - s) / d));
+const eio = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const eout = (k) => 1 - Math.pow(1 - k, 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+const sign = (d) => (d > 0 ? `＋${d}` : `−${Math.abs(d)}`);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const backOutC = (c1) => (k) => 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2);
+/** 最後 20% 慢慢收到剛好 1，彈簧才不會在結束那一格跳一下。 */
+const settle = (f) => (k) => { const u = clamp01((k - 0.8) / 0.2), s = u * u * (3 - 2 * u); return f(k) * (1 - s) + s; };
+/** 彈簧：衝過頭再來回抖（a 越大停得越快、w 越大抖得越密）。 */
+const spring = (a, w) => settle((k) => 1 - Math.exp(-a * k) * (Math.cos(w * k) + (a / w) * Math.sin(w * k)));
+/** 球：越滾越快，60% 的時間撞到擋板，剩下的時間彈兩下。 */
+const BALL_HIT = 0.6;
+const ballEase = (k) => { if (k < BALL_HIT) { const u = k / BALL_HIT; return u * u; } const u = (k - BALL_HIT) / (1 - BALL_HIT); return 1 - 0.13 * Math.abs(Math.sin(u * Math.PI * 2)) * Math.pow(1 - u, 1.5); };
+function popAt(el, k) {
+  if (!el) return;
+  if (k <= 0) { el.style.opacity = 0; el.style.transform = "scale(.6)"; return; }
+  el.style.opacity = clamp01(k * 3);
+  el.style.transform = k < 1 ? `scale(${(0.6 + 0.4 * backOutC(1.7)(k)).toFixed(3)})` : "";
+}
+function setupGrow(el) { if (!el) return; el.style.height = "auto"; el._nat = el.firstElementChild ? el.firstElementChild.offsetHeight : 0; el.style.height = "0px"; }
+function growTo(el, k) { if (!el) return; el.style.height = (el._nat * eout(k)).toFixed(1) + "px"; el.style.opacity = clamp01(k * 1.5); }
+
+function makeSet(key) {
+  const r = RAW[key];
+  const all = ORDER.map((dim, i) => ({ dim, i, label: LABELS[dim], from: r.vals[dim][0], to: r.vals[dim][1], d: r.vals[dim][1] - r.vals[dim][0] }));
+  const by = Object.fromEntries(all.map((a) => [a.dim, a]));
+  const items = r.items.map((d) => by[d]);
+  const rest = all.filter((a) => !r.items.includes(a.dim));
+  const idx = Object.fromEntries(all.map((a) => [a.dim, a.i]));
+  const F0 = Object.fromEntries(all.map((a) => [a.dim, a.from]));
+  const F1 = Object.fromEntries(all.map((a) => [a.dim, a.to]));
+  return { key, ...r, all, by, items, rest, idx, F0, F1 };
+}
+/** 變動最大的排前面（同樣大的保持原順序）；和系統 WeightChangeViews 一樣。 */
+const bySize = (list) => list.map((x, i) => ({ x, i })).sort((a, b) => Math.abs(b.x.d) - Math.abs(a.x.d) || a.i - b.i).map((o) => o.x);
+const sortByVals = (dims, vals, S) => [...dims].sort((a, b) => vals[b] - vals[a] || S.idx[a] - S.idx[b]);
+const rankOf = (dim, vals, S) => sortByVals(ORDER, vals, S).indexOf(dim) + 1;
+/** 尺的最大值：最大的數字往上取到 10 的倍數，至少 20（同系統 scaleMax）。 */
+const scaleMax = (list) => Math.max(20, Math.ceil((Math.max(0, ...list.flatMap((x) => [x.from, x.to])) + 1) / 10) * 10);
+
+/** 結論句：程式從數字算出來（最大的變化＋名次＋最在意的是誰）。 */
+function conclusion(S) {
+  const big = bySize(S.items)[0];
+  const r0 = rankOf(big.dim, S.F0, S), r1 = rankOf(big.dim, S.F1, S);
+  const top0 = sortByVals(ORDER, S.F0, S)[0], top1 = sortByVals(ORDER, S.F1, S)[0];
+  let main = r0 !== r1 ? `${big.label}從第 ${r0} 名${r1 < r0 ? "升" : "降"}到第 ${r1} 名` : `${big.label}${big.d > 0 ? "調高" : "調低"}了 ${Math.abs(big.d)}%`;
+  if (top1 !== top0) main += top1 === big.dim ? "，現在是你最在意的一項" : `，現在最在意的是${LABELS[top1]}`;
+  else main += top1 === big.dim ? "，仍是你最在意的一項" : `；最在意的仍是${LABELS[top1]}`;
+  const decs = bySize(S.items.filter((x) => x.d < 0)), incs = bySize(S.items.filter((x) => x.d > 0));
+  const sub = big.d > 0 ? (decs[0] ? `多出來的比重，主要是從${decs[0].label}挪過來的` : "") : (incs[0] ? `讓出來的比重，主要給了${incs[0].label}` : "");
+  return { big, main, sub };
+}
+
+/* ================= 8 種風格 =================
+   每種：dur 一項演多久、gap 演完到下一項隔多久、ease 圓鈕怎麼走、chipAt 差值在第幾成時跳出來；
+   pre／inTk／th／extra＝這種風格多畫的東西；init／upd＝每格多算的東西。 */
+const UNIT = 3; // 算盤：一顆珠 ≈ 3%
+const CANDY = { performance: "#FF5A4F", display: "#7B61FF", portability: "#00B894", battery: "#F5A400", thermal: "#FF7A1A", noise: "#29A8FF", expandability: "#FF5CA8" };
+const STYLES = [
+  {
+    id: "s1", k: 1, name: "乾淨版", dur: 520, gap: 100, ease: eio, chipAt: 0.9,
+    look: "和權重抽屜裡的滑桿同一套（White A）。當基準：其他 7 種都是在這個上面換材質。",
+    move: "平順地滑過去，沒有多餘的動作。",
+  },
+  {
+    id: "s2", k: 2, name: "實體推子", dur: 500, gap: 180, ease: backOutC(0.9), chipAt: 0.85,
+    look: "鋁面板、黑色滑槽、金屬推子帽，下面一排小燈＝現在的量；數字在小螢幕上。",
+    move: "像有人用手指推：推的時候帽子上有一圈半透明的指印，到位「咔」一下，新亮起來的燈是橘色。",
+    pre: () => `<i class="slot"></i><i class="ticks"></i>`,
+    upd(o, f) {
+      const c = f.since >= 0 && f.since < 180 ? f.since / 180 : -1;
+      o.th.style.transform = c >= 0 ? `scaleY(${(0.9 + 0.1 * c).toFixed(3)})` : "";
+      o.r.style.setProperty("--flash", c >= 0 ? (1 - c).toFixed(3) : 0);
+    },
+  },
+  {
+    id: "s3", k: 3, name: "橡皮筋", dur: 860, gap: 120, ease: spring(5, 9), chipAt: 0.3,
+    look: "原位釘一根釘子，圓珠和釘子之間拉一條橡皮筋：拉得越遠、筋越細。筋有多長＝變了多少。",
+    move: "彈簧：圓珠衝過頭、被筋拉回來，抖兩下才停。",
+    extra: () => `<i class="band"></i>`,
+    init(o) { o.band = $(".band", o.r); },
+    upd(o, f) {
+      const st = Math.abs(f.p - o.p0) * o.W;
+      o.band.style.setProperty("--bh", Math.max(o.dir < 0 ? 5 : 3, 10 - st / 20).toFixed(1) + "px");
+      const a = f.k > 0.22 && f.k < 1 ? Math.exp(-(f.k - 0.22) * 7) : 0;
+      o.band.style.setProperty("--by", (Math.sin(f.t / 15) * 2.6 * a).toFixed(2) + "px");
+    },
+  },
+  {
+    id: "s4", k: 4, name: "小球軌道", dur: 780, gap: 140, ease: ballEase, chipAt: BALL_HIT,
+    look: "球在溝槽裡滾，滾過的地方留下漆痕（調低是虛線），原位留一個小凹洞。",
+    move: "越滾越快，撞到擋板彈兩下才停；球上有一條白帶，看得出它在滾。",
+    th: `<i class="spin"></i>`,
+    extra: () => `<i class="stop"></i>`,
+    init(o) { o.stop = $(".stop", o.r); o.spin = $(".spin", o.r); o.stop.style.left = `calc(${(o.p1 * 100).toFixed(3)}% + ${o.dir * 14}px)`; },
+    upd(o, f) {
+      o.spin.style.transform = `rotate(${((f.p * o.W) / (Math.PI * 22) * 360).toFixed(1)}deg)`;
+      const ti = (f.k - BALL_HIT) * f.d;
+      o.stop.style.transform = f.k < 1 && ti >= 0 && ti < 260 ? `translateX(${(o.dir * 4 * Math.exp(-ti / 70) * Math.cos(ti / 18)).toFixed(2)}px)` : "";
+    },
+  },
+  {
+    id: "s5", k: 5, name: "算盤珠", wide: true, gap: 200, ease: (k) => k, chipAt: 0.94,
+    durOf: (x) => Math.min(900, 240 + 95 * Math.abs(Math.round(x.to / UNIT) - Math.round(x.from / UNIT))),
+    look: `一顆珠大約 ${UNIT}%：黑珠靠左＝算進來的，淺色靠右＝沒用到的。有幾顆一數就知道。`,
+    move: "珠子一顆一顆撥過去。撥進來的是紅珠；撥走的變成虛線空心珠。",
+    key: `一顆珠 ≈ ${UNIT}%`,
+    extra: () => `<i class="rod"></i>`,
+    init(o, ctx) {
+      const N = Math.ceil(ctx.max / UNIT), bw = Math.max(8, Math.min(18, Math.floor((o.W - 40) / N)));
+      Object.assign(o, { N, bw, c0: Math.round(o.x.from / UNIT), c1: Math.round(o.x.to / UNIT) });
+      let h = "";
+      for (let j = 0; j < N; j++) h += `<i class="bd" style="width:${bw - 1}px"></i>`;
+      o.live.insertAdjacentHTML("beforeend", h);
+      o.beads = $$(".bd", o.live);
+      for (const e of [$(".om", o.r), $(".oml", o.r)]) e.style.left = o.c0 * bw + "px";
+      const t2 = $(".t2", o.r);
+      t2.innerHTML = Array.from({ length: o.c0 }, (_, j) => `<i class="b0" style="left:${j * 9}px"></i>`).join("") + `<span class="n2" style="left:${o.c0 * 9 + 5}px">原 ${o.x.from}</span>`;
+    },
+    upd(o, f, ctx) {
+      const c = lerp(o.c0, o.c1, f.k), lo = Math.min(o.c0, o.c1), hi = Math.max(o.c0, o.c1), mark = ctx.keep === "ghost" || ctx.keep === "tag";
+      const snap = backOutC(1.2);
+      o.beads.forEach((b, j) => {
+        let m, cls = "bd";
+        if (j < lo) { m = 1; cls += " on"; }
+        else if (j >= hi) m = 0;
+        else if (o.dir > 0) { const g = clamp01(c - j); m = g <= 0 ? 0 : g >= 1 ? 1 : snap(g); if (g > 0) cls += mark ? " new" : " on"; }
+        else { const g = clamp01(j + 1 - c); m = g <= 0 ? 1 : g >= 1 ? 0 : 1 - snap(g); cls += g < 0.5 ? " on" : mark ? " gone" : ""; }
+        b.className = cls;
+        b.style.left = `calc(${j * o.bw}px + ${(1 - m).toFixed(4)} * (100% - ${o.N * o.bw}px))`;
+      });
+      if (o.dl) o.dl.style.left = ((o.c0 + lerp(o.c0, o.c1, clamp01(f.k))) / 2) * o.bw + "px";
+    },
+  },
+  {
+    id: "s6", k: 6, name: "液體管", dur: 900, gap: 120, ease: spring(4.2, 7.5), chipAt: 0.4,
+    look: "玻璃管裡的液體，前端一顆浮球。原本的液面是玻璃上一條黑刻線；新加的液體顏色比較深，倒掉的地方留下水珠。",
+    move: "液面衝過頭再晃回來，流動的時候冒小泡泡，浮球跟著上下漂。",
+    inTk: () => `<i class="bub"></i><i class="bub"></i><i class="bub"></i>`,
+    init(o) { o.bubs = $$(".bub", o.r); },
+    upd(o, f) {
+      const on = f.k > 0 && f.k < 1 ? Math.min(1, f.k * 6, (1 - f.k) * 3) : 0;
+      o.bubs.forEach((b, i) => {
+        const u = (f.t / 520 + i * 0.37) % 1;
+        b.style.left = (f.p * 100 * (0.3 + 0.28 * i)).toFixed(2) + "%";
+        b.style.top = (11 - u * 9).toFixed(1) + "px";
+        b.style.opacity = (on * Math.sin(Math.PI * u)).toFixed(3);
+      });
+      o.r.style.setProperty("--bob", (Math.sin(f.t / 130) * 1.6 * on).toFixed(2) + "px");
+    },
+  },
+  {
+    id: "s7", k: 7, name: "活潑版", dur: 580, gap: 200, ease: backOutC(2.4), chipAt: 0.7, odo: true,
+    look: "貼紙風：粗黑框、每一項一個顏色，圓鈕是一張小臉。新增的那段是斜條紋，少掉的那段是一排小點。",
+    move: "跑的時候臉被拉長、眼睛看著前進的方向，到位像果凍一樣抖；調高會噴小星星；數字像里程表一樣滾。",
+    th: `<i class="eyes"></i><i class="mouth"></i>`,
+    extra: () => `<i class="star"></i><i class="star"></i><i class="star"></i><i class="star"></i><i class="star"></i><i class="star"></i>`,
+    init(o) { o.r.style.setProperty("--c", CANDY[o.x.dim]); o.stars = $$(".star", o.r); o.dgs = $$(".odo .dg b", o.r); },
+    upd(o, f) {
+      const r = o.r;
+      let sx = 1, sy = 1;
+      if (f.k > 0 && f.k < 1) { sx = 1 + Math.min(0.34, Math.abs(f.vel) * 0.12); sy = 1 / sx; }
+      else if (f.since >= 0 && f.since < 700) { const w = 0.16 * Math.sin(f.since / 42) * Math.exp(-f.since / 170); sx = 1 + w; sy = 1 - w; }
+      r.style.setProperty("--sx", sx.toFixed(3)); r.style.setProperty("--sy", sy.toFixed(3));
+      r.style.setProperty("--look", (f.k > 0 && f.k < 1 ? o.dir * 2.2 : 0) + "px");
+      r.dataset.mood = f.k > 0 && f.k < 1 ? (o.dir < 0 ? "o" : "smile") : f.since >= 0 && f.since < 900 && o.dir > 0 ? "grin" : "smile";
+      const u = o.dir > 0 && f.since >= 0 && f.since < 560 ? f.since / 560 : -1;
+      o.stars.forEach((s, i) => {
+        if (u < 0) { s.style.opacity = 0; return; }
+        const ang = (-90 + (i - 2.5) * 38) * Math.PI / 180, rad = 14 + eout(u) * (20 + (i % 2) * 8);
+        s.style.left = `calc(${(o.p1 * 100).toFixed(3)}% + ${(Math.cos(ang) * rad).toFixed(1)}px)`;
+        s.style.transform = `translateY(${(Math.sin(ang) * rad + u * u * 10).toFixed(1)}px) scale(${(1 - u * 0.5).toFixed(2)}) rotate(${(u * 120).toFixed(0)}deg)`;
+        s.style.opacity = (1 - u * u).toFixed(3);
+      });
+      // 里程表：個位跟著數字滾，快進位時十位才跟著滾
+      const v = Math.max(0, f.num), ones = v % 10, tens = Math.floor(v / 10) + Math.max(0, ones - 9);
+      o.dgs[0].style.transform = `translateY(${(-tens).toFixed(3)}em)`;
+      o.dgs[0].parentNode.style.opacity = tens < 0.5 ? 0 : 1;
+      o.dgs[1].style.transform = `translateY(${(-ones).toFixed(3)}em)`;
+    },
+  },
+  {
+    id: "s8", k: 8, name: "手繪版", dur: 620, gap: 160, ease: eio, chipAt: 0.92,
+    look: "方格紙上用鋼筆畫的線。調高的那段用螢光筆塗；調低的那段用鉛筆斜線劃掉；上面畫一個紅箭頭從原本指到現在。",
+    move: "螢光筆（或斜線）跟著圓圈一路畫過去，圓圈邊走邊微微晃；差值像紅筆圈起來的批註。",
+    extra: () => `<i class="arc"></i><i class="ah"></i>`,
+    upd(o, f) {
+      o.r.style.setProperty("--wob", (Math.sin(f.p * 60) * 9).toFixed(1) + "deg");
+      o.r.style.setProperty("--arr", Math.abs(f.p - o.p0) * o.W > 14 ? f.on.toFixed(3) : 0);
+    },
+  },
+];
+const styleOf = (id) => STYLES.find((s) => s.id === id) || STYLES[0];
+
+/* ================= 時間表：每一項什麼時候輪到、動多久、差值什麼時候跳出來 ================= */
+const T0 = 560; // 卡片 0～260ms 出場，停在「原本」到 560ms 才開始變
+function plan(S, St, concl) {
+  const ord = bySize(S.items), R = {}, phases = [{ n: "原本", s: 0, e: T0 }];
+  let s = T0;
+  for (const x of ord) {
+    const d = St.durOf ? St.durOf(x) : St.dur, ts = s + 80, e = ts + d + St.gap;
+    R[x.dim] = { s, ts, d, chip: ts + d * St.chipAt, hlEnd: ts + d + 40 };
+    phases.push({ n: x.label, s, e });
+    s = e;
+  }
+  const tE = s + 160;
+  phases[phases.length - 1].e = tE;
+  const headBot = concl ? tE + 80 : null, foot = concl ? tE + 380 : tE + 80, end = foot + 360;
+  phases.push({ n: concl ? "結論＋說明" : "說明", s: tE, e: end });
+  return { R, ord, first: T0, tE, headBot, foot, end, phases };
+}
+
+/* ================= 滑桿列 ================= */
+const ODO = `<span class="odo"><i class="dg"><b>${"0123456789".split("").map((c) => `<span>${c}</span>`).join("")}</b></i><i class="dg"><b>${"01234567890".split("").map((c) => `<span>${c}</span>`).join("")}</b></i></span>`;
+function buildRows(body, S, St, P, keep, phone) {
+  const max = scaleMax(S.items), wide = St.wide || phone, ctx = { max, keep, S };
+  body.innerHTML = `<div class="sr${wide ? " wide" : ""}"><div class="box">${P.ord.map((x) => {
+    const p0 = (x.from / max).toFixed(4), ud = x.d > 0 ? "up" : "dn";
+    return `<div class="r ${ud}" data-dim="${x.dim}" style="--p0:${p0};--p:${p0};--lo:${p0};--hi:${p0}"><b class="lb">${x.label}</b>` +
+      `<div class="sl"><div class="t2"><i class="f2"></i><span class="n2">原 ${x.from}</span></div>` +
+      `<div class="live">${St.pre ? St.pre(x) : ""}<div class="tk"><i class="fl"></i><i class="tr"></i>${St.inTk ? St.inTk(x) : ""}</div><i class="gh"></i><i class="om"></i><span class="oml">原 ${x.from}</span><i class="th">${St.th || ""}</i>${St.extra ? St.extra(x) : ""}<span class="dl"><b class="${ud}">${sign(x.d)}</b></span></div></div>` +
+      `<output>${St.odo ? ODO : `<span class="num">${x.from}</span>`}<small>%</small></output><i class="dc ${ud}">${sign(x.d)}</i></div>`;
+  }).join("")}</div></div>`;
+  const rows = P.ord.map((x) => {
+    const r = body.querySelector(`[data-dim="${x.dim}"]`), live = $(".live", r);
+    const o = { x, r, live, th: $(".th", r), num: $("output .num", r), dc: $(".dc", r), dl: $(".dl", r), dlb: $(".dl b", r), W: live.offsetWidth || 200, p0: x.from / max, p1: x.to / max, dir: Math.sign(x.d) };
+    if (St.init) St.init(o, ctx);
+    return o;
+  });
+  return {
+    update(t) {
+      for (const o of rows) {
+        const x = o.x, R = P.R[x.dim], k = pr(t, R.ts, R.d);
+        const e = k <= 0 ? 0 : k >= 1 ? 1 : St.ease(k);
+        const p = Math.max(0, Math.min(1.03, (x.from + x.d * e) / max));
+        const f = {
+          t, k, e, p, d: R.d, since: t - (R.ts + R.d),
+          on: pr(t, R.s, 220), hl: Math.min(pr(t, R.s, 150), 1 - pr(t, R.hlEnd, 260)), chip: pr(t, R.chip, 340),
+          vel: k > 0 && k < 1 ? (St.ease(Math.min(1, k + 0.012)) - St.ease(Math.max(0, k - 0.012))) / 0.024 : 0,
+          num: x.from + x.d * eout(clamp01(k * 1.15)),
+        };
+        const st = o.r.style;
+        st.setProperty("--p", p.toFixed(4));
+        st.setProperty("--lo", Math.min(o.p0, p).toFixed(4));
+        st.setProperty("--hi", Math.max(o.p0, p).toFixed(4));
+        st.setProperty("--on", f.on.toFixed(3));
+        st.setProperty("--hl", f.hl.toFixed(3));
+        if (o.num) o.num.textContent = Math.round(f.num);
+        popAt(o.dc, f.chip);
+        o.dl.style.left = (((o.p0 + p) / 2) * 100).toFixed(2) + "%";
+        popAt(o.dlb, f.chip);
+        if (St.upd) St.upd(o, f, ctx);
+      }
+    },
+  };
+}
+
+/* ================= 卡片：標題先出 → 演變化 → 結論、原因、按鈕最後長出來 ================= */
+function buildCard(host, S, P, St) {
+  const C = conclusion(S), K = KEEPS.find((k) => k.id === state.keep);
+  const card = document.createElement("div");
+  card.className = `card wc2 sk-${St.id} keep-${state.keep}`;
+  card.innerHTML = `
+    <div class="eb"><span>考量比重</span><em class="st">原本</em></div>
+    <div class="body"></div>
+    <div class="grow g-bot"><div class="in"><div><p class="concl">${C.main}</p>${C.sub ? `<p class="concl-sub">${C.sub}</p>` : ""}</div></div></div>
+    <div class="grow g-foot"><div class="in foot">
+      <p class="why"><b>為什麼</b>${esc(S.because)}</p>
+      ${S.rest.length ? `<p class="rest">其他沒什麼變：${S.rest.map((x) => `${x.label} ${x.from}→${x.to}%`).join("、")}</p>` : ""}
+      <div class="fr"><button type="button" class="sec">自己調整比重</button><span class="key">${K.key}${St.key ? "；" + St.key : ""}</span></div>
+    </div></div>`;
+  host.appendChild(card);
+  const rows = buildRows($(".body", card), S, St, P, state.keep, state.phone);
+  const stEl = $(".st", card), gBot = $(".g-bot", card), gFoot = $(".g-foot", card);
+  [gBot, gFoot].forEach(setupGrow);
+  return {
+    update(t) {
+      const ci = eout(pr(t, 0, 260));
+      card.style.opacity = ci; card.style.transform = ci < 1 ? `translateY(${((1 - ci) * 8).toFixed(1)}px)` : "";
+      const s = t < P.first ? 0 : t < P.tE ? 1 : 2;
+      stEl.textContent = ["原本", "調整中", "已調整"][s]; stEl.className = "st s" + s;
+      growTo(gBot, P.headBot != null ? pr(t, P.headBot, 360) : 0);
+      growTo(gFoot, pr(t, P.foot, 380));
+      rows.update(t);
+    },
+  };
+}
+
+/* ================= 舞台 ================= */
+const state = { style: "s1", keep: "ghost", set: "big", speed: 1, phone: false, all: false, concl: true };
+try { Object.assign(state, JSON.parse(localStorage.getItem("wslider-demo-1") || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem("wslider-demo-1", JSON.stringify(state)); } catch (e) {} };
+const CPS = 45; // 下文每秒打幾個字
+
+function makeStage(host, phHost, St, chat) {
+  const S = makeSet(state.set), P = plan(S, St, state.concl);
+  host.innerHTML = chat ? `<div class="ub">${esc(S.user)}</div><div class="ab"><p class="tx">${esc(S.above)}</p><div class="cardhost"></div><p class="tx below" hidden></p></div>` : `<div class="cardhost"></div>`;
+  const card = buildCard($(".cardhost", host), S, P, St);
+  if (!chat) return { total: P.end, render: (t) => card.update(t) };
+  const below = $(".below", host), chars = [...S.below];
+  const typeStart = P.end + 250, total = typeStart + (chars.length / CPS) * 1000;
+  const phases = [...P.phases, { n: "下文才打字", s: P.end, e: total }];
+  phHost.innerHTML = `<div class="ptk">${phases.map((p) => `<span style="width:${(((p.e - p.s) / total) * 100).toFixed(2)}%">${p.n}</span>`).join("")}<i></i></div>`;
+  const phSpans = $$(".ptk > span", phHost), head = $(".ptk > i", phHost);
+  let lastN = -1;
+  return {
+    total,
+    render(t) {
+      card.update(t);
+      const n = Math.max(0, Math.min(chars.length, Math.floor(((t - typeStart) * CPS) / 1000)));
+      if (n !== lastN) { below.hidden = n === 0; below.textContent = chars.slice(0, n).join(""); lastN = n; }
+      below.classList.toggle("typing", n > 0 && n < chars.length);
+      head.style.left = `${Math.min(100, (t / total) * 100).toFixed(2)}%`;
+      phases.forEach((p, i) => phSpans[i].classList.toggle("on", t >= p.s && t < p.e));
+    },
+  };
+}
+
+let stages = [], TOTAL = 1, T = 0, playing = true, last = null;
+const scrub = $("#scrub"), tOut = $("#tOut"), bPlay = $("#bPlay");
+function rebuild() {
+  document.documentElement.style.setProperty("--cw", state.phone ? "375px" : "500px");
+  if (!STYLES.some((s) => s.id === state.style)) state.style = "s1";
+  if (!KEEPS.some((k) => k.id === state.keep)) state.keep = "ghost";
+  const St = styleOf(state.style), K = KEEPS.find((k) => k.id === state.keep);
+  $("#single").hidden = state.all; $("#grid").hidden = !state.all;
+  stages = [];
+  if (state.all) {
+    const grid = $("#grid");
+    grid.innerHTML = STYLES.map((s) => `<section class="cell${s.id === state.style ? " cur" : ""}" style="${state.phone ? "max-width:375px" : ""}"><h3><span class="k">${s.k}</span>${s.name}<button type="button" class="btn" data-pick="${s.id}">只看這個</button></h3><div class="cellstage" id="cell-${s.id}"></div></section>`).join("");
+    for (const s of STYLES) stages.push(makeStage($(`#cell-${s.id}`), null, s, false));
+    $$("[data-pick]", grid).forEach((b) => (b.onclick = () => { state.style = b.dataset.pick; state.all = false; save(); rebuild(); window.scrollTo({ top: 0 }); }));
+  } else stages.push(makeStage($("#stNew"), $("#phNew"), St, true));
+  $("#dStyle").innerHTML = state.all
+    ? `<b class="h">8 種並排</b><p>同一個時間、同一張卡，8 種風格一起播。看到喜歡的按「只看這個」，會回到放在對話裡的樣子。</p>`
+    : `<b class="h">風格 ${St.k}　${St.name}</b><p><em>樣子</em>　${St.look}</p><p><em>動法</em>　${St.move}</p>`;
+  $("#dKeep").innerHTML = `<b class="h">原本怎麼留：${K.name}</b><p>${K.desc}</p>`;
+  TOTAL = Math.max(...stages.map((s) => s.total)) + 300;
+  scrub.max = Math.round(TOTAL);
+  renderControls();
+  replay();
+}
+function render() {
+  for (const s of stages) s.render(T);
+  scrub.value = Math.round(T);
+  tOut.textContent = `${(T / 1000).toFixed(1)} / ${(TOTAL / 1000).toFixed(1)} 秒`;
+}
+function replay() { T = 0; playing = true; last = null; bPlay.textContent = "❚❚ 暫停"; render(); }
+function tick(now) {
+  if (playing) {
+    if (last == null) last = now;
+    T += (now - last) * state.speed;
+    last = now;
+    if (T >= TOTAL) { T = TOTAL; playing = false; bPlay.textContent = "▶ 播放"; }
+    render();
+  } else last = null;
+  requestAnimationFrame(tick);
+}
+
+/* ================= 控制列 ================= */
+function btnGroup(host, items, cur, onPick) {
+  $$(".btn", host).forEach((b) => b.remove());
+  for (const it of items) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn";
+    b.setAttribute("aria-pressed", String(it.id === cur));
+    b.innerHTML = (it.k != null ? `<span class="k">${it.k}</span>` : "") + it.label;
+    b.onclick = () => onPick(it.id);
+    host.appendChild(b);
+  }
+}
+function renderControls() {
+  btnGroup($("#gStyle"), STYLES.map((s) => ({ id: s.id, k: s.k, label: s.name })), state.all ? null : state.style, (id) => { state.style = id; state.all = false; save(); rebuild(); });
+  btnGroup($("#gKeep"), KEEPS.map((k) => ({ id: k.id, label: k.name })), state.keep, (id) => { state.keep = id; save(); rebuild(); });
+  btnGroup($("#gSet"), Object.entries(RAW).map(([k, r]) => ({ id: k, label: `${r.name}<span class="k" style="margin:0 0 0 6px">${r.hint}</span>` })), state.set, (id) => { state.set = id; save(); rebuild(); });
+  btnGroup($("#gSpeed"), [0.25, 0.5, 1, 1.5].map((s) => ({ id: s, label: `${s}×` })), state.speed, (id) => { state.speed = id; save(); renderControls(); });
+  btnGroup($("#gView"), [{ id: false, label: "放在對話裡" }, { id: true, label: "8 種並排" }], state.all, (id) => { state.all = id; save(); rebuild(); });
+  btnGroup($("#gWidth"), [{ id: false, label: "電腦" }, { id: true, label: "手機" }], state.phone, (id) => { state.phone = id; save(); rebuild(); });
+  $("#cConcl").checked = state.concl;
+}
+$("#cConcl").onchange = (e) => { state.concl = e.target.checked; save(); rebuild(); };
+$("#bReplay").onclick = replay;
+bPlay.onclick = () => {
+  if (!playing && T >= TOTAL) { replay(); return; }
+  playing = !playing; last = null; bPlay.textContent = playing ? "❚❚ 暫停" : "▶ 播放";
+};
+scrub.oninput = () => { playing = false; bPlay.textContent = "▶ 播放"; T = +scrub.value; render(); };
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest && e.target.closest("textarea, input[type=range]")) return;
+  if (e.key === "r" || e.key === "R") replay();
+  if (e.key === " ") { e.preventDefault(); bPlay.click(); }
+});
+let rt, lastW = window.innerWidth;
+window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rt); rt = setTimeout(() => { const keep = T, was = playing; rebuild(); T = keep; playing = was; render(); }, 200); });
+$("#bCopy").onclick = async () => {
+  const St = styleOf(state.style), K = KEEPS.find((k) => k.id === state.keep), note = $("#note").value.trim();
+  const text = `滑桿風格 Demo 我選：\n風格：${St.k} ${St.name}\n原本怎麼留：${K.name}\n結論句：${state.concl ? "要" : "不要"}；速度：${state.speed}×；看的資料：${RAW[state.set].name}；寬度：${state.phone ? "手機" : "電腦"}${note ? `\n備註：${note}` : ""}`;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    ta.remove();
+  }
+  $("#copyMsg").textContent = ok ? "已複製，貼給 Lumi 就好" : "複製失敗，請手動選取：" + text;
+};
+window.__demo = { seek(t) { playing = false; T = t; render(); }, get total() { return TOTAL; }, set(o) { Object.assign(state, o); rebuild(); } };
+
+rebuild();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
