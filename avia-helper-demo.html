@@ -1,0 +1,335 @@
+<title>Avia's专属小幫手 · 界面 Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FBF4E4; --paper:#FFFDF7; --ink:#24201C; --soft:#6E655B;
+  --red:#E4472D; --yellow:#F6C230; --blue:#2E6DB4; --green:#3D9A5B; --pink:#F4A9B4;
+  --line:2.5px solid var(--ink);
+  --desk1:#BFD8EE; --desk2:#E9F1F8;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--desk1:#1E2A3A;--desk2:#2A3646;color-scheme:light}}
+:root[data-theme="dark"]{--desk1:#1E2A3A;--desk2:#2A3646}
+*{box-sizing:border-box}
+body{background:var(--desk2);color:var(--ink);font-family:-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif;margin:0}
+.desk{min-height:100vh;background:
+  radial-gradient(circle at 20% 80%,rgba(255,255,255,.35) 0 120px,transparent 121px),
+  radial-gradient(circle at 85% 30%,rgba(255,255,255,.25) 0 160px,transparent 161px),
+  linear-gradient(160deg,var(--desk1),var(--desk2));position:relative;overflow:hidden;padding-inline:16px}
+/* mac menu bar */
+.menubar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:14px;
+  height:28px;margin-inline:-16px;padding:0 14px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);font-size:13px}
+.menubar .apple{font-weight:700}
+.menubar .spacer{flex:1}
+.menubar .hide-s{display:inline}
+.tray{display:flex;align-items:center;gap:4px;padding:2px 6px;border-radius:5px;cursor:pointer;border:0;background:none;font:inherit}
+.tray.on{background:rgba(0,0,0,.12)}
+.tray svg{width:18px;height:18px}
+.hint{max-width:380px;margin:18px auto 0;font-size:12.5px;color:var(--ink);opacity:.75;text-align:center}
+/* popover */
+.pop{width:min(380px,100%);margin:14px auto 60px;background:var(--cream);border:var(--line);border-radius:22px;
+  box-shadow:6px 6px 0 var(--ink);position:relative;overflow:hidden}
+.pop::before{content:"";position:absolute;top:-11px;left:50%;width:18px;height:18px;background:var(--cream);
+  border-left:var(--line);border-top:var(--line);transform:translateX(-50%) rotate(45deg)}
+.head{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.head h1{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-weight:400;font-size:22px;margin:0;line-height:1.1}
+.head small{display:block;font-size:11.5px;color:var(--soft);margin-top:2px}
+.pill{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border:2px solid var(--ink);border-radius:99px;background:#fff;white-space:nowrap}
+.pill.run{background:var(--green);color:#fff}
+.pill.away{background:var(--yellow)}
+/* hero */
+.hero{margin:0 14px;background:var(--paper);border:var(--line);border-radius:18px;padding:14px;display:flex;gap:14px;align-items:center}
+.mascot{width:92px;height:92px;flex:none}
+.mascot.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
+.hero .say{font-size:13.5px;line-height:1.5}
+.hero .big{font-size:26px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.hero .sub{font-size:12px;color:var(--soft)}
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 14px 0}
+.tab{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:8px 2px 6px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink)}
+.tab i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:block}
+.tab[aria-selected="true"]{transform:translateY(-2px);box-shadow:0 3px 0 var(--ink)}
+.tab[data-t="always"] i{background:var(--green)}
+.tab[data-t="timer"] i{background:var(--blue)}
+.tab[data-t="away"] i{background:var(--yellow)}
+.tab[data-t="tools"] i{background:var(--red)}
+.tab[aria-selected="true"][data-t="always"]{background:#DCF0E2}
+.tab[aria-selected="true"][data-t="timer"]{background:#DCE8F6}
+.tab[aria-selected="true"][data-t="away"]{background:#FDF0C8}
+.tab[aria-selected="true"][data-t="tools"]{background:#FADCD5}
+.panel{padding:14px 16px 4px}
+.panel h3{margin:0 0 4px;font-size:15px}
+.panel p.desc{margin:0 0 12px;font-size:12.5px;color:var(--soft);line-height:1.5}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-size:13.5px}
+.row label{font-weight:600}
+.stepper{display:flex;align-items:center;border:2px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}
+.stepper button{border:0;background:none;width:30px;height:30px;font-size:17px;font-weight:800;cursor:pointer;color:var(--ink)}
+.stepper button:active{background:var(--yellow)}
+.stepper span{min-width:64px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:13.5px}
+.note{font-size:12px;border-radius:10px;padding:8px 10px;margin:8px 0;line-height:1.5;border:2px dashed var(--ink);background:#fff}
+.note.warn{background:#FFF1D6}
+.note.ok{background:#E3F3E8}
+/* timeline */
+.tl{position:relative;height:34px;border:2px solid var(--ink);border-radius:10px;background:#DCF0E2;margin:10px 0 4px;overflow:hidden}
+.tl b{position:absolute;top:0;bottom:0;background:var(--yellow);border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
+.tl .now{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--red)}
+.tlx{display:flex;justify-content:space-between;font-size:10.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.list{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.list li{font-size:12.5px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 8px;font-variant-numeric:tabular-nums}
+.list li.done{opacity:.4;text-decoration:line-through}
+.list li.cur{background:var(--yellow)}
+.list li em{font-style:normal;color:var(--soft);font-size:11.5px}
+.linkbtn{border:0;background:none;color:var(--blue);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+/* tools */
+.card{border:2px solid var(--ink);border-radius:14px;background:#fff;padding:12px;margin-bottom:12px}
+.card h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);flex:none;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;background:#ddd}
+.dot.ok{background:var(--green)} .dot.no{background:var(--red)} .dot.wait{background:var(--yellow);animation:pulse .7s infinite alternate}
+@keyframes pulse{to{transform:scale(.8)}}
+.btn{border:2px solid var(--ink);border-radius:12px;background:#fff;font:inherit;font-weight:700;font-size:13px;padding:7px 12px;cursor:pointer;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.y{background:var(--yellow)} .btn.b{background:var(--blue);color:#fff} .btn.g{background:var(--green);color:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+/* footer go */
+.foot{padding:12px 16px 16px}
+.go{width:100%;border:var(--line);border-radius:16px;font:inherit;font-size:17px;font-weight:800;padding:13px;cursor:pointer;
+  background:var(--red);color:#fff;box-shadow:0 4px 0 var(--ink);letter-spacing:1px}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.go.stop{background:#fff;color:var(--ink)}
+.foot .meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--soft);margin-top:10px}
+/* fake cursor for test */
+.cursor{position:fixed;width:22px;height:22px;z-index:50;pointer-events:none;transition:left .35s linear,top .35s linear;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.25))}
+.trail{position:fixed;width:8px;height:8px;border-radius:50%;background:var(--red);z-index:49;pointer-events:none;animation:fade 1.6s forwards}
+@keyframes fade{to{opacity:0;transform:scale(.3)}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:8px 14px;border-radius:99px;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1}
+@media (max-width:420px){.menubar .hide-s{display:none}.hero .big{font-size:22px}.mascot{width:76px;height:76px}}
+</style>
+
+<div class="desk">
+  <div class="menubar">
+    <span class="apple">●</span><b>访达</b><span class="hide-s">文件</span><span class="hide-s">编辑</span><span class="hide-s">显示</span>
+    <span class="spacer"></span>
+    <button class="tray on" id="tray" title="Avia's专属小幫手">
+      <svg viewBox="0 0 24 24"><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#24201C" stroke-width="2"/><circle cx="17.5" cy="7" r="4" fill="#fff" stroke="#24201C" stroke-width="2"/><circle cx="12" cy="14" r="7.5" fill="#fff" stroke="#24201C" stroke-width="2"/><circle cx="9.5" cy="13" r="1.1" fill="#24201C"/><circle cx="14.5" cy="13" r="1.1" fill="#24201C"/><circle cx="12" cy="16" r="1.2" fill="#E4472D"/></svg>
+      <span id="trayTxt" style="font-size:12px;font-variant-numeric:tabular-nums"></span>
+    </button>
+    <span class="hide-s">周五 14:05</span>
+  </div>
+
+  <p class="hint">这是界面示意，按钮都能点，但不会真的移动你的鼠标。<br>右上角的小老鼠图标就是它在菜单栏里的样子。</p>
+
+  <div class="pop" id="pop">
+    <div class="head">
+      <div>
+        <h1>Avia's专属小幫手</h1>
+        <small>小豆帮你守着座位 ♪</small>
+      </div>
+      <span class="pill" id="pill">休息中</span>
+    </div>
+
+    <div class="hero">
+      <svg class="mascot" id="mascot" viewBox="0 0 100 100" aria-label="小豆">
+        <g stroke="#24201C" stroke-width="3.2" stroke-linejoin="round">
+          <circle cx="24" cy="30" r="17" fill="#fff"/><circle cx="24" cy="30" r="9" fill="#F4A9B4" stroke="none"/>
+          <circle cx="76" cy="30" r="17" fill="#fff"/><circle cx="76" cy="30" r="9" fill="#F4A9B4" stroke="none"/>
+          <ellipse cx="50" cy="60" rx="33" ry="30" fill="#fff"/>
+        </g>
+        <g id="eyesOpen"><circle cx="38" cy="56" r="4" fill="#24201C"/><circle cx="62" cy="56" r="4" fill="#24201C"/></g>
+        <g id="eyesClosed" stroke="#24201C" stroke-width="3" stroke-linecap="round" fill="none" style="display:none"><path d="M33 57q5 4 10 0"/><path d="M57 57q5 4 10 0"/></g>
+        <circle cx="50" cy="66" r="4.5" fill="#E4472D" stroke="#24201C" stroke-width="2.4"/>
+        <g stroke="#24201C" stroke-width="2" stroke-linecap="round"><path d="M30 68h-12M30 73l-11 4M70 68h12M70 73l11 4"/></g>
+        <circle cx="30" cy="66" r="4" fill="#F4A9B4" opacity=".7"/><circle cx="70" cy="66" r="4" fill="#F4A9B4" opacity=".7"/>
+        <text id="zz" x="78" y="20" font-size="15" font-weight="900" fill="#2E6DB4" style="display:none">z z</text>
+      </svg>
+      <div>
+        <div class="say" id="say">还没开始哦～</div>
+        <div class="big" id="big">--</div>
+        <div class="sub" id="sub">选一个模式，再按下面的大按钮</div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-t="always" aria-selected="true"><i></i>一直守着</button>
+      <button class="tab" role="tab" data-t="timer" aria-selected="false"><i></i>守几小时</button>
+      <button class="tab" role="tab" data-t="away" aria-selected="false"><i></i>偶尔离开</button>
+      <button class="tab" role="tab" data-t="tools" aria-selected="false"><i></i>检查</button>
+    </div>
+
+    <!-- 一直守着 -->
+    <section class="panel" data-p="always">
+      <h3>一直守着</h3>
+      <p class="desc">每隔一会儿轻轻推一下鼠标，直到你按停止。</p>
+      <div class="row"><label>多久推一次</label><div class="stepper" data-k="interval"><button>−</button><span></span><button>+</button></div></div>
+      <div class="row"><label>每次移动</label><div class="stepper" data-k="px"><button>−</button><span></span><button>+</button></div></div>
+      <div class="note">移过去马上移回来，你几乎看不出来。时间会随机加减几秒，比较自然。</div>
+    </section>
+
+    <!-- 守几小时 -->
+    <section class="panel" data-p="timer" hidden>
+      <h3>守几小时</h3>
+      <p class="desc">守到设定的时间就自动停下。</p>
+      <div class="row"><label>守多久</label><div class="stepper" data-k="hours"><button>−</button><span></span><button>+</button></div></div>
+      <div class="row"><label>多久推一次</label><div class="stepper" data-k="interval"><button>−</button><span></span><button>+</button></div></div>
+      <div class="note ok" id="endAt"></div>
+    </section>
+
+    <!-- 偶尔离开 -->
+    <section class="panel" data-p="away" hidden>
+      <h3>偶尔离开</h3>
+      <p class="desc">守着的时候偶尔“走开”一下（每次 15–30 分钟），让你显示离开，看起来更像真人。</p>
+      <div class="row"><label>总共守多久</label><div class="stepper" data-k="hours"><button>−</button><span></span><button>+</button></div></div>
+      <div class="row"><label>一共离开几次</label><div class="stepper" data-k="times"><button>−</button><span></span><button>+</button></div></div>
+      <div id="awayNote"></div>
+      <div class="tl" id="tl"></div>
+      <div class="tlx" id="tlx"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+        <b style="font-size:13px">本次离开时间表</b>
+        <button class="linkbtn" id="reroll">换一组时间 ↻</button>
+      </div>
+      <ul class="list" id="list"></ul>
+    </section>
+
+    <!-- 检查 -->
+    <section class="panel" data-p="tools" hidden>
+      <div class="card">
+        <h4>① 权限检查</h4>
+        <div class="chk"><span class="dot" id="d1"></span>辅助功能（控制鼠标必须要）</div>
+        <div class="chk"><span class="dot" id="d2"></span>登录时自动打开（可选）</div>
+        <div class="btns">
+          <button class="btn y" id="checkBtn">检查一下</button>
+          <button class="btn" id="openSet" hidden>去系统设置打开 →</button>
+        </div>
+      </div>
+      <div class="card">
+        <h4>② 测试移动</h4>
+        <p class="desc" style="margin:0">点一下，小豆会拉着鼠标画一个小方块，你亲眼看到就代表成功。</p>
+        <div class="btns"><button class="btn b" id="testBtn">画个方块试试</button></div>
+        <div id="testAsk" hidden>
+          <p style="font-size:13px;margin:10px 0 0;font-weight:700">刚刚看到鼠标动了吗？</p>
+          <div class="btns"><button class="btn g" data-saw="1">看到了 ✓</button><button class="btn" data-saw="0">没看到</button></div>
+        </div>
+        <div id="testRes"></div>
+      </div>
+    </section>
+
+    <div class="foot">
+      <button class="go" id="go">开始守护</button>
+      <div class="meta"><span id="moves">今天已推 0 次</span><span>⌘Q 退出</span></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const S={tab:'always',interval:45,px:1,hours:8,times:6,running:false,mode:null,moves:0,
+  next:0,endMs:0,startMs:0,plan:[],away:false,speed:120};
+const LIM={interval:[15,180,15,v=>v+' 秒'],px:[1,5,1,v=>v+' 像素'],hours:[1,12,1,v=>v+' 小时'],times:[1,20,1,v=>v+' 次']};
+const fmt=d=>d.toTimeString().slice(0,5);
+const pad=n=>String(n).padStart(2,'0');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+
+/* steppers */
+function drawSteppers(){$$('.stepper').forEach(s=>{const k=s.dataset.k;s.querySelector('span').textContent=LIM[k][3](S[k])})}
+$$('.stepper').forEach(s=>{const k=s.dataset.k,[mn,mx,st]=LIM[k];const b=s.querySelectorAll('button');
+  b[0].onclick=()=>{if(S.running)return toast('先停止，再改设置哦');S[k]=Math.max(mn,S[k]-st);refresh()};
+  b[1].onclick=()=>{if(S.running)return toast('先停止，再改设置哦');S[k]=Math.min(mx,S[k]+st);refresh()};});
+
+/* tabs */
+$$('.tab').forEach(t=>t.onclick=()=>{S.tab=t.dataset.t;
+  $$('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
+  $$('.panel').forEach(p=>p.hidden=p.dataset.p!==S.tab);
+  $('.foot').hidden=S.tab==='tools';});
+
+/* away plan: 平均切成 K 段，每段随机放一次离开 */
+function makePlan(){const total=S.hours*60,slot=total/S.times,arr=[];
+  for(let i=0;i<S.times;i++){const dur=15+Math.round(Math.random()*15);
+    const room=Math.max(0,slot-dur-4);const st=i*slot+2+Math.random()*room;arr.push({s:st,d:Math.min(dur,slot-2)})}
+  S.plan=arr;}
+function drawPlan(){const total=S.hours*60,slot=total/S.times,base=S.running&&S.mode==='away'?S.startMs:Date.now();
+  let n='';
+  if(slot<35)n='<div class="note warn">离开得有点密：平均 '+Math.round(slot)+' 分钟就离开一次，大部分时间都会显示离开。</div>';
+  else if(slot>120)n='<div class="note warn">离开次数偏少：平均 '+(slot/60).toFixed(1)+' 小时才离开一次，中间会有很长的空档。建议至少 '+Math.ceil(S.hours/2)+' 次。</div>';
+  else n='<div class="note ok">平均每 '+Math.round(slot)+' 分钟离开一次，一共大约离开 '+Math.round(S.plan.reduce((a,b)=>a+b.d,0))+' 分钟。分布很均匀 ✓</div>';
+  $('#awayNote').innerHTML=n;
+  const el=$('#tl');el.innerHTML=S.plan.map(p=>`<b style="left:${p.s/total*100}%;width:${p.d/total*100}%"></b>`).join('');
+  if(S.running&&S.mode==='away'){const pos=Math.min(1,(simNow()-S.startMs)/(total*60000));el.innerHTML+=`<span class="now" style="left:${pos*100}%"></span>`}
+  const ticks=[0,.25,.5,.75,1].map(f=>fmt(new Date(base+f*total*60000)));
+  $('#tlx').innerHTML=ticks.map(t=>`<span>${t}</span>`).join('');
+  const now=simNow();
+  $('#list').innerHTML=S.plan.map((p,i)=>{const a=base+p.s*60000,b=a+p.d*60000;
+    const c=S.running&&S.mode==='away'?(now>b?'done':now>=a?'cur':''):'';
+    return `<li class="${c}">${i+1}. ${fmt(new Date(a))} <em>离开 ${p.d} 分</em></li>`}).join('');}
+$('#reroll').onclick=()=>{if(S.running)return toast('先停止，再换时间表');makePlan();drawPlan()};
+
+/* demo clock: 时间加速，方便看效果 */
+let simOffset=0,lastReal=Date.now();
+function simNow(){return Date.now()+simOffset}
+function refresh(){drawSteppers();if(S.plan.length!==S.times||S._h!==S.hours){makePlan();S._h=S.hours}drawPlan();
+  $('#endAt').textContent='如果现在开始，会在 '+fmt(new Date(Date.now()+S.hours*3600000))+' 自动停下。';}
+
+/* mascot */
+function face(sleep){$('#eyesOpen').style.display=sleep?'none':'';$('#eyesClosed').style.display=sleep?'':'none';$('#zz').style.display=sleep?'':'none'}
+
+/* start/stop */
+$('#go').onclick=()=>{
+  if(S.running){S.running=false;S.away=false;render();toast('小豆下班啦，辛苦了～');return}
+  S.mode=S.tab;S.running=true;S.startMs=simNow();S.next=S.interval;
+  S.endMs=S.mode==='always'?0:S.startMs+S.hours*3600000;
+  toast(S.mode==='always'?'开始一直守着 ♪':S.mode==='timer'?'守 '+S.hours+' 小时，到点自动停':'开始守护，已排好 '+S.times+' 次离开');
+  if(S.mode==='away'&&!S._msg){S._msg=1;setTimeout(()=>toast('Demo 里时间加速了，方便你看离开的效果'),2400)}
+  render();};
+
+function render(){const m=$('#mascot'),pill=$('#pill'),go=$('#go'),tray=$('#trayTxt');
+  if(!S.running){pill.className='pill';pill.textContent='休息中';go.className='go';go.textContent='开始守护';
+    $('#say').textContent='还没开始哦～';$('#big').textContent='--';$('#sub').textContent='选一个模式，再按下面的大按钮';
+    m.classList.remove('bob');face(false);tray.textContent='';drawPlan();return}
+  go.className='go stop';go.textContent='停止';m.classList.toggle('bob',!S.away);face(S.away);
+  const left=S.endMs?Math.max(0,S.endMs-simNow()):0,h=Math.floor(left/3600000),mi=Math.floor(left%3600000/60000);
+  if(S.away){pill.className='pill away';pill.textContent='假装离开中';
+    $('#say').textContent='小豆在打瞌睡，你现在显示离开';$('#big').textContent=S.awayLeft+' 分钟';$('#sub').textContent='之后自动回来继续守';tray.textContent='zz'}
+  else{pill.className='pill run';pill.textContent='守护中';
+    $('#say').textContent='下一次轻推鼠标';$('#big').textContent=S.next+' 秒';
+    $('#sub').textContent=S.mode==='always'?'会一直守着，直到你按停止':`还剩 ${h} 小时 ${pad(mi)} 分，${fmt(new Date(S.endMs))} 自动停`;
+    tray.textContent=S.mode==='always'?'':`${h}:${pad(mi)}`}
+  $('#moves').textContent='今天已推 '+S.moves+' 次';
+  if(S.mode==='away')drawPlan();}
+
+setInterval(()=>{if(!S.running)return;
+  const fast=S.mode==='away';if(fast)simOffset+=S.speed*1000; // 离开模式下每秒 = 2 分钟
+  const now=simNow();
+  if(S.endMs&&now>=S.endMs){S.running=false;S.away=false;render();toast('时间到，小豆自动停下了');return}
+  if(S.mode==='away'){const cur=S.plan.find(p=>{const a=S.startMs+p.s*60000;return now>=a&&now<a+p.d*60000});
+    if(cur&&!S.away)toast('开始假装离开 '+cur.d+' 分钟');
+    if(!cur&&S.away)toast('小豆回来了，继续守护');
+    S.away=!!cur;if(cur)S.awayLeft=Math.ceil((S.startMs+(cur.s+cur.d)*60000-now)/60000);}
+  if(!S.away){S.next-=fast?S.speed:1;if(S.next<=0){S.moves++;S.next=S.interval+Math.round(Math.random()*10-5);if(!fast)toast('轻推了一下 ✓')}}
+  render();},1000);
+
+/* tools */
+$('#checkBtn').onclick=()=>{const d1=$('#d1'),d2=$('#d2');d1.className=d2.className='dot wait';d1.textContent=d2.textContent='';$('#openSet').hidden=true;
+  setTimeout(()=>{const ok=!S._checked;S._checked=1; // 第一次故意显示“未授权”，演示引导流程
+    d1.className='dot '+(ok?'no':'ok');d1.textContent=ok?'!':'✓';d2.className='dot ok';d2.textContent='✓';
+    $('#openSet').hidden=!ok;toast(ok?'还没有辅助功能权限，点右边按钮去打开':'权限都好了 ✓');},900)};
+$('#openSet').onclick=()=>{toast('（真实 App 会打开：系统设置 › 隐私与安全性 › 辅助功能）');setTimeout(()=>$('#checkBtn').click(),1800)};
+
+$('#testBtn').onclick=()=>{const r=$('#testBtn').getBoundingClientRect();let x=r.left+r.width/2,y=r.top-70;
+  const c=document.createElement('div');c.className='cursor';
+  c.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1 3.5 7-3 1.5-3.5-7L4 20z" fill="#fff" stroke="#24201C" stroke-width="2" stroke-linejoin="round"/></svg>';
+  c.style.left=x+'px';c.style.top=y+'px';document.body.appendChild(c);
+  const pts=[[60,0],[60,60],[0,60],[0,0]];let i=0;$('#testAsk').hidden=true;$('#testRes').innerHTML='';
+  const step=()=>{if(i>=pts.length){setTimeout(()=>{c.remove();$('#testAsk').hidden=false},400);return}
+    const nx=x+pts[i][0],ny=y+pts[i][1];c.style.left=nx+'px';c.style.top=ny+'px';
+    const t=document.createElement('div');t.className='trail';t.style.left=nx+'px';t.style.top=ny+'px';document.body.appendChild(t);setTimeout(()=>t.remove(),1600);
+    i++;setTimeout(step,420)};setTimeout(step,300)};
+$$('[data-saw]').forEach(b=>b.onclick=()=>{$('#testAsk').hidden=true;
+  $('#testRes').innerHTML=b.dataset.saw==='1'?'<div class="note ok">太好了！小豆可以控制鼠标，放心开始吧 ✓</div>'
+  :'<div class="note warn">可能是权限没打开。先到上面「权限检查」确认辅助功能已授权，再试一次。</div>'});
+
+$('#tray').onclick=()=>{const p=$('#pop');p.hidden=!p.hidden;$('#tray').classList.toggle('on',!p.hidden)};
+refresh();render();
+</script>
