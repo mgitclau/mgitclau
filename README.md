@@ -6,6 +6,9 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
+| OneOnly Mic v3 · 手机三方案（设备台 / 一天 / 待办箱，Android） | https://mgitclau.github.io/mgitclau/oneonly-v3-mobile.html | 2026-12-18 |
+| OneOnly Mic v3 · macOS 电脑端（多轨时间线与场景） | https://mgitclau.github.io/mgitclau/oneonly-v3-macos.html | 2026-12-18 |
+| OneOnly Mic v3 · 软件框架（多设备同录与场景判断） | https://mgitclau.github.io/mgitclau/oneonly-v3-framework.html | 2026-12-18 |
 | OneOnly Mic v2 · 手机三版（模块墙 / 时间线 / 录音机优先） | https://mgitclau.github.io/mgitclau/oneonly-v2-mobile.html | 2026-12-18 |
 | OneOnly Mic v2 · macOS 电脑端 | https://mgitclau.github.io/mgitclau/oneonly-v2-macos.html | 2026-12-18 |
 | OneOnly Mic v2 · 软件框架 | https://mgitclau.github.io/mgitclau/oneonly-v2-framework.html | 2026-12-18 |
