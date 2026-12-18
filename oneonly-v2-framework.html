@@ -1,0 +1,1637 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="direct">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneOnly Mic · 软件框架</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#EDF0F2; --surface:#FFFFFF; --ink:#16202A; --ink-2:#56636F; --line:#D5DBE0;
+  --brand:#2B4ACB; --rec:#E5383B; --direct:#168A4A; --relay:#B97500; --self:#6B4FD8; --offline:#8693A0; --error:#C8322B;
+  /* 同色相的深色文字版：只用于小字，保证 WCAG AA；线、点、边框仍用规范色 */
+  --direct-ink:#11703C; --relay-ink:#8A5800; --self-ink:#5A3FC4; --offline-ink:#56636F; --error-ink:#B32A24;
+  --shadow:0 8px 24px rgba(22,32,42,.12);
+  --font:-apple-system, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --num:"Archivo", -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  --mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* 连接层线型，随 data-mode 切换 */
+  --lk:var(--direct); --lk-ink:var(--direct-ink); --lk-dash:none; --lk-bs:solid;
+  /* 主图对齐用的固定尺寸 */
+  --cap-head:50px; --t1:58px; --t2:42px; --agent-head:54px; --gap2:34px; --walk-h:0px;
+}
+html[data-mode="relay"]{--lk:var(--relay);--lk-ink:var(--relay-ink);--lk-dash:6 5;--lk-bs:dashed}
+html[data-mode="self"]{--lk:var(--self);--lk-ink:var(--self-ink);--lk-dash:6 5;--lk-bs:dashed}
+html[data-mode="offline"]{--lk:var(--offline);--lk-ink:var(--offline-ink);--lk-dash:0 6;--lk-bs:dotted}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:13px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{line-height:1.25;margin:0}
+p{margin:0}
+ul,ol{margin:0;padding:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--ink-2)}
+
+/* ---------- 顶部共享导航 ---------- */
+.topnav{height:40px;display:flex;align-items:center;gap:4px;padding:0 20px;background:var(--ground);border-bottom:1px solid var(--line);font-size:13px;overflow-x:auto;white-space:nowrap}
+.topnav .brand{font-weight:600;margin-right:16px}
+.topnav a{color:var(--ink-2);text-decoration:none;padding:4px 10px;border-radius:6px}
+.topnav a:hover{color:var(--ink)}
+.topnav a[aria-current="page"]{color:var(--brand);font-weight:600;background:color-mix(in srgb,var(--brand) 10%,transparent)}
+
+.wrap{max-width:1440px;margin:0 auto;padding-inline:24px}
+
+/* ---------- 标注样式 ---------- */
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:999px;font-size:11px;line-height:1;white-space:nowrap;vertical-align:1px;background:transparent;font-weight:500;border:1px solid transparent}
+button.tag{cursor:help;margin:0}
+.tag.tbd{border:1px dashed var(--relay);color:var(--relay-ink)}
+.tag.sug{border:1px solid var(--brand);color:var(--brand)}
+.tag.swap{border:1px solid var(--line);color:var(--ink-2);background:var(--surface)}
+.tag.pre{border:1px solid color-mix(in srgb,var(--relay) 45%,transparent);color:var(--relay-ink);background:color-mix(in srgb,var(--relay) 10%,transparent)}
+.chip-done{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:11px;background:color-mix(in srgb,var(--direct) 12%,transparent);color:var(--direct-ink);white-space:nowrap}
+.chip-ok{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;font-size:11px;background:color-mix(in srgb,var(--relay) 12%,transparent);color:var(--relay-ink);white-space:nowrap}
+#tip{position:fixed;z-index:100;max-width:300px;padding:8px 10px;border-radius:8px;background:var(--ink);color:#fff;font-size:12px;line-height:1.5;box-shadow:var(--shadow);pointer-events:none}
+
+/* ---------- 页头 ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,480px);gap:20px 48px;align-items:end;padding-block:22px 4px}
+.hero h1{font-size:28px;font-weight:650;margin-bottom:8px}
+.hero .lead{font-size:15px;color:var(--ink-2);max-width:64ch}
+.hero .lead b{color:var(--ink);font-weight:600}
+.hero .note{margin-top:8px;font-size:12px;color:var(--ink-2)}
+.pb-box{display:flex;flex-direction:column;gap:10px}
+.pb-cap{font-size:12px;color:var(--ink-2)}
+/* 路径条：采集源 → 手机 → 链路 → 电脑 → 识别 → Agent → 回传 */
+.pbar{display:flex;align-items:flex-start;width:100%}
+.pn{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;min-width:28px}
+.pn i{display:block;width:9px;height:9px;border-radius:50%;background:var(--ink);transition:box-shadow .2s}
+.pn em{font-style:normal;font-size:11px;color:var(--ink-2);line-height:1.2;white-space:nowrap}
+.ps{flex:1 1 20px;min-width:10px;height:0;margin-top:3.5px;border-top:2px solid var(--line);position:relative}
+.ps.lk{border-top:2px var(--lk-bs) var(--lk);flex-grow:1.6}
+.ps.lk::after{content:"";position:absolute;top:-5px;left:0;width:8px;height:8px;border-radius:50%;background:var(--lk);animation:pdot 1.5s linear infinite}
+html[data-mode="relay"] .ps.lk::after,html[data-mode="self"] .ps.lk::after{animation-duration:2.6s}
+html[data-mode="offline"] .ps.lk::after{display:none}
+.pn-link i{border-radius:50%}
+html[data-mode="relay"] .pn-link i,html[data-mode="self"] .pn-link i{width:10px;height:10px;border-radius:2px;background:var(--surface);border:2px solid var(--lk);margin-top:-.5px}
+html[data-mode="offline"] .pn-pc i{background:var(--surface);box-shadow:inset 0 0 0 2px var(--offline)}
+.pn.on i{background:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 22%,transparent)}
+.pn.on em{color:var(--brand);font-weight:600}
+@keyframes pdot{from{left:0}to{left:calc(100% - 8px)}}
+
+/* ---------- 控制条 ---------- */
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;padding-block:16px 10px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface);font-size:13px;white-space:nowrap}
+.btn:hover{border-color:#B9C2CA}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.btn.primary:hover{background:#2440B5}
+.btn[disabled]{opacity:.45;cursor:default}
+.mode-f{display:flex;align-items:center;gap:10px;border:0;margin:0;padding:0;min-width:0}
+.mode-f legend{float:left;font-size:12px;color:var(--ink-2);margin-right:10px;padding:0}
+.segc{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:2px;gap:2px}
+.segc label{position:relative;display:block}
+.segc input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.segc span{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px;border-radius:6px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.segc input:checked+span{background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand);font-weight:600}
+.segc input:focus-visible+span{outline:2px solid var(--brand);outline-offset:1px}
+.sw{display:inline-block;width:16px;height:0;border-top:2px solid var(--direct)}
+.sw.relay{border-top-style:dashed;border-color:var(--relay)}
+.sw.self{border-top-style:dashed;border-color:var(--self)}
+.sw.off{border-top-style:dotted;border-color:var(--offline)}
+.switch{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:4px 2px;font-size:13px}
+.switch .tr{position:relative;width:30px;height:18px;border-radius:999px;background:#B9C2CA;transition:background .15s;flex:none}
+.switch .tr::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch[aria-checked="true"] .tr{background:var(--brand)}
+.switch[aria-checked="true"] .tr::after{transform:translateX(12px)}
+
+/* 连接模式说明 */
+.modebar{display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr) minmax(0,1fr);gap:10px 24px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.modebar h3{font-size:11px;font-weight:500;color:var(--ink-2);margin-bottom:3px}
+.mb-st b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;color:var(--lk-ink)}
+.mb-st .sw{width:22px;border-top:2px var(--lk-bs) var(--lk)}
+.mb-st p{font-size:12px;color:var(--ink-2);margin-top:2px}
+.modebar .mb-t{font-size:13px}
+.mb-note{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--ink-2)}
+.slotnote{display:none;margin-top:10px;font-size:12px;color:var(--brand)}
+html.slots .slotnote{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink-2);padding-block:6px 0}
+.lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lg i{display:inline-block;width:22px;height:0;border-top:1.5px solid var(--ink-2)}
+.lg i.opt{border-top:1.25px dashed var(--ink-2)}
+.lg i.plug{border-top:1.25px solid #8E9AA6}
+.lg i.lk{border-top:2px var(--lk-bs) var(--lk)}
+.lg i.box{width:18px;height:12px;border:1px dashed var(--ink-2);border-radius:3px}
+.scroll-hint{display:none;font-size:12px;color:var(--ink-2);padding-bottom:6px}
+
+/* ---------- 主图 ---------- */
+.scroller{overflow-x:auto;overflow-y:hidden;padding:4px 0 10px;margin-top:6px}
+.dgm{position:relative;isolation:isolate;display:grid;
+  grid-template-columns:126px minmax(0,1.56fr) minmax(176px,.62fr) minmax(0,1.95fr) 14px;
+  grid-template-rows:auto auto auto auto auto auto;column-gap:22px;min-width:1360px;padding:4px 2px 6px}
+.lines{position:absolute;left:0;top:0;overflow:visible;z-index:0;pointer-events:none}
+.dgm-desc{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.ext-label{grid-column:1;grid-row:1;align-self:center;font-size:12px;color:var(--ink-2);line-height:1.4;padding-bottom:16px}
+.ext-label b{display:block;color:var(--ink);font-weight:600;font-size:12px}
+.ext{position:relative;z-index:1;border:1px dashed var(--ink-2);border-radius:10px;background:var(--ground);padding:7px 10px 8px;min-width:0}
+.ext .m-t{font-size:12px}
+.ext p{font-size:11px;color:var(--ink-2);line-height:1.4;margin-top:2px}
+.ext-relays{grid-column:3;grid-row:1;justify-self:center;display:flex;justify-content:space-between;align-items:stretch;width:calc(100% + 22px + 128px);margin-bottom:18px;align-self:end}
+.ext-relays .ext{width:128px}
+.ext-cloud{grid-column:4;grid-row:1;justify-self:end;width:min(310px,56%);margin-bottom:18px;align-self:end}
+.cl-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;padding-top:4px;margin-top:4px;border-top:1px solid var(--line)}
+.cl-row small{font-size:11px;color:var(--ink-2);text-align:right}
+html[data-mode="relay"] #relay-official{border-color:var(--relay);background:color-mix(in srgb,var(--relay) 10%,var(--ground))}
+html[data-mode="relay"] #relay-official .m-t{color:var(--relay-ink)}
+html[data-mode="self"] #relay-self{border-color:var(--self);background:color-mix(in srgb,var(--self) 10%,var(--ground))}
+html[data-mode="self"] #relay-self .m-t{color:var(--self-ink)}
+.ext-index{grid-column:4;grid-row:6;justify-self:end;width:min(310px,56%);margin-top:20px}
+
+.col{grid-row:2 / span 3;display:grid;grid-template-rows:subgrid;position:relative;padding:0 10px 14px;min-width:0}
+.col::before{content:"";position:absolute;inset:0;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.5);z-index:-1}
+.col-dev{grid-column:1;padding:0}
+.col-dev::before{display:none}
+.col-phone{grid-column:2;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px}
+.col-conn{grid-column:3;grid-template-columns:minmax(0,1fr)}
+.col-comp{grid-column:4;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:20px}
+.col-h{grid-row:1;grid-column:1/-1;position:relative;z-index:1;display:flex;align-items:baseline;gap:8px;padding:12px 2px;min-width:0}
+.col-h h3{font-size:15px;font-weight:650;white-space:nowrap}
+.col-h p{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.col-h .nd{width:9px;height:9px;border-radius:50%;background:var(--ink);align-self:center;flex:none}
+.col-conn .col-h{justify-content:center;flex-direction:column;align-items:center;gap:0;padding-block:6px}
+html[data-mode="offline"] .col-comp .nd{background:var(--surface);box-shadow:inset 0 0 0 2px var(--offline)}
+html[data-mode="offline"] .col-comp > .m,html[data-mode="offline"] .col-comp > .agent{opacity:.55}
+
+/* 模块卡 */
+.m{position:relative;z-index:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px 10px;align-self:start;min-width:0;transition:border-color .15s,background-color .15s,opacity .15s}
+.m-t{font-size:13px;font-weight:650;line-height:1.3}
+.m-btn{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.m-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1}
+.m-btn:focus-visible{outline:none}
+.m-btn:focus-visible::after{outline:2px solid var(--brand);outline-offset:2px}
+.m:hover,.ext:hover{border-color:#AEB8C1}
+.m .tag,.ext .tag,.agent .tag,.band .tag,.col-dev .tag{position:relative;z-index:2}
+.m-if{font-family:var(--num);font-stretch:92%;font-weight:500;font-size:11px;color:var(--ink-2);line-height:1.35;letter-spacing:.01em}
+.m-d{margin-top:6px;font-size:12px;line-height:1.45}
+.m-st{margin-top:6px;font-size:11px;line-height:1.4;color:var(--lk-ink);display:flex;gap:6px;align-items:flex-start}
+.m-st::before{content:"";flex:none;width:12px;height:0;margin-top:7px;border-top:2px var(--lk-bs) var(--lk)}
+.m.off{background:transparent;border-style:solid}
+.m.off .m-t{color:var(--ink-2)}
+.face-s{display:none}
+.slot-tab{display:none}
+
+/* 采集适配层四级 */
+.m.cap{padding:0}
+.cap-h{height:var(--cap-head);padding:8px 10px 0}
+.tiers{list-style:none}
+.tier{height:var(--t2);display:flex;flex-direction:column;justify-content:center;padding:0 10px;border-top:1px solid var(--line);font-size:12px;line-height:1.3;transition:background-color .15s}
+.tier.t1{height:var(--t1)}
+.tier b{font-weight:600}
+.tier span{font-size:11px;color:var(--ink-2)}
+.m.cap .face-s{padding:0 10px 10px}
+/* 采集源设备 */
+.col-dev .col-h{padding-inline:0}
+.devs{grid-row:2;padding-top:calc(var(--cap-head) + 1px);list-style:none}
+.dev-g{height:var(--t2);display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);font-size:12px;line-height:1.35}
+.dev-g.t1{height:var(--t1)}
+.dev-g .tn{flex:none;width:16px;color:var(--ink-2);font-size:12px}
+.dev-g ul{list-style:none;min-width:0}
+.dev-g li{white-space:nowrap}
+.dev-g small{display:block;font-size:11px;color:var(--ink-2)}
+.devs-x{grid-row:3;align-self:start;margin-top:var(--gap2);list-style:none}
+.devs-x .dev-g{border-top:1px solid var(--line)}
+.dev-g.no{color:var(--ink-2)}
+.dev-g.no s{text-decoration:none}
+.dev-more{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-2)}
+.dev-open{position:relative}
+.dev-hl{border-radius:4px;transition:background-color .15s,color .15s}
+.dev-hl.hl,.tier.hl{background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand)}
+.tier.hl span{color:var(--brand)}
+.dev-hl.hl{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 10%,transparent)}
+
+/* 网格摆放（桌面） */
+#cap{grid-column:1;grid-row:2}
+#seg{grid-column:2;grid-row:2}
+#upq{grid-column:3;grid-row:2}
+#set{grid-column:1;grid-row:3}
+#rend{grid-column:2;grid-row:3}
+#rstore{grid-column:3;grid-row:3}
+#recv{grid-column:1;grid-row:2}
+#jobq{grid-column:2;grid-row:2}
+#align{grid-column:3;grid-row:2}
+#asr{grid-column:4;grid-row:2}
+#sync{grid-column:1;grid-row:3}
+.lane2{margin-top:calc(var(--gap2) + var(--agent-head) + 1px)}
+.ret-lb{display:none}
+
+/* 连接层 */
+.conn-1{grid-row:2;position:relative;z-index:1;min-width:0}
+.conn-2{grid-row:3;position:relative;z-index:1;min-width:0;min-height:calc(var(--gap2) + var(--agent-head) + 60px)}
+.lane-lb{display:block;font-size:11px;color:var(--ink-2);line-height:16px;padding:2px 2px 0;text-align:center}
+.lane-lb.l2{position:absolute;left:0;right:0;top:calc(var(--gap2) + var(--agent-head) + 1px + 26px + 8px);padding:0}
+.m.tp{margin-top:28px}
+#pair{margin-top:8px}
+.tp-now{margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
+.tp-now b{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--lk-ink)}
+.tp-now b::before{content:"";width:14px;height:0;border-top:2px var(--lk-bs) var(--lk);flex:none}
+.tp-now span{display:block;font-size:11px;color:var(--ink-2);margin-top:1px}
+.mlink{display:none}
+
+/* Agent 运行时容器 */
+.agent{grid-column:2 / span 3;grid-row:3;align-self:start;margin-top:var(--gap2);position:relative;z-index:1;border:1px solid var(--line);border-radius:12px;background:transparent;padding:0 10px 10px;min-width:0;transition:border-color .15s,background-color .15s}
+.agent:hover{border-color:#AEB8C1}
+.agent-h{height:var(--agent-head);padding-top:8px}
+.agent-h .m-t{display:flex;align-items:baseline;gap:8px}
+.agent-def{margin-top:3px;max-width:calc(100% - (100% - 51px) / 3 - 20px);font-size:12px;color:var(--ink);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;line-height:1.3}
+.agent-b{display:grid;grid-template-columns:minmax(0,1fr) calc((100% - 51px) / 3);column-gap:20px}
+.agent-b .m{z-index:3}
+.agent-f{margin-top:8px;font-size:11px;color:var(--ink-2)}
+.agent > .face-s{margin-top:8px}
+
+/* 插件系统带 */
+.band{grid-column:1 / span 4;grid-row:5;display:grid;grid-template-columns:subgrid;position:relative;z-index:1;margin-top:22px;padding-block:12px;transition:background-color .15s}
+.band::before{content:"";position:absolute;inset:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);z-index:-1;transition:border-color .15s}
+.band:hover::before{border-color:#AEB8C1}
+.band-lb{grid-column:1;padding-left:14px;min-width:0}
+.band-lb p{font-size:12px;color:var(--ink-2);margin-top:2px}
+.band-c{position:relative;min-width:0;padding:0 12px;border-left:1px solid var(--line);font-size:12px;line-height:1.45;display:flex;flex-direction:column;align-items:flex-start;gap:3px;transition:background-color .15s}
+.band-c b{font-size:13px;font-weight:650}
+.band-c span{color:var(--ink-2)}
+.band-pc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:20px;padding:0 10px;align-items:start}
+.band-task{grid-column:1 / span 2;display:flex;flex-direction:column;gap:3px}
+#host{grid-column:3 / span 2;z-index:3;max-width:100%}
+.band-c.hl{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.band-c.hl b{color:var(--brand)}
+
+/* 走查高亮 */
+.m.hl,.ext.hl{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:color-mix(in srgb,var(--brand) 6%,var(--surface))}
+.agent.hl{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.band.hl::before{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+html.walking .m,html.walking .agent,html.walking .band,html.walking .ext,html.walking .dev-hl,html.walking .tier{scroll-margin-bottom:calc(var(--walk-h) + 40px);scroll-margin-top:24px}
+
+/* 看可替换的接口 */
+html.slots .m:not(.slot),html.slots .ext:not(.slot),html.slots .col-dev,html.slots .band-c:not(.band-pc){opacity:.42}
+html.slots .slot{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+html.slots .band.slot{box-shadow:none}
+html.slots .band.slot::before{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+html.slots .slot > .slot-tab{display:inline-flex;position:absolute;top:-9px;right:10px;z-index:2;height:18px;align-items:center;padding:0 7px;border-radius:999px;background:var(--brand);color:#fff;font-size:11px;font-weight:600}
+html.slots .slot > .face-s,html.slots .slot .m-body > .face-s{display:block}
+html.slots .slot > .face-n,html.slots .agent.slot > .agent-f{display:none}
+.face-s{margin-top:6px;font-size:11px;line-height:1.45}
+.face-s dt{color:var(--brand);font-weight:600}
+.face-s dd{margin:0 0 3px;color:var(--ink)}
+.agent > .face-s dd,.band-lb .face-s dd{display:inline}
+.agent > .face-s dt,.band-lb .face-s dt{display:inline;margin-right:4px}
+html.slots .band > .slot-tab{right:auto;left:14px}
+.agent > .face-s div{margin-bottom:2px}
+
+/* SVG 线 */
+.cn .base{fill:none;stroke:var(--ink-2);stroke-width:1.5}
+.cn .dt,.cn .aw{fill:var(--ink-2)}
+.cn .ho{display:none}
+.cn .flow{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:0 16;opacity:0}
+.cn.link .base{stroke:var(--lk);stroke-width:2;stroke-dasharray:var(--lk-dash);stroke-linecap:round}
+.cn.link .dt,.cn.link .aw{fill:var(--lk)}
+.cn.link .flow{stroke:var(--lk);opacity:.9;animation:flow 1s linear infinite}
+html[data-mode="relay"] .cn.link .flow,html[data-mode="self"] .cn.link .flow{animation-duration:1.8s}
+html[data-mode="offline"] .cn.link .flow{opacity:0;animation:none}
+html[data-mode="offline"] .cn.link .aw{display:none}
+html[data-mode="offline"] .cn.link .ho{display:inline;fill:var(--surface);stroke:var(--offline);stroke-width:2}
+.cn.opt .base{stroke:var(--ink-2);stroke-width:1.25;stroke-dasharray:4 4}
+.cn.plug .base{stroke:#8E9AA6;stroke-width:1.25}
+.cn.plug .dt{fill:#8E9AA6}
+.cn.no .base{stroke:var(--offline);stroke-width:1.25}
+.cn.no .x{stroke:var(--offline);stroke-width:1.75;stroke-linecap:round}
+.cn.rel{display:none}
+.cn.rel .base{stroke-width:1.5;stroke-dasharray:3 4}
+.cn.rel-off .base{stroke:var(--relay)}
+.cn.rel-self .base{stroke:var(--self)}
+html[data-mode="relay"] .cn.rel-off,html[data-mode="self"] .cn.rel-self{display:inline}
+.sq{display:none;fill:var(--surface);stroke-width:2}
+.sq-off{stroke:var(--relay)}
+.sq-self{stroke:var(--self)}
+.sq-t{display:none;font-size:11px;font-family:var(--font)}
+.sq-t.sq-off{fill:var(--relay-ink);stroke:none}
+.sq-t.sq-self{fill:var(--self-ink);stroke:none}
+html[data-mode="relay"] .sq-off,html[data-mode="self"] .sq-self{display:inline}
+.cn.on .base{stroke:var(--brand);stroke-width:2}
+.cn.on .dt,.cn.on .aw{fill:var(--brand)}
+.cn.on .flow{stroke:var(--brand);opacity:1;animation:flow 1s linear infinite}
+.cn.link.on .base{stroke:var(--lk)}
+.cn.link.on .dt,.cn.link.on .aw{fill:var(--lk)}
+.cn.link.on .flow{stroke:var(--lk)}
+.cn.rel.on .flow{opacity:0}
+@keyframes flow{to{stroke-dashoffset:-16}}
+
+/* ---------- 走查卡（贴底） ---------- */
+.walk{position:sticky;bottom:12px;z-index:30;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;display:grid;grid-template-columns:250px minmax(0,1fr) auto;gap:14px 24px;align-items:start;max-height:min(46vh,360px);overflow:auto}
+.walk[hidden]{display:none}
+.w-k{font-size:11px;color:var(--ink-2)}
+.w-k b{color:var(--brand);font-weight:600}
+.w-meta h3{font-size:15px;font-weight:650;margin:3px 0 6px}
+.w-meta p{font-size:12px;color:var(--ink-2)}
+.w-ctl{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.w-ctl .row{display:flex;gap:6px}
+.w-data{font-size:12px;min-width:0}
+.w-off{margin-bottom:8px;padding:6px 10px;border-radius:6px;background:color-mix(in srgb,var(--offline) 14%,transparent);color:var(--ink);font-size:12px}
+.tl{display:grid;grid-template-columns:40px minmax(120px,1fr) minmax(0,230px);gap:8px 12px;align-items:center}
+.tl-k{font-size:11px;color:var(--ink-2)}
+.tl-bar{position:relative;height:14px;border-radius:3px;background:var(--ground)}
+.tl-bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:color-mix(in srgb,var(--ink-2) 45%,transparent)}
+.tl-bar i.pick{background:var(--brand)}
+.tl-bar i.dim{background:color-mix(in srgb,var(--ink-2) 18%,transparent)}
+.tl-bar .mk{position:absolute;top:-6px;bottom:-6px;width:0;border-left:1.5px solid var(--ink)}
+.tl-v{font-size:12px;line-height:1.35}
+.tl-v small{display:block;font-size:11px;color:var(--ink-2)}
+.tl-ax{grid-column:2;display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2);position:relative;margin-top:-4px}
+.tl-ax .mid{position:absolute;transform:translateX(-50%);color:var(--ink);font-weight:600}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.kv dt{color:var(--ink-2)}
+.kv dd{margin:0}
+.w-hint{margin-top:8px;font-size:11px;color:var(--ink-2)}
+.ts{list-style:none;display:grid;gap:4px}
+.ts li{display:grid;grid-template-columns:44px 58px 1fr;gap:8px}
+.ts .t{color:var(--ink-2)}
+mark.err{background:color-mix(in srgb,var(--relay) 18%,transparent);color:inherit;padding:0 2px;border-radius:3px}
+mark.fix{background:color-mix(in srgb,var(--direct) 15%,transparent);color:var(--direct-ink);padding:0 2px;border-radius:3px}
+.diff{list-style:none;display:grid;gap:8px}
+.diff li{display:grid;gap:2px}
+.diff small{font-size:11px;color:var(--ink-2)}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.res h4{font-size:11px;color:var(--ink-2);font-weight:500;margin-bottom:3px}
+.res ul{padding-left:16px}
+.res li{margin-bottom:2px}
+.res li small{display:block;font-size:11px;color:var(--ink-2)}
+.mini{max-width:330px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.mini-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mini-h b{font-size:13px}
+.mini-h small{font-size:11px;color:var(--ink-2)}
+.mini ul{padding-left:16px;margin:6px 0}
+.mini .foot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:6px}
+.pipe{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}
+.pipe span{padding:1px 7px;border-radius:999px;border:1px solid var(--line);font-size:11px;color:var(--ink-2)}
+.pipe span.now{border-color:var(--brand);color:var(--brand);font-weight:600}
+
+/* ---------- 详情面板 ---------- */
+.panel{position:fixed;top:0;bottom:0;right:0;width:min(420px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:60;overflow:auto;transform:translateX(105%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;overscroll-behavior:contain}
+.panel.left{right:auto;left:0;border-left:0;border-right:1px solid var(--line);transform:translateX(-105%)}
+.panel.open{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
+.p-head{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);padding:14px 18px 12px;display:flex;gap:12px;align-items:flex-start;z-index:2}
+.p-head .grow{flex:1;min-width:0}
+.p-col{font-size:11px;color:var(--ink-2)}
+.p-head h2{font-size:20px;font-weight:650;margin-top:2px}
+.p-if{font-family:var(--num);font-stretch:92%;font-size:12px;color:var(--ink-2);font-weight:500;margin-top:2px}
+.p-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.p-body{padding:4px 18px 28px}
+.p-body section{padding-top:14px}
+.p-body h3{font-size:11px;color:var(--ink-2);font-weight:500;margin-bottom:4px}
+.p-body p,.p-body li{font-size:13px;line-height:1.55}
+.p-body ul{padding-left:18px}
+.p-body li{margin-bottom:6px}
+.p-body .src{display:block;font-size:11px;color:var(--ink-2);margin-top:1px}
+.p-body .pend li{list-style:none;margin-left:-18px;margin-bottom:10px}
+.p-body .pend p{font-size:12px;color:var(--ink-2);margin-top:2px}
+.tierlist{display:grid;gap:8px;margin-top:2px}
+.tierlist div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5}
+.tierlist b{display:block;font-size:13px}
+.tierlist small{display:block;font-size:11px;color:var(--ink-2);margin-top:2px}
+.tierlist .no{border-style:solid;background:var(--ground)}
+.prices{width:100%;border-collapse:collapse;font-size:12px}
+.prices td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.prices td+td{text-align:right;padding-left:8px;white-space:nowrap}
+.p-link{margin-top:6px}
+.scrim{position:fixed;inset:0;background:rgba(22,32,42,.32);z-index:55}
+.scrim[hidden]{display:none}
+
+/* ---------- 下方区块 ---------- */
+.sec{padding-top:44px}
+.sec > h2{font-size:20px;font-weight:650;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec > .lead{font-size:13px;color:var(--ink-2);margin:6px 0 16px;max-width:76ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px}
+.card h3{font-size:15px;font-weight:650;margin-bottom:8px}
+.card ul{padding-left:18px}
+.card li{margin-bottom:8px;line-height:1.55}
+.card .src{display:block;font-size:11px;color:var(--ink-2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.note-line{margin-top:12px;font-size:12px;color:var(--ink-2)}
+
+/* 插件解剖 */
+.anat{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;align-items:start}
+.mf{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 0;overflow-x:auto}
+.mf-cap{padding:0 14px 8px;font-size:11px;color:var(--ink-2);border-bottom:1px solid var(--line);margin-bottom:8px}
+.mf pre{margin:0;font-family:var(--mono);font-size:12px;line-height:1.65;color:var(--ink)}
+.mf-g{display:block;padding:0 14px 0 11px;border-left:3px solid transparent;cursor:pointer;transition:background-color .15s,border-color .15s}
+.mf-g:hover,.mf-g.on{background:color-mix(in srgb,var(--brand) 7%,transparent);border-left-color:var(--brand)}
+.mf-g:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.mf .k{color:#1F3A9E}
+.mf .s{color:#5B4B00}
+.mf .c{color:var(--ink-2)}
+.acards{display:grid;gap:10px}
+.ac{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;transition:border-color .15s,box-shadow .15s;cursor:pointer}
+.ac.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.ac h3{font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ac h3 small{font-weight:500;font-size:11px;color:var(--ink-2)}
+.ac p{font-size:12px;line-height:1.55}
+.ac .src{display:block;font-size:11px;color:var(--ink-2);margin-top:3px}
+.perms{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.perm{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;border:1px solid var(--line);font-size:11px;color:var(--ink)}
+.perm.no{color:var(--ink-2);text-decoration:line-through;text-decoration-color:var(--offline)}
+.risk{border:1px solid color-mix(in srgb,var(--error) 35%,var(--line));background:color-mix(in srgb,var(--error) 5%,var(--surface));border-radius:8px;padding:12px 14px}
+.risk h3{font-size:13px;color:var(--error-ink);font-weight:650;margin-bottom:4px}
+.risk p{font-size:12px;line-height:1.55}
+.risk .src{display:block;font-size:11px;color:var(--ink-2);margin-top:3px}
+
+/* 待确认表 */
+.ptab{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ptab th,.ptab td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px;line-height:1.5}
+.ptab th{font-size:11px;font-weight:500;color:var(--ink-2);background:var(--ground)}
+.ptab tr:last-child td{border-bottom:0}
+.ptab td.why{font-size:12px;color:var(--ink-2)}
+.ptab .num{color:var(--ink-2)}
+.ptab .sub td{background:color-mix(in srgb,var(--ground) 50%,var(--surface));font-size:11px;color:var(--ink-2);padding-block:6px}
+.lnk{background:none;border:0;padding:0;color:var(--brand);font-size:12px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+
+.foot{margin-top:48px;border-top:1px solid var(--line);padding-block:18px 40px;font-size:12px;color:var(--ink-2)}
+.foot p+p{margin-top:4px}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1100px){
+  .hero{grid-template-columns:1fr;align-items:start}
+  .pb-box{max-width:520px}
+  .modebar{grid-template-columns:1fr 1fr}
+  .mb-st{grid-column:1/-1}
+  .scroll-hint{display:block}
+  .walk{grid-template-columns:minmax(0,1fr) auto}
+  .w-data{grid-column:1/-1;grid-row:2}
+  .three{grid-template-columns:1fr 1fr}
+  .anat{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .wrap{padding-inline:16px}
+  .topnav{padding:0 12px;font-size:12px}
+  .topnav .brand{margin-right:6px}
+  .topnav a{padding:4px 7px}
+  .hero{padding-top:20px}
+  .hero h1{font-size:22px}
+  .hero .lead{font-size:13px}
+  .ctl{gap:12px}
+  .ctl > *{width:100%}
+  .ctl .btn.primary{justify-content:center}
+  .mode-f{flex-direction:column;align-items:stretch;gap:6px}
+  .mode-f legend{float:none;margin-bottom:6px}
+  .segc{display:grid;grid-template-columns:1fr 1fr}
+  .segc label:last-child{grid-column:1/-1}
+  .segc span{width:100%;justify-content:flex-start}
+  .modebar{grid-template-columns:1fr;padding:12px}
+  .scroll-hint{display:none}
+  .legend{gap:6px 14px}
+  .scroller{overflow:visible;padding:0}
+  .dgm{display:flex;flex-direction:column;gap:12px;min-width:0;padding:0}
+  .lines{display:none}
+  .ext-label{display:none}
+  .col{display:flex;flex-direction:column;gap:12px;padding:0 12px 14px}
+  .col-dev{padding:0 12px 12px}
+  .col-dev::before{display:block}
+  .col-h{padding:12px 0 0}
+  .col-conn .col-h{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:8px;padding-top:12px}
+  .devs{padding-top:0}
+  .dev-g,.dev-g.t1{height:auto;padding-block:8px}
+  .devs-x{margin-top:-12px}
+  .tier,.tier.t1{height:auto;padding-block:7px}
+  .cap-h{height:auto;padding-bottom:8px}
+  .lane2,.agent{margin-top:0}
+  .ret-lb{display:block;font-size:11px;color:var(--ink-2);margin-bottom:-4px}
+  .conn-1,.conn-2{min-height:0}
+  .m.tp{margin-top:8px}
+  #pair{margin-top:12px}
+  .lane-lb,.lane-lb.l2{display:none}
+  .mlink{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--ink-2)}
+  .mlink i{display:block;width:0;height:34px;border-left:2px var(--lk-bs) var(--lk);margin-left:20px;position:relative}
+  .mlink i::after{content:"";position:absolute;left:-5px;top:0;width:8px;height:8px;border-radius:50%;background:var(--lk);animation:vdot 1.4s linear infinite}
+  html[data-mode="offline"] .mlink i::after{display:none}
+  .agent{padding-bottom:12px}
+  .agent-h{height:auto;padding-bottom:10px}
+  .agent-b{display:flex;flex-direction:column;gap:12px}
+  #proof{order:-1}
+  .dgm .m,.dgm .agent,.dgm .ext,.dgm .ext-relays{align-self:stretch}
+  .ext-relays{width:auto;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ext-relays .ext{width:auto}
+  .ext-cloud,.ext-index{width:auto;margin:0}
+  .band{display:flex;flex-direction:column;gap:12px;margin-top:0;padding:12px}
+  .band-lb{padding-left:0}
+  .band-c{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}
+  .band-pc{display:flex;flex-direction:column;gap:10px;padding:10px 0 0}
+  #host{width:100%}
+  .m.nx::after,.agent.nx::after{content:"";position:absolute;left:20px;top:100%;height:12px;border-left:1.5px solid var(--ink-2)}
+  html.slots .slot > .slot-tab{right:8px}
+  .walk{bottom:0;margin-inline:-16px;border-radius:20px 20px 0 0;grid-template-columns:1fr;gap:10px;padding:12px 16px 14px;max-height:52vh}
+  .w-data{grid-row:auto}
+  .w-ctl{flex-direction:row;flex-wrap:wrap;order:-1}
+  .w-ctl .row{flex:1}
+  .w-ctl .btn{flex:1;justify-content:center;padding:0 8px}
+  .tl{grid-template-columns:34px minmax(0,1fr)}
+  .tl-v{grid-column:2}
+  .res{grid-template-columns:1fr}
+  .panel,.panel.left{top:auto;left:0;right:0;width:100%;max-height:84vh;border:0;border-radius:20px 20px 0 0;transform:translateY(105%)}
+  .panel.open{transform:none}
+  .two,.three{grid-template-columns:1fr}
+  .ptab thead{display:none}
+  .ptab,.ptab tbody,.ptab tr,.ptab td{display:block;width:100%}
+  .ptab tr{border-bottom:1px solid var(--line);padding:10px 0}
+  .ptab td{border:0;padding:2px 14px}
+  .ptab td.n{display:none}
+}
+@keyframes vdot{from{top:0}to{top:calc(100% - 8px)}}
+@media (prefers-reduced-motion:reduce){
+  .ps.lk::after,.mlink i::after{animation:none;display:none}
+  .cn .flow,.cn.link .flow,.cn.on .flow{animation:none !important;opacity:0 !important}
+  .panel,.panel.open,.m,.agent,.switch .tr,.switch .tr::after{transition:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav" aria-label="原型导航">
+  <span class="brand">OneOnly Mic</span>
+  <a href="oneonly-v2-mobile.html">手机三版</a>
+  <a href="oneonly-v2-macos.html">macOS 电脑端</a>
+  <a href="oneonly-v2-framework.html" aria-current="page">软件框架</a>
+</nav>
+
+<main class="wrap">
+
+<header class="hero">
+  <div>
+    <h1>软件框架</h1>
+    <p class="lead">声音从多个设备出发，进到<b>手机</b>，经一条加密的<b>链路</b>回到<b>你自己的电脑</b>，在电脑上对齐、识别、校对、交给插件处理，再把结果送回手机。上面那条路径条，展开就是下面这张图。</p>
+    <p class="note">模块划分和接口名是本方案的设计主张；技术事实查证于 2026-12-18，见同目录 research.md。连接层默认 iroh、Agent 运行时默认 DSH，两者都可替换。</p>
+  </div>
+  <div class="pb-box">
+    <div class="pbar" id="pbar" role="img" aria-label="路径条：采集源、手机、链路、电脑、识别、Agent、回传">
+      <span class="pn" data-n="0"><i></i><em>采集源</em></span><span class="ps"></span>
+      <span class="pn" data-n="1"><i></i><em>手机</em></span><span class="ps lk"></span>
+      <span class="pn pn-link" data-n="2"><i></i><em>链路</em></span><span class="ps lk"></span>
+      <span class="pn pn-pc" data-n="3"><i></i><em>电脑</em></span><span class="ps"></span>
+      <span class="pn" data-n="4"><i></i><em>识别</em></span><span class="ps"></span>
+      <span class="pn" data-n="5"><i></i><em>Agent</em></span><span class="ps"></span>
+      <span class="pn" data-n="6"><i></i><em>回传</em></span>
+    </div>
+    <p class="pb-cap">路径条：手机顶部是迷你版，Mac 工具栏是中号版。链路一段的线型就是连接状态。</p>
+  </div>
+</header>
+
+<section aria-labelledby="dgmTitle">
+  <h2 id="dgmTitle" class="sr">框架主图</h2>
+  <div class="ctl">
+    <button type="button" class="btn primary" id="walkBtn" aria-controls="walk">跟一段录音走一遍</button>
+    <fieldset class="mode-f">
+      <legend>连接模式</legend>
+      <div class="segc" id="modes">
+        <label><input type="radio" name="mode" value="lan"><span><i class="sw"></i>局域网直连</span></label>
+        <label><input type="radio" name="mode" value="direct" checked><span><i class="sw"></i>公网直连</span></label>
+        <label><input type="radio" name="mode" value="relay"><span><i class="sw relay"></i>经官方中继（限速）</span></label>
+        <label><input type="radio" name="mode" value="self"><span><i class="sw self"></i>经自建中继</span></label>
+        <label><input type="radio" name="mode" value="offline"><span><i class="sw off"></i>电脑离线 · 排队中</span></label>
+      </div>
+    </fieldset>
+    <button type="button" class="switch" id="slotBtn" role="switch" aria-checked="false"><span class="tr" aria-hidden="true"></span>看可替换的接口</button>
+  </div>
+
+  <div class="modebar" id="modebar" aria-live="polite"></div>
+  <p class="slotnote" id="slotnote">蓝框是插槽：每个插槽只认接口，不认具体实现。换掉其中一个（比如把 iroh 换成别的连接方案），其他模块不用改。点插槽看完整的可替换项。</p>
+
+  <p class="scroll-hint">框架图较宽，可以左右滑动查看。</p>
+
+  <div class="scroller" id="scroller">
+  <div class="dgm" id="dgm" aria-describedby="dgmDesc">
+    <svg class="lines" id="lines" aria-hidden="true"></svg>
+    <p class="dgm-desc" id="dgmDesc">去程：采集源设备按四级接入手机的采集适配层，经本地分段存储、上传队列，通过连接层到电脑，依次接收与校验、工作队列、对齐选轨、识别；回程：校对、插件处理在 Agent 运行时里完成，经回传手机、连接层回到手机的结果库和首页模块渲染器。插件系统横跨两端。虚线框是可选的外部服务。</p>
+
+    <div class="ext-label"><b>可选外部</b>虚线框，可以不用</div>
+
+    <!-- 采集源 -->
+    <section class="col col-dev" id="col-dev" aria-label="采集源">
+      <header class="col-h"><h3><button type="button" class="m-btn dev-open" data-open="cap">采集源</button></h3><p>录音设备</p></header>
+      <ul class="devs">
+        <li class="dev-g t1" id="dev-live"><span class="tn">①</span><ul><li>本机麦克风</li><li class="dev-hl" id="dev-w2">无线耳机 W2</li><li>领夹麦 M2 接收器</li></ul></li>
+        <li class="dev-g" id="dev-file"><span class="tn">②</span><ul><li>录音笔 R7<small>U 盘式</small></li></ul></li>
+        <li class="dev-g" id="dev-share"><span class="tn">③</span><ul><li class="dev-hl" id="dev-c1">录音卡 C1<small>经厂商 App 分享</small></li></ul></li>
+        <li class="dev-g" id="dev-sdk"><span class="tn">④</span><ul><li>录音卡 P <button type="button" class="tag tbd" data-why="sdkP">待确认</button><small>需厂商账号</small></li></ul></li>
+      </ul>
+      <ul class="devs-x">
+        <li class="dev-g no" id="dev-none"><span class="tn" aria-hidden="true"></span><ul><li>录音卡 S3 不支持<small>只能经厂商云导出</small></li></ul></li>
+        <li class="dev-more">更多设备类型 <button type="button" class="tag tbd" data-why="devices">待确认</button></li>
+      </ul>
+    </section>
+
+    <!-- 手机端 -->
+    <section class="col col-phone" id="col-phone" aria-label="手机端">
+      <header class="col-h"><span class="nd" aria-hidden="true"></span><h3>手机端</h3><p>知夏的手机</p></header>
+
+      <div class="m cap slot nx" id="cap" data-id="cap">
+        <span class="slot-tab">插槽</span>
+        <div class="cap-h">
+          <h4 class="m-t"><button type="button" class="m-btn">采集适配层</button></h4>
+          <div class="m-if">CaptureSource</div>
+        </div>
+        <ol class="tiers">
+          <li class="tier t1" id="cap-t1"><b>① 实时</b><span>同一时刻只录一路</span></li>
+          <li class="tier" id="cap-t2"><b>② 文件导入</b><span>用户选文件夹</span></li>
+          <li class="tier" id="cap-t3"><b>③ 分享导入</b><span>从厂商 App 分享</span></li>
+          <li class="tier" id="cap-t4"><b>④ 厂商插件</b><span>厂商 SDK，需账号</span></li>
+        </ol>
+        <dl class="face-s"><dt>默认</dt><dd>实时、文件导入、分享导入三类适配器</dd><dt>可扩展</dt><dd>厂商 SDK 适配插件</dd></dl>
+      </div>
+
+      <div class="m nx" id="seg" data-id="seg">
+        <h4 class="m-t"><button type="button" class="m-btn">本地分段存储</button></h4>
+        <div class="m-if">SegmentStore</div>
+        <p class="m-d">边录边切段写进手机，每段带来源和时间</p>
+      </div>
+
+      <div class="m" id="upq" data-id="upq">
+        <h4 class="m-t"><button type="button" class="m-btn">上传队列</button></h4>
+        <div class="m-if">UploadQueue</div>
+        <p class="m-d">电脑回执后才算传完</p>
+        <p class="m-st" id="upqStat">公网直连，待传 41 MB</p>
+      </div>
+
+      <p class="ret-lb">回程：结果回到手机</p>
+      <div class="m lane2 nx" id="rstore" data-id="rstore">
+        <h4 class="m-t"><button type="button" class="m-btn">结果库</button></h4>
+        <div class="m-if">ResultStore</div>
+        <p class="m-d">逐字稿、纪要、提醒草稿，都能点回原句</p>
+      </div>
+
+      <div class="m lane2" id="rend" data-id="rend">
+        <h4 class="m-t"><button type="button" class="m-btn">首页模块渲染器</button></h4>
+        <div class="m-if">ModuleRenderer</div>
+        <p class="m-d">沙箱渲染，按声明的权限读数据 <span class="tag sug" title="本方案的设计主张，不是已定事实">建议</span></p>
+      </div>
+
+      <div class="m lane2 off" id="set" data-id="set">
+        <h4 class="m-t"><button type="button" class="m-btn">设置</button></h4>
+        <div class="m-if">不在数据路径上</div>
+        <p class="m-d">配对、采集源、中继地址、模块排序</p>
+      </div>
+    </section>
+
+    <!-- 可选外部：中继 -->
+    <div class="ext-relays" id="ext-relays">
+      <div class="ext" id="relay-official" data-id="relayOff">
+        <h4 class="m-t"><button type="button" class="m-btn">官方轻量中继</button></h4>
+        <p>限速，不保证可用，可禁用</p>
+        <p><button type="button" class="tag tbd" data-why="relayLimit">待确认</button></p>
+      </div>
+      <div class="ext" id="relay-self" data-id="relaySelf">
+        <h4 class="m-t"><button type="button" class="m-btn">自建中继</button></h4>
+        <p class="num">relay.linzx.home</p>
+        <p>在你自己手里</p>
+      </div>
+    </div>
+
+    <!-- 连接层 -->
+    <section class="col col-conn" id="col-conn" aria-label="连接层">
+      <header class="col-h"><h3>连接层</h3><p>默认 iroh，可替换</p></header>
+      <div class="conn-1">
+        <div class="mlink" aria-hidden="true"><i></i><span id="mlinkT">去程：音频段　回程：结果</span></div>
+        <span class="lane-lb">去程：音频段</span>
+        <div class="m tp slot" id="transport" data-id="transport">
+          <span class="slot-tab">插槽</span>
+          <h4 class="m-t"><button type="button" class="m-btn">连接</button></h4>
+          <div class="m-if">Transport</div>
+          <p class="m-d face-n">默认 iroh v1.7 <span class="tag swap">可替换</span></p>
+          <p class="m-d face-n">直连优先，打不通再走中继</p>
+          <dl class="face-s"><dt>默认</dt><dd>iroh</dd><dt>可替换</dt><dd>局域网直连、Tailscale、FRP 内网穿透</dd></dl>
+          <div class="tp-now" id="tpNow"></div>
+        </div>
+      </div>
+      <div class="conn-2">
+        <div class="m" id="pair" data-id="pair">
+          <h4 class="m-t"><button type="button" class="m-btn">配对</button></h4>
+          <div class="m-if">Pairing</div>
+          <p class="m-d">扫码 + 公钥，不需要账号</p>
+        </div>
+        <span class="lane-lb l2">回程：结果</span>
+      </div>
+    </section>
+
+    <!-- 可选外部：云端 -->
+    <div class="ext ext-cloud" id="cloud" data-id="cloud">
+      <h4 class="m-t"><button type="button" class="m-btn">云端服务（可选）</button> <button type="button" class="tag tbd" data-why="price">待确认</button></h4>
+      <div class="cl-row" id="cloud-llm"><span>语言模型</span><small>自带密钥</small></div>
+      <div class="cl-row" id="cloud-asr"><span>识别旁路</span><small>默认关闭，每批确认</small></div>
+    </div>
+
+    <!-- 电脑端 -->
+    <section class="col col-comp" id="col-comp" aria-label="电脑端">
+      <header class="col-h"><span class="nd" aria-hidden="true"></span><h3>电脑端</h3><p id="pcSub">家里的 Mac mini</p></header>
+
+      <div class="m nx" id="recv" data-id="recv">
+        <h4 class="m-t"><button type="button" class="m-btn">接收与校验</button></h4>
+        <div class="m-if">Receiver</div>
+        <p class="m-d">校验、去重，回执给手机</p>
+      </div>
+      <div class="m nx" id="jobq" data-id="jobq">
+        <h4 class="m-t"><button type="button" class="m-btn">工作队列</button></h4>
+        <div class="m-if">JobQueue</div>
+        <p class="m-d">一次只跑一个重型任务</p>
+      </div>
+      <div class="m slot nx" id="align" data-id="align">
+        <span class="slot-tab">插槽</span>
+        <h4 class="m-t"><button type="button" class="m-btn">对齐选轨</button></h4>
+        <div class="m-if">TrackAligner</div>
+        <p class="m-d face-n">对齐时间，按段选最好的音轨</p>
+        <dl class="face-s"><dt>默认</dt><dd>指纹 + 互相关</dd><dt>可替换</dt><dd>MFCC 互相关、ROVER 融合</dd></dl>
+      </div>
+      <div class="m slot nx" id="asr" data-id="asr">
+        <span class="slot-tab">插槽</span>
+        <h4 class="m-t"><button type="button" class="m-btn">识别</button></h4>
+        <div class="m-if">AsrEngine</div>
+        <p class="m-d face-n">默认本机 Qwen3-ASR <button type="button" class="tag tbd" data-why="asrPerf">待确认</button></p>
+        <p class="m-d face-n muted">云端旁路默认关闭</p>
+        <dl class="face-s"><dt>默认</dt><dd>Qwen3-ASR 1.7B（MLX）</dd><dt>可替换</dt><dd>SenseVoice、whisper.cpp、系统识别、云端识别</dd></dl>
+      </div>
+
+      <div class="agent slot nx" id="agent" data-id="agent">
+        <span class="slot-tab">插槽</span>
+        <div class="agent-h">
+          <h4 class="m-t"><button type="button" class="m-btn">Agent 运行时</button><span class="m-if">AgentRuntime</span><button type="button" class="tag tbd" data-why="dsh">待确认</button></h4>
+          <p class="agent-def">默认 DSH 适配器 <span class="tag pre">预览版</span><span class="tag swap">可替换</span></p>
+        </div>
+        <div class="agent-b">
+          <div class="m" id="tasks" data-id="tasks">
+            <h4 class="m-t"><button type="button" class="m-btn">插件处理</button></h4>
+            <div class="m-if">PluginTask</div>
+            <p class="m-d">会议纪要、日程与重点等插件的电脑端任务</p>
+          </div>
+          <div class="m slot nx" id="proof" data-id="proof">
+            <span class="slot-tab">插槽</span>
+            <h4 class="m-t"><button type="button" class="m-btn">校对</button></h4>
+            <div class="m-if">Proofreader</div>
+            <p class="m-d face-n">按词库、日程、工作领域</p>
+            <dl class="face-s"><dt>默认</dt><dd>词库校对插件</dd><dt>可替换</dt><dd>其他校对插件、关闭</dd></dl>
+          </div>
+        </div>
+        <p class="agent-f">DSH 预览版 v0.3.0-rc.4，会有不兼容变更。语言模型：本地（llama.cpp / Ollama 兼容接口）或云端（自带密钥）</p>
+        <dl class="face-s">
+          <div><dt>默认</dt><dd>DSH 适配器</dd></div>
+          <div><dt>可替换</dt><dd>直接调用本地模型（不走 Agent 循环）、其他运行时 <button type="button" class="tag tbd" data-why="runtime">待确认</button></dd></div>
+          <div><dt>语言模型</dt><dd>本地（默认）或云端（自带密钥）</dd></div>
+        </dl>
+      </div>
+
+      <div class="m lane2" id="sync" data-id="sync">
+        <h4 class="m-t"><button type="button" class="m-btn">回传手机</button></h4>
+        <div class="m-if">ResultSync</div>
+        <p class="m-d">只传变化的部分，手机离线就排队</p>
+      </div>
+    </section>
+
+    <!-- 插件系统带 -->
+    <section class="band slot" id="band" data-id="band" aria-label="插件系统">
+      <span class="slot-tab">插槽</span>
+      <div class="band-lb">
+        <h4 class="m-t"><button type="button" class="m-btn">插件系统</button></h4>
+        <p>一个插件同时扩展两端</p>
+        <dl class="face-s"><dt>扩展点</dt><dd>电脑端任务 + 手机首页模块</dd></dl>
+      </div>
+      <div class="band-c" id="band-phone"><b>手机首页模块</b><span>沙箱渲染，只读声明过的数据</span><span class="tag sug" title="本方案的设计主张，不是已定事实">建议</span></div>
+      <div class="band-c" id="band-manifest"><b>清单 manifest</b><span>声明任务、模块、权限、签名</span><span class="tag sug" title="本方案的设计主张，不是已定事实">建议</span></div>
+      <div class="band-c band-pc" id="band-pc">
+        <div class="band-task" id="band-task"><b>电脑端任务</b><span>装进 Agent 运行时；DSH 插件代码不在沙箱里运行</span></div>
+        <div class="m slot" id="host" data-id="host">
+          <span class="slot-tab">插槽</span>
+          <h4 class="m-t"><button type="button" class="m-btn">插件宿主</button></h4>
+          <div class="m-if">PluginHost</div>
+          <p class="m-d face-n">索引、签名、权限</p>
+          <dl class="face-s"><dt>默认</dt><dd>官方索引</dd><dt>可加</dt><dd>社区索引、自建索引</dd></dl>
+        </div>
+      </div>
+    </section>
+
+    <div class="ext ext-index" id="index" data-id="index">
+      <h4 class="m-t"><button type="button" class="m-btn">插件索引</button> <button type="button" class="tag tbd" data-why="magpie">待确认</button></h4>
+      <p>官方索引、社区索引、自建索引（填 URL）</p>
+    </div>
+  </div>
+  </div>
+
+  <div class="legend" aria-label="图例">
+    <span class="lg"><i></i>设备内数据流</span>
+    <span class="lg"><i class="lk"></i>连接层（线型随连接模式变）</span>
+    <span class="lg"><i class="opt"></i>可选的连接</span>
+    <span class="lg"><i class="plug"></i>插件关系</span>
+    <span class="lg"><i class="box"></i>可选外部，可以不用</span>
+    <span class="lg"><span class="tag tbd">待确认</span>没查到可靠来源</span>
+    <span class="lg"><span class="tag sug">建议</span>本方案的设计主张</span>
+  </div>
+
+  <div class="walk" id="walk" hidden role="region" aria-label="跟一段录音走一遍">
+    <div class="w-meta">
+      <p class="w-k" id="wK"></p>
+      <h3 id="wTitle" aria-live="polite"></h3>
+      <p id="wText"></p>
+    </div>
+    <div class="w-data" id="wData"></div>
+    <div class="w-ctl">
+      <div class="row">
+        <button type="button" class="btn" id="wPrev">上一步</button>
+        <button type="button" class="btn" id="wNext">下一步</button>
+      </div>
+      <button type="button" class="btn" id="wPlay">自动播放</button>
+      <button type="button" class="btn" id="wEnd">结束演示</button>
+    </div>
+  </div>
+</section>
+
+<!-- 插件解剖 -->
+<section class="sec" id="anatomy" aria-labelledby="anTitle">
+  <h2 id="anTitle">插件解剖：会议纪要 <span class="tag sug" title="本方案的设计主张，不是已定事实">建议</span></h2>
+  <p class="lead">一个插件 = 清单 manifest + 电脑端任务 + 手机首页模块。装一次，两端同时扩展。清单字段参考 DSH 的 <code>package.json</code> → <code>dsh</code> 字段，和 Magpie 的 <code>page</code> / <code>panels</code> + <code>permissions</code>；是本方案的建议格式，不是已有标准。点清单里的字段组，对应的说明会亮起。</p>
+  <div class="anat">
+    <div class="mf">
+      <p class="mf-cap">package.json（示例，字段为建议）</p>
+<pre><span class="mf-g" data-g="id" tabindex="0">{
+  <span class="k">"name"</span>: <span class="s">"@oneonly/meeting-notes"</span>,
+  <span class="k">"version"</span>: <span class="s">"1.2.0"</span>,
+  <span class="k">"author"</span>: <span class="s">"OneOnly 官方"</span>,</span><span class="mf-g" data-g="task" tabindex="0">  <span class="k">"dsh"</span>: {
+    <span class="k">"bundle"</span>: <span class="s">"./cordis.patch.yml"</span>
+  },
+  <span class="k">"oneonly"</span>: {
+    <span class="k">"task"</span>: {
+      <span class="k">"runtime"</span>: <span class="s">"agent"</span>,
+      <span class="k">"trigger"</span>: <span class="s">"after:proofread"</span>,
+      <span class="k">"outputs"</span>: [<span class="s">"minutes"</span>, <span class="s">"decisions"</span>, <span class="s">"todos"</span>, <span class="s">"reminderDrafts"</span>]
+    },
+    <span class="k">"runsOn"</span>: <span class="s">"local"</span>,</span><span class="mf-g" data-g="panel" tabindex="0">    <span class="k">"panels"</span>: [
+      { <span class="k">"slot"</span>: <span class="s">"home"</span>, <span class="k">"title"</span>: <span class="s">"最近会议纪要"</span>, <span class="k">"file"</span>: <span class="s">"mobile/card.html"</span> }
+    ],</span><span class="mf-g" data-g="perm" tabindex="0">    <span class="k">"permissions"</span>: [<span class="s">"transcript:read"</span>, <span class="s">"minutes:read-today"</span>, <span class="s">"calendar:read"</span>],</span><span class="mf-g" data-g="id" tabindex="0">    <span class="k">"signature"</span>: { <span class="k">"publicKey"</span>: <span class="s">"ed25519:7Hq2…xK9c"</span>, <span class="k">"sig"</span>: <span class="s">"…"</span> }
+  }
+}</span></pre>
+    </div>
+    <div class="acards">
+      <div class="ac" data-g="task">
+        <h3>电脑端任务 <small>dsh、task、runsOn</small></h3>
+        <p><code>dsh.bundle</code> 指向 Cordis patch 文件：DSH 插件就是 npm 包，在 <code>package.json</code> 的 <code>dsh</code> 字段声明组合包。<code>task</code> 是本方案加的：校对完成后触发，产出纪要、决策、待办、提醒草稿。跑在 Agent 运行时里（默认 DSH 适配器 <span class="tag swap">可替换</span>）；换运行时，<code>task</code> 的写法不变。</p>
+        <span class="src">来源：research §1，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.zh.md" target="_blank" rel="noopener">DSH 架构文档</a>、<a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-package.zh.md" target="_blank" rel="noopener">加包手册</a></span>
+      </div>
+      <div class="ac" data-g="panel">
+        <h3>手机首页模块 <small>panels</small></h3>
+        <p>照 Magpie 的 <code>panels</code>（slot / file / title）：模块文件在手机的沙箱里渲染，不能联网，只能读权限里声明过的数据。首页上显示「会议纪要 · 读取今日纪要」，可移除、可排序。</p>
+        <span class="src">来源：research §8，<a href="https://usemagpie.ai/docs/plugins" target="_blank" rel="noopener">Magpie 插件文档</a>（页面跑在 sandbox="allow-scripts"、connect-src 'none' 的 iframe 里） <button type="button" class="tag tbd" data-why="magpie">待确认</button></span>
+      </div>
+      <div class="ac" data-g="perm">
+        <h3>权限 <small>permissions</small></h3>
+        <p>安装时逐条展示。会议纪要只要三项，没有「联网」「使用云端模型」，所以运行位置显示「本机」。清单里也没有任何读原始音频的权限：插件只拿逐字稿和结构化结果。</p>
+        <div class="perms"><span class="perm">读逐字稿</span><span class="perm">读今日纪要</span><span class="perm">读日程</span><span class="perm no">写日历</span><span class="perm no">联网</span><span class="perm no">使用云端模型</span></div>
+      </div>
+      <div class="ac" data-g="id">
+        <h3>身份与签名 <small>name、version、author、signature</small></h3>
+        <p>市场里显示作者、版本、签名状态（已签名 / 未签名）。DSH 的插件索引没有签名，Magpie 靠 sha512 校验包；本方案再补上作者公钥签名，插件宿主安装前校验。</p>
+        <span class="src">来源：research §1、§8，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/plugin-market/README.zh.md" target="_blank" rel="noopener">DSH plugin-market</a>、<a href="https://github.com/magpie-community/plugins" target="_blank" rel="noopener">magpie-community/plugins</a></span>
+      </div>
+      <div class="risk">
+        <h3>风险：电脑端代码不在沙箱里</h3>
+        <p>DSH 已安装插件的宿主代码在宿主进程里运行，不受工作区沙箱限制；项目也写明未经安全审计。手机模块能放进沙箱，电脑端任务目前做不到，所以「不直接联网、不拿原音」在电脑端是约定，靠签名、审核和安装警示，不是技术隔离。安装第三方插件时提示「插件代码不在沙箱中运行」。</p>
+        <span class="src">来源：research §1，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/SAFETY.md" target="_blank" rel="noopener">SAFETY.md</a>、<a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/plugin-manager/README.zh.md" target="_blank" rel="noopener">plugin-manager</a></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 官方服务 -->
+<section class="sec" aria-labelledby="offTitle">
+  <h2 id="offTitle">官方服务做什么、不做什么</h2>
+  <p class="lead">用户可以完全不依赖官方：电脑上「禁用公共中继」并填自建中继，插件只用自建索引；在同一网络里也可以只用局域网直连。</p>
+  <div class="two">
+    <div class="card">
+      <h3>只做两件事</h3>
+      <ul>
+        <li><b>轻量中继</b>：打洞失败时转发加密数据，也帮两端建立连接。限速、不保证可用、可以在电脑上禁用。<button type="button" class="tag tbd" data-why="relayLimit">待确认</button>
+          <span class="src">来源：research §2，<a href="https://docs.iroh.computer/concepts/relays" target="_blank" rel="noopener">iroh 文档 relays</a></span></li>
+        <li><b>托管官方插件索引</b>：一个 JSON 索引，可以换成社区索引或自建索引。
+          <span class="src">来源：research §1、§8</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>不做</h3>
+      <ul>
+        <li>不存音频，不存逐字稿和纪要。</li>
+        <li>不跑识别，不跑 Agent。云端识别和云端模型由你的电脑用你自己的密钥直连服务商，不经官方。</li>
+        <li>不需要账号，不用登录。配对靠扫码和公钥。</li>
+        <li>不承载主流量：iroh 直连建立前也会先经中继，所以这一点靠限速、界面明示「经官方中继（限速）」和可禁用来保证，不是协议保证。
+          <span class="src">来源：research §2（推论）</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 平台约束 -->
+<section class="sec" aria-labelledby="platTitle">
+  <h2 id="platTitle">平台约束速览</h2>
+  <p class="lead">这些约束决定了采集适配层和上传队列为什么长这样。</p>
+  <div class="two">
+    <div class="card">
+      <h3>iOS</h3>
+      <ul>
+        <li><b>后台不能开始录音。</b>必须用户在前台点开始，之后可锁屏继续；从锁屏控件开始要同时启动 Live Activity。
+          <span class="src">来源：research §3，<a href="https://developer.apple.com/forums/thread/120038" target="_blank" rel="noopener">Apple 论坛 120038</a>、<a href="https://developer.apple.com/documentation/appintents/audiorecordingintent" target="_blank" rel="noopener">AudioRecordingIntent</a></span></li>
+        <li><b>同一时刻只有一路输入。</b>多设备并行 = 手机录 1 路，其他设备各自内录、事后导入，再由电脑对齐选轨。
+          <span class="src">来源：research §3，<a href="https://developer.apple.com/videos/play/wwdc2020/10226/" target="_blank" rel="noopener">WWDC20-10226</a></span></li>
+        <li><b>蓝牙耳机是通话音质。</b>走 HFP，16 kHz 单声道，标「通话音质 16 kHz，识别率可能下降」。iOS 26 起支持的 AirPods 可选高质量录音。<button type="button" class="tag tbd" data-why="airpods">待确认</button>
+          <span class="src">来源：research §3，<a href="https://github.com/livekit/client-sdk-react-native/issues/467" target="_blank" rel="noopener">LiveKit #467</a>、<a href="https://developer.apple.com/videos/play/wwdc2025/251/" target="_blank" rel="noopener">WWDC25-251</a></span></li>
+        <li><b>上传需要保持 App 打开。</b>App 挂起后不再运行；iOS 26 的 BGContinuedProcessingTask 有系统进度条，但内存紧张时可能被终止。只提示「保持 App 打开以完成传输」，不承诺后台自动传完。
+          <span class="src">来源：research §3，<a href="https://blog.aermes.ai/blog/what-ios-26-background-tasks-actually-do/" target="_blank" rel="noopener">aermes 实测</a>、<a href="https://developer.apple.com/forums/thread/802073" target="_blank" rel="noopener">论坛 802073</a></span></li>
+        <li><b>读录音笔必须用户选文件夹</b>，不能静默扫描。
+          <span class="src">来源：research §3，<a href="https://developer.apple.com/documentation/uikit/providing-access-to-directories" target="_blank" rel="noopener">Apple 文档</a></span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Android <span class="muted" style="font-size:12px;font-weight:400">以 Android 官方文档为准，待真机实测</span></h3>
+      <ul>
+        <li><b>麦克风前台服务。</b>只能由用户在可见界面开始录音，再锁屏；Android 14 起不能从后台或开机启动麦克风前台服务。
+          <span class="src">来源：<a href="https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start" target="_blank" rel="noopener">前台服务后台启动限制</a>、<a href="https://developer.android.com/develop/background-work/services/fgs/service-types" target="_blank" rel="noopener">前台服务类型</a></span></li>
+        <li><b>上传要分批。</b>dataSync 前台服务每 24 小时限 6 小时，只当补充；主要用 WorkManager 分批传。
+          <span class="src">来源：<a href="https://developer.android.com/develop/background-work/services/fgs/timeout" target="_blank" rel="noopener">前台服务时限</a></span></li>
+        <li><b>被别的 App 抢麦时只收到静音</b>，系统不报错，要检测并提示。
+          <span class="src">来源：<a href="https://developer.android.com/media/platform/sharing-audio-input" target="_blank" rel="noopener">分享音频输入</a></span></li>
+        <li><b>传统蓝牙录音走通话路由</b>，单声道 8 kHz；同一部手机同时录两路只算实验功能，不作为正式能力。
+          <span class="src">来源：<a href="https://developer.android.com/develop/connectivity/bluetooth/ble-audio/audio-recording" target="_blank" rel="noopener">蓝牙录音文档</a></span></li>
+        <li><b>iroh 的 Kotlin 绑定要用 NDK 自己编译</b>；有第三方回报异步调用不返回，待实测。
+          <span class="src">来源：research §2，<a href="https://github.com/n0-computer/iroh-ffi" target="_blank" rel="noopener">iroh-ffi</a></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 待确认清单 -->
+<section class="sec" aria-labelledby="pendTitle">
+  <h2 id="pendTitle">全部待确认</h2>
+  <p class="lead">这些事还没查到可靠来源，或者需要再确认。页面上相关位置都有虚线「待确认」标签，悬停或点击可看原因。</p>
+  <table class="ptab" id="ptab">
+    <thead><tr><th class="n">#</th><th>待确认项</th><th>为什么还不能定</th><th>在图里的位置</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<footer class="foot">
+  <p>人名、设备、会议内容均为虚构示例；时长与识别结果为示意。</p>
+  <p>技术事实与价格查证于 2026-12-18，见同目录 research.md；框架图里引用的真实设备（如 Sony、Plaud、DJI）只用来说明分级依据。</p>
+</footer>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="pTitle" tabindex="-1"></aside>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+(function(){
+'use strict';
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia('(max-width: 600px)');
+
+/* ---------------- 来源 ---------------- */
+const S = {
+  dshRepo:['DSH 仓库','https://github.com/deepseek-ai/deepseek-harness'],
+  dshRel:['DSH releases','https://github.com/deepseek-ai/deepseek-harness/releases'],
+  dshArch:['DSH 架构文档','https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.zh.md'],
+  dshPkg:['DSH 加包手册','https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cookbook/adding-a-package.zh.md'],
+  dshPm:['DSH plugin-manager','https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/plugin-manager/README.zh.md'],
+  dshMk:['DSH plugin-market','https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/plugin-market/README.zh.md'],
+  dshSafe:['DSH SAFETY.md','https://github.com/deepseek-ai/deepseek-harness/blob/master/SAFETY.md'],
+  dshLlm:['dsh-llm-pi-ai','https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/llm/llm-pi-ai/README.zh.md'],
+  irohRel:['iroh releases','https://github.com/n0-computer/iroh/releases'],
+  irohFfi:['iroh-ffi','https://github.com/n0-computer/iroh-ffi'],
+  irohPath:['docs.rs：Path','https://docs.rs/iroh/latest/iroh/endpoint/struct.Path.html'],
+  irohMode:['docs.rs：RelayMode','https://docs.rs/iroh/latest/iroh/endpoint/enum.RelayMode.html'],
+  irohRelays:['iroh 文档 relays','https://docs.iroh.computer/concepts/relays'],
+  irohPrice:['iroh pricing','https://iroh.computer/pricing'],
+  irohSelf:['iroh 自建中继文档','https://docs.iroh.computer/iroh-services/relays/self-hosted'],
+  f120038:['Apple 论坛 120038','https://developer.apple.com/forums/thread/120038'],
+  wwdc20:['WWDC20-10226','https://developer.apple.com/videos/play/wwdc2020/10226/'],
+  wwdc25:['WWDC25-251','https://developer.apple.com/videos/play/wwdc2025/251/'],
+  livekit:['LiveKit #467','https://github.com/livekit/client-sdk-react-native/issues/467'],
+  appleDirs:['Apple 文档：目录访问','https://developer.apple.com/documentation/uikit/providing-access-to-directories'],
+  aermes:['aermes 实测','https://blog.aermes.ai/blog/what-ios-26-background-tasks-actually-do/'],
+  f802073:['Apple 论坛 802073','https://developer.apple.com/forums/thread/802073'],
+  fgsBg:['Android 前台服务后台启动限制','https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start'],
+  fgsTime:['Android 前台服务时限','https://developer.android.com/develop/background-work/services/fgs/timeout'],
+  plaudSdk:['plaud-sdk-public','https://github.com/Plaud-AI/plaud-sdk-public'],
+  soundcore:['Soundcore Work 产品页','https://www.soundcore.com/products/d3200-soundcore-work-ai-voice-recorder'],
+  sony:['Sony ICD-UX570 帮助','https://helpguide.sony.net/icd/u57/v1/en2/print.pdf'],
+  dji:['DJI Mic 2 手册','https://dl.djicdn.com/downloads/DJI_Mic_2/20240426/UM/DJI_Mic_2_User_Manual_V1.2_EN.pdf'],
+  audalign:['audalign','https://github.com/benfmiller/audalign'],
+  bbc:['audio-offset-finder','https://github.com/bbc/audio-offset-finder'],
+  squim:['TorchAudio-SQUIM','https://docs.pytorch.org/audio/main/tutorials/squim_tutorial.html'],
+  brouhaha:['Brouhaha','https://github.com/marianne-m/brouhaha-vad'],
+  sctk:['NIST SCTK','https://github.com/usnistgov/SCTK'],
+  panako:['Panako','https://github.com/JorenSix/Panako'],
+  qwen:['Qwen3-ASR','https://github.com/QwenLM/Qwen3-ASR'],
+  mlxq:['mlx-qwen3-asr','https://github.com/moona3k/mlx-qwen3-asr'],
+  sense:['SenseVoice','https://github.com/QwenAudio/SenseVoice'],
+  wcpp:['whisper.cpp','https://github.com/ggml-org/whisper.cpp'],
+  groq:['Groq 文档','https://console.groq.com/docs/speech-to-text'],
+  openai:['OpenAI 定价','https://developers.openai.com/api/docs/pricing'],
+  ali:['阿里云千问平台 Fun-ASR','https://www.qianwenai.com/models/fun-asr'],
+  volc:['火山引擎计费说明','https://docs.volcengine.com/docs/6561/1359370'],
+  magpie:['yetone/magpie','https://github.com/yetone/magpie'],
+  magDocs:['Magpie 插件文档','https://usemagpie.ai/docs/plugins'],
+  magCom:['magpie-community/plugins','https://github.com/magpie-community/plugins'],
+  magReg:['registry.json','https://github.com/magpie-community/plugins/blob/main/registry.json']
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const link = k => S[k] ? `<a href="${S[k][1]}" target="_blank" rel="noopener">${S[k][0]}</a>` : esc(k);
+
+/* ---------------- 待确认 ---------------- */
+const PEND = {
+  magpie:{t:'「MAGPIE 类市场」是否指 yetone/magpie', why:'原始需求写的是「MAGPIE 类」插件市场。research §8 判断指 yetone/magpie（usemagpie.ai，约 5 万 star），它的社区市场是 magpie-community/plugins。需要确认原始需求指的就是它。', at:[['插件索引','index'],['首页模块渲染器','rend']]},
+  relayLimit:{t:'iroh 公共中继的具体限速与条款', why:'iroh 文档只说公共中继免认证、限速、没有可用性和性能保证、适合开发与测试，没公开具体数值；开源 App 默认使用它是否符合条款也没查到（research §2、§10）。', at:[['官方轻量中继','relayOff'],['连接','transport']]},
+  airpods:{t:'AirPods 高质量录音支持机型', why:'iOS 26 新增 AirPods 高质量录音选项，WWDC 没说支持哪些机型、采样率多少；社区说只有 H2 芯片机型（research §3）。', at:[['采集适配层 ① 实时','cap']]},
+  sdkP:{t:'录音卡 P 的厂商 SDK 对开源项目是否开放', why:'参照 Plaud Embedded SDK：需要合作伙伴账号、用户 token 由厂商后端签发、二进制是专有许可、面向 B2B。开源项目能否拿到授权没查到（research §4）。', at:[['采集源 ④ 录音卡 P','cap']]},
+  dsh:{t:'DSH 插件 API 稳定性与正式版时间', why:'DSH 至今没有正式版，最新是预发布 v0.3.0-rc.4（2026-12-17），README 原话警告会有不兼容变更；插件 API 何时稳定没查到（research §1）。', at:[['Agent 运行时','agent']]},
+  asrPerf:{t:'各本地模型在 Mac 上的实际倍速和内存', why:'倍速和峰值内存都是示意数字，需要在 8 / 16 / 24 GB 的 Mac 上用自己的中英夹杂样本实测（research §6、§10）。', at:[['识别','asr']]},
+  price:{t:'阿里与讯飞云端价格复核', why:'阿里云百炼官方价格页没能直接打开，数字来自搜索摘要；讯飞为套餐制、活动价变动频繁，大模型版价格没查到（research §7）。', at:[['云端服务','cloud']]},
+  devices:{t:'其他外设（更多录音设备类型）', why:'research 只查了 7 类代表设备（录音卡、录音笔、便携录音机、无线麦）。更多录音设备的接入方式要逐个型号确认（research §4、§10）。', at:[['采集源','cap']]}
+};
+const PEND_X = {
+  runtime:{t:'DSH 以外的其他 Agent 运行时', why:'接口按可替换设计，但除 DSH 外还没有选定其他运行时，候选待调研。', at:[['Agent 运行时','agent']]},
+  ffi:{t:'iroh-ffi 的 Swift / Kotlin 层是否暴露路径事件', why:'Rust 层能区分直连和中继（Path::is_relay、paths_stream），但 iroh-ffi 在 Swift / Kotlin 层的具体方法名没查到（research §2、§10）。', at:[['连接','transport']]}
+};
+const ALLP = Object.assign({}, PEND, PEND_X);
+const tbd = k => `<button type="button" class="tag tbd" data-why="${k}">待确认</button>`;
+const SUG = '<span class="tag sug" title="本方案的设计主张，不是已定事实">建议</span>';
+const SWAP = '<span class="tag swap">可替换</span>';
+
+/* ---------------- 连接模式 ---------------- */
+const MODES = {
+  lan:{name:'局域网直连', rtt:'往返 6 ms', how:'手机和家里的 Mac mini 连在同一个 Wi-Fi，音频段在局域网里直接传过去。', who:'只有你的手机和电脑。连接刚建立时可能先经中继交换地址，之后不再经过它。', upq:'局域网直连，待传 41 MB', step3:'经 iroh 回家：局域网直连，往返 6 ms'},
+  direct:{name:'公网直连', rtt:'往返 38 ms', how:'知夏在公司用蜂窝网络，Mac mini 在家里的宽带后面；打洞成功后两端直接连上。', who:'内容端到端加密，只有两端能解开；运营商只看到加密流量。连接建立的最初阶段会先经中继协调（推论，research §2）。', upq:'公网直连，待传 41 MB', step3:'经 iroh 回家：公网直连，往返 38 ms'},
+  relay:{name:'经官方中继（限速）', rtt:'往返 160 ms', how:'打洞失败，加密数据经官方轻量中继转发。可能较慢，不保证可用。', who:'中继只转发加密数据，读不到内容；但它知道有两台设备在通信、什么时候、传了多少（推论）。不想经过官方：在电脑上「禁用公共中继」，改用自建中继。', upq:'经官方中继（限速），待传 41 MB', step3:'打洞失败，经官方中继（限速），往返 160 ms', pend:'relayLimit'},
+  self:{name:'经自建中继', rtt:'往返 72 ms', how:'加密数据经你自己的中继 relay.linzx.home 转发。电脑上设为只用自建中继后，官方中继完全不参与。', who:'中继同样只转发加密数据、读不到内容，而且中继在你自己手里。', upq:'经自建中继，待传 41 MB', step3:'经自建中继 relay.linzx.home，往返 72 ms'},
+  offline:{name:'电脑离线 · 排队中', rtt:null, how:'Mac mini 睡眠或关机。手机照常录音、分段存好，等电脑上线再补传。', who:'数据都还在手机里，没有离开手机；结果要等电脑上线处理完才会回来。', upq:'已在手机保存 3 段，电脑上线后补传', step3:'电脑离线：段先留在手机，排队等电脑上线'}
+};
+let mode = 'direct';
+
+function renderMode(){
+  const m = MODES[mode];
+  $('#modebar').innerHTML = `
+    <div class="mb-st"><h3>当前连接</h3><b><i class="sw"></i>${m.name}</b><p class="num">${m.rtt ? m.rtt + '，' : ''}待传 41 MB，今日已传 182 MB</p></div>
+    <div><h3>这时数据怎么走</h3><p class="mb-t">${m.how}${m.pend ? ' ' + tbd(m.pend) : ''}</p></div>
+    <div><h3>谁能看到什么</h3><p class="mb-t">${m.who}</p></div>
+    <p class="mb-note">注意：iroh ${SWAP} 在直连建立前也会先经中继，所以「官方中继不承载主流量」靠的是限速、界面明示和可以禁用，不是协议保证。已加密不等于没有任何第三方。</p>`;
+  $('#upqStat').textContent = m.upq;
+  $('#tpNow').innerHTML = `<b>${m.name}</b><span class="num">${m.rtt ? m.rtt + '，' : ''}待传 41 MB</span>`;
+  $('#pcSub').textContent = mode === 'offline' ? '家里的 Mac mini（睡眠中）' : '家里的 Mac mini';
+  $('#mlinkT').textContent = mode === 'offline' ? '电脑离线：段先留在手机' : '去程：音频段　回程：结果';
+}
+
+/* ---------------- 模块详情 ---------------- */
+const TIERS = `<section><h3>四级接入（本例设备与真实例子）</h3><div class="tierlist">
+  <div><b>① 实时（手机录）</b>本机麦克风、无线耳机 W2、领夹麦 M2 接收器。手机前台点开始，可锁屏长录；同一时刻只录一路。无线耳机标「通话音质 16 kHz，识别率可能下降」；iOS 26+ 且是支持的 AirPods 时才显示「AirPods 高质量」${tbd('airpods')}<small>真实例子：DJI Mic 2 接收器插 USB-C 当输入设备，发射器同时内录可事后导入第二轨（${link('dji')}）</small></div>
+  <div><b>② 文件导入</b>录音笔 R7。手机用系统文件选择器选文件夹（必须用户选），也可以直接插电脑导入。<small>真实例子：传统录音笔、讯飞 SR 系列可当 U 盘读（${link('sony')}）</small></div>
+  <div><b>③ 厂商 App 分享导入</b>录音卡 C1。先同步到厂商 App，再「分享到 OneOnly Mic」。<small>真实例子：钉钉 A1；Soundcore Work 官方明确不能用 USB 导出（${link('soundcore')}）</small></div>
+  <div><b>④ 厂商 SDK 插件</b>录音卡 P。安装厂商适配插件并登录厂商账号。${tbd('sdkP')}<small>真实例子：Plaud Embedded SDK，需要合作伙伴账号、专有许可（${link('plaudSdk')}）</small></div>
+  <div class="no"><b>不支持</b>录音卡 S3，灰显并写明原因：「只能经厂商云导出，无法交给你的电脑」。<small>更多设备类型的接入方式 ${tbd('devices')}</small></div>
+</div></section>`;
+
+const PRICES = `<section><h3>云端识别参考价（查证于 2026-12-18，以服务商为准）</h3><table class="prices">
+  <tr><td>Groq · whisper-large-v3-turbo<br><small class="muted">最便宜</small></td><td class="num">约 $0.04 / 小时</td></tr>
+  <tr><td>火山引擎 · 豆包录音文件识别 2.0<br><small class="muted">中文强</small></td><td class="num">约 ¥0.8 / 小时</td></tr>
+  <tr><td>阿里云百炼 · Fun-ASR<br><small class="muted">需要把音频放到公网可访问的地址</small></td><td class="num">约 ¥0.79 / 小时</td></tr>
+  <tr><td>OpenAI · gpt-4o-mini-transcribe</td><td class="num">约 $0.18 / 小时</td></tr>
+</table></section>`;
+
+const M = {
+  cap:{col:'手机端', name:'采集适配层', iface:'CaptureSource', slot:true,
+    role:'把各种录音设备的声音统一成「音频段 + 来源信息」（设备、采样率、开始时间、接入级别）。后面的模块不用关心声音从哪个设备来。',
+    io:'输入：设备音频或文件。输出：音频段和来源元数据。', extra:TIERS,
+    def:'系统录音接口（iOS 用 AVAudioSession；Android 用 AudioRecord 加麦克风前台服务）、系统文件选择器、系统分享入口。',
+    alts:['每一级都是一个适配器。厂商或社区可以按 CaptureSource 接口写新的适配插件（④ 级）。'],
+    cons:[
+      {t:'iOS 后台不能开始录音，必须在前台点开始，之后可以锁屏继续。', r:'§3', s:['f120038']},
+      {t:'iOS 同一时刻只有一路输入。「多设备并行」= 手机实时录 1 路，其他设备各自内录、事后导入。', r:'§3', s:['wwdc20']},
+      {t:'普通蓝牙耳机走通话协议，16 kHz 单声道；iOS 26 起支持的 AirPods 可选高质量录音。', r:'§3', s:['livekit','wwdc25']},
+      {t:'读录音笔必须由用户在系统文件选择器里选文件夹，不能静默扫描。', r:'§3', s:['appleDirs']},
+      {t:'Android 只能从可见界面开始录音，使用麦克风前台服务。', r:'', s:['fgsBg']},
+      {t:'录音卡不能都画成实时接入：Soundcore Work 官方明确不能 USB 导出；Plaud 的 SDK 需要合作伙伴账号。', r:'§4', s:['soundcore','plaudSdk']}],
+    pend:['airpods','sdkP','devices']},
+  seg:{col:'手机端', name:'本地分段存储', iface:'SegmentStore',
+    role:'录音边录边切成小段写进手机（示意：每 30 秒一段），每段带来源设备、采样率和墙钟时间。App 被杀或断电，已经写完的段都能找回。电脑回执收到后，才按保留设置清理。',
+    io:'输入：音频段。输出：已封段的文件和索引。',
+    def:'App 私有目录 + 本地数据库，Opus 分段。', alts:['编码格式可配置（如 Opus、WAV）；文件导入的原文件保留原格式。'],
+    cons:[{t:'每段的墙钟时间戳用于电脑端粗对齐。', r:'§5', s:[]},{t:'中断后已封段要全部可恢复，没有未标记的断档。', r:'', s:[]}], pend:[]},
+  upq:{col:'手机端', name:'上传队列', iface:'UploadQueue',
+    role:'按段排队上传，断点续传；电脑回执后才算传完。显示待传量和当前连接（如「公网直连，待传 41 MB」）。电脑离线时继续排队：「已在手机保存 3 段，电脑上线后补传」。',
+    io:'输入：已封段。输出：经 Transport 发出的段和回执状态。',
+    def:'只依赖 Transport 接口，换连接方案不用改它。iOS 录完提示「保持 App 打开以完成传输」或显示系统后台进度条；Android 用 WorkManager 分批。', alts:[],
+    cons:[
+      {t:'iOS App 挂起后不再运行；iOS 26 的 BGContinuedProcessingTask 有系统进度条，但内存紧张时可能被终止（实测 19–43 秒）。不承诺「后台自动传完」。', r:'§3', s:['aermes','f802073']},
+      {t:'iOS 后台 URLSession 只支持 HTTP(S)，不适用于 iroh（推论）。', r:'§3', s:[]},
+      {t:'Android dataSync 前台服务每 24 小时限 6 小时，只当补充。', r:'', s:['fgsTime']}], pend:[]},
+  rstore:{col:'手机端', name:'结果库', iface:'ResultStore',
+    role:'存电脑回传的逐字稿、会议纪要、决策、待办、提醒草稿和重点；每条都能点回原句和时间码；没网也能看。提醒草稿要用户确认才进日程。',
+    io:'输入：ResultSync 回传的结果。输出：给首页模块和详情页读。', def:'手机本地数据库。', alts:[],
+    cons:[{t:'首页模块只能读清单里声明过的那部分数据。' + SUG, r:'§8', s:['magDocs']}], pend:[]},
+  rend:{col:'手机端', name:'首页模块渲染器', iface:'ModuleRenderer', sug:true,
+    role:'把插件提供的手机首页模块画出来。每个模块显示来源插件和它读取的数据（如「会议纪要 · 读取今日纪要」），可移除、可排序。默认模块：录音、对话历史、日程与重点、设置（不可卸载，可隐藏、排序）。',
+    io:'输入：插件的模块文件 + 结果库里被授权的数据。输出：首页上的模块。',
+    def:'建议照 Magpie 的页面机制：模块跑在沙箱里（如 iframe sandbox="allow-scripts"、connect-src \'none\'），不能联网、不能碰其他存储，只能读声明过的数据。' + SUG, alts:[],
+    cons:[{t:'Magpie 页面沙箱：不能联网，不能碰主窗口和存储，只能读声明过的数据，文件 token 每次启动都换。', r:'§8', s:['magDocs']}], pend:['magpie']},
+  set:{col:'手机端', name:'设置', iface:'',
+    role:'配对电脑（扫码）、管理采集源、填写自建中继地址、管理插件和首页模块顺序、设置本地保留天数。不需要登录任何账号。它不在数据路径上。',
+    def:'内置。', alts:[], cons:[], pend:[]},
+  transport:{col:'连接层', name:'连接', iface:'Transport', slot:true, swap:true,
+    role:'在手机和电脑之间可靠地传音频段（去程）和结果（回程），断线续传，并实时报告当前走的是直连还是中继、往返时间多少。上层只认 Transport 接口，不认 iroh。',
+    io:'输入：音频段 / 结果。输出：对端收到 + 回执；路径变化事件。',
+    def:'iroh v1.7.0（2026-12-10）。手机和电脑都用官方绑定 iroh-ffi v1.2.0（Swift / Kotlin）。路径：局域网直连、公网直连、经官方中继（限速）、经自建中继。',
+    alts:['局域网直连（独立实现，只在同一网络，不经第三方）','Tailscale（要另装 App 和注册账号，会占用手机的 VPN）','FRP 内网穿透（需要一台有公网地址的机器）','将来更好的方案：实现 Transport 接口即可替换'],
+    cons:[
+      {t:'每个连接都能看到当前路径：Path 上有 is_ip()、is_relay()、rtt()，路径变化可以订阅。', r:'§2', s:['irohPath']},
+      {t:'可以只用自建中继或禁用公共中继：RelayMode 有 Disabled、Default、Custom。', r:'§2', s:['irohMode']},
+      {t:'中继只转发端到端加密的数据，读不到内容。', r:'§2', s:['irohRelays']},
+      {t:'直连建立前也会先经中继，所以「官方不承载主流量」靠限速、明示和可禁用，不是协议保证（推论）。', r:'§2', s:[]},
+      {t:'Android 的 Kotlin 绑定要用 NDK 自己编译。', r:'§2', s:['irohFfi']}],
+    pend:['relayLimit','ffi']},
+  pair:{col:'连接层', name:'配对', iface:'Pairing',
+    role:'电脑显示二维码，手机扫码后双方记住对方的公钥，以后只和这台电脑连接。不需要账号，也不需要另装 App。',
+    io:'二维码（电脑的公钥 + 可选的自建中继地址）→ 手机保存。',
+    def:'iroh 节点身份（公钥）。', alts:['跟随 Transport 实现变化（如 Tailscale 用它自己的设备授权）'],
+    cons:[{t:'扫一次二维码完成配对，不需要账号或另一个 App。', r:'', s:[]}], pend:[]},
+  relayOff:{col:'可选外部', name:'官方轻量中继（限速）', iface:'',
+    role:'打洞失败时转发加密数据，也帮两端建立连接。限速、不保证可用。用户可以在电脑上「禁用公共中继」，完全不用它。',
+    def:'由 OneOnly 官方提供的轻量中继（底层是 iroh 中继）。', alts:['自建中继','在电脑上禁用公共中继（同一网络时只走局域网直连）'],
+    cons:[
+      {t:'iroh 公共中继免认证、限速，「没有可用性和性能保证」，文档称适合开发与测试。', r:'§2', s:['irohRelays','irohPrice']},
+      {t:'只转发加密数据，读不到内容；不要写成「免费不限量」，也不要把「已加密」写成「没有任何第三方」。', r:'§2', s:['irohRelays']},
+      {t:'参考：iroh 付费 Pro $19/月，共享中继限速 5 MB/s。', r:'§2', s:['irohPrice']}],
+    pend:['relayLimit']},
+  relaySelf:{col:'可选外部', name:'自建中继', iface:'',
+    role:'用户自己的中继（示例 relay.linzx.home），可以完全替代官方中继。电脑上选「只用自建中继」后，官方中继不再参与。',
+    def:'iroh-relay 官方二进制，或 Docker 镜像 n0computer/iroh-relay；对应 RelayMode::Custom。', alts:[],
+    cons:[
+      {t:'需要 TCP 80/443；UDP 7842 用于 QUIC 地址发现。支持 LetsEncrypt 自动证书，可配 allowlist 或 HTTP 鉴权。', r:'§2', s:['irohSelf']},
+      {t:'官方说配置项还没写全，要看源码。', r:'§2', s:['irohSelf']}], pend:[]},
+  recv:{col:'电脑端', name:'接收与校验', iface:'Receiver',
+    role:'收段、校验完整性、去重，写进电脑后给手机回执；手机拿到回执才可以清理本地副本。录音笔直接插电脑导入的文件也从这里进来。',
+    io:'输入：Transport 收到的段 / 本机导入的文件。输出：入库的音频 + 一条处理任务。', def:'内置。', alts:[],
+    cons:[{t:'「确认后才删音档」需要可靠的回执语义，这也是不选 Syncthing 这类同步工具的原因之一。', r:'', s:[]},{t:'Mac 读 U 盘比手机方便，录音笔可以直接插电脑导入（推论）。', r:'§9', s:[]}], pend:[]},
+  jobq:{col:'电脑端', name:'工作队列', iface:'JobQueue',
+    role:'给每段录音排处理顺序：接收 → 对齐选轨 → 识别 → 校对 → 插件处理 → 回传手机。一次只跑一个重型任务（识别模型、语言模型轮流加载），状态实时回报手机：排队中 / 识别中 / 校对中 / 插件处理中 / 已完成 / 失败，可重试。示例：现在 17:12，R3 因录音笔 R7 的轨 16:55 才导入而重新对齐，正在识别 62%，预计 17:25 完成（示意）。',
+    def:'本地队列；各引擎作为独立子进程，做完就退出，内存能完整释放。', alts:[],
+    cons:[{t:'小内存电脑一次只跑一个重型工作。', r:'', s:[]}], pend:[]},
+  align:{col:'电脑端', name:'对齐选轨', iface:'TrackAligner', slot:true,
+    role:'同一场会有多条音轨时，先对齐时间，再按段选最好的那条。R1 示例：对齐偏移 +1.2 秒；09:30–09:52 用录音卡 C1（信噪比高 +9 dB），09:52 换无线耳机 W2（录音卡这段有摩擦噪声、削波 3 处）。每段写明理由，用户可以手动换轨。',
+    io:'输入：同一时段的多条音轨。输出：拼好的一条音轨 + 每段的选择理由。',
+    def:'粗对齐（设备时间戳）→ 精对齐（音频指纹 / 互相关，参考 audalign）→ 漂移修正 → 分段打分（信噪、削波、断帧、识别置信度）→ 在停顿处换轨。',
+    extra:'<section><h3>晚到的轨怎么办</h3><p>R3 客户访谈 · 陈老师：手机实时录本机麦克风；录音笔 R7 的文件 16:55 才导入，晚到的这一轨触发重新对齐。所以现在（17:12）R3 在电脑上「识别中」62%，预计 17:25 完成（示意）。对齐选轨要支持「先用已有的轨出结果，新轨到了再重排」。</p></section>',
+    alts:['MFCC 互相关（参考 BBC audio-offset-finder）','多轨分别识别后用 ROVER 投票融合（NIST SCTK）'],
+    cons:[
+      {t:'没查到一个开源项目端到端做完多设备会议录音选轨，需要自己组装（推论）。', r:'§5', s:['audalign','bbc']},
+      {t:'无参考质量分可以用 TorchAudio-SQUIM；逐帧信噪比和 VAD 可用 Brouhaha。', r:'§5', s:['squim','brouhaha']},
+      {t:'ROVER 融合需要词级时间戳。', r:'§5', s:['sctk']},
+      {t:'Panako 是 AGPL，许可有传染性，避免使用。', r:'§5', s:['panako']}], pend:[]},
+  asr:{col:'电脑端', name:'识别', iface:'AsrEngine', slot:true,
+    role:'把音轨转成逐字稿，带时间码、发言人和置信度。默认在本机跑；首次运行用 1 分钟样本测倍速和峰值内存。切到云端前必须确认：服务商、本批时长、估价上限、地域、「音频会离开你的电脑」，可随时切回本地。',
+    io:'输入：音轨。输出：逐字稿（时间码、置信度）。',
+    def:'Qwen3-ASR 1.7B（MLX），推荐，中文与中英夹杂较好。示意：12× 实时，峰值 4.1 GB。',
+    alts:['SenseVoice Small：更快更省，适合配置低的电脑（示意 30× 实时，峰值 1.2 GB）','whisper.cpp large-v3-turbo（Metal）：Mac 和 Windows 共用引擎（示意 9× 实时，峰值 2.6 GB）','系统语音识别（macOS 26）：免下载，兜底','云端识别旁路：默认关闭，每批确认，用户自带密钥，从电脑直接提交'],
+    cons:[
+      {t:'Qwen3-ASR 官方实现用不上 Apple GPU，MLX 版是社区实现。', r:'§6', s:['qwen','mlxq']},
+      {t:'各模型公开的 WER 数据集不同，不能并列比较。', r:'§6', s:['sense','wcpp']}],
+    pend:['asrPerf']},
+  cloud:{col:'可选外部', name:'云端服务（可选）', iface:'',
+    role:'电脑性能不够时，用户自愿付费使用。默认关闭；用户自带密钥，从电脑直接提交，不经官方服务。识别旁路接 AsrEngine；语言模型接 Agent 运行时，具体模型不写死。',
+    extra:PRICES,
+    def:'关闭。', alts:['识别旁路：每批弹确认（服务商、本批时长、估价上限、地域、「音频会离开你的电脑」）','语言模型：云端模型（自带密钥）'],
+    cons:[
+      {t:'Groq 每次最少按 10 秒计费，文件上限 25 MB（免费档）或 100 MB。', r:'§7', s:['groq']},
+      {t:'阿里 Fun-ASR 只收 URL，文件要能被公网访问，单独提示隐私影响。', r:'§7', s:['ali']},
+      {t:'火山引擎按量 ¥0.8/小时，资源包更便宜。', r:'§7', s:['volc']},
+      {t:'OpenAI gpt-4o-mini-transcribe $0.003/分钟。', r:'§7', s:['openai']}],
+    pend:['price']},
+  agent:{col:'电脑端', name:'Agent 运行时', iface:'AgentRuntime', slot:true, swap:true, pre:'预览版 v0.3.0-rc.4',
+    role:'运行校对和各插件的电脑端任务：给它逐字稿和授权的数据，它调用语言模型和工具，产出纪要、决策、待办、提醒草稿和重点。上层只认 AgentRuntime 接口，DSH 只是其中一种实现。',
+    io:'输入：校对后的逐字稿 + 插件任务。输出：结构化结果。',
+    def:'DSH 适配器（DeepSeek Harness，预览版 v0.3.0-rc.4，会有不兼容变更），用 headless 或 SDK 方式内嵌（推论）。语言模型：本地模型（llama.cpp / Ollama 兼容接口）或云端模型（自带密钥）。',
+    alts:['直接调用本地模型（不走 Agent 循环）','其他运行时 ' + tbd('runtime')],
+    cons:[
+      {t:'DSH 没有非预发布版，README 原话警告会有不兼容变更。', r:'§1', s:['dshRel','dshRepo']},
+      {t:'一切皆插件：模型适配器、工具注册表、agent loop 都能从配置替换。', r:'§1', s:['dshArch']},
+      {t:'可通过 OpenAI 兼容路由接自托管的本地模型；本地小模型在它的 agent loop 下工具调用是否可靠，待实测。', r:'§1', s:['dshLlm']},
+      {t:'项目未经安全审计；已装插件的宿主代码在宿主进程里运行，不受沙箱限制。', r:'§1', s:['dshSafe','dshPm']},
+      {t:'需要 Node ≥ 24.22.3。', r:'§1', s:['dshRepo']}],
+    pend:['dsh','runtime']},
+  tasks:{col:'电脑端', name:'插件处理', iface:'PluginTask',
+    role:'每个已装插件的电脑端任务在这里跑：会议纪要（纪要、决策、待办）、日程与重点（提醒草稿、重点）、对话历史（索引）。插件只拿逐字稿和声明过的数据，不直接拿原音、不直接联网。',
+    io:'输入：校对后的逐字稿 + 插件声明的数据。输出：插件产物，交给回传手机。',
+    def:'写成 DSH 组合包（工具 + 技能），跑在 Agent 运行时里（推论）。', alts:['跟随 Agent 运行时替换'],
+    cons:[
+      {t:'DSH 插件就是 npm 包，在 package.json 的 dsh 字段声明。', r:'§1', s:['dshArch','dshPkg']},
+      {t:'电脑端插件代码不在沙箱里，所以「不直接联网」目前靠审核与签名，不是技术隔离。', r:'§1', s:['dshPm']}], pend:[]},
+  proof:{col:'电脑端', name:'校对', iface:'Proofreader', slot:true,
+    role:'按用户词库、本周日程里的名字、工作领域修正识别错误，每处写明依据，可以撤销。示例：「蓝乔二期」→「蓝桥二期」（依据：用户词库 + 本周日程里的项目名）。数字不自动改：「三月九号」保留原文，标「数字需人工核对」。',
+    io:'输入：逐字稿。输出：校对后的逐字稿 + 每处修改的依据。',
+    def:'「词库校对」插件（OneOnly 官方，已装），跑在 Agent 运行时里。', alts:['其他校对插件（如面向特定领域的）','关闭校对'],
+    cons:[{t:'数字、金额、日期不自动改，只标出来请人核对（本方案规则）。', r:'', s:[]}], pend:[]},
+  host:{col:'电脑端', name:'插件宿主', iface:'PluginHost', slot:true,
+    role:'从索引安装插件，校验签名，安装时逐条列出权限；把电脑端任务装进 Agent 运行时，把手机首页模块同步给手机。市场里每个插件显示作者、版本、签名状态、权限、运行位置（本机 / 需要云端模型）。',
+    def:'官方索引；校验包签名和作者公钥。' + SUG, alts:['社区索引','自建索引（填 URL）'],
+    cons:[
+      {t:'DSH 自带的插件索引默认关闭，目前没有官方索引，索引没有签名。', r:'§1', s:['dshMk']},
+      {t:'Magpie 市场：registry.json + PR 审核；没发布到 npm 的不收录；包带 sha512，只装校验通过的。', r:'§8', s:['magCom','magReg']},
+      {t:'安装第三方插件要警示：电脑端代码在宿主进程里运行，不受沙箱限制。', r:'§1', s:['dshPm']}],
+    pend:['magpie']},
+  sync:{col:'电脑端', name:'回传手机', iface:'ResultSync',
+    role:'把逐字稿、纪要、决策、待办、提醒草稿和首页模块要用的数据回传手机；只传变化的部分；手机不在线就排队，等它上线。',
+    io:'输入：结构化结果。输出：经 Transport 回到手机的结果库。', def:'走同一个 Transport（回程）。', alts:['跟随 Transport 替换'], cons:[], pend:[]},
+  band:{col:'横跨两端', name:'插件系统', iface:'', slot:true, sug:true,
+    role:'一个插件 = 清单 manifest + 电脑端任务 + 手机首页模块。装一次，两端都扩展：电脑端任务跑在 Agent 运行时里，手机首页模块在手机的沙箱里渲染。',
+    def:'默认已装（不可卸载，可隐藏、排序）：录音、对话历史、日程与重点、设置。另外已装：会议纪要、词库校对（OneOnly 官方）。',
+    alts:['社区插件示例：决策追踪（@ke-lab）、访谈洞察（@uxnotes）、每日回顾（@dayloop）、待办导出到日历（@calbridge）、课堂笔记（@studyroom）'],
+    cons:[
+      {t:'手机模块参考 Magpie 的 page / panels + permissions：沙箱渲染、不能联网、只读声明过的数据。' + SUG, r:'§8', s:['magDocs']},
+      {t:'市场分发参考 Magpie 的 registry.json + PR 审核，再补上包签名和作者公钥。' + SUG, r:'§8', s:['magReg']},
+      {t:'DSH 插件的电脑端代码在宿主进程里运行、不受沙箱限制。', r:'§1', s:['dshPm']}],
+    pend:['magpie'], more:'<p class="p-link"><a href="#anatomy" data-close>看插件解剖：会议纪要的示例清单</a></p>'},
+  index:{col:'可选外部', name:'插件索引', iface:'',
+    role:'列出可装的插件：作者、版本、签名状态、需要的权限、运行位置。来源有三种：官方索引、社区索引、自建索引（填 URL）。官方索引可以完全不用。',
+    def:'官方索引。建议照 Magpie 的 registry.json + PR 审核，补上包签名和作者公钥。' + SUG, alts:['社区索引','自建索引（返回 JSON 的 URL，或 Git 仓库里的索引文件）'],
+    cons:[
+      {t:'Magpie 的 registry.json 每条含 package、name、kind、icon、summary；最多每 6 小时拉一次，App 内置一份副本兜底。', r:'§8', s:['magReg','magpie']},
+      {t:'DSH 的索引是返回 JSON 的 URL，或 Git 仓库根目录下的 index.json。', r:'§1', s:['dshMk']}],
+    pend:['magpie']}
+};
+
+/* ---------------- 详情面板 ---------------- */
+const panel = $('#panel'), scrim = $('#scrim');
+let lastTrigger = null, openId = null;
+function consHTML(c){
+  const ref = c.r ? (c.r.startsWith('§') ? 'research ' + c.r : c.r) : '';
+  const srcs = (c.s || []).map(link).join('、');
+  const line = [ref, srcs].filter(Boolean).join('，');
+  return `<li>${c.t}${line ? `<span class="src">来源：${line}</span>` : ''}</li>`;
+}
+function openPanel(id, trigger){
+  const d = M[id]; if (!d) return;
+  openId = id; lastTrigger = trigger || document.activeElement;
+  const tags = [];
+  if (d.slot) tags.push('<span class="tag swap">插槽</span>');
+  if (d.swap) tags.push(SWAP);
+  if (d.pre) tags.push(`<span class="tag pre">${d.pre}</span>`);
+  if (d.sug) tags.push(SUG);
+  (d.pend || []).forEach(k => tags.push(tbd(k)));
+  panel.innerHTML = `
+    <div class="p-head"><div class="grow"><p class="p-col">${d.col}</p><h2 id="pTitle">${d.name}</h2>${d.iface ? `<p class="p-if">接口：${d.iface}</p>` : ''}${tags.length ? `<div class="p-tags">${tags.join('')}</div>` : ''}</div>
+      <button type="button" class="btn" id="pClose">关闭</button></div>
+    <div class="p-body">
+      <section><h3>职责</h3><p>${d.role}</p></section>
+      ${d.io ? `<section><h3>输入与输出</h3><p>${d.io}</p></section>` : ''}
+      ${d.extra || ''}
+      <section><h3>默认实现</h3><p>${d.def}</p></section>
+      <section><h3>可替换为</h3>${d.alts && d.alts.length ? `<ul>${d.alts.map(a => `<li>${a}</li>`).join('')}</ul>` : '<p class="muted">无，内置模块。</p>'}</section>
+      ${d.cons && d.cons.length ? `<section><h3>关键约束</h3><ul>${d.cons.map(consHTML).join('')}</ul></section>` : ''}
+      <section><h3>待确认</h3>${d.pend && d.pend.length ? `<ul class="pend">${d.pend.map(k => `<li>${tbd(k)} ${ALLP[k].t}<p>${ALLP[k].why}</p></li>`).join('')}</ul>` : '<p class="muted">无。</p>'}</section>
+      ${d.more || ''}
+    </div>`;
+  let side = 'right';
+  if (!narrow.matches && trigger && trigger.getBoundingClientRect){
+    const r = trigger.getBoundingClientRect();
+    if ((r.left + r.right) / 2 > window.innerWidth * 0.55) side = 'left';
+  }
+  panel.classList.toggle('left', side === 'left');
+  panel.setAttribute('aria-modal', narrow.matches ? 'true' : 'false');
+  scrim.hidden = !narrow.matches;
+  requestAnimationFrame(() => { panel.classList.add('open'); $('#pClose').focus({preventScroll:true}); });
+  panel.scrollTop = 0;
+}
+function closePanel(){
+  if (!panel.classList.contains('open')) return;
+  panel.classList.remove('open'); scrim.hidden = true; openId = null; hideTip();
+  if (lastTrigger && document.contains(lastTrigger)) lastTrigger.focus({preventScroll:true});
+}
+panel.addEventListener('click', e => {
+  if (e.target.id === 'pClose') closePanel();
+  const a = e.target.closest('[data-close]'); if (a) closePanel();
+});
+scrim.addEventListener('click', closePanel);
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('.tag.tbd')) return;
+  const b = t.closest('.m-btn');
+  if (b){
+    const id = b.dataset.open || (b.closest('[data-id]') || {}).dataset?.id;
+    if (id) openPanel(id, b);
+  }
+});
+
+/* ---------------- 待确认提示 ---------------- */
+const tip = $('#tip'); let tipFor = null;
+function showTip(el){
+  const k = el.dataset.why; const p = ALLP[k]; if (!p) return;
+  tip.textContent = p.t + '：' + p.why; tip.hidden = false; tipFor = el;
+  el.setAttribute('aria-describedby', 'tip');
+  const r = el.getBoundingClientRect(); const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+  let y = r.top - h - 8; if (y < 8) y = r.bottom + 8;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip(){ if (tipFor) tipFor.removeAttribute('aria-describedby'); tip.hidden = true; tipFor = null; }
+document.addEventListener('mouseover', e => { const t = e.target.closest('.tag.tbd'); if (t) showTip(t); });
+document.addEventListener('mouseout', e => { const t = e.target.closest('.tag.tbd'); if (t && !t.contains(e.relatedTarget)) hideTip(); });
+document.addEventListener('focusin', e => { const t = e.target.closest('.tag.tbd'); if (t) showTip(t); });
+document.addEventListener('focusout', e => { if (e.target.closest('.tag.tbd')) hideTip(); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('.tag.tbd');
+  if (t){ e.preventDefault(); e.stopPropagation(); if (tipFor === t && !tip.hidden) hideTip(); else showTip(t); }
+}, true);
+window.addEventListener('scroll', hideTip, {passive:true});
+
+/* ---------------- 连线 ---------------- */
+const dgm = $('#dgm'), svg = $('#lines');
+function rpath(pts, r = 8){
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 1; i < pts.length - 1; i++){
+    const [x0,y0] = pts[i-1], [x1,y1] = pts[i], [x2,y2] = pts[i+1];
+    const d1 = Math.hypot(x1-x0, y1-y0) || 1, d2 = Math.hypot(x2-x1, y2-y1) || 1;
+    const rr = Math.min(r, d1/2, d2/2);
+    const ax = x1 + (x0-x1)/d1*rr, ay = y1 + (y0-y1)/d1*rr, bx = x1 + (x2-x1)/d2*rr, by = y1 + (y2-y1)/d2*rr;
+    d += ` L${ax.toFixed(1)},${ay.toFixed(1)} Q${x1.toFixed(1)},${y1.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`;
+  }
+  const l = pts[pts.length-1]; d += ` L${l[0].toFixed(1)},${l[1].toFixed(1)}`;
+  return d;
+}
+function arrow(p, q, s = 6){
+  const dx = q[0]-p[0], dy = q[1]-p[1], L = Math.hypot(dx, dy) || 1, ux = dx/L, uy = dy/L;
+  const bx = q[0] - ux*s, by = q[1] - uy*s, nx = -uy*s*0.55, ny = ux*s*0.55;
+  return `M${q[0].toFixed(1)},${q[1].toFixed(1)} L${(bx+nx).toFixed(1)},${(by+ny).toFixed(1)} L${(bx-nx).toFixed(1)},${(by-ny).toFixed(1)} Z`;
+}
+function conn(id, pts, cls, o = {}){
+  const d = rpath(pts); const a = pts[0], z = pts[pts.length-1], zp = pts[pts.length-2];
+  let s = `<g class="cn ${cls}" id="${id}"><path class="base" d="${d}"/><path class="flow" d="${d}"/>`;
+  if (o.dot) s += `<circle class="dt" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3"/>`;
+  if (o.arrow) s += `<path class="aw" d="${arrow(zp, z)}"/>`;
+  if (o.hoEnd) s += `<circle class="ho" cx="${z[0].toFixed(1)}" cy="${z[1].toFixed(1)}" r="3.5"/>`;
+  if (o.hoStart) s += `<circle class="ho" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3.5"/>`;
+  if (o.x){ const x = z[0] + 5, y = z[1]; s += `<path class="x" d="M${x-4},${y-4} L${x+4},${y+4} M${x+4},${y-4} L${x-4},${y+4}"/>`; }
+  return s + '</g>';
+}
+function draw(){
+  if (narrow.matches){ svg.innerHTML = ''; return; }
+  const o = dgm.getBoundingClientRect();
+  const W = Math.max(dgm.scrollWidth, o.width), H = Math.max(dgm.scrollHeight, o.height);
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const B = id => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); if (!r.width) return null;
+    return {l:r.left-o.left, r:r.right-o.left, t:r.top-o.top, b:r.bottom-o.top, cx:(r.left+r.right)/2-o.left, cy:(r.top+r.bottom)/2-o.top}; };
+  let out = '';
+  const capB = B('cap'), proofB = B('proof'); if (!capB || !proofB) return;
+  const y1 = capB.t + 26, y2 = proofB.t + 26;
+  const Hl = (id, a, b, y, cls = '', o2 = {}) => { const A = B(a), Z = B(b); if (!A || !Z) return; const ltr = A.cx < Z.cx;
+    out += conn(id, [[ltr ? A.r : A.l, y], [ltr ? Z.l - 1 : Z.r + 1, y]], cls, Object.assign({dot:1, arrow:1}, o2)); };
+  const HO = (id, a, b, cls = '') => { const A = B(a), Z = B(b); if (!A || !Z) return;
+    const top = Math.max(A.t, Z.t), bot = Math.min(A.b, Z.b);
+    if (bot - top > 4){ const y = (top + bot) / 2; out += conn(id, [[A.r, y], [Z.l - 1, y]], cls, {dot:1, arrow:1}); }
+    else { const mx = (A.r + Z.l) / 2; out += conn(id, [[A.r, A.cy], [mx, A.cy], [mx, Z.cy], [Z.l - 1, Z.cy]], cls, {dot:1, arrow:1}); } };
+  const V = (id, a, b, cls = '', o2 = {}) => { const A = B(a), Z = B(b); if (!A || !Z) return;
+    const l = Math.max(A.l, Z.l), r = Math.min(A.r, Z.r); const x = r - l > 4 ? (l + r) / 2 : Z.cx; const down = A.cy < Z.cy;
+    out += conn(id, [[x, down ? A.b : A.t], [x, down ? Z.t - 1 : Z.b + 1]], cls, o2); };
+
+  // 采集源 → 采集适配层四级
+  HO('c-dl', 'dev-live', 'cap-t1'); HO('c-df', 'dev-file', 'cap-t2'); HO('c-ds', 'dev-share', 'cap-t3'); HO('c-dk', 'dev-sdk', 'cap-t4');
+  const N = B('dev-none'); if (N) out += conn('c-dn', [[N.r, N.cy], [N.r + 14, N.cy]], 'no', {x:1});
+  // 去程
+  Hl('c-cap-seg', 'cap', 'seg', y1); Hl('c-seg-upq', 'seg', 'upq', y1);
+  Hl('link1', 'upq', 'recv', y1, 'link', {hoEnd:1});
+  Hl('c-recv-jobq', 'recv', 'jobq', y1); Hl('c-jobq-align', 'jobq', 'align', y1); Hl('c-align-asr', 'align', 'asr', y1);
+  V('c-asr-proof', 'asr', 'proof', '', {dot:1, arrow:1});
+  // 回程
+  Hl('c-proof-tasks', 'proof', 'tasks', y2); Hl('c-tasks-sync', 'tasks', 'sync', y2);
+  Hl('link2', 'sync', 'rstore', y2, 'link', {hoStart:1});
+  Hl('c-rstore-rend', 'rstore', 'rend', y2);
+  // 可选外部
+  V('c-cloud-asr', 'cloud-asr', 'asr', 'opt');
+  const C = B('cloud-llm'), CB = B('cloud'), AG = B('agent');
+  if (C && CB && AG){ const xr = Math.max(CB.r, AG.r) + 12; out += conn('c-cloud-llm', [[CB.r, C.cy], [xr, C.cy], [xr, AG.t + 26], [AG.r + 1, AG.t + 26]], 'opt'); }
+  // 插件
+  V('c-band-rend', 'band-phone', 'rend', 'plug', {dot:1});
+  V('c-host-agent', 'host', 'agent', 'plug', {dot:1});
+  V('c-index-host', 'index', 'host', 'opt');
+  // 中继
+  // 中继方块放在手机/连接层、连接层/电脑之间的缝里，竖线从缝里下来，不压文字
+  const RO = B('relay-official'), RS = B('relay-self'), PH = B('col-phone'), CO = B('col-conn'), CM = B('col-comp');
+  const relayLine = (id, R, gx, cls) => { const my = R.b + 10;
+    const pts = Math.abs(R.cx - gx) > 2 ? [[R.cx, R.b], [R.cx, my], [gx, my], [gx, y1 - 5]] : [[gx, R.b], [gx, y1 - 5]];
+    out += conn(id, pts, cls); };
+  const sq = (x, y, c) => `<rect class="sq ${c}" x="${(x-5).toFixed(1)}" y="${(y-5).toFixed(1)}" width="10" height="10" rx="2"/>`;
+  if (RO && PH && CO){ const gx = (PH.r + CO.l) / 2; relayLine('c-rel-off', RO, gx, 'rel rel-off');
+    out += sq(gx, y1, 'sq-off') + sq(gx, y2, 'sq-off') + `<text class="sq-t sq-off" x="${(gx + 9).toFixed(1)}" y="${(y2 + 17).toFixed(1)}" text-anchor="start">官方中继</text>`; }
+  if (RS && CO && CM){ const gx = (CO.r + CM.l) / 2; relayLine('c-rel-self', RS, gx, 'rel rel-self');
+    out += sq(gx, y1, 'sq-self') + sq(gx, y2, 'sq-self') + `<text class="sq-t sq-self" x="${(gx - 9).toFixed(1)}" y="${(y2 + 17).toFixed(1)}" text-anchor="end">自建中继</text>`; }
+  svg.innerHTML = out;
+  markLines();
+}
+let raf = 0;
+const redraw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
+const ro = new ResizeObserver(redraw);
+ro.observe(dgm);
+$$('.m, .agent, .ext, .band, .dev-g', dgm).forEach(e => ro.observe(e));
+window.addEventListener('resize', redraw);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+
+/* ---------------- 跟一段录音走一遍 ---------------- */
+const P = (h, m) => (((h*60 + m) - (9*60 + 30)) / 45 * 100).toFixed(1);
+const SW = P(9, 52);
+const offNote = () => mode === 'offline' ? '<p class="w-off">当前是「电脑离线 · 排队中」：这一步要等 Mac mini 上线后才会发生。现在「已在手机保存 3 段，电脑上线后补传」。</p>' : '';
+const STEPS = [
+  {node:0, mods:['dev-w2','dev-c1','cap','cap-t1','cap-t3'], lines:['c-dl','c-ds'], focus:'cap',
+    title:'两条音轨：手机实时录 1 路，录音卡事后导入 1 路',
+    text:'09:30 林知夏在手机上点「开始录音」，无线耳机 W2 实时进手机；桌上的录音卡 C1 同时内录，会后从厂商 App「分享到 OneOnly Mic」。',
+    data:() => `<div class="tl">
+      <span class="tl-k">轨 A</span><div class="tl-bar"><i style="left:0;width:100%"></i></div><span class="tl-v">无线耳机 W2：① 实时，手机录<small>通话音质 16 kHz，识别率可能下降</small></span>
+      <span class="tl-k">轨 B</span><div class="tl-bar"><i style="left:0;width:100%"></i></div><span class="tl-v">录音卡 C1：③ 分享导入<small>卡上内录，会后经厂商 App 分享</small></span>
+      <div class="tl-ax num"><span>09:30</span><span>10:15</span></div></div>
+      <p class="w-hint">手机同一时刻只实时录一路（iOS 硬限制），所以「多设备并行」靠录音卡各自内录、事后导入。</p>`},
+  {node:1, mods:['seg','upq'], lines:['c-cap-seg','c-seg-upq'], focus:'upq',
+    title:'边录边切段，排进上传队列',
+    text:'实时轨边录边封段，导入轨按文件存；每段带来源设备、采样率和开始时间。电脑回执后才算传完。',
+    data:() => `<dl class="kv">
+      <dt>实时轨</dt><dd><b class="num">90</b> 段（每 30 秒一段，示意）</dd>
+      <dt>导入轨</dt><dd><b class="num">1</b> 个文件，来自厂商 App 分享</dd>
+      <dt>上传队列</dt><dd>${mode === 'offline' ? '已在手机保存 3 段，电脑上线后补传' : '待传 <b class="num">41 MB</b>，电脑回执后才算传完'}</dd></dl>
+      <p class="w-hint">iOS 上录完提示「保持 App 打开以完成传输」，或显示系统后台进度条，不承诺后台自动传完。</p>`},
+  {node:2, mods:['transport'], lines:() => ['link1'].concat(mode === 'relay' ? ['c-rel-off'] : mode === 'self' ? ['c-rel-self'] : []), focus:'transport',
+    title:() => MODES[mode].step3,
+    text:() => mode === 'offline' ? 'Mac mini 在睡眠，段不会丢：手机继续排队，电脑一上线就补传。' : '上传队列只认 Transport 接口；默认实现是 iroh（可替换），每个连接都能实时看到走的是直连还是中继。',
+    data:() => { const m = MODES[mode]; return `<dl class="kv">
+      <dt>当前路径</dt><dd><b style="color:var(--lk-ink)">${m.name}</b>${m.rtt ? '，<span class="num">' + m.rtt + '</span>' : ''}</dd>
+      <dt>怎么走</dt><dd>${m.how}${m.pend ? ' ' + tbd(m.pend) : ''}</dd>
+      <dt>谁能看到</dt><dd>${m.who}</dd></dl>
+      <p class="w-hint">在上方「连接模式」里切换，这一步和图里连接层的线型会一起变。</p>`; }},
+  {node:3, mods:['recv','jobq'], lines:['c-recv-jobq'], focus:'jobq',
+    title:'电脑收到并校验，排进工作队列',
+    text:'每段校验完整性、去重，写进电脑后给手机回执；手机拿到回执才可以按保留设置清理本地副本。',
+    data:() => offNote() + `<dl class="kv"><dt>收到</dt><dd><b class="num">91</b> 个文件，校验通过（90 段 + 1 个导入文件，示意）</dd><dt>回执</dt><dd>已发给手机</dd></dl>
+      <div class="pipe"><span class="now">排队中</span><span>对齐选轨</span><span>识别</span><span>校对</span><span>插件处理</span><span>回传手机</span></div>
+      <p class="w-hint">一次只跑一个重型任务：识别模型和语言模型轮流加载。</p>`},
+  {node:3, mods:['align'], lines:['c-jobq-align'], focus:'align',
+    title:'对齐 +1.2 秒，换轨点 09:52',
+    text:'先用设备时间粗对齐，再用音频指纹精对齐，然后按段打分选最好的那条。每段写出理由，用户可以手动换轨。',
+    data:() => offNote() + `<div class="tl">
+      <span class="tl-k">轨 A</span><div class="tl-bar"><i class="dim" style="left:0;width:${SW}%"></i><i class="pick" style="left:${SW}%;width:${(100-SW).toFixed(1)}%"></i><span class="mk" style="left:${SW}%"></span></div><span class="tl-v">无线耳机 W2<small>09:52–10:15 选它：录音卡这段有摩擦噪声、削波 3 处</small></span>
+      <span class="tl-k">轨 B</span><div class="tl-bar"><i class="pick" style="left:0;width:${SW}%"></i><i class="dim" style="left:${SW}%;width:${(100-SW).toFixed(1)}%"></i><span class="mk" style="left:${SW}%"></span></div><span class="tl-v">录音卡 C1，对齐偏移 <b class="num">+1.2 秒</b><small>09:30–09:52 选它：信噪比高 +9 dB</small></span>
+      <div class="tl-ax num"><span>09:30</span><span class="mid" style="left:${SW}%">换轨点 09:52</span><span>10:15</span></div></div>
+      <p class="w-hint">打分依据：信噪、削波、断帧、识别置信度。</p>`},
+  {node:4, mods:['asr'], lines:['c-align-asr'], focus:'asr',
+    title:'本地识别出逐字稿',
+    text:'默认在本机跑 Qwen3-ASR 1.7B（MLX）；云端识别旁路默认关闭，要用时每批弹确认。',
+    data:() => offNote() + `<ol class="ts">
+      <li><span class="t num">09:41</span><span class="t">发言人 2</span><span>那就这么定，<mark class="err">蓝乔二期</mark> 1 月 8 号上线。</span></li>
+      <li><span class="t num">09:43</span><span class="t">发言人 3</span><span>那新模组的样品最晚<mark class="err">三月九号</mark>要到。</span></li>
+      <li><span class="t num">09:58</span><span class="t">小周</span><span>测试报告我周一下班前交。</span></li></ol>
+      <p class="w-hint">引擎：Qwen3-ASR 1.7B（MLX），本机，示意 12× 实时。云端识别：关闭。</p>`},
+  {node:5, mods:['proof'], lines:['c-asr-proof'], focus:'proof',
+    title:'校对：「蓝乔二期」改为「蓝桥二期」',
+    text:'校对按用户词库、本周日程里的名字、工作领域修正识别错误，每处写明依据，可以撤销。',
+    data:() => offNote() + `<ul class="diff">
+      <li><span><mark class="err">蓝乔二期</mark> 改为 <mark class="fix">蓝桥二期</mark></span><small>依据：用户词库 + 本周日程里的项目名</small></li>
+      <li><span><mark class="err">三月九号</mark> 保留原文，标「数字需人工核对」</span><small>数字不自动改</small></li></ul>`},
+  {node:5, mods:['tasks','agent','band','host','band-task'], lines:['c-proof-tasks','c-host-agent'], focus:'tasks',
+    title:'会议纪要插件产出纪要、决策、待办',
+    text:'会议纪要插件的电脑端任务跑在 Agent 运行时里（默认 DSH 适配器，可替换），只读逐字稿和声明过的数据。',
+    data:() => offNote() + `<div class="res">
+      <div><h4>会议纪要</h4><ul><li>确认蓝桥二期 1 月 8 日上线</li><li>麦克风模组换供应商，待报价</li><li>测试报告周一交</li></ul></div>
+      <div><h4>决策</h4><ul><li>蓝桥二期 1 月 8 日（周五）上线<small>来源 09:41，发言人 2</small></li></ul></div>
+      <div><h4>待办 / 提醒草稿</h4><ul><li>周一 12/22 10:00 前和供应商确认麦克风模组报价<small>林知夏 <span class="chip-done">已确认</span></small></li><li>周一 12/22 下班前提交测试报告<small>小周 <span class="chip-ok">待确认</span></small></li></ul></div></div>
+      <p class="w-hint">每条都能点回原句；提醒草稿要你确认才进日程。状态为现在（17:12）：第一条已确认，第二条还在等你确认。</p>`},
+  {node:6, mods:['sync','rstore'], lines:['c-tasks-sync','link2'], focus:'sync',
+    title:'结果回传手机',
+    text:'回传手机只传变化的部分，走同一个 Transport 的回程；手机不在线就排队。',
+    data:() => offNote() + `<dl class="kv"><dt>经过</dt><dd><b style="color:var(--lk-ink)">${MODES[mode].name}</b>，约 <span class="num">0.3 MB</span>（示意）</dd>
+      <dt>结果库新增</dt><dd>逐字稿 1 份、会议纪要 1 份、决策 1 条、提醒草稿 2 条</dd></dl>`},
+  {node:6, mods:['rend','band-phone'], lines:['c-rstore-rend','c-band-rend'], focus:'rend',
+    title:'手机首页「会议纪要」模块更新',
+    text:'首页模块来自会议纪要插件，在沙箱里渲染，只读声明过的「今日纪要」。',
+    data:() => offNote() + `<div class="mini"><div class="mini-h"><b>最近会议纪要</b><small>会议纪要 · 读取今日纪要</small></div>
+      <ul><li>产品周会 <span class="num">09:30–10:15</span>：蓝桥二期 1 月 8 日上线</li><li>麦克风模组换供应商，待报价</li></ul>
+      <div class="foot"><span>1 条提醒草稿</span><span class="chip-ok">待确认</span></div></div>`}
+];
+let step = -1, timer = 0;
+const walk = $('#walk');
+const val = v => typeof v === 'function' ? v() : v;
+function markLines(){
+  $$('.cn.on').forEach(e => e.classList.remove('on'));
+  if (step < 0) return;
+  val(STEPS[step].lines).forEach(id => { const e = document.getElementById(id); if (e) e.classList.add('on'); });
+}
+function renderStep(scroll){
+  $$('.hl').forEach(e => e.classList.remove('hl'));
+  $$('.pn.on').forEach(e => e.classList.remove('on'));
+  if (step < 0){ markLines(); return; }
+  const s = STEPS[step];
+  s.mods.forEach(id => { const e = document.getElementById(id); if (e) e.classList.add('hl'); });
+  const pn = $(`.pn[data-n="${s.node}"]`); if (pn) pn.classList.add('on');
+  markLines();
+  $('#wK').innerHTML = `R1 产品周会　<b class="num">第 ${step + 1} 步</b>，共 ${STEPS.length} 步`;
+  $('#wTitle').textContent = val(s.title);
+  $('#wText').textContent = val(s.text);
+  $('#wData').innerHTML = s.data();
+  $('#wPrev').disabled = step === 0;
+  $('#wNext').disabled = step === STEPS.length - 1;
+  root.style.setProperty('--walk-h', walk.offsetHeight + 'px');
+  if (scroll){
+    const f = document.getElementById(s.focus);
+    if (f) f.scrollIntoView({behavior: reduce.matches ? 'auto' : 'smooth', block:'nearest', inline:'nearest'});
+  }
+}
+function startWalk(){
+  step = 0; walk.hidden = false; root.classList.add('walking');
+  $('#walkBtn').textContent = '结束演示';
+  renderStep(false);
+  const d = $('#dgm'); d.scrollIntoView({behavior: reduce.matches ? 'auto' : 'smooth', block:'start'});
+}
+function endWalk(){
+  stopPlay(); step = -1; walk.hidden = true; root.classList.remove('walking');
+  $('#walkBtn').textContent = '跟一段录音走一遍';
+  renderStep(false); $('#walkBtn').focus({preventScroll:true});
+}
+function go(d){ const n = step + d; if (n < 0 || n >= STEPS.length) return; step = n; renderStep(true); }
+function stopPlay(){ clearInterval(timer); timer = 0; $('#wPlay').textContent = '自动播放'; }
+function togglePlay(){
+  if (timer){ stopPlay(); return; }
+  if (step >= STEPS.length - 1) { step = -1; }
+  $('#wPlay').textContent = '暂停';
+  if (step < 0){ step = 0; renderStep(true); }
+  timer = setInterval(() => { if (step >= STEPS.length - 1){ stopPlay(); return; } go(1); }, 3600);
+}
+$('#walkBtn').addEventListener('click', () => step < 0 ? startWalk() : endWalk());
+$('#wPrev').addEventListener('click', () => { stopPlay(); go(-1); });
+$('#wNext').addEventListener('click', () => { stopPlay(); go(1); });
+$('#wPlay').addEventListener('click', togglePlay);
+$('#wEnd').addEventListener('click', endWalk);
+
+/* ---------------- 模式 / 插槽 ---------------- */
+$$('#modes input').forEach(i => i.addEventListener('change', () => {
+  mode = i.value; root.dataset.mode = mode; renderMode();
+  if (step >= 0) renderStep(false);
+}));
+$('#slotBtn').addEventListener('click', e => {
+  const on = e.currentTarget.getAttribute('aria-checked') !== 'true';
+  e.currentTarget.setAttribute('aria-checked', on ? 'true' : 'false');
+  root.classList.toggle('slots', on); redraw();
+});
+
+/* ---------------- 插件解剖 ---------------- */
+const anat = $('#anatomy');
+let pinned = null;
+function setG(g){
+  $$('.mf-g', anat).forEach(e => e.classList.toggle('on', e.dataset.g === g));
+  $$('.ac', anat).forEach(e => e.classList.toggle('on', e.dataset.g === g));
+}
+anat.addEventListener('mouseover', e => { const t = e.target.closest('[data-g]'); if (t) setG(t.dataset.g); });
+anat.addEventListener('mouseleave', () => setG(pinned));
+anat.addEventListener('focusin', e => { const t = e.target.closest('.mf-g'); if (t) setG(t.dataset.g); });
+anat.addEventListener('click', e => { const t = e.target.closest('[data-g]'); if (t && !e.target.closest('a,button')){ pinned = pinned === t.dataset.g ? null : t.dataset.g; setG(pinned); } });
+anat.addEventListener('keydown', e => { const t = e.target.closest('.mf-g'); if (t && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); pinned = t.dataset.g; setG(pinned); } });
+
+/* ---------------- 待确认表 ---------------- */
+function rowHTML(k, i){
+  const p = ALLP[k];
+  return `<tr><td class="n num">${i}</td><td>${tbd(k)} ${p.t}</td><td class="why">${p.why}</td><td>${p.at.map(a => `<button type="button" class="lnk" data-open-panel="${a[1]}">${a[0]}</button>`).join('<br>')}</td></tr>`;
+}
+$('#ptab tbody').innerHTML = Object.keys(PEND).map((k, i) => rowHTML(k, i + 1)).join('') +
+  `<tr class="sub"><td colspan="4">本页另外标注的</td></tr>` + Object.keys(PEND_X).map((k, i) => rowHTML(k, Object.keys(PEND).length + i + 1)).join('');
+$('#ptab').addEventListener('click', e => { const b = e.target.closest('[data-open-panel]'); if (b) openPanel(b.dataset.openPanel, b); });
+
+/* ---------------- 键盘 ---------------- */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    if (!tip.hidden){ hideTip(); return; }
+    if (panel.classList.contains('open')){ closePanel(); return; }
+    if (step >= 0){ endWalk(); return; }
+  }
+  if (step >= 0 && !e.altKey && !e.metaKey && !e.ctrlKey){
+    const tag = (document.activeElement || {}).tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight'){ stopPlay(); go(1); }
+    if (e.key === 'ArrowLeft'){ stopPlay(); go(-1); }
+  }
+});
+narrow.addEventListener('change', () => { redraw(); if (panel.classList.contains('open')) scrim.hidden = !narrow.matches; });
+
+renderMode();
+draw();
+})();
+</script>
+</body>
+</html>

@@ -6,6 +6,9 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
+| OneOnly Mic v2 · 手机三版（模块墙 / 时间线 / 录音机优先） | https://mgitclau.github.io/mgitclau/oneonly-v2-mobile.html | 2026-12-18 |
+| OneOnly Mic v2 · macOS 电脑端 | https://mgitclau.github.io/mgitclau/oneonly-v2-macos.html | 2026-12-18 |
+| OneOnly Mic v2 · 软件框架 | https://mgitclau.github.io/mgitclau/oneonly-v2-framework.html | 2026-12-18 |
 | Avia's专属小幫手 · 界面 Demo | https://mgitclau.github.io/mgitclau/avia-helper-demo.html | 2026-12-18 |
 | 孤城Hardware · 笔记本微博时间线 v5 · 博主原文与配置对照 | https://mgitclau.github.io/mgitclau/laptop-weibo-timeline-v5.html | 2026-12-16 |
 | 孤城Hardware · 笔记本微博时间线 v4 · 原帖清单与历史报价 | https://mgitclau.github.io/mgitclau/laptop-weibo-timeline-v4.html | 2026-12-16 |

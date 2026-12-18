@@ -1,0 +1,2311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OneOnly Mic · 手机三版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#EDF0F2; --surface:#FFFFFF; --ink:#16202A; --ink-2:#56636F; --line:#D5DBE0;
+  --brand:#2B4ACB; --rec:#E5383B; --direct:#168A4A; --relay:#B97500; --self:#6B4FD8; --offline:#8693A0; --error:#C8322B;
+  /* 状态色做小字时加深一档，保证 WCAG AA（线条、圆点、边框仍用上面的原色） */
+  --rec-t:#C42326; --direct-t:#127A40; --relay-t:#8F5A00; --offline-t:#56636F;
+  --shadow:0 8px 24px rgba(22,32,42,.12);
+  --font:-apple-system,"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --num:"Archivo",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ol,ul{margin:0}
+ol,ul{padding:0;list-style:none}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:disabled{cursor:not-allowed}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.timer{font-family:var(--num);font-variant-numeric:tabular-nums;font-stretch:87.5%;font-weight:500;letter-spacing:.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{flex:none;display:block}
+
+/* ---------- 顶部共享导航 ---------- */
+.topnav{height:40px;display:flex;align-items:center;gap:24px;padding:0 20px;background:var(--ground);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.topnav .brand{font-weight:600;font-size:15px;white-space:nowrap}
+.topnav nav{display:flex;gap:4px}
+.navlink{font-size:13px;color:var(--ink-2);text-decoration:none;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.navlink:hover{color:var(--ink)}
+.navlink[aria-current=page]{color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+
+/* ---------- 舞台布局 ---------- */
+.stage{display:grid;grid-template-columns:272px 410px 344px;gap:36px;justify-content:center;align-items:start;padding:24px 24px 12px}
+.col-left,.col-right{position:sticky;top:64px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.col-phone{display:flex;justify-content:center}
+.foot{max-width:1120px;margin:0 auto;padding:8px 24px 28px;font-size:12px;color:var(--ink-2);text-align:center}
+.strip,.npanel,.rbar{display:none}
+
+.side-h1{font-size:22px;line-height:1.25;font-weight:600}
+.side-lead{font-size:13px;color:var(--ink-2);margin-top:4px}
+.side-sec{display:flex;flex-direction:column;gap:8px}
+.side-sec h2,.side-sec h3{font-size:13px;font-weight:600;color:var(--ink)}
+.side-sec .sub{font-size:12px;color:var(--ink-2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+
+.vsw{display:flex;flex-direction:column;gap:8px}
+.vbtn{display:grid;grid-template-columns:28px 1fr;gap:2px 10px;align-items:baseline;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.vbtn:hover{border-color:var(--ink-2)}
+.vbtn[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--surface));box-shadow:inset 0 0 0 1px var(--brand)}
+.vbtn .vl{font-family:var(--num);font-weight:600;font-size:17px;grid-row:span 2;color:var(--brand)}
+.vbtn .vn{font-size:15px;font-weight:600}
+.vbtn .vd{font-size:12px;color:var(--ink-2);line-height:1.4}
+
+.demo-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.demo-h h2{font-size:15px;font-weight:600}
+.demo-h span{font-size:12px;color:var(--relay-t);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.ctl-g{display:flex;flex-direction:column;gap:4px}
+.ctl-l{font-size:12px;color:var(--ink-2)}
+.radio{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;font-size:13px;width:100%}
+.radio:hover{background:var(--ground)}
+.radio .rb{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink-2);flex:none;display:grid;place-items:center}
+.radio[aria-checked=true] .rb{border-color:var(--brand)}
+.radio[aria-checked=true] .rb::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--brand)}
+.radio .rl{flex:1}
+.lsample{width:44px;height:0;border-top:2px solid var(--c);flex:none}
+.segc{display:flex;background:var(--ground);border-radius:10px;padding:2px;gap:2px}
+.segc button{flex:1;height:32px;border-radius:8px;font-size:13px;color:var(--ink-2);text-align:center;white-space:nowrap}
+.segc button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+
+.note-p{font-size:13px;line-height:1.6}
+.tries{counter-reset:t;display:flex;flex-direction:column;gap:6px}
+.tries li{counter-increment:t;display:grid;grid-template-columns:20px 1fr;gap:6px;font-size:13px;line-height:1.55}
+.tries li::before{content:counter(t);font-family:var(--num);font-weight:600;color:var(--brand)}
+.tradeoff{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tradeoff h4{font-size:12px;font-weight:600;margin-bottom:4px}
+.tradeoff h4.pro{color:var(--direct-t)}
+.tradeoff h4.con{color:var(--relay-t)}
+.tradeoff li{font-size:13px;line-height:1.55;margin-bottom:4px}
+.tbclist li{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;font-size:13px;line-height:1.5;margin-bottom:6px}
+.tbclist .where{display:block;font-size:12px;color:var(--ink-2)}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--ink-2)}
+.legend div{display:flex;gap:8px;align-items:center}
+
+/* ---------- 标注标签 ---------- */
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;font-size:12px;line-height:1;white-space:nowrap;vertical-align:middle;flex:none;font-weight:500}
+.tbc{border:1px dashed var(--relay);color:var(--relay-t);cursor:help}
+.sug{border:1px solid var(--brand);color:var(--brand);cursor:help}
+.repl{border:1px solid var(--line);color:var(--ink-2)}
+#pop{position:fixed;z-index:100;max-width:280px;background:var(--ink);color:#fff;font-size:12px;line-height:1.55;padding:8px 10px;border-radius:8px;box-shadow:var(--shadow)}
+
+/* ---------- 手机外框 ---------- */
+.device{width:410px;padding:10px;background:#16202A;border-radius:46px}
+.screen{width:390px;height:844px;border-radius:36px;overflow:hidden;position:relative;background:var(--ground);isolation:isolate}
+.app{position:absolute;inset:0;display:flex;flex-direction:column}
+.sbar{height:47px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 26px 0 34px;font-size:15px;font-weight:600}
+.sbar .num{font-weight:600}
+.sbar-r{display:flex;align-items:center;gap:6px}
+.sbar-rec{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 7px;border-radius:999px;background:var(--rec);color:#fff;font-size:11px;font-weight:600}
+.sbar-rec::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.sig{display:flex;align-items:flex-end;gap:1.5px;height:11px}
+.sig i{width:3px;background:var(--ink);border-radius:1px}
+.sig-t{font-size:12px;font-weight:600}
+.batt{width:24px;height:12px;border:1.5px solid var(--ink);border-radius:3.5px;padding:1.5px;position:relative;opacity:.9}
+.batt::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:4px;border-radius:0 1px 1px 0;background:var(--ink)}
+.batt i{display:block;height:100%;width:72%;background:var(--ink);border-radius:1.5px}
+.view{flex:1;position:relative;overflow:hidden}
+.homebar{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:80;pointer-events:none}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:48px;background:var(--ground)}
+.page.anim{animation:pagein .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes pagein{from{transform:translateX(28%);opacity:.6}}
+
+/* ---------- 通用 App 组件 ---------- */
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 16px 12px}
+.hd-date{font-size:13px;color:var(--ink-2)}
+.hd-t{font-size:22px;line-height:1.25;font-weight:600}
+.hd-act{display:flex;align-items:center;gap:4px}
+.icbtn{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--ink)}
+.icbtn:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.icbtn.sm{width:32px;height:32px;border-radius:8px}
+.btn-txt{color:var(--brand);font-size:15px;font-weight:500;padding:8px 6px;border-radius:8px;white-space:nowrap}
+.btn-txt.sm{font-size:13px;padding:4px 6px}
+.btn-txt.danger{color:var(--error)}
+.btn-txt:disabled{color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:10px;font-size:15px;font-weight:600;white-space:nowrap}
+.btn.sm{height:34px;padding:0 12px;font-size:13px}
+.btn.grow{flex:1}
+.btn.block{width:100%}
+.btn-pri{background:var(--brand);color:#fff}
+.btn-pri:hover{background:#2440B5}
+.btn-pri:disabled{background:var(--line);color:var(--ink-2)}
+.btn-sec{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.btn-sec:hover{border-color:var(--ink-2)}
+.btn-sec:disabled{color:var(--ink-2);background:var(--ground)}
+.btn-rec{background:color-mix(in srgb,var(--rec) 8%,var(--surface));border:1.5px solid var(--rec);color:var(--rec-t)}
+.btn-danger{background:var(--surface);border:1px solid var(--line);color:var(--error)}
+.btn-add{width:100%;background:transparent;border:1px dashed var(--ink-2);color:var(--ink)}
+.btn-add:hover{background:var(--surface)}
+.link{color:var(--brand);font-size:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--brand) 40%,transparent);text-underline-offset:3px}
+.muted{color:var(--ink-2)}
+.small{font-size:12px}
+.t13{font-size:13px}
+.pad{padding:0 16px}
+.stack{display:flex;flex-direction:column;gap:10px;padding:0 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.sec-t{font-size:13px;font-weight:600;color:var(--ink-2)}
+.sec-h{font-size:13px;font-weight:500;color:var(--ink-2);padding:18px 16px 6px;display:flex;align-items:center;gap:6px}
+.pg-note{font-size:13px;color:var(--ink-2);padding:0 16px}
+
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;flex:none}
+.st-rec{background:color-mix(in srgb,var(--rec) 12%,transparent);color:var(--rec-t)}
+.st-rec::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rec)}
+.st-wait{background:color-mix(in srgb,var(--offline) 16%,transparent);color:var(--ink-2)}
+.st-move,.st-work{background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand)}
+.st-queue{background:color-mix(in srgb,var(--relay) 12%,transparent);color:var(--relay-t)}
+.st-done{background:color-mix(in srgb,var(--direct) 12%,transparent);color:var(--direct-t)}
+.st-fail{background:color-mix(in srgb,var(--error) 12%,transparent);color:var(--error)}
+.st-arch{background:var(--ground);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+.st-confirm{background:color-mix(in srgb,var(--relay) 14%,transparent);color:var(--relay-t)}
+.st-ok{background:color-mix(in srgb,var(--direct) 12%,transparent);color:var(--direct-t)}
+
+.list{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:52px;width:100%;text-align:left;position:relative;background:var(--surface)}
+.list>.row+.row::before,.list>.row+.rowx::before,.list>.rowx+.row::before,.list>.rowx+.rowx::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+button.row:hover,.row.hov:hover{background:#F7F9FA}
+.rowx{display:flex;flex-direction:column;gap:6px;padding:12px 16px;position:relative;background:var(--surface)}
+.row-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--ground);color:var(--ink);flex:none}
+.row-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.row-t{font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-s{font-size:12px;color:var(--ink-2);line-height:1.45}
+.row-v{font-size:13px;color:var(--ink-2);text-align:right;flex:none;max-width:52%}
+.chev{color:var(--offline);flex:none}
+
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:999px;background:var(--ground);font-size:13px;white-space:nowrap;max-width:100%}
+button.chip:hover{background:#E3E8EB}
+.chip-sub{color:var(--brand);font-weight:500}
+.chip-wait{background:color-mix(in srgb,var(--relay) 12%,transparent);color:var(--relay-t)}
+.chip[aria-pressed=true]{background:var(--brand);color:#fff}
+.qnote{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--relay-t);line-height:1.45}
+.qnote .ic{margin-top:1px}
+.hint{font-size:12px;color:var(--ink-2);line-height:1.45}
+
+.banner{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.45;background:color-mix(in srgb,var(--brand) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+.banner b{font-weight:600}
+.banner.off{background:color-mix(in srgb,var(--offline) 12%,var(--surface));border-color:var(--line)}
+.banner .ic{margin-top:1px;color:var(--brand)}
+.banner.off .ic{color:var(--ink-2)}
+
+/* ---------- 路径条 ---------- */
+.pb{--c:var(--direct);--ct:var(--direct-t);width:100%;display:flex;flex-direction:column;gap:10px}
+.pb-direct{--c:var(--direct);--ct:var(--direct-t)}
+.pb-relay{--c:var(--relay);--ct:var(--relay-t)}
+.pb-self{--c:var(--self);--ct:var(--self)}
+.pb-offline{--c:var(--offline);--ct:var(--offline-t)}
+.pb-track{display:grid;grid-template-columns:8px 1fr 8px 3.2fr 8px 1fr 8px 1fr 8px 1fr 8px;align-items:start;padding:0 14px 18px 18px}
+.pb-n{width:8px;height:8px;border-radius:50%;background:var(--c);position:relative;z-index:1}
+.pb-n.hollow{background:var(--surface);box-shadow:inset 0 0 0 2px var(--c)}
+.pb-n span,.pb-hop span{position:absolute;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:1.2;color:var(--ink-2)}
+.pb-s{height:0;border-top:2px solid var(--c);margin-top:3px;position:relative}
+.pb-relay .pb-s,.pb-self .pb-s{border-top-style:dashed}
+.pb-offline .pb-s{border-top-style:dotted}
+.pb-hop{position:absolute;left:50%;top:-6px;width:10px;height:10px;margin-left:-5px;background:var(--surface);border:2px solid var(--c);border-radius:2px;z-index:1}
+.pb-hop span{color:var(--ct);font-weight:500}
+.pb-flow{display:none;position:absolute;top:-4px;left:0;width:6px;height:6px;border-radius:50%;background:var(--c);animation:flow 1.5s linear infinite}
+.pb-flow+.pb-flow{animation-delay:-.75s}
+.is-flow .pb-flow{display:block}
+@keyframes flow{from{left:0}to{left:calc(100% - 6px)}}
+.pb-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px}
+.pb-state{font-size:13px;font-weight:600;color:var(--ct);white-space:nowrap}
+.pb-nums{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.pb-nums b{font-weight:500;color:var(--ink)}
+.pb-warn{font-size:12px;color:var(--ct);padding:0 2px;margin-top:-4px}
+.pbcard{width:100%;padding:12px 12px 10px;text-align:left;display:block}
+.pbcard:hover{border-color:var(--ink-2)}
+.pb.large .pb-track{padding-bottom:22px}
+.pb.large .pb-n span,.pb.large .pb-hop span{font-size:13px}
+.pb.large .pb-state{font-size:17px}
+.pb.large .pb-nums{font-size:13px}
+
+/* ---------- 电平 ---------- */
+.lv{display:flex;align-items:center;gap:2px;height:28px}
+.lv i{flex:1;min-width:2px;max-width:4px;border-radius:2px;background:var(--line);height:14%}
+.lv.on i{background:var(--rec);height:var(--h);animation:lv var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
+@keyframes lv{0%{height:12%}100%{height:var(--h)}}
+.lv.lg{height:64px;gap:3px}
+.lv.lg i{max-width:5px}
+.lv.xs{height:16px;width:22px;gap:2px}
+.lv.xs i{max-width:3px}
+.lv.xs.on i{background:#fff}
+
+/* ---------- 录音（紧凑） ---------- */
+.rec{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.rec-top{display:flex;align-items:center;justify-content:space-between}
+.rec-state{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.rec.is-on .rec-state{color:var(--rec-t)}
+.recdot{width:8px;height:8px;border-radius:50%;background:var(--rec);flex:none}
+.rec .timer{font-size:22px;line-height:1.2}
+.timer.idle{color:var(--ink-2)}
+.rec-src{display:flex;flex-wrap:wrap;gap:6px}
+.rec-act{display:flex;gap:8px}
+
+/* ---------- 模块 ---------- */
+.wall{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 0}
+.mod{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px 10px;display:flex;flex-direction:column;gap:8px;position:relative;min-width:0}
+.mod[data-act]{cursor:pointer}
+.mod[data-act]:hover{border-color:#B9C2CA}
+.mod-full{grid-column:span 2}
+.mod-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px}
+.mod-t{font-size:15px;font-weight:600;line-height:1.3;text-align:left}
+.mod-b{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:0}
+.mod-src{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ink-2);margin-top:auto;padding-top:2px;line-height:1.35}
+.mod-src .ic{color:var(--offline)}
+.mod.is-new{box-shadow:0 0 0 2px var(--brand);border-color:var(--brand)}
+.newtag{font-size:12px;color:var(--brand);font-weight:600}
+.big{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:22px;font-weight:600;line-height:1.2}
+.big small{font-family:var(--font);font-size:13px;font-weight:500;margin-left:2px}
+.mrow{display:flex;align-items:center;gap:8px;padding:6px 0;width:100%;text-align:left;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow .row-main .row-t{font-size:13px;font-weight:500}
+.bul{display:flex;gap:8px;align-items:baseline;font-size:13px;line-height:1.45}
+.bul::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--ink-2);flex:none;transform:translateY(-3px)}
+.bul .tx{flex:1;min-width:0}
+.srcbtn{font-family:var(--num);font-size:12px;color:var(--brand);white-space:nowrap;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--brand) 8%,transparent)}
+.srcbtn:hover{background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.kv{display:flex;gap:12px;font-size:12px;color:var(--ink-2)}
+.kv b{color:var(--ink);font-weight:600}
+.mini-draft{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:var(--ground)}
+.mini-draft p{font-size:13px;line-height:1.45}
+.mini-draft .acts{display:flex;gap:6px;align-items:center}
+.mod.chip-mod{width:156px;flex:none;padding:10px 12px 8px;gap:4px;scroll-snap-align:start}
+.chip-mod .mod-t{font-size:13px}
+.chip-mod .mod-b{font-size:12px;gap:2px}
+.chip-mod .mod-src{font-size:12px}
+.chip-mod .big{font-size:17px}
+.mod-edit{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:-2px -6px 0;padding-top:6px;border-top:1px solid var(--line)}
+.mod-edit .sp{flex:1}
+.is-edit .mod{border-style:dashed;border-color:#AEB8C1}
+.is-edit .mod-b{opacity:.55;pointer-events:none}
+.grip{cursor:grab;touch-action:none}
+.dragging{box-shadow:var(--shadow)!important;transform:scale(1.02);z-index:5;opacity:.96}
+.edit-tip{font-size:13px;color:var(--ink-2);padding:0 16px 10px}
+
+/* ---------- 底部弹层 ---------- */
+.scrim{position:absolute;inset:0;background:rgba(22,32,42,.32);z-index:60}
+.scrim.anim{animation:fade .2s ease-out}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 28px);background:var(--surface);border-radius:20px 20px 0 0;box-shadow:var(--shadow);z-index:61;display:flex;flex-direction:column;outline:none}
+.sheet.anim{animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.tall{height:calc(100% - 28px)}
+@keyframes up{from{transform:translateY(100%)}}
+.grabber{width:36px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;flex:none}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 16px;flex:none}
+.sheet-h h2{font-size:17px;font-weight:600;line-height:1.3;outline:none}
+.sheet-h .sub{font-size:12px;color:var(--ink-2)}
+.sheet-b{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 40px;display:flex;flex-direction:column;gap:12px;flex:1}
+.sheet-f{flex:none;padding:10px 16px 34px;border-top:1px solid var(--line);display:flex;gap:8px;background:var(--surface);border-radius:0}
+.sheet .list{margin:0 -16px}
+.sheet .sec-h{padding:10px 0 0}
+.box{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.55}
+.box.warn{background:color-mix(in srgb,var(--relay) 8%,var(--surface));border-color:color-mix(in srgb,var(--relay) 35%,transparent)}
+.box.info{background:var(--ground);border-color:var(--ground)}
+.box h3{font-size:13px;font-weight:600}
+.box .row-l{display:flex;justify-content:space-between;gap:12px}
+.box .row-l span:first-child{color:var(--ink-2)}
+.cmp{width:100%;border-collapse:collapse;font-size:13px}
+.cmp th,.cmp td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.cmp th{font-weight:500;color:var(--ink-2);font-size:12px}
+.cmp td.num,.cmp th.num{text-align:right}
+.cmp .pick{background:color-mix(in srgb,var(--brand) 8%,transparent);font-weight:600}
+.checkrow{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;cursor:pointer}
+.checkrow input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--brand);flex:none}
+.input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;background:var(--surface)}
+
+/* 系统文件选择器（模拟） */
+.sys-note{font-size:12px;color:var(--ink-2);text-align:center;padding:2px 0 4px}
+.sysbar{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--line)}
+.sysbar b{font-size:15px;font-weight:600}
+.crumb{font-size:12px;color:var(--ink-2);padding:8px 16px 4px}
+.frow{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:15px}
+.frow .ic{color:var(--brand)}
+.frow.dim{color:var(--ink-2)}
+.frow.dim .ic{color:var(--offline)}
+
+/* 源选择 */
+.srow{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;width:100%;text-align:left;background:var(--surface);position:relative}
+.srow+.srow::before{content:"";position:absolute;top:0;left:60px;right:0;border-top:1px solid var(--line)}
+.srow .row-ic{margin-top:2px}
+.srow .row-main{gap:2px}
+.srow.sel .row-ic{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.srow.off{color:var(--ink-2)}
+.srow.off .row-ic{opacity:.6}
+.srow .act{align-self:center;flex:none}
+.radiodot{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);align-self:center;flex:none;display:grid;place-items:center}
+.sel .radiodot{border-color:var(--brand);background:var(--brand);color:#fff}
+.lvl{font-size:13px;font-weight:600;color:var(--ink);padding:14px 0 6px;display:flex;align-items:center;gap:8px}
+.lvl .n{font-family:var(--num);width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:grid;place-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* 详情 */
+.nb{display:flex;align-items:center;height:44px;padding:0 4px;position:sticky;top:0;background:var(--ground);z-index:3}
+.nb .back{display:flex;align-items:center;gap:0;color:var(--brand);font-size:15px;padding:0 10px 0 4px;height:44px;border-radius:8px}
+.nb h2{position:absolute;left:84px;right:84px;text-align:center;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nb .nb-r{margin-left:auto}
+.dh{padding:4px 16px 12px;display:flex;flex-direction:column;gap:6px}
+.dh h1{font-size:22px;line-height:1.25;font-weight:600}
+.dh-m{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--ink-2)}
+.tabs{display:flex;margin:0 16px 12px;background:#E1E6EA;border-radius:10px;padding:2px;gap:2px}
+.tabs button{flex:1;height:32px;border-radius:8px;font-size:13px;color:var(--ink-2);font-weight:500;text-align:center}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.blk{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.blk h3{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.blk h3 .muted{font-weight:400;font-size:12px}
+.line{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 16px;background:var(--surface);position:relative;scroll-margin-top:60px}
+.line+.line::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+.line .lt{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-2);grid-row:span 2;padding-top:2px;width:56px}
+.line .lw{font-size:12px;font-weight:600;color:var(--ink-2)}
+.line .lx{font-size:15px;line-height:1.6}
+.line.hl{background:color-mix(in srgb,var(--brand) 9%,var(--surface))}
+.fix{color:inherit;border-bottom:2px dotted var(--brand);padding:0 1px;border-radius:2px;background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.fix.num-chk{border-bottom-color:var(--relay);background:color-mix(in srgb,var(--relay) 10%,transparent)}
+.fix.undone{border-bottom-style:dashed;border-bottom-color:var(--offline);background:transparent}
+.fixmark{display:inline-block;font-size:12px;color:var(--relay-t);margin-left:4px}
+.switchline{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:12px;color:var(--ink-2);background:var(--ground)}
+.switchline::before,.switchline::after{content:"";flex:1;border-top:1px dashed #AEB8C1}
+.steps{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:center;padding:7px 0;font-size:13px;position:relative}
+.step .sd{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--surface);justify-self:center;position:relative;z-index:1}
+.step+.step::before{content:"";position:absolute;left:9px;top:-8px;height:16px;border-left:2px solid var(--line)}
+.step.done .sd{border-color:var(--direct);background:var(--direct)}
+.step.cur .sd{border-color:var(--brand);box-shadow:inset 0 0 0 3px var(--surface);background:var(--brand)}
+.step.wait .sd{border-color:var(--offline)}
+.step.cur{font-weight:600}
+.step .sv{font-size:12px;color:var(--ink-2);font-weight:400}
+.progress{height:4px;border-radius:2px;background:var(--ground);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--brand);border-radius:2px}
+
+/* 选轨时间条 */
+.trk{display:flex;flex-direction:column;gap:6px;position:relative}
+.trk-axis{display:flex;justify-content:space-between;font-family:var(--num);font-size:12px;color:var(--ink-2);position:relative;height:16px}
+.trk-axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.trk-axis span:first-child{transform:none}
+.trk-axis span:last-child{transform:translateX(-100%)}
+.trk-row{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center}
+.trk-row .tn{font-size:12px;color:var(--ink-2);line-height:1.3}
+.trk-bar{display:flex;height:32px;gap:2px;position:relative}
+.trk-seg{height:100%;border-radius:6px;background:var(--ground);border:1px solid var(--line);font-size:12px;color:var(--ink-2);display:flex;align-items:center;justify-content:center;gap:4px;padding:0 4px;overflow:hidden}
+.trk-seg.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.trk-seg.on.manual{background:var(--ink);border-color:var(--ink)}
+.trk-seg:hover{filter:brightness(.96)}
+.trk-mark{position:absolute;top:18px;bottom:0;border-left:2px dashed var(--ink);pointer-events:none}
+.trk-mark span{position:absolute;bottom:100%;left:-1px;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;background:var(--surface);padding:0 4px;margin-bottom:-14px}
+.segc2{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.segc2:first-of-type{border-top:0}
+.segc2 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.segc2 .top b{font-size:13px}
+.segc2 p{font-size:13px;line-height:1.5}
+
+/* 提醒草稿 */
+.draft{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.draft-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.draft-k{font-size:12px;color:var(--ink-2)}
+.draft-t{font-size:15px;line-height:1.45;font-weight:500}
+.draft-m{font-size:12px;color:var(--ink-2);line-height:1.5}
+.draft-act{display:flex;gap:8px}
+.cards{display:flex;flex-direction:column;gap:10px;padding:0 16px}
+
+/* 插件市场 */
+.prow{display:flex;gap:12px;align-items:center;padding:12px 16px;background:var(--surface);position:relative;width:100%;text-align:left}
+.prow+.prow::before{content:"";position:absolute;top:0;left:60px;right:0;border-top:1px solid var(--line)}
+.p-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand)}
+.p-ic.c{background:color-mix(in srgb,var(--self) 10%,transparent);color:var(--self)}
+.perm{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--ground);font-size:12px}
+.perm.hot{background:color-mix(in srgb,var(--relay) 14%,transparent);color:var(--relay-t)}
+.ilist{display:flex;flex-direction:column;gap:8px}
+.ilist li{display:flex;gap:10px;align-items:center;font-size:13px}
+.ilist .ok{color:var(--direct)}
+.ilist .todo{color:var(--offline)}
+.sig-ok{color:var(--direct-t);font-weight:600}
+.sig-no{color:var(--relay-t);font-weight:600}
+
+/* 开关 */
+.sw{width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(22,32,42,.25);transition:transform .15s}
+.sw[aria-checked=true]{background:var(--direct)}
+.sw[aria-checked=true]::after{transform:translateX(18px)}
+.sw:disabled{opacity:.5}
+
+/* ---------- B 时间线 ---------- */
+.pin-h{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 4px}
+.pins{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 6px;scroll-snap-type:x mandatory;scroll-padding:16px;scrollbar-width:none}
+.pins::-webkit-scrollbar{display:none}
+.pin-add{width:96px;flex:none;border:1px dashed var(--ink-2);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--ink);scroll-snap-align:start}
+.pin-add:hover{background:var(--surface)}
+.tl-h{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 6px}
+.tl{padding:0 16px 120px 0}
+.tl-i{display:grid;grid-template-columns:54px 18px 1fr;position:relative}
+.tl-i::before{content:"";position:absolute;left:62px;top:0;bottom:0;border-left:2px solid var(--line)}
+.tl-i:last-child::before{bottom:auto;height:22px}
+.tl-time{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-2);text-align:right;padding-top:14px;padding-right:2px}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--offline);margin:18px 0 0 4px;position:relative;z-index:1;box-shadow:0 0 0 3px var(--ground)}
+.tl-dot.d-rec{background:var(--rec)}
+.tl-dot.d-done{background:var(--direct)}
+.tl-dot.d-work{background:var(--brand)}
+.tl-dot.d-plug{background:var(--surface);box-shadow:0 0 0 3px var(--ground),inset 0 0 0 2px var(--ink-2)}
+.tl-dot.d-now{background:var(--brand);width:10px;height:10px}
+.tl-card{margin:6px 0 6px 6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tl-card[data-act]{cursor:pointer}
+.tl-card[data-act]:hover{border-color:#B9C2CA}
+.tl-card .k{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:6px;justify-content:space-between}
+.tl-card .t{font-size:15px;font-weight:600;line-height:1.35}
+.tl-card .m{font-size:12px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.tl-card.plug{background:#FAFBFC}
+.tl-now{display:flex;align-items:center;gap:8px;padding:14px 0 6px 6px;font-size:13px;font-weight:600;color:var(--brand)}
+.fab{position:absolute;right:16px;bottom:44px;z-index:40;display:flex;align-items:stretch;height:52px;border-radius:999px;box-shadow:var(--shadow);background:var(--surface);overflow:hidden;border:1px solid var(--line)}
+.fab .fab-src{display:flex;align-items:center;gap:6px;padding:0 12px 0 14px;font-size:13px;color:var(--ink);border-right:1px solid var(--line)}
+.fab .fab-go{display:flex;align-items:center;gap:6px;padding:0 18px 0 14px;background:var(--brand);color:#fff;font-weight:600;font-size:15px}
+.fab.on{background:var(--ink);border-color:var(--ink);color:#fff;padding:0 18px;gap:10px;align-items:center}
+.fab.on .timer{font-size:17px}
+
+/* ---------- C 录音机 ---------- */
+.c-page{padding-bottom:240px}
+.c-brand{font-size:15px;font-weight:600}
+.hd-c{align-items:center;padding-top:2px;padding-bottom:8px}
+.pb-lg{padding:14px 14px 12px}
+.recorder{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 20px 0;text-align:center}
+.src-block{display:flex;flex-direction:column;align-items:center;gap:4px}
+.src-block .lab{font-size:12px;color:var(--ink-2)}
+.src-btn{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;padding:6px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.src-btn:hover{border-color:var(--ink-2)}
+.src-btn .chip-sub{font-size:13px}
+.big-timer{font-size:34px;line-height:1.1}
+.recorder .lv{width:100%}
+.bigrec{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.bigrec .circ{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;box-shadow:0 0 0 4px var(--surface),0 0 0 5px var(--line)}
+.bigrec.on .circ{background:var(--rec)}
+.bigrec .sq{width:24px;height:24px;border-radius:5px;background:#fff}
+.bigrec.on{color:var(--rec-t)}
+.rec-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.drawer{position:absolute;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-radius:20px 20px 0 0;box-shadow:0 -1px 0 var(--line),0 -8px 24px rgba(22,32,42,.08);display:flex;flex-direction:column;transition:height .28s cubic-bezier(.2,.8,.2,1)}
+.drawer.half{height:226px}
+.drawer.full{height:calc(100% - 52px)}
+.drawer.dragging-d{transition:none}
+.drawer-handle{height:22px;width:100%;display:grid;place-items:center;flex:none;cursor:grab;touch-action:none}
+.drawer-handle .gb{width:36px;height:5px;border-radius:3px;background:var(--line)}
+.drawer-h{display:flex;align-items:center;justify-content:space-between;padding:0 8px 4px 16px;flex:none}
+.drawer-h h2{font-size:15px;font-weight:600}
+.drawer-b{flex:1;overflow:hidden;padding-bottom:40px}
+.drawer.full .drawer-b{overflow-y:auto}
+.drawer .wall{padding-top:4px}
+.drawer .mod{min-height:124px}
+
+
+/* ---------- 补充 ---------- */
+.c-direct{color:var(--direct-t)} .c-relay{color:var(--relay-t)} .c-self{color:var(--self)} .c-offline{color:var(--ink-2)}
+.olist{display:flex;flex-direction:column;gap:6px}
+.olist li{display:grid;grid-template-columns:18px 1fr;gap:6px;font-size:13px;line-height:1.5}
+.olist .num{font-weight:600;color:var(--brand)}
+.kv{flex-wrap:wrap;gap:4px 12px}
+.lv{justify-content:center}
+.rec .lv{justify-content:space-between}
+.page.sub{z-index:45}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:54px;z-index:90;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;font-size:13px;line-height:1.4;padding:10px 14px;border-radius:12px;box-shadow:var(--shadow)}
+.toast-a{color:#AFC0FF;font-weight:600;white-space:nowrap}
+.v-B .toast{bottom:110px}
+.has-sheet .toast{bottom:auto;top:54px}
+.dh .chip{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.bigrec .circ{flex:none}
+.trk-cut{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dashed var(--ink);margin-left:-1px;pointer-events:none}
+.trk-axis .cutl{font-weight:600;color:var(--ink)}
+.dh .chips{margin-top:2px}
+.srow:disabled{opacity:.55}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .lv.on i{height:var(--h)}
+  .is-flow .pb-flow{display:none}
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1179px){
+  .stage{grid-template-columns:410px minmax(300px,440px);gap:28px}
+  .col-phone{grid-column:1;grid-row:1/span 2}
+  .col-left{grid-column:2;grid-row:1;position:static}
+  .col-right{grid-column:2;grid-row:2;position:static}
+}
+@media (max-width:819px){
+  .stage{grid-template-columns:minmax(0,440px)}
+  .col-phone,.col-left,.col-right{grid-column:1;grid-row:auto}
+  .vsw{flex-direction:row}
+  .vbtn{flex:1;grid-template-columns:1fr}
+  .vbtn .vl{grid-row:auto}
+  .vbtn .vd{display:none}
+}
+@media (max-width:500px){
+  body{overflow:hidden}
+  .topnav,.col-left,.col-right,.foot{display:none}
+  .strip{display:flex;align-items:center;gap:8px;height:40px;padding:0 8px;background:var(--ground);border-bottom:1px solid var(--line);position:relative;z-index:40}
+  .strip .segc{flex:1}
+  .strip .segc button{height:30px;font-size:12px}
+  .strip-btn{height:30px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;background:var(--surface);border:1px solid var(--line)}
+  .strip-btn[aria-expanded=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .stage{display:block;padding:0}
+  .device{width:100%;padding:0;border-radius:0;background:none}
+  .screen{width:100%;height:calc(100vh - 40px);height:calc(100dvh - 40px);border-radius:0}
+  .sbar,.homebar{display:none}
+  .rbar{display:flex;align-items:center;gap:6px;height:26px;flex:none;padding:0 12px;background:var(--rec-t);color:#fff;font-size:12px;font-weight:600}
+  .rbar-dot{width:7px;height:7px;border-radius:50%;background:#fff}
+  .rbar-src{margin-left:auto;font-weight:500;opacity:.92}
+  .npanel{position:fixed;top:40px;left:0;right:0;bottom:0;z-index:50;overflow-y:auto;background:var(--ground);padding:16px 16px 40px;flex-direction:column;gap:16px}
+  .npanel.open{display:flex}
+  .npanel .navrow{display:flex;flex-wrap:wrap;gap:6px}
+  .fab{bottom:20px}
+  .has-sheet .toast{top:10px}
+  .page{padding-bottom:28px}
+  .sheet-f{padding-bottom:16px}
+}
+</style>
+</head>
+<body>
+<header class="topnav">
+  <span class="brand">OneOnly Mic</span>
+  <nav aria-label="原型页面">
+    <a class="navlink" aria-current="page" href="oneonly-v2-mobile.html">手机三版</a>
+    <a class="navlink" href="oneonly-v2-macos.html">macOS 电脑端</a>
+    <a class="navlink" href="oneonly-v2-framework.html">软件框架</a>
+  </nav>
+</header>
+<div class="strip" id="strip"></div>
+<div class="npanel" id="npanel" aria-label="演示与说明"></div>
+<main class="stage">
+  <aside class="col-left" id="colLeft" aria-label="版本与演示控制"></aside>
+  <div class="col-phone">
+    <div class="device"><div class="screen" id="screen"><div class="app" id="app"></div></div></div>
+  </div>
+  <aside class="col-right" id="colRight" aria-label="这一版的说明"></aside>
+</main>
+<footer class="foot">人名、设备、会议内容均为虚构示例；时长与识别结果为示意。原型状态只在内存里模拟，刷新即重置。</footer>
+<div id="pop" role="tooltip" hidden></div>
+<div class="sr" aria-live="polite" id="live"></div>
+<script>
+'use strict';
+/* ==========================================================
+   OneOnly Mic v2 · 手机三版原型
+   数据全部是虚构示例，状态只在内存里，刷新即重置。
+   ========================================================== */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+
+/* ---------- 图标：24 网格、1.75 描边、圆角端点 ---------- */
+const ICONS = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
+  plug: '<path d="M9 3v5M15 3v5"/><path d="M7 8h10v3a5 5 0 0 1-10 0z"/><path d="M12 16v5"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  pkg: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  grip: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  up: '<path d="M6 15l6-6 6 6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  play: '<path d="M8 5.5v13l10-6.5z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  computer: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  history: '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5M12 7.5V12l3 2"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  import: '<path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  quote: '<path d="M7 7h4v4c0 3-2 5-4 6M14 7h4v4c0 3-2 5-4 6"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  wave: '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  cloud: '<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18z"/>',
+  grid: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/>'
+};
+function ic(name, size = 20, cls = '') {
+  return `<svg class="ic ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+
+/* ---------- 【待确认】原因 ---------- */
+const TBC = {
+  magpie: '插件市场参考的「Magpie 类市场」按调研理解为 yetone/magpie（registry.json + PR 审核），需要 M 确认。见 research §8。',
+  relayLimit: 'iroh 公共中继限速、无可用性保证，但具体限速数值没有公开；开源 App 默认用 n0 的生产中继是否符合条款也待确认。见 research §2、§10。',
+  airpods: 'iOS 26 起，支持的 AirPods 才有高质量录音选项；具体支持哪些机型、采样率多少还没查到。见 research §3。',
+  vendorP: '录音卡 P 需要厂商 SDK 和厂商账号；SDK 对开源项目是否开放没查到。见 research §4。',
+  dsh: 'DSH 仍是开发者预览版（v0.3.0-rc.4），插件 API 稳定性和正式版时间未知。见 research §1。',
+  asrPerf: '各本地模型在 Mac 上的实际倍速和峰值内存是示意数字，需要实测。见 research §6。',
+  c1: '录音卡 C1 的导出方式取决于厂商是否开放，目前只能经厂商 App 分享导入。见 research §4。',
+  devices: '更多录音设备类型（其他录音卡、相机、会议终端等）的接入方式还没调研。'
+};
+const SUG = {
+  sandbox: '手机模块参考 Magpie 的 page/panels + permissions：在沙箱里渲染，不能联网，只能读声明过的数据。这是本方案的设计主张，不是已定事实。',
+  registry: '市场分发参考 Magpie 的 registry.json + PR 审核，再补上包签名和作者公钥。这是本方案的设计主张。',
+  other: '多设备并行 = 手机实时录 1 路 + 其他设备各自内录、事后导入，由电脑对齐选轨。'
+};
+const tbc = k => `<button type="button" class="tag tbc" data-tip="${esc(TBC[k])}" aria-label="待确认：${esc(TBC[k])}">待确认</button>`;
+const sug = k => `<button type="button" class="tag sug" data-tip="${esc(SUG[k])}" aria-label="建议：${esc(SUG[k])}">建议</button>`;
+const repl = () => '<span class="tag repl">可替换</span>';
+
+/* ---------- 连接五种状态（规范 §2.2） ---------- */
+const CONN = {
+  lan: { name: '局域网直连', short: '局域网直连', rtt: 6, cls: 'direct', desc: '手机和家里的 Mac mini 在同一 Wi-Fi，录音直接送到电脑。' },
+  wan: { name: '公网直连', short: '公网直连', rtt: 38, cls: 'direct', desc: '手机用蜂窝网络，和家里的 Mac mini 直接连通，不经过中继。' },
+  relay: { name: '经官方中继（限速）', short: '经官方中继', rtt: 160, cls: 'relay', hop: '官方中继', desc: '暂时连不通直连，经官方轻量中继转发。可能较慢，不保证可用。' },
+  self: { name: '经自建中继', short: '经自建中继', rtt: 72, cls: 'self', hop: '自建中继', desc: '经你自己的中继 relay.linzx.home 转发。' },
+  offline: { name: '电脑离线 · 排队中', short: '电脑离线', rtt: null, cls: 'offline', desc: '家里的 Mac mini 睡眠或关机。' }
+};
+const CONN_ORDER = ['lan', 'wan', 'relay', 'self', 'offline'];
+
+/* ---------- 采集源四级（规范 §2.1） ---------- */
+const DEV = {
+  mic: { name: '本机麦克风', level: 1, icon: 'phone', desc: '手机自带，前台点开始后可锁屏长录' },
+  w2: { name: '无线耳机 W2', level: 1, icon: 'headphones', bt: true, desc: '蓝牙耳机，走通话协议' },
+  m2: { name: '领夹麦 M2 接收器', level: 1, icon: 'plug', desc: 'USB-C 插手机当输入设备；发射器同时内录，可事后导入第二轨' },
+  m2tx: { name: '领夹麦 M2 发射器', level: 2, icon: 'plug', desc: '发射器内录，事后导入' },
+  r7: { name: '录音笔 R7', level: 2, icon: 'folder', desc: 'U 盘式。用系统文件选择器选文件夹导入，也可以直接插电脑导入' },
+  c1: { name: '录音卡 C1', level: 3, icon: 'share', desc: '先同步到厂商 App，再从厂商 App「分享到 OneOnly Mic」' },
+  p: { name: '录音卡 P', level: 4, icon: 'pkg', desc: '需要安装厂商适配插件并登录厂商账号' },
+  s3: { name: '录音卡 S3', level: 4, icon: 'ban', off: true, desc: '只能经厂商云导出，无法交给你的电脑' }
+};
+const HOW = { live: '手机实时', file: '文件导入', share: '厂商 App 分享导入' };
+
+/* ---------- 插件（规范 §2.5）；module = 手机首页模块 ---------- */
+const PLUG = {
+  history: { name: '对话历史', author: 'OneOnly 官方', ver: '1.0.0', signed: true, builtin: true, icon: 'list', perms: ['读逐字稿'], runs: '本机', pc: '识别、索引',
+    module: { title: '最近对话', reads: '读取对话列表', size: 'full' } },
+  schedule: { name: '日程与重点', author: 'OneOnly 官方', ver: '1.0.0', signed: true, builtin: true, icon: 'calendar', perms: ['读今日纪要', '读日程'], runs: '本机', pc: '抽取提醒草稿与重点',
+    module: { title: '日程与重点', reads: '读取日程和提醒草稿', size: 'full' }, cards: '提醒草稿卡' },
+  settings: { name: '设置', author: 'OneOnly 官方', ver: '1.0.0', signed: true, builtin: true, icon: 'sliders', perms: [], runs: '本机', pc: '—',
+    module: { title: '设置', reads: '只是入口，不读数据', size: 'half' } },
+  notes: { name: '会议纪要', author: 'OneOnly 官方', ver: '1.2.0', signed: true, icon: 'doc', perms: ['读逐字稿', '读今日纪要', '读日程'], runs: '本机', pc: '生成纪要、决策、待办', index: 'official',
+    module: { title: '最近会议纪要', reads: '读取今日纪要', size: 'full' }, cards: '纪要卡、决策卡' },
+  lexicon: { name: '词库校对', author: 'OneOnly 官方', ver: '1.0.3', signed: true, icon: 'book', perms: ['读逐字稿', '读日程'], runs: '本机', pc: '按词库、日程、领域校对', index: 'official',
+    module: { title: '本周校对', reads: '读取校对记录', size: 'half' } },
+  decisions: { name: '决策追踪', author: '社区 · @ke-lab', ver: '0.4.1', signed: true, icon: 'flag', perms: ['读今日纪要', '读逐字稿'], runs: '本机', pc: '跨会议追踪决策', index: 'community',
+    module: { title: '未落实的决策', reads: '读取今日纪要和历史决策', size: 'half' }, cards: '决策跟进卡' },
+  insight: { name: '访谈洞察', author: '社区 · @uxnotes', ver: '0.9.0', signed: true, icon: 'quote', perms: ['读逐字稿', '使用云端模型'], runs: '需要云端模型', pc: '从访谈抽痛点和原话', index: 'community',
+    module: { title: '用户原话摘录', reads: '读取访谈逐字稿', size: 'full' }, cards: '原话摘录卡' },
+  daily: { name: '每日回顾', author: '社区 · @dayloop', ver: '0.3.2', signed: false, icon: 'sun', perms: ['读今日纪要', '读日程'], runs: '本机', pc: '晚上汇总当天录音', index: 'community',
+    module: { title: '今天的 3 件事', reads: '读取今日纪要和日程', size: 'full' }, cards: '今天的 3 件事卡' },
+  calendar: { name: '待办导出到日历', author: '社区 · @calbridge', ver: '1.1.0', signed: true, icon: 'calendar', perms: ['读今日纪要', '写日历'], runs: '本机', pc: '确认后写入系统日历', index: 'community', module: null },
+  classnote: { name: '课堂笔记', author: '社区 · @studyroom', ver: '0.2.0', signed: false, icon: 'book', perms: ['读逐字稿'], runs: '本机', pc: '讲座分章节', index: 'community',
+    module: { title: '本周课程要点', reads: '读取逐字稿', size: 'half' } }
+};
+const MARKET = ['notes', 'lexicon', 'decisions', 'insight', 'daily', 'calendar', 'classnote'];
+const HOT_PERMS = ['写日历', '联网', '使用云端模型'];
+
+/* ---------- 录音状态 ---------- */
+const STAGES = ['待传', '传输中', '排队中', '识别中', '校对中', '插件处理中', '已完成'];
+const DUR = { '待传': 1100, '传输中': 3200, '排队中': 1300, '识别中': 3600, '校对中': 1700, '插件处理中': 1700 };
+const PIPE = ['接收', '对齐选轨', '识别', '校对', '插件处理', '回传手机'];
+const ST_CLS = { '录音中': 'st-rec', '待传': 'st-wait', '传输中': 'st-move', '排队中': 'st-queue', '识别中': 'st-work', '校对中': 'st-work', '插件处理中': 'st-work', '已完成': 'st-done', '失败，可重试': 'st-fail', '已归档': 'st-arch' };
+const DAYS = { today: '今天 12-18 周五', '12-17': '昨天 12-17 周四', '12-15': '12-15 周二' };
+
+/* ---------- 逐字稿（虚构） ---------- */
+const LINES = {
+  R1: [
+    { id: 'l1', t: '09:30:12', who: '林知夏', tx: '好，开始吧。今天三件事：二期上线时间、麦克风模组、测试报告。' },
+    { id: 'l2', t: '09:33:40', who: '发言人 2', tx: '二期的功能已经冻结了，剩下就是定日子。' },
+    { id: 'l3', t: '09:36:05', who: '发言人 3', tx: '模组原来的供应商交期拉到八周，我建议换一家，新报价还没回。' },
+    { id: 'l4', t: '09:41:05', who: '发言人 2', tx: '那就定了，{f1}一月八号周五上线。' },
+    { id: 'l5', t: '09:43:20', who: '发言人 3', tx: '那新模组的样品最晚{f2}要到。' },
+    { id: 'l6', t: '09:47:30', who: '林知夏', tx: '报价我周一十点前跟供应商确认。' },
+    { switchAt: 1 },
+    { id: 'l7', t: '09:58:10', who: '小周', tx: '测试报告我周一下班前交。' },
+    { id: 'l8', t: '10:12:40', who: '林知夏', tx: '好，今天就到这。' }
+  ],
+  R2: [
+    { id: 'r2l1', t: '11:20:30', who: '阿乔', tx: '图标现在的角太硬了，我想改得更圆一点。' },
+    { id: 'r2l2', t: '11:24:10', who: '林知夏', tx: '可以，和新外壳也更搭。' },
+    { id: 'r2l3', t: '11:30:05', who: '阿乔', tx: '那我下周二给你两版，你挑。' }
+  ],
+  Y1: [
+    { id: 'y1l1', t: '15:02:10', who: '林知夏', tx: '今天把二期方案过一遍，重点是模组和测试排期。' },
+    { id: 'y1l2', t: '15:20:45', who: '发言人 2', tx: '上线时间先放到周五的周会上定。' }
+  ],
+  D1: [
+    { id: 'd1l1', t: '16:01:20', who: '林知夏', tx: '先列一下要问供应商的三个问题：交期、单价、样品。' }
+  ]
+};
+const MINUTES = {
+  R1: { label: '会议纪要',
+    sum: [{ tx: '确认蓝桥二期 1 月 8 日上线', line: 'l4' }, { tx: '麦克风模组换供应商，待报价', line: 'l3' }, { tx: '测试报告周一交', line: 'l7' }],
+    dec: [{ tx: '蓝桥二期 1 月 8 日（周五）上线', line: 'l4', at: '09:41', who: '发言人 2' }] },
+  R2: { label: '要点', sum: [{ tx: 'App 图标改成更圆的角', line: 'r2l1' }, { tx: '下周二给两版', line: 'r2l3' }], dec: [] },
+  Y1: { label: '会议纪要', sum: [{ tx: '过了一遍二期方案，上线时间留到周五周会定（示意）', line: 'y1l2' }], dec: [] },
+  D1: { label: '要点', sum: [{ tx: '要问供应商：交期、单价、样品（示意）', line: 'd1l1' }], dec: [] }
+};
+
+/* ---------- 选轨（R1 两轨） ---------- */
+const SEGS = {
+  R1: {
+    offset: '+1.2 秒', a: 'c1', b: 'w2', from: '09:30', mid: '09:52', to: '10:15', split: 22 / 45,
+    segs: [
+      { from: '09:30', to: '09:52', auto: 'c1', reason: '录音卡 C1 信噪比高 +9 dB，没有削波和断帧，识别置信度更高。',
+        m: { c1: { snr: '24 dB', clip: '0 处', drop: '0 处', conf: '0.93' }, w2: { snr: '15 dB', clip: '0 处', drop: '2 处', conf: '0.86' } } },
+      { from: '09:52', to: '10:15', auto: 'w2', reason: '录音卡 C1 这段有摩擦噪声、削波 3 处，换成无线耳机 W2。',
+        m: { c1: { snr: '17 dB', clip: '3 处', drop: '0 处', conf: '0.81' }, w2: { snr: '19 dB', clip: '0 处', drop: '0 处', conf: '0.90' } } }
+    ]
+  }
+};
+
+/* ---------- 每版说明（页面旁栏） ---------- */
+const VERS = {
+  A: {
+    name: '模块墙', line: '首页由插件模块拼成，可排序、可移除、可改大小',
+    idea: '首页就是一面由插件拼成的墙。路径条和紧凑录音控制钉在顶部，下面全是模块：装一个插件就多一块，用户自己决定顺序和宽窄。',
+    tries: ['点底部「添加模块」，安装「决策追踪」，回到首页看新出现的模块。', '点「编辑首页」，把「最近会议纪要」挪到最上面，再把「本周校对」改成整宽或移除。', '点「停止并保存」，看新录音在「最近对话」模块里一路推进到已完成。'],
+    pros: ['插件扩展最直观：装了什么、读什么数据，一眼看全。', '整宽/半宽让常用模块更大，次要的缩小。'],
+    cons: ['模块一多首页就变长，需要用户自己整理。', '录音只有紧凑控制，进门不如 C 醒目。'],
+    tbc: [['magpie', '插件市场参考的 Magpie 是否指 yetone/magpie', '添加模块'], ['dsh', 'DSH 插件 API 稳定性与正式版时间', '插件详情'], ['relayLimit', 'iroh 公共中继的具体限速与条款', '点路径条，切到经官方中继'], ['airpods', 'AirPods 高质量录音支持机型', '采集源（iOS）'], ['vendorP', '录音卡 P 的厂商 SDK 是否对开源开放', '采集源'], ['c1', '录音卡 C1 的导出方式', '采集源'], ['asrPerf', '本地模型在 Mac 上的倍速和内存', '设置 › 电脑上的处理'], ['devices', '更多录音设备类型', '采集源底部']]
+  },
+  B: {
+    name: '今日时间线', line: '今天发生的事排成一条线，插件产物插在线上',
+    idea: '以「今天发生了什么」为主线：录音、会议纪要、决策、提醒草稿按时间插在同一条线上。插件既能加顶部的置顶模块，也能往时间线加一种新卡片。',
+    tries: ['在时间线上找到「周二 12/23 看阿乔的两版图标」，点「确认，加入日程」。', '点右下角「开始录音」，录几秒后点计时胶囊，再「停止并保存」，看它在线顶推进。', '点置顶行末尾「添加模块」，安装「每日回顾」，看置顶行和时间线各多出什么。'],
+    pros: ['回顾一天最顺：产物就挨着产生它的录音。', '提醒草稿出现在发生的时间点，确认的上下文最完整。'],
+    cons: ['跨天找东西要进历史；置顶模块空间小，只能放摘要。', '录音入口是悬浮按钮，会遮住一部分内容。'],
+    tbc: [['magpie', '插件市场参考的 Magpie 是否指 yetone/magpie', '添加模块'], ['dsh', 'DSH 插件 API 稳定性与正式版时间', '插件详情'], ['relayLimit', 'iroh 公共中继的具体限速与条款', '点路径条，切到经官方中继'], ['airpods', 'AirPods 高质量录音支持机型', '悬浮按钮左侧采集源（iOS）'], ['vendorP', '录音卡 P 的厂商 SDK 是否对开源开放', '采集源'], ['c1', '录音卡 C1 的导出方式', '采集源'], ['asrPerf', '本地模型在 Mac 上的倍速和内存', '设置 › 电脑上的处理'], ['devices', '更多录音设备类型', '采集源底部']]
+  },
+  C: {
+    name: '录音机优先', line: '打开就是录音机，模块收在可上拉的抽屉里',
+    idea: '打开就能录：采集源、电平、计时和路径条占满上半屏。模块住在底部抽屉里，半开时露出 2 个，上拉看全部；插件往抽屉里加模块。',
+    tries: ['点「停止并保存」，再点采集源换成「无线耳机 W2」，看通话音质提示。', '上拉底部抽屉看全部模块，点「添加模块」安装一个插件。', '在演示控制里切到「电脑离线 · 排队中」，录一段再停止，看它停在待传；再切回公网直连。'],
+    pros: ['录音最快、最不容易误操作；连接状态最醒目。', '适合把手机当专用录音设备的场景。'],
+    cons: ['看结果要多一步（拉抽屉或进历史）。', '抽屉半开只露 2 个模块，插件多时不易发现。'],
+    tbc: [['airpods', 'AirPods 高质量录音支持机型', '采集源（iOS）'], ['relayLimit', 'iroh 公共中继的具体限速与条款', '点路径条，切到经官方中继'], ['vendorP', '录音卡 P 的厂商 SDK 是否对开源开放', '采集源'], ['c1', '录音卡 C1 的导出方式', '采集源'], ['magpie', '插件市场参考的 Magpie 是否指 yetone/magpie', '抽屉 › 添加模块'], ['dsh', 'DSH 插件 API 稳定性与正式版时间', '插件详情'], ['asrPerf', '本地模型在 Mac 上的倍速和内存', '设置 › 电脑上的处理'], ['devices', '更多录音设备类型', '采集源底部']]
+  }
+};
+
+/* ---------- 初始状态（三版共用） ---------- */
+function freshState() {
+  const now = performance.now();
+  return {
+    conn: 'wan', plat: 'ios',
+    clock0: 17 * 3600 + 12 * 60 + 18, t0: now,        // 模拟时钟从 17:12:18 开始走
+    src: 'mic', other: 'r7',
+    rec: { active: true, id: 'R4', start: now - (42 * 60 + 18) * 1000 },
+    sentMB: 182, consentAsk: true, consentSkip: false,
+    recs: [
+      { id: 'R4', day: 'today', start: '16:30', end: null, name: '（未命名）', type: '', st: '录音中', tracks: [{ dev: 'mic', how: 'live' }], other: 'r7', mb: 0 },
+      { id: 'R3', day: 'today', start: '14:00', end: '15:08', name: '客户访谈 · 陈老师', type: '访谈', st: '识别中', pct: 62, eta: '17:25', frozen: true, late: '录音笔 R7 的文件 16:55 才导入，晚到的这一轨触发重新对齐', tracks: [{ dev: 'mic', how: 'live' }, { dev: 'r7', how: 'file', at: '16:55' }], mb: 66 },
+      { id: 'R2', day: 'today', start: '11:20', end: '11:34', name: '和阿乔聊图标', type: '对话', st: '已完成', tracks: [{ dev: 'mic', how: 'live' }], mb: 14 },
+      { id: 'R1', day: 'today', start: '09:30', end: '10:15', name: '产品周会', type: '会议', st: '已完成', tracks: [{ dev: 'w2', how: 'live' }, { dev: 'c1', how: 'share', late: true }], mb: 44 },
+      { id: 'Y1', day: '12-17', start: '15:00', end: '16:10', name: '二期方案评审', type: '会议', st: '已完成', tracks: [{ dev: 'mic', how: 'live' }], mb: 68 },
+      { id: 'Y2', day: '12-17', start: '12:10', end: '12:40', name: '午饭闲聊', type: '对话', st: '已归档', note: 'Agent 判定无内容，已自动归档', tracks: [{ dev: 'mic', how: 'live' }], mb: 29 },
+      { id: 'D1', day: '12-15', start: '16:00', end: '16:20', name: '供应商电话前准备', type: '对话', st: '已完成', tracks: [{ dev: 'mic', how: 'live' }], mb: 19 }
+    ],
+    drafts: [
+      { id: 'd1', rec: 'R1', line: 'l6', text: '周一 12/22 10:00 前和供应商确认麦克风模组报价', who: '林知夏', when: '12/22 周一 10:00', sched: '供应商报价截止', sort: 1222.10, st: 'ok' },
+      { id: 'd2', rec: 'R1', line: 'l7', text: '周一 12/22 下班前提交测试报告', who: '小周', when: '12/22 周一 18:00', sched: '小周提交测试报告', sort: 1222.18, st: 'wait' },
+      { id: 'd3', rec: 'R2', line: 'r2l3', text: '周二 12/23 看阿乔的两版图标', who: '林知夏', when: '12/23 周二', sched: '看阿乔的两版图标', sort: 1223.0, st: 'wait' }
+    ],
+    fixes: {
+      f1: { rec: 'R1', line: 'l4', kind: 'fix', orig: '蓝乔二期', to: '蓝桥二期', undone: false, conf: '0.92',
+        basis: ['用户词库里有「蓝桥」', '本周日程里的项目名「蓝桥二期评审」（12-17）'] },
+      f2: { rec: 'R1', line: 'l5', kind: 'num', orig: '三月九号', checked: false,
+        basis: ['数字、日期、金额不自动改', '同一场会里出现过「一月八号」，可能是同音误识别'] }
+    },
+    picks: { R1: ['c1', 'w2'] },
+    plugins: { history: 'on', schedule: 'on', settings: 'on', notes: 'on', lexicon: 'on' },
+    modules: [{ id: 'history', size: 'full' }, { id: 'schedule', size: 'full' }, { id: 'notes', size: 'full' }, { id: 'lexicon', size: 'half' }, { id: 'settings', size: 'half' }],
+    tl: { notes: true, schedule: true, decisions: true, daily: true, insight: true },
+    idx: { official: true, community: true, custom: false }, customUrl: '',
+    newMod: null, seq: 5, reprocess: {}
+  };
+}
+let S = freshState();
+let ui = freshUI();
+function freshUI() {
+  return { version: 'A', nav: [], sheet: null, sheetAnim: false, pageAnim: false, editA: false, drawer: 'half', toast: null, demoOpen: false, focusSel: null, ack: false };
+}
+
+/* ==========================================================
+   基础计算
+   ========================================================== */
+const rec = id => S.recs.find(r => r.id === id);
+const curRec = () => (S.rec.active ? rec(S.rec.id) : null);
+const isOn = id => S.plugins[id] === 'on' || S.plugins[id] === 'pending';
+const online = () => S.conn !== 'offline';
+function nowSec() { return S.clock0 + (performance.now() - S.t0) / 1000; }
+function hhmm(sec) { sec = Math.floor(sec) % 86400; return pad(Math.floor(sec / 3600)) + ':' + pad(Math.floor((sec % 3600) / 60)); }
+function hms(sec) { sec = Math.max(0, Math.floor(sec)); return pad(Math.floor(sec / 3600)) + ':' + pad(Math.floor((sec % 3600) / 60)) + ':' + pad(sec % 60); }
+function recElapsed() { return S.rec.active ? (performance.now() - S.rec.start) / 1000 : 0; }
+function stageFrac(r) { return DUR[r.st] ? Math.min(1, (r.acc || 0) / DUR[r.st]) : 0; }
+function pendingMB() { return Math.round(pendingMBRaw()); }
+function pendingMBRaw() {
+  let mb = 0;
+  for (const r of S.recs) {
+    if (r.st === '录音中') mb += recElapsed() / 60 * 0.97;
+    else if (r.st === '待传') mb += r.mb;
+    else if (r.st === '传输中') mb += r.mb * (1 - stageFrac(r));
+  }
+  return mb;
+}
+function recTitle(r) { return r.name === '（未命名）' ? `（未命名）${r.start}` : r.name; }
+function recRange(r) { return r.end ? `${r.start}–${r.end}` : `${r.start} 起`; }
+function minutesOf(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+function durText(r) {
+  if (!r.end) return '';
+  const m = r.dur != null ? Math.round(r.dur / 60) : minutesOf(r.end) - minutesOf(r.start);
+  if (m < 1) return '不到 1 分钟';
+  return m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分钟` : `${m} 分钟`;
+}
+function lineOf(recId, lineId) { return (linesFor(rec(recId) || { id: recId }) || []).find(l => l.id === lineId); }
+function lineTime(recId, lineId) { const l = lineOf(recId, lineId); return l ? l.t.slice(0, 5) : ''; }
+function linesFor(r) {
+  if (LINES[r.id]) return LINES[r.id];
+  return [{ id: 'n1', t: (r.start || '00:00') + ':05', who: '林知夏', tx: '（示意）这段新录音的逐字稿会显示在这里。' }];
+}
+function stLabel(r) {
+  if (!online() && ['排队中', '识别中', '校对中', '插件处理中'].includes(r.st)) return `${r.st === '识别中' ? '识别中 ' + (r.frozen ? r.pct : Math.round(stageFrac(r) * 100)) + '%' : r.st}，已暂停`;
+  if (r.st === '识别中') return `识别中 ${r.frozen ? r.pct : Math.round(stageFrac(r) * 100)}%`;
+  if (r.st === '传输中') return `传输中 ${Math.round(stageFrac(r) * 100)}%`;
+  return r.st;
+}
+function stPill(r) {
+  if (r.st === '录音中') return `<span class="pill st-rec">录音中 <span class="num js-timer">${hms(recElapsed())}</span></span>`;
+  return `<span class="pill ${ST_CLS[r.st] || 'st-wait'} js-st" data-id="${r.id}">${stLabel(r)}</span>`;
+}
+function recSub(r) {
+  if (r.st === '已归档') return r.note;
+  let s = recRange(r);
+  if (r.st === '待传' && !online()) s += '　电脑离线，上线后补传';
+  else if (r.st === '排队中') s += '　电脑上排队';
+  else if (r.re && r.st !== '已完成') s += '　新轨已加入，重新处理';
+  return s;
+}
+function btText() { return S.plat === 'ios' ? '通话音质 16 kHz，识别率可能下降' : '通话音质 8–16 kHz，识别率可能下降'; }
+function platHint(kind) {
+  const ios = S.plat === 'ios';
+  if (kind === 'lock') return ios ? '已在前台开始，锁屏后会继续录。' : '通知栏常驻录音提示，锁屏后会继续录。';
+  if (kind === 'single') return ios ? 'iOS 同一时刻只能录一路输入。' : '同一时刻只录一路实时输入。';
+  return '';
+}
+function schedList() {
+  const list = S.drafts.filter(d => d.st === 'ok').map(d => ({ when: d.when, title: d.sched, from: (rec(d.rec) || {}).name, sort: d.sort, kind: '提醒', fresh: S.freshDraft === d.id }));
+  list.push({ when: '1/8 周五', title: '蓝桥二期上线', from: '产品周会', sort: 1308, kind: '决策' });
+  return list.sort((a, b) => a.sort - b.sort);
+}
+const waitDrafts = () => S.drafts.filter(d => d.st === 'wait');
+function offlineText() {
+  const n = S.recs.filter(r => r.st === '待传').length + (S.rec.active ? 1 : 0);
+  return n ? `已在手机保存 ${n} 段，电脑上线后补传` : '电脑上线后，新录音会自动补传';
+}
+function mbText() { const mb = pendingMBRaw(); return mb > 0 && mb < 0.5 ? '不到 1 MB' : Math.round(mb) + ' MB'; }
+function isFlowing() { return online() && S.recs.some(r => r.st === '传输中' || (r.st === '插件处理中' && stageFrac(r) > 0.55)); }
+
+/* ==========================================================
+   组件
+   ========================================================== */
+function pathBar(v = 'mini') {
+  const c = CONN[S.conn]; const off = S.conn === 'offline';
+  const n = (l, extra = '') => `<span class="pb-n ${extra}"><span>${l}</span></span>`;
+  const s = link => `<span class="pb-s">${link ? (c.hop ? `<span class="pb-hop"><span>${c.hop}</span></span>` : '') + '<i class="pb-flow"></i><i class="pb-flow"></i>' : ''}</span>`;
+  const nums = off
+    ? `<span class="pb-nums">待传 <b class="num js-pending">${mbText()}</b></span>`
+    : `<span class="pb-nums">往返 <b class="num">${c.rtt} ms</b>　待传 <b class="num js-pending">${mbText()}</b></span>`;
+  const warn = S.conn === 'relay' ? '可能较慢，不保证可用' : off ? offlineText() : S.conn === 'self' ? 'relay.linzx.home' : '';
+  return `<div class="pb pb-${c.cls} ${v} ${isFlowing() ? 'is-flow' : ''}">
+    <div class="pb-track" aria-hidden="true">${n('采集源')}${s()}${n('手机')}${s(true)}${n('电脑', off ? 'hollow' : '')}${s()}${n('识别')}${s()}${n('Agent')}${s()}${n('回传')}</div>
+    <div class="pb-meta"><span class="pb-state">${c.name}</span>${nums}</div>
+    ${warn ? `<p class="pb-warn ${S.conn === 'self' ? 'num' : ''}">${warn}</p>` : ''}
+  </div>`;
+}
+function pbCard(v = 'mini') {
+  const c = CONN[S.conn];
+  return `<button class="card pbcard ${v === 'large' ? 'pb-lg' : ''}" data-act="sheet" data-s="conn" aria-label="连接：${c.name}${c.rtt ? '，往返 ' + c.rtt + ' 毫秒' : ''}。点按看详情">${pathBar(v)}</button>`;
+}
+function levelMeter(on, n = 28, size = '') {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const h = 28 + Math.round(64 * Math.abs(Math.sin(i * 1.7 + 0.5)) * (0.55 + 0.45 * Math.abs(Math.cos(i * 0.53))));
+    const d = (0.42 + ((i * 37) % 40) / 100).toFixed(2);
+    const dl = (-((i * 53) % 90) / 100).toFixed(2);
+    s += `<i style="--h:${h}%;--d:${d}s;--dl:${dl}s"></i>`;
+  }
+  return `<div class="lv ${size} ${on ? 'on' : ''}" aria-hidden="true">${s}</div>`;
+}
+function qualityNote() { return S.src === 'w2' ? `<p class="qnote">${ic('alert', 14)}<span>${btText()}</span></p>` : ''; }
+function otherChip(r) {
+  const o = r ? r.other : S.other;
+  if (!o) return '';
+  return `<span class="chip chip-wait">另一轨待导入：${DEV[o].name}</span>`;
+}
+function transferBanner() {
+  if (!online()) return '';
+  if (!S.recs.some(r => r.st === '待传' || r.st === '传输中')) return '';
+  const mb = `<span class="num js-pending">${mbText()}</span>`;
+  return S.plat === 'ios'
+    ? `<div class="banner" role="status">${ic('info', 16)}<div><b>保持 App 打开以完成传输</b><br><span class="muted">还剩 ${mb}。切到后台时只有系统进度条，可能被中断。</span></div></div>`
+    : `<div class="banner" role="status">${ic('info', 16)}<div><b>正在传到家里的 Mac mini</b><br><span class="muted">还剩 ${mb}。进度显示在通知栏，可以切到后台。</span></div></div>`;
+}
+function nb(title, right = '') {
+  return `<div class="nb"><button class="back" data-act="back">${ic('back', 22)}<span>返回</span></button><h2>${esc(title)}</h2><span class="nb-r">${right}</span></div>`;
+}
+function srcBtn(recId, lineId, label) {
+  const t = lineTime(recId, lineId);
+  return `<button class="srcbtn" data-act="line" data-rec="${recId}" data-line="${lineId}" aria-label="看原句 ${t}">${label || '原句 ' + t}</button>`;
+}
+function draftCard(d, compact = false) {
+  const r = rec(d.rec); const l = lineOf(d.rec, d.line);
+  if (d.st === 'ok') {
+    return `<article class="draft"><div class="draft-top"><span class="draft-k">提醒草稿</span><span class="pill st-ok">已确认</span></div>
+      <p class="draft-t">${esc(d.text)}</p><p class="draft-m">${esc(d.who)}<br>已进日程：<span class="num">${d.when}</span></p></article>`;
+  }
+  return `<article class="draft"><div class="draft-top"><span class="draft-k">提醒草稿</span><span class="pill st-confirm">待确认</span></div>
+    <p class="draft-t">${esc(d.text)}</p>
+    <p class="draft-m">${esc(d.who)}<br>来自「${esc(r ? recTitle(r) : '')}」${l ? ' ' + srcBtn(d.rec, d.line) : ''}</p>
+    <div class="draft-act"><button class="btn sm btn-pri" data-act="confirmDraft" data-id="${d.id}">确认，加入日程</button><button class="btn sm btn-sec" data-act="ignoreDraft" data-id="${d.id}">忽略</button></div>
+    ${compact ? '' : '<p class="small muted">确认后才进日程。</p>'}
+  </article>`;
+}
+
+/* ---------- 模块（插件提供） ---------- */
+const MODR = {
+  history(mode) {
+    const today = S.recs.filter(r => r.day === 'today');
+    const working = today.filter(r => !['已完成', '已归档'].includes(r.st)).length;
+    if (mode === 'full') {
+      return today.slice(0, 3).map(r => `<button class="mrow" data-act="open" data-page="detail" data-id="${r.id}"><span class="row-main"><span class="row-t">${esc(recTitle(r))}</span><span class="row-s num">${esc(recSub(r))}</span></span>${stPill(r)}</button>`).join('');
+    }
+    if (mode === 'chip') {
+      const l = today[0];
+      return `<p class="big">${today.length}<small>段</small></p><p class="muted">${l ? (l.st === '录音中' ? '正在录音' : `${esc(recTitle(l))} <span class="js-st" data-id="${l.id}">${stLabel(l)}</span>`) : ''}</p>`;
+    }
+    return `<p class="big">${today.length}<small>段</small></p><p class="small muted">今天${working ? `，${working} 段未完成` : '，都已完成'}</p>`;
+  },
+  schedule(mode) {
+    const w = waitDrafts(); const sc = schedList();
+    if (mode === 'full') {
+      const d = w[0];
+      return `${d ? `<div class="mini-draft"><div class="draft-top"><span class="draft-k">提醒草稿${w.length > 1 ? `（共 ${w.length} 条）` : ''}</span><span class="pill st-confirm">待确认</span></div>
+        <p>${esc(d.text)}<br><span class="muted small">${esc(d.who)}</span></p>
+        <div class="acts"><button class="btn sm btn-pri" data-act="confirmDraft" data-id="${d.id}">确认，加入日程</button><button class="btn sm btn-sec" data-act="ignoreDraft" data-id="${d.id}">忽略</button></div></div>`
+        : '<p class="small muted">没有待确认的提醒草稿</p>'}
+        ${sc.slice(0, 4).map(x => `<div class="bul ${x.fresh ? 'fresh' : ''}"><span class="tx"><span class="num">${x.when}</span>　${esc(x.title)}${x.fresh ? '<span class="newtag">　刚确认</span>' : ''}</span></div>`).join('')}
+        <div class="bul"><span class="tx">重点：陈老师希望导出 Word 版纪要</span></div>
+        <div><button class="btn-txt sm" data-act="open" data-page="schedule" style="padding-left:0">全部日程（${sc.length} 项）</button></div>`;
+    }
+    return `<p class="big">${w.length}<small>条待确认</small></p><p class="small muted">下一项 <span class="num">${sc[0] ? sc[0].when : '—'}</span></p>`;
+  },
+  settings(mode) {
+    const c = CONN[S.conn];
+    const n = Object.keys(S.plugins).length;
+    if (mode === 'full') return `<p class="t13"><span class="c-${c.cls}">${c.name}</span></p><p class="small muted">连接与中继、设备、插件 ${n} 个、隐私与录音同意</p>`;
+    return `<p class="t13"><span class="c-${c.cls}">${c.short}</span></p><p class="small muted">插件 ${n} 个，隐私与同意</p>`;
+  },
+  notes(mode) {
+    const M = MINUTES.R1; const r1 = rec('R1');
+    if (!r1 || r1.st !== '已完成') return '<p class="small muted">产品周会正在重新处理</p>';
+    if (mode === 'full') {
+      return `<p class="t13"><b>产品周会</b>　<span class="muted num">今天 09:30</span></p>
+        ${M.sum.map(s => `<div class="bul"><span class="tx">${s.tx}</span>${srcBtn('R1', s.line)}</div>`).join('')}
+        <div class="kv"><span>决策 <b class="num">1</b> 项</span><span>待办 <b class="num">2</b> 项</span></div>`;
+    }
+    return `<p class="t13"><b>产品周会</b></p><p class="small muted">纪要 3 条，决策 1 项</p>`;
+  },
+  lexicon(mode) {
+    const f1 = S.fixes.f1, f2 = S.fixes.f2;
+    const week = 5 + (f1.undone ? 0 : 1);
+    if (mode === 'full') return `<p class="big">${week}<small>处</small></p><p class="t13">今天：${f1.undone ? '「蓝乔二期」的校对已撤销' : '「蓝乔二期」改为「蓝桥二期」'}</p>${f2.checked ? '' : `<p class="qnote">${ic('alert', 14)}<span>1 处数字需人工核对</span></p>`}`;
+    return `<p class="big">${week}<small>处</small></p><p class="small muted">${f2.checked ? '数字都已核对' : '1 处数字待核对'}</p>`;
+  },
+  decisions(mode) {
+    if (mode === 'full') return `<div class="bul"><span class="tx">蓝桥二期 1 月 8 日（周五）上线</span>${srcBtn('R1', 'l4')}</div><p class="small muted">来自产品周会；已关联二期方案评审（12-17）</p>`;
+    return `<p class="big">1<small>项未落实</small></p><p class="small muted">蓝桥二期 1/8 上线</p>`;
+  },
+  daily(mode) {
+    const items = ['蓝桥二期定在 1 月 8 日上线（产品周会）', '图标改圆角，下周二看两版（和阿乔聊图标）', '客户访谈 · 陈老师还在识别，出结果后补上'];
+    if (mode === 'full') return `<ol class="olist">${items.map((t, i) => `<li><span class="num">${i + 1}</span><span>${t}</span></li>`).join('')}</ol><p class="small muted">每晚汇总一次，现在是预览</p>`;
+    return `<p class="t13">${items[0]}</p><p class="small muted">还有 2 件</p>`;
+  },
+  insight(mode) {
+    if (mode === 'full') return `<p class="t13">「能不能直接导出 Word 版的纪要？」</p><p class="small muted">陈老师，12-11 访谈<br>今天的访谈识别完成后再摘录</p>`;
+    return `<p class="t13">「能不能直接导出 Word 版的纪要？」</p><p class="small muted">陈老师，12-11</p>`;
+  },
+  classnote() { return '<p class="t13 muted">本周没有讲座录音</p>'; }
+};
+const MODX = {
+  history: mode => (mode === 'full' ? `<span class="small muted">全部 ${S.recs.length} 段</span>` : '')
+};
+function modCard(id, mode, opts = {}) {
+  const p = PLUG[id]; const m = p && p.module; if (!m) return '';
+  const pending = S.plugins[id] === 'pending';
+  const isNew = S.newMod === id;
+  const size = mode === 'wall' ? ((S.modules.find(x => x.id === id) || {}).size || 'full') : mode;
+  const cls = size === 'chip' ? 'chip-mod' : size === 'full' ? 'mod-full' : 'mod-half';
+  const body = pending ? '<p class="t13 muted">电脑离线，上线后完成安装</p>' : MODR[id](size);
+  const edit = !!opts.edit;
+  const title = edit ? `<span class="mod-t">${m.title}</span>` : `<button class="mod-t" data-act="openMod" data-id="${id}">${m.title}</button>`;
+  const right = isNew ? '<span class="newtag">新添加</span>' : (MODX[id] ? MODX[id](size) : '');
+  const bar = edit ? `<div class="mod-edit">
+      <button class="icbtn sm grip" data-grip aria-label="拖动排序：${m.title}">${ic('grip', 18)}</button>
+      <button class="icbtn sm" data-act="moveMod" data-id="${id}" data-d="-1" aria-label="上移：${m.title}">${ic('up', 18)}</button>
+      <button class="icbtn sm" data-act="moveMod" data-id="${id}" data-d="1" aria-label="下移：${m.title}">${ic('down', 18)}</button>
+      <span class="sp"></span>
+      <button class="btn-txt sm" data-act="sizeMod" data-id="${id}">${size === 'full' ? '改半宽' : '改整宽'}</button>
+      <button class="btn-txt sm danger" data-act="removeMod" data-id="${id}">${p.builtin ? '隐藏' : '移除'}</button>
+    </div>` : '';
+  return `<article class="mod ${cls} ${isNew ? 'is-new' : ''}" ${edit ? '' : `data-act="openMod" data-id="${id}"`} data-sort-id="${id}" data-mod="${id}">
+    <div class="mod-h">${title}${right}</div>
+    <div class="mod-b">${body}</div>
+    <p class="mod-src">${ic('pkg', 12)}<span>${p.name} · ${m.reads}</span></p>
+    ${bar}
+  </article>`;
+}
+
+/* ==========================================================
+   状态栏
+   ========================================================== */
+function statusBar() {
+  const wifi = S.conn === 'lan';
+  const net = wifi
+    ? '<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4.2a10 10 0 0 1 14 0M3.4 6.8a6.6 6.6 0 0 1 9.2 0M5.9 9.4a3 3 0 0 1 4.2 0" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>'
+    : '<span class="sig" aria-hidden="true"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span><span class="sig-t">5G</span>';
+  return `<div class="sbar" aria-hidden="true"><span class="num js-clock">${hhmm(nowSec())}</span>
+    <span class="sbar-r">${S.rec.active ? '<span class="sbar-rec">录音</span>' : ''}${net}<span class="batt"><i></i></span></span></div>`;
+}
+
+/* ==========================================================
+   A 模块墙
+   ========================================================== */
+function recCompact() {
+  const on = S.rec.active; const d = DEV[S.src]; const r = curRec();
+  return `<section class="card rec ${on ? 'is-on' : ''}" aria-label="录音">
+    <div class="rec-top">
+      <div class="rec-state">${on ? '<span class="recdot"></span><span>录音中</span>' : '<span>未在录音</span>'}</div>
+      <span class="timer js-timer ${on ? '' : 'idle'}">${hms(recElapsed())}</span>
+    </div>
+    ${levelMeter(on, 44)}
+    <div class="rec-src">
+      <button class="chip" data-act="sheet" data-s="source" aria-label="采集源：${d.name}">${ic(d.icon, 16)}<span>${d.name}</span>${on ? '' : '<span class="chip-sub">更换</span>'}</button>
+      ${otherChip(on ? r : null)}
+    </div>
+    ${qualityNote()}
+    <div class="rec-act">
+      ${on ? `<button class="btn btn-rec grow" data-act="stopRec">${ic('stop', 18)}停止并保存</button>` : `<button class="btn btn-pri grow" data-act="startRec">${ic('mic', 18)}开始录音</button>`}
+      <button class="btn btn-sec" data-act="sheet" data-s="source" data-focus="import">${ic('import', 18)}导入</button>
+    </div>
+    ${on ? `<p class="hint">${platHint('lock')}</p>` : ''}
+  </section>`;
+}
+function homeA() {
+  const edit = ui.editA;
+  return `<div class="page" data-scroll="homeA">
+    <header class="hd">
+      <div><p class="hd-date">12月18日 周五</p><h1 class="hd-t">${edit ? '编辑首页' : '今天'}</h1></div>
+      <div class="hd-act">${edit
+        ? '<button class="btn sm btn-pri" data-act="editA" data-v="0">完成</button>'
+        : `<button class="btn-txt" data-act="editA" data-v="1">编辑首页</button><button class="icbtn" data-act="open" data-page="settings" aria-label="设置">${ic('sliders')}</button>`}</div>
+    </header>
+    ${edit ? '<p class="edit-tip">拖动手柄或用上下按钮排序。「移除」只是从首页拿掉，插件还在；默认模块只能隐藏。</p>' : ''}
+    <div class="stack">${pbCard()}${edit ? '' : recCompact()}${edit ? '' : transferBanner()}</div>
+    <div class="wall ${edit ? 'is-edit' : ''}" data-sortable>${S.modules.map(m => modCard(m.id, 'wall', { edit })).join('')}</div>
+    ${S.modules.length ? '' : '<p class="pg-note" style="padding-top:12px">首页没有模块了。点下面的「添加模块」加回来。</p>'}
+    <div class="pad" style="padding-top:12px"><button class="btn btn-add" data-act="sheet" data-s="market">${ic('plus')}添加模块</button></div>
+  </div>`;
+}
+
+/* ==========================================================
+   B 今日时间线
+   ========================================================== */
+function tlItems() {
+  const items = [];
+  for (const r of S.recs.filter(r => r.day === 'today')) items.push({ t: r.start, k: 'rec', r, o: 9 });
+  const r1 = rec('R1');
+  if (isOn('notes') && S.tl.notes && r1 && r1.st === '已完成') {
+    items.push({ t: '10:15', k: 'minutes', o: 1 });
+    items.push({ t: '10:15', k: 'decision', o: 2 });
+  }
+  if (S.tl.schedule) for (const d of S.drafts) {
+    const r = rec(d.rec);
+    if (r && r.day === 'today' && d.st !== 'gone' && r.st === '已完成') items.push({ t: r.end, k: 'draft', d, o: 3 });
+  }
+  if (rec('R3')) items.push({ t: '16:55', k: 'import', o: 1 });
+  if (isOn('insight') && S.tl.insight) items.push({ t: '15:08', k: 'insight', o: 1 });
+  if (isOn('decisions') && S.tl.decisions) items.push({ t: 'now', k: 'dtrack', o: 2 });
+  if (isOn('daily') && S.tl.daily) items.push({ t: 'now', k: 'daily', o: 1 });
+  const key = it => (it.t === 'now' ? 9999 : minutesOf(it.t));
+  return items.sort((a, b) => key(b) - key(a) || a.o - b.o);
+}
+function srcLine(id) { const p = PLUG[id]; return `<p class="mod-src">${ic('pkg', 12)}<span>${p.name} · ${p.module ? p.module.reads : ''}</span></p>`; }
+function tlCard(it) {
+  switch (it.k) {
+    case 'rec': {
+      const r = it.r;
+      return `<article class="tl-card" data-act="open" data-page="detail" data-id="${r.id}">
+        <div class="k"><span>${r.type || '录音'}</span>${stPill(r)}</div>
+        <p class="t">${esc(recTitle(r))}</p>
+        <div class="m"><span class="num">${recRange(r)}</span><span>${r.tracks.map(t => DEV[t.dev].name).join(' + ')}</span></div>
+        ${r.other ? otherChip(r) : ''}
+        ${r.st === '录音中' ? levelMeter(true, 40) : ''}
+        ${r.st === '待传' && !online() ? '<p class="small muted">电脑离线，已在手机保存，上线后补传</p>' : ''}
+        ${r.frozen ? `<div class="progress"><i style="width:${r.pct}%"></i></div><p class="small muted">电脑上识别中，预计 ${r.eta} 完成。${r.late}。</p>` : ''}
+        ${r.id === 'R1' && r.st === '已完成' && isOn('lexicon') ? `<p class="small muted">词库校对：改了 ${S.fixes.f1.undone ? 0 : 1} 处，${S.fixes.f2.checked ? '数字已核对' : '1 处数字待核对'}</p>` : ''}
+      </article>`;
+    }
+    case 'minutes':
+      return `<article class="tl-card plug" data-act="open" data-page="detail" data-id="R1" data-tab="sum">
+        <div class="k"><span>会议纪要</span></div><p class="t">产品周会</p>
+        ${MINUTES.R1.sum.map(s => `<div class="bul"><span class="tx">${s.tx}</span>${srcBtn('R1', s.line)}</div>`).join('')}
+        ${srcLine('notes')}</article>`;
+    case 'decision':
+      return `<article class="tl-card plug"><div class="k"><span>决策</span></div>
+        <p class="t">蓝桥二期 1 月 8 日（周五）上线</p>
+        <div class="m"><span>来源 09:41，发言人 2</span>${srcBtn('R1', 'l4')}</div>${srcLine('notes')}</article>`;
+    case 'draft':
+      return `<div class="tl-card plug">${draftCard(it.d, true).replace('<article class="draft">', '<div class="draft" style="border:0;padding:0;background:none">').replace(/<\/article>$/, '</div>')}${srcLine('schedule')}</div>`;
+    case 'import':
+      return `<article class="tl-card" data-act="open" data-page="detail" data-id="R3"><div class="k"><span>导入另一轨</span></div>
+        <p class="t13">录音笔 R7 的文件导入，加到「客户访谈 · 陈老师」。晚到的这一轨触发重新对齐。</p>
+        <div class="m"><span>文件导入</span><span>录音笔 R7</span></div></article>`;
+    case 'insight':
+      return `<article class="tl-card plug" data-act="openMod" data-id="insight"><div class="k"><span>原话摘录</span></div>
+        <p class="t13">等「客户访谈 · 陈老师」识别完成后，摘出用户原话和痛点。</p>${srcLine('insight')}</article>`;
+    case 'dtrack':
+      return `<article class="tl-card plug" data-act="openMod" data-id="decisions"><div class="k"><span>决策跟进</span></div>
+        <p class="t13">未落实的决策 1 项：蓝桥二期 1 月 8 日（周五）上线</p>${srcLine('decisions')}</article>`;
+    case 'daily':
+      return `<article class="tl-card plug" data-act="openMod" data-id="daily"><div class="k"><span>今天的 3 件事</span><span class="small muted">预览</span></div>
+        ${MODR.daily('full').replace('<p class="small muted">每晚汇总一次，现在是预览</p>', '')}${srcLine('daily')}</article>`;
+  }
+  return '';
+}
+function tlDot(it) {
+  if (it.k === 'import') return 'd-work';
+  if (it.k !== 'rec') return 'd-plug';
+  const st = it.r.st;
+  return st === '录音中' ? 'd-rec' : st === '已完成' ? 'd-done' : st === '已归档' ? '' : 'd-work';
+}
+function homeB() {
+  let prev = '';
+  const items = tlItems().map(it => {
+    const t = it.t === 'now' ? '' : it.t;
+    const show = t !== prev; prev = t;
+    return `<li class="tl-i"><span class="tl-time">${show ? t : ''}</span><span class="tl-dot ${tlDot(it)}"></span>${tlCard(it)}</li>`;
+  }).join('');
+  return `<div class="page" data-scroll="homeB">
+    <header class="hd">
+      <div><p class="hd-date">12月18日 周五</p><h1 class="hd-t">今天</h1></div>
+      <div class="hd-act"><button class="icbtn" data-act="open" data-page="history" aria-label="全部录音">${ic('history')}</button><button class="icbtn" data-act="open" data-page="settings" aria-label="设置">${ic('sliders')}</button></div>
+    </header>
+    <div class="stack">${pbCard()}${transferBanner()}</div>
+    <div class="pin-h"><h2 class="sec-t">置顶模块</h2><button class="btn-txt sm" data-act="sheet" data-s="manage">管理</button></div>
+    <div class="pins" data-scroll-x="pins">${S.modules.map(m => modCard(m.id, 'chip')).join('')}<button class="pin-add" data-act="sheet" data-s="market">${ic('plus')}<span>添加模块</span></button></div>
+    <div class="tl-h"><h2 class="sec-t">时间线</h2><span class="small muted">插件可以往线上加卡片</span></div>
+    <ol class="tl">
+      <li class="tl-i"><span class="tl-time"></span><span class="tl-dot d-now"></span><div class="tl-now">现在 <span class="num js-clock">${hhmm(nowSec())}</span></div></li>
+      ${items}
+    </ol>
+  </div>
+  ${fabB()}`;
+}
+function fabB() {
+  if (S.rec.active) {
+    return `<button class="fab on" data-act="sheet" data-s="recorder" aria-label="录音中，打开录音面板"><span class="recdot"></span><span class="timer js-timer">${hms(recElapsed())}</span>${levelMeter(true, 5, 'xs')}</button>`;
+  }
+  const d = DEV[S.src];
+  return `<div class="fab"><button class="fab-src" data-act="sheet" data-s="source" aria-label="采集源：${d.name}，点按更换">${ic(d.icon, 16)}<span>${d.name}</span></button><button class="fab-go" data-act="startRec">${ic('mic', 18)}开始录音</button></div>`;
+}
+
+/* ==========================================================
+   C 录音机优先
+   ========================================================== */
+function homeC() {
+  const on = S.rec.active; const d = DEV[S.src]; const r = curRec();
+  return `<div class="page c-page" data-scroll="homeC">
+    <header class="hd hd-c"><p class="c-brand">OneOnly Mic</p>
+      <div class="hd-act"><button class="icbtn" data-act="open" data-page="history" aria-label="全部录音">${ic('history')}</button><button class="icbtn" data-act="open" data-page="settings" aria-label="设置">${ic('sliders')}</button></div></header>
+    <div class="stack">${pbCard('large')}${transferBanner()}</div>
+    <section class="recorder" aria-label="录音机">
+      <div class="src-block"><p class="lab">采集源</p>
+        <button class="src-btn" data-act="sheet" data-s="source">${ic(d.icon)}<span>${d.name}</span>${on ? '' : '<span class="chip-sub">更换</span>'}</button></div>
+      ${qualityNote()}
+      <div class="big-timer timer js-timer ${on ? '' : 'idle'}" role="timer" aria-label="录音时长">${hms(recElapsed())}</div>
+      ${levelMeter(on, 48, 'lg')}
+      <button class="bigrec ${on ? 'on' : ''}" data-act="${on ? 'stopRec' : 'startRec'}"><span class="circ">${on ? '<span class="sq"></span>' : ic('mic', 30)}</span><span>${on ? '停止并保存' : '开始录音'}</span></button>
+      <div class="rec-chips">${otherChip(on ? r : null)}<button class="chip" data-act="sheet" data-s="source" data-focus="import">${ic('import', 16)}导入录音</button></div>
+      <p class="hint">${on ? platHint('lock') : platHint('single')}</p>
+    </section>
+  </div>
+  ${drawerC()}`;
+}
+function drawerC() {
+  const n = S.modules.length; const full = ui.drawer === 'full';
+  return `<section class="drawer ${ui.drawer}" data-drawer aria-label="模块抽屉">
+    <button class="drawer-handle" data-act="drawer" data-dhandle aria-expanded="${full}" aria-label="${full ? '收起模块抽屉' : '展开全部模块'}"><span class="gb"></span></button>
+    <div class="drawer-h"><h2>模块 <span class="num muted">${n}</span>${full ? '' : '<span class="small muted" style="font-weight:400">　上拉看全部</span>'}</h2>
+      <div class="hd-act"><button class="btn-txt sm" data-act="sheet" data-s="manage">编辑</button><button class="btn-txt sm" data-act="sheet" data-s="market">添加模块</button></div></div>
+    <div class="drawer-b" data-scroll="drawer"><div class="wall">${S.modules.map(m => modCard(m.id, 'half')).join('')}</div>
+      <div class="pad" style="padding-top:12px"><button class="btn btn-add" data-act="sheet" data-s="market">${ic('plus')}添加模块</button></div></div>
+  </section>`;
+}
+
+/* ==========================================================
+   次级页面（三版共用）
+   ========================================================== */
+function recRow(r) {
+  const icn = r.type === '会议' ? 'layers' : r.type === '访谈' ? 'quote' : r.st === '录音中' ? 'mic' : 'wave';
+  return `<button class="row" data-act="open" data-page="detail" data-id="${r.id}">
+    <span class="row-ic">${ic(icn, 18)}</span>
+    <span class="row-main"><span class="row-t">${esc(recTitle(r))}</span><span class="row-s num">${esc(recSub(r))}${r.tracks.length > 1 ? '　两轨' : ''}${r.other ? '　另一轨待导入' : ''}</span></span>
+    ${stPill(r)}</button>`;
+}
+function pgHistory() {
+  const groups = ['today', '12-17', '12-15'].map(day => ({ day, items: S.recs.filter(r => r.day === day) })).filter(g => g.items.length);
+  return `${nb('对话历史')}
+    ${groups.map(g => `<h3 class="sec-h">${DAYS[g.day]}</h3><div class="list">${g.items.map(recRow).join('')}</div>`).join('')}
+    <p class="pg-note" style="padding-top:12px">${ic('pkg', 12)} 对话历史 · 读取对话列表</p>`;
+}
+function stepIdx(st) { return { '待传': 0, '传输中': 0, '排队中': 1, '识别中': 2, '校对中': 3, '插件处理中': 4, '已完成': 6 }[st]; }
+function progressBlock(r) {
+  const idx = stepIdx(r.st);
+  const off = !online();
+  const steps = PIPE.map((p, i) => {
+    let cls = i < idx ? 'done' : i === idx ? (off ? 'wait' : 'cur') : '';
+    let sv = '';
+    if (i === idx) sv = off ? '等电脑上线' : (i === 2 && r.frozen ? `${r.pct}%` : stLabel(r));
+    if (i === 1 && i < idx && r.tracks.length === 1) sv = '单轨';
+    return `<div class="step ${cls}"><span class="sd"></span><span>${p}</span><span class="sv ${i === idx ? 'js-st' : ''}" ${i === idx && !off && !r.frozen ? `data-id="${r.id}"` : ''}>${sv}</span></div>`;
+  }).join('');
+  let note = '';
+  if (off && (r.st === '待传' || r.st === '传输中')) note = '电脑离线：录音已保存在手机上，电脑上线后自动补传。';
+  else if (off) note = '电脑离线：处理暂停，上线后继续。';
+  else if (r.st === '排队中') note = '电脑上前面还有 1 段：客户访谈 · 陈老师。';
+  else if (r.frozen) note = `${r.late}。预计 ${r.eta} 完成。`;
+  else if (r.st === '待传' || r.st === '传输中') note = S.conn === 'relay' ? '经官方中继传输，会慢一些。' : `正在经${CONN[S.conn].short}传到家里的 Mac mini。`;
+  return `<div class="blk"><h3>处理进度 ${stPill(r)}</h3>
+    ${r.frozen ? `<div class="progress"><i style="width:${r.pct}%"></i></div>` : ''}
+    <div class="steps">${steps}</div>
+    ${note ? `<p class="small muted">${note}</p>` : ''}
+    ${r.re ? '<p class="small muted">新导入的一轨已加入，电脑重新对齐选轨。</p>' : ''}
+  </div>`;
+}
+function liveBlock(r) {
+  return `<div class="blk"><h3>录音中</h3>
+    <div class="rec-top"><span class="rec-state" style="color:var(--rec-t)"><span class="recdot"></span>录音中</span><span class="timer js-timer" style="font-size:22px">${hms(recElapsed())}</span></div>
+    ${levelMeter(true, 44)}
+    ${qualityNote()}
+    <button class="btn btn-rec block" data-act="stopRec">${ic('stop', 18)}停止并保存</button>
+    <p class="hint">${platHint('lock')}</p></div>`;
+}
+function otherBlock(r) {
+  if (!r.other) return '';
+  const d = DEV[r.other]; const live = r.st === '录音中';
+  const btn = d.level === 3
+    ? `<button class="btn sm btn-sec" data-act="sheet" data-s="c1help">怎么从厂商 App 分享</button>`
+    : `<button class="btn sm btn-pri" data-act="picker">选择${r.other === 'r7' ? '录音笔' : '设备'}文件夹</button>`;
+  return `<div class="stack" style="margin-bottom:12px"><div class="box warn">
+    <h3>另一轨待导入：${d.name}</h3>
+    <p>${d.name}和手机同时在录。导入后，电脑会对齐两轨，并逐段选更清楚的一轨。</p>
+    ${live ? '<p class="muted">录音结束后再导入。</p>' : `<div>${btn}</div>`}
+  </div></div>`;
+}
+function tracksLine(r) {
+  return `<div class="chips">${r.tracks.map(t => `<span class="chip">${ic(DEV[t.dev].icon, 14)}<span>${DEV[t.dev].name}</span><span class="muted">${HOW[t.how]}${t.at ? ' ' + t.at : ''}</span></span>`).join('')}</div>`;
+}
+function lineHTML(r, l, hl) {
+  if (l.switchAt != null) {
+    const T = SEGS.R1; const p = S.picks.R1;
+    const txt = p[0] !== p[1] ? `换轨点 ${T.mid}：之后用${DEV[p[1]].name}` : `${T.mid} 之后仍用${DEV[p[1]].name}`;
+    return `<div class="switchline">${txt}</div>`;
+  }
+  const tx = esc(l.tx).replace(/\{(f\d)\}/g, (_, id) => fixHTML(id));
+  return `<div class="line ${hl === l.id ? 'hl' : ''}" id="line-${l.id}"><span class="lt">${l.t}</span><span class="lw">${esc(l.who)}</span><span class="lx">${tx}</span></div>`;
+}
+function fixHTML(id) {
+  const f = S.fixes[id];
+  if (f.kind === 'fix') {
+    return `<button class="fix ${f.undone ? 'undone' : ''}" data-act="fix" data-id="${id}" aria-label="${f.undone ? '已撤销校对，现在是识别原文「' + f.orig + '」' : '校对过：「' + f.orig + '」改为「' + f.to + '」'}，点开看依据">${f.undone ? f.orig : f.to}</button>`;
+  }
+  return `<button class="fix num-chk" data-act="fix" data-id="${id}" aria-label="「${f.orig}」${f.checked ? '已核对' : '数字需人工核对'}，点开看说明">${f.orig}</button><span class="fixmark">${f.checked ? '已核对' : '数字需人工核对'}</span>`;
+}
+function tabSum(r) {
+  const M = MINUTES[r.id];
+  const drafts = S.drafts.filter(d => d.rec === r.id && d.st !== 'gone');
+  if (r.type === '会议' && !isOn('notes')) {
+    return `<div class="stack"><div class="box info"><h3>没有会议纪要</h3><p>纪要、决策、待办由「会议纪要」插件生成，这个插件现在没装。</p><div><button class="btn sm btn-pri" data-act="sheet" data-s="market">去插件市场</button></div></div></div>`;
+  }
+  if (!M) {
+    return `<div class="blk"><h3>要点</h3><div class="bul"><span class="tx">（示意）这段录音的要点会显示在这里</span>${srcBtn(r.id, 'n1')}</div><p class="small muted">没有发现待办或提醒。</p></div>`;
+  }
+  let h = `<div class="blk"><h3>${M.label}<span class="muted">每条都能点回原句</span></h3>${M.sum.map(s => `<div class="bul"><span class="tx">${s.tx}</span>${srcBtn(r.id, s.line)}</div>`).join('')}</div>`;
+  if (M.dec.length) h += `<div class="blk"><h3>决策</h3>${M.dec.map(d => `<div class="bul"><span class="tx"><b>${d.tx}</b><br><span class="small muted">来源 ${d.at}，${d.who}</span></span>${srcBtn(r.id, d.line)}</div>`).join('')}</div>`;
+  if (drafts.length) h += `<div class="blk"><h3>待办与提醒草稿<span class="muted">确认后才进日程</span></h3>${drafts.map(d => draftCard(d, true)).join('')}</div>`;
+  if (r.id === 'R1' && isOn('lexicon')) {
+    h += `<div class="blk"><h3>校对</h3><p class="t13">词库校对${S.fixes.f1.undone ? '的 1 处改动已被你撤销' : '改了 1 处：「蓝乔二期」改为「蓝桥二期」'}；${S.fixes.f2.checked ? '数字已核对' : '1 处数字需人工核对'}。</p><div><button class="btn sm btn-sec" data-act="tab" data-tab="tx">看逐字稿</button></div></div>`;
+  }
+  h += `<p class="pg-note">${ic('pkg', 12)} ${r.type === '会议' ? '会议纪要 v${PLUG.notes.ver} 生成' : '会议纪要 v${PLUG.notes.ver} 生成要点'}；提醒草稿由日程与重点抽取</p>`;
+  return h;
+}
+function tabTx(r, hl) {
+  const lines = linesFor(r);
+  return `${r.id === 'R1' ? `<p class="pg-note" style="padding-bottom:8px">带下划线的词是校对过的，点开看原文和依据，可以撤销。</p>` : ''}
+    <div class="list">${lines.map(l => lineHTML(r, l, hl)).join('')}</div>`;
+}
+function tabTrk(r) {
+  if (r.id !== 'R1') {
+    return `<div class="blk"><h3>多轨选轨<span class="muted">对齐偏移 +0.8 秒</span></h3><p class="t13">两轨已对齐。全程用${DEV[r.tracks[0].dev].name}：${DEV[r.tracks[1].dev].name}这段离发言人较远，信噪比低 6 dB（示意）。</p></div>`;
+  }
+  const T = SEGS.R1; const p = S.picks.R1; const differ = p[0] !== p[1];
+  const pct = (T.split * 100).toFixed(1);
+  const seg = (i, dev) => {
+    const on = p[i] === dev; const manual = on && p[i] !== T.segs[i].auto;
+    return `<button class="trk-seg ${on ? 'on' : ''} ${manual ? 'manual' : ''}" style="flex:${i === 0 ? T.split : 1 - T.split}" data-act="seg" data-i="${i}" aria-label="第 ${i + 1} 段 ${T.segs[i].from}–${T.segs[i].to}，${DEV[dev].name}，${on ? (manual ? '手动选用' : '已选用') : '未选用'}">${on ? (manual ? '手动' : '选用') : ''}</button>`;
+  };
+  const cut = differ ? `<span class="trk-cut" style="left:${pct}%"></span>` : '';
+  return `<div class="blk"><h3>多轨选轨<span class="muted">对齐偏移 ${T.offset}</span></h3>
+    <div class="trk">
+      <div class="trk-row"><span></span><div class="trk-axis"><span style="left:0">${T.from}</span><span style="left:${pct}%" class="${differ ? 'cutl' : ''}">${differ ? '换轨点 ' + T.mid : T.mid}</span><span style="left:100%">${T.to}</span></div></div>
+      <div class="trk-row"><span class="tn">${DEV[T.a].name}</span><div class="trk-bar">${seg(0, T.a)}${seg(1, T.a)}${cut}</div></div>
+      <div class="trk-row"><span class="tn">${DEV[T.b].name}</span><div class="trk-bar">${seg(0, T.b)}${seg(1, T.b)}${cut}</div></div>
+    </div>
+    <p class="small muted">${differ ? `换轨点 ${T.mid}，在发言停顿处切换。` : '两段用同一轨，没有换轨点。'}点色块看理由，也可以手动换轨。</p>
+  </div>
+  <div class="blk"><h3>每段为什么选这一轨</h3>${T.segs.map((s, i) => {
+    const pick = p[i]; const manual = pick !== s.auto; const m = s.m[pick];
+    return `<div class="segc2"><div class="top"><b>第 ${i + 1} 段 <span class="num">${s.from}–${s.to}</span></b><span class="pill ${manual ? 'st-queue' : 'st-work'}">${manual ? '手动选择' : '自动选择'}</span></div>
+      <p>用<b>${DEV[pick].name}</b>。${manual ? '你手动换了这一段，电脑会重新识别这一段（示意）。' : s.reason}</p>
+      <div class="kv"><span>信噪比 <b class="num">${m.snr}</b></span><span>削波 <b class="num">${m.clip}</b></span><span>断帧 <b class="num">${m.drop}</b></span><span>识别置信度 <b class="num">${m.conf}</b></span></div>
+      <div><button class="btn sm btn-sec" data-act="seg" data-i="${i}">看依据或换轨</button></div></div>`;
+  }).join('')}</div>`;
+}
+function pgDetail(p) {
+  const r = rec(p.id); if (!r) return pgHistory();
+  const live = r.st === '录音中', done = r.st === '已完成', arch = r.st === '已归档';
+  const tab = p.tab || 'sum';
+  const head = `<div class="dh"><h1>${esc(recTitle(r))}</h1>
+    <div class="dh-m"><span class="num">${recRange(r)}</span>${durText(r) ? `<span>${durText(r)}</span>` : ''}${r.type ? `<span>${r.type}</span>` : ''}${stPill(r)}</div>
+    ${tracksLine(r)}</div>`;
+  let body = '';
+  if (live) body = liveBlock(r) + otherBlock(r);
+  else if (arch) body = `<div class="stack"><div class="box info"><h3>已自动归档</h3><p>${esc(r.note)}。原始录音还在电脑上。</p><div><button class="btn sm btn-sec" data-act="restoreArch" data-id="${r.id}">恢复并重新处理</button></div></div></div>`;
+  else if (!done) body = progressBlock(r) + otherBlock(r);
+  else {
+    const tabs = [['sum', (MINUTES[r.id] || {}).label || '要点'], ['tx', '逐字稿']];
+    if (r.tracks.length > 1) tabs.push(['trk', '音轨']);
+    const cur = tabs.some(t => t[0] === tab) ? tab : 'sum';
+    body = otherBlock(r) + `<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${cur === k}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</div>`
+      + (cur === 'sum' ? tabSum(r) : cur === 'tx' ? tabTx(r, p.line) : tabTrk(r));
+  }
+  return nb(recTitle(r)) + head + body;
+}
+function pgSchedule() {
+  const w = waitDrafts(); const sc = schedList();
+  return `${nb('日程与重点')}
+    <p class="pg-note">提醒草稿要你确认后才进日程。</p>
+    <h3 class="sec-h">待确认的提醒草稿 <span class="num">${w.length}</span></h3>
+    ${w.length ? `<div class="cards">${w.map(d => draftCard(d)).join('')}</div>` : '<p class="pg-note">都处理完了。</p>'}
+    <h3 class="sec-h">已进日程</h3>
+    <div class="list">${sc.map(x => `<div class="row"><span class="row-ic">${ic(x.kind === '决策' ? 'flag' : 'calendar', 18)}</span><span class="row-main"><span class="row-t">${esc(x.title)}</span><span class="row-s"><span class="num">${x.when}</span>　${x.kind === '决策' ? '决策，' : ''}来自${esc(x.from)}</span></span></div>`).join('')}</div>
+    <h3 class="sec-h">重点</h3>
+    <div class="list"><div class="row"><span class="row-ic">${ic('quote', 18)}</span><span class="row-main"><span class="row-t" style="white-space:normal">陈老师希望导出 Word 版纪要</span><span class="row-s">来自客户访谈 12-11（示意）</span></span></div></div>
+    ${isOn('calendar') ? '<p class="pg-note" style="padding-top:10px">已装「待办导出到日历」：确认后会同时写入系统日历。</p>' : ''}
+    <p class="pg-note" style="padding-top:10px">${ic('pkg', 12)} 日程与重点 · 读取日程和提醒草稿</p>`;
+}
+function pgNotes() {
+  const rows = ['R1', 'Y1'].map(id => rec(id)).filter(Boolean);
+  return `${nb('会议纪要')}
+    <h3 class="sec-h">最近的会议</h3>
+    <div class="list">${rows.map(r => `<button class="row" data-act="open" data-page="detail" data-id="${r.id}" data-tab="sum"><span class="row-ic">${ic('doc', 18)}</span><span class="row-main"><span class="row-t">${esc(r.name)}</span><span class="row-s">${r.day === 'today' ? '今天' : '12-17'} <span class="num">${recRange(r)}</span>　${r.id === 'R1' ? '纪要 3 条，决策 1 项，待办 2 项' : '纪要 1 条'}</span></span>${ic('chev', 18, 'chev')}</button>`).join('')}</div>
+    <p class="pg-note" style="padding-top:10px">${ic('pkg', 12)} 会议纪要 · 读取今日纪要</p>`;
+}
+function pgCorr() {
+  const f1 = S.fixes.f1, f2 = S.fixes.f2;
+  return `${nb('本周校对')}
+    <p class="pg-note">词库校对按用户词库、本周日程和工作领域改识别结果。识别原文一直保留，改动都能撤销。</p>
+    <h3 class="sec-h">今天</h3>
+    <div class="list">
+      <button class="row" data-act="line" data-rec="R1" data-line="l4" data-fix="f1"><span class="row-ic">${ic('book', 18)}</span><span class="row-main"><span class="row-t">「蓝乔二期」改为「蓝桥二期」</span><span class="row-s">产品周会 <span class="num">09:41</span>　${f1.undone ? '已撤销' : '依据：用户词库、本周日程'}</span></span>${ic('chev', 18, 'chev')}</button>
+      <button class="row" data-act="line" data-rec="R1" data-line="l5" data-fix="f2"><span class="row-ic">${ic('alert', 18)}</span><span class="row-main"><span class="row-t">「三月九号」保留原文</span><span class="row-s">产品周会 <span class="num">09:43</span>　${f2.checked ? '已核对' : '数字需人工核对'}</span></span>${ic('chev', 18, 'chev')}</button>
+    </div>
+    <h3 class="sec-h">本周更早</h3>
+    <div class="list"><div class="row"><span class="row-main"><span class="row-t">其他 5 处</span><span class="row-s">在 12-15 到 12-17 的录音里（示意）</span></span></div></div>
+    <p class="pg-note" style="padding-top:10px">${ic('pkg', 12)} 词库校对 · 读取校对记录</p>`;
+}
+function pgDevices() {
+  const lv = { 1: '① 实时（手机录）', 2: '② 文件导入', 3: '③ 厂商 App 分享导入', 4: '④ 厂商插件或不支持' };
+  const ids = ['mic', 'w2', 'm2', 'r7', 'c1', 'p', 's3'];
+  return `${nb('设备')}
+    <p class="pg-note">按接入方式分四级。手机同一时刻只实时录一路；其他设备各自内录，事后导入。${sug('other')}</p>
+    ${[1, 2, 3, 4].map(l => `<h3 class="sec-h">${lv[l]}</h3><div class="list">${ids.filter(id => DEV[id].level === l).map(id => {
+      const d = DEV[id];
+      const tag = id === 'c1' ? tbc('c1') : id === 'p' ? tbc('vendorP') : '';
+      const sub = id === 'w2' ? `${d.desc}。${btText()}` : d.desc;
+      return `<div class="row ${d.off ? 'off' : ''}"><span class="row-ic" ${d.off ? 'style="opacity:.55"' : ''}>${ic(d.icon, 18)}</span><span class="row-main"><span class="row-t" ${d.off ? 'style="color:var(--ink-2)"' : ''}>${d.name}</span><span class="row-s">${sub}</span></span>${tag}</div>`;
+    }).join('')}</div>`).join('')}
+    <p class="pg-note" style="padding-top:12px">其他设备类型 ${tbc('devices')}</p>`;
+}
+function pgPlugins() {
+  const ids = Object.keys(S.plugins);
+  return `${nb('已装插件')}
+    <p class="pg-note">一个插件同时扩展两端：电脑端任务 + 手机首页模块。默认插件不能卸载，只能隐藏模块。</p>
+    <div class="list" style="margin-top:12px">${ids.map(id => {
+      const p = PLUG[id]; const onHome = S.modules.some(m => m.id === id);
+      return `<div class="prow"><span class="p-ic ${p.author.startsWith('社区') ? 'c' : ''}">${ic(p.icon)}</span>
+        <span class="row-main"><span class="row-t">${p.name}${S.plugins[id] === 'pending' ? '　<span class="pill st-queue">等电脑</span>' : ''}</span>
+        <span class="row-s">${p.author}，v${p.ver}，${p.signed ? '已签名' : '未签名'}<br>${p.module ? `模块「${p.module.title}」${onHome ? '在首页' : '未放在首页'}` : '没有手机模块'}</span></span>
+        ${p.builtin ? '<span class="small muted">默认</span>' : `<button class="btn sm btn-sec" data-act="sheet" data-s="market" data-id="${id}">详情</button>`}</div>`;
+    }).join('')}</div>`;
+}
+function pgSettings() {
+  const c = CONN[S.conn];
+  const idx = ['official', 'community', 'custom'].filter(k => S.idx[k]).map(k => ({ official: '官方索引', community: '社区索引', custom: '自建索引' }[k])).join('、');
+  const chev = ic('chev', 18, 'chev');
+  return `${nb('设置')}
+    <h3 class="sec-h">连接与中继</h3>
+    <div class="list">
+      <button class="row" data-act="sheet" data-s="conn"><span class="row-ic">${ic('computer', 18)}</span><span class="row-main"><span class="row-t">家里的 Mac mini</span><span class="row-s"><span class="c-${c.cls}">${c.name}</span></span></span>${chev}</button>
+      <div class="row"><span class="row-main"><span class="row-t">连接方式</span><span class="row-s">iroh v1.x，直连优先，失败走中继</span></span>${repl()}</div>
+      <div class="row"><span class="row-main"><span class="row-t">官方中继</span><span class="row-s">限速，不保证可用；只转发加密数据，读不到内容。可在电脑上「禁用公共中继」</span></span>${tbc('relayLimit')}</div>
+      <div class="row"><span class="row-main"><span class="row-t">自建中继</span><span class="row-s num">relay.linzx.home</span></span><button class="btn sm btn-sec" data-act="testRelay">测试</button></div>
+      <div class="row"><span class="row-main"><span class="row-t">今日已传</span></span><span class="row-v num js-sent">${S.sentMB} MB</span></div>
+    </div>
+    <h3 class="sec-h">设备</h3>
+    <div class="list"><button class="row" data-act="open" data-page="devices"><span class="row-ic">${ic('mic', 18)}</span><span class="row-main"><span class="row-t">采集源</span><span class="row-s">实时 3 个，文件导入 1 个，分享导入 1 个，厂商插件或不支持 2 个</span></span>${chev}</button></div>
+    <h3 class="sec-h">插件</h3>
+    <div class="list">
+      <button class="row" data-act="open" data-page="plugins"><span class="row-ic">${ic('pkg', 18)}</span><span class="row-main"><span class="row-t">已装插件</span><span class="row-s">${Object.keys(S.plugins).length} 个，首页模块 ${S.modules.length} 个</span></span>${chev}</button>
+      <button class="row" data-act="sheet" data-s="market"><span class="row-ic">${ic('plus', 18)}</span><span class="row-main"><span class="row-t">插件市场</span><span class="row-s">索引：${idx}</span></span>${chev}</button>
+    </div>
+    <h3 class="sec-h">隐私与录音同意</h3>
+    <div class="list">
+      <div class="row"><span class="row-main"><span class="row-t">开始录音前提醒取得同意</span><span class="row-s">提醒你确认在场的人知道并同意录音</span></span><button class="sw" role="switch" aria-checked="${S.consentAsk}" data-act="toggleConsent" aria-label="开始录音前提醒取得同意"></button></div>
+      <div class="row"><span class="row-main"><span class="row-t">录音标志</span><span class="row-s">录音只能由你在前台点「开始录音」；录音时屏幕顶部一直有红色标志，不能关闭</span></span></div>
+      <div class="row"><span class="row-main"><span class="row-t">云端识别</span><span class="row-s">默认关闭。需要时在电脑上开启，每批都要确认服务商、时长和估价</span></span><span class="row-v">关闭</span></div>
+      <div class="row"><span class="row-main"><span class="row-t">账号</span><span class="row-s">不需要账号。录音和结果默认只在你的手机和电脑上</span></span></div>
+    </div>
+    <h3 class="sec-h">电脑上的处理（在电脑上修改）</h3>
+    <div class="list">
+      <div class="row"><span class="row-main"><span class="row-t">语音识别</span><span class="row-s">本地 Qwen3-ASR 1.7B（MLX）<br><span class="num">12× 实时，峰值 4.1 GB</span></span></span>${tbc('asrPerf')}</div>
+      <div class="row"><span class="row-main"><span class="row-t">Agent 运行时</span><span class="row-s">DSH 适配器，预览版 v0.3.0-rc.4，会有不兼容变更</span></span>${repl()}</div>
+    </div>`;
+}
+function pgMod(id) {
+  const p = PLUG[id]; const m = p.module;
+  return `${nb(m.title)}
+    <div class="stack"><article class="mod mod-full">${MODR[id]('full')}<p class="mod-src">${ic('pkg', 12)}<span>${p.name} · ${m.reads}</span></p></article>
+    <div class="box info"><div class="row-l"><span>插件</span><span>${p.name} v${p.ver}</span></div><div class="row-l"><span>作者</span><span>${p.author}</span></div><div class="row-l"><span>电脑端任务</span><span>${p.pc}</span></div></div>
+    <div><button class="btn sm btn-sec" data-act="sheet" data-s="market" data-id="${id}">插件详情</button></div></div>`;
+}
+function renderPage(p) {
+  switch (p.page) {
+    case 'history': return pgHistory();
+    case 'detail': return pgDetail(p);
+    case 'schedule': return pgSchedule();
+    case 'notes': return pgNotes();
+    case 'corrections': return pgCorr();
+    case 'settings': return pgSettings();
+    case 'plugins': return pgPlugins();
+    case 'devices': return pgDevices();
+    case 'mod': return pgMod(p.id);
+  }
+  return pgHistory();
+}
+
+/* ==========================================================
+   底部弹层
+   ========================================================== */
+function sheetWrap(title, body, o = {}) {
+  const a = ui.sheetAnim ? 'anim' : '';
+  return `<div class="scrim ${a}" data-act="closeSheet"></div>
+  <div class="sheet ${o.tall ? 'tall' : ''} ${a}" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grabber"></div>
+    <div class="sheet-h"><div><h2 id="sheetTitle" tabindex="-1">${title}</h2>${o.sub ? `<p class="sub">${o.sub}</p>` : ''}</div><button class="icbtn" data-act="closeSheet" aria-label="关闭">${ic('x')}</button></div>
+    <div class="sheet-b" data-scroll="sheet-${ui.sheet.name}-${ui.sheet.view || ''}">${body}</div>
+    ${o.foot ? `<div class="sheet-f">${o.foot}</div>` : ''}
+  </div>`;
+}
+
+function shSource() {
+  const on = S.rec.active; const ios = S.plat === 'ios'; const r = curRec();
+  const live = ['mic', 'w2', 'm2'].map(id => {
+    const d = DEV[id]; const sel = S.src === id;
+    const sub = id === 'w2' ? `<span class="qnote">${ic('alert', 14)}<span>${btText()}</span></span>` : `<span class="row-s">${d.desc}</span>`;
+    return `<button class="srow ${sel ? 'sel' : ''}" data-act="pickSrc" data-id="${id}" aria-pressed="${sel}" ${on && !sel ? 'disabled' : ''}><span class="row-ic">${ic(d.icon)}</span><span class="row-main"><span class="row-t">${d.name}</span>${sub}</span><span class="radiodot">${sel ? ic('check', 14) : ''}</span></button>`;
+  }).join('');
+  const airpods = ios ? `<div class="srow off"><span class="row-ic">${ic('headphones')}</span><span class="row-main"><span class="row-t">AirPods 高质量 ${tbc('airpods')}</span><span class="row-s">iOS 26 起，连接支持的 AirPods 时才出现。无线耳机 W2 不支持。</span></span></div>` : '';
+  const otherVal = (on ? r && r.other : S.other) || '';
+  const others = [['', '不用'], ['m2tx', '领夹麦 M2 发射器'], ['r7', '录音笔 R7'], ['c1', '录音卡 C1']];
+  const body = `
+    ${on ? `<div class="box warn"><p>正在录音，不能切换输入。先停止并保存，再换采集源。</p></div>` : ''}
+    <div class="lvl"><span class="n">1</span>实时（手机录）</div>
+    <div class="list">${live}${airpods}</div>
+    <p class="hint">${platHint('single')}${ios ? '选蓝牙耳机录音时，声音输出也会切到耳机。' : ''}</p>
+
+    <div class="lvl">另一轨：其他设备同时内录 ${sug('other')}</div>
+    <p class="hint">手机只录 1 路。其他设备自己内录，结束后导入，电脑会对齐两轨并逐段选更清楚的一轨。</p>
+    <div class="chips" role="group" aria-label="另一轨设备">${others.map(([id, l]) => `<button class="chip" data-act="setOther" data-id="${id}" aria-pressed="${otherVal === id}">${l}</button>`).join('')}</div>
+
+    <div class="lvl" id="lvl-import"><span class="n">2</span>文件导入</div>
+    <div class="list"><div class="srow"><span class="row-ic">${ic('folder')}</span><span class="row-main"><span class="row-t">录音笔 R7</span><span class="row-s">用${ios ? '「文件」的' : '系统'}文件选择器选录音笔文件夹。App 只能读你选的文件夹，不会自动扫描。也可以直接插电脑导入。</span></span><button class="btn sm btn-sec act" data-act="picker">选择文件夹</button></div></div>
+
+    <div class="lvl"><span class="n">3</span>厂商 App 分享导入</div>
+    <div class="list"><div class="srow"><span class="row-ic">${ic('share')}</span><span class="row-main"><span class="row-t">录音卡 C1 ${tbc('c1')}</span><span class="row-s">先同步到厂商 App，再从厂商 App「分享到 OneOnly Mic」。</span></span><button class="btn sm btn-sec act" data-act="sheet" data-s="c1help">怎么分享</button></div></div>
+
+    <div class="lvl"><span class="n">4</span>厂商插件或不支持</div>
+    <div class="list">
+      <div class="srow"><span class="row-ic">${ic('pkg')}</span><span class="row-main"><span class="row-t">录音卡 P ${tbc('vendorP')}</span><span class="row-s">需要安装厂商适配插件并登录厂商账号。</span></span><button class="btn sm btn-sec act" disabled>暂无插件</button></div>
+      <div class="srow off"><span class="row-ic">${ic('ban')}</span><span class="row-main"><span class="row-t">录音卡 S3</span><span class="row-s">不支持：只能经厂商云导出，无法交给你的电脑。</span></span></div>
+    </div>
+    <p class="hint">其他设备类型 ${tbc('devices')}</p>`;
+  return sheetWrap('采集源与导入', body, { tall: true, sub: '按接入方式分四级' });
+}
+
+function pickerFiles() {
+  const r4 = rec('R4');
+  const r4ready = r4 && r4.st !== '录音中' && r4.other === 'r7';
+  const r4has = r4 && r4.tracks.some(t => t.dev === 'r7');
+  const y1 = rec('Y1'); const y1has = y1 && y1.tracks.some(t => t.dev === 'r7');
+  return [
+    { key: 'a', file: 'R7_20261218_1630.wav', len: r4 && r4.end ? durText(r4) : '录音笔还在录', target: 'R4',
+      note: r4has ? '已导入「（未命名）16:30」' : r4ready ? '匹配「（未命名）16:30」，作为另一轨' : r4 && r4.st === '录音中' ? '手机这段还在录，停止后再导入' : '匹配「（未命名）16:30」',
+      can: r4ready && !r4has },
+    { key: 'b', file: 'R7_20261218_1400.wav', len: '1 小时 8 分钟', target: 'R3', note: '16:55 已导入「客户访谈 · 陈老师」', can: false },
+    { key: 'c', file: 'R7_20261217_1500.wav', len: '1 小时 10 分钟', target: 'Y1', note: y1has ? '已导入「二期方案评审」' : '匹配「二期方案评审」（12-17），作为另一轨', can: !y1has }
+  ];
+}
+function shPicker() {
+  const a = ui.sheetAnim ? 'anim' : '';
+  const files = pickerFiles();
+  if ((ui.sheet.step || 'browse') === 'browse') {
+    return `<div class="scrim ${a}" data-act="closeSheet"></div>
+    <div class="sheet tall ${a}" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="grabber"></div>
+      <p class="sys-note">系统文件选择器（模拟）</p>
+      <div class="sysbar"><button class="btn-txt" data-act="closeSheet">取消</button><h2 id="sheetTitle" tabindex="-1" style="font-size:15px;font-weight:600">选择文件夹</h2><button class="btn-txt" data-act="pickerOpen" style="font-weight:600">打开</button></div>
+      <p class="crumb">外接存储「R7」› Record</p>
+      <div class="sheet-b" style="padding:0">
+        <div class="list" style="margin:0">
+          ${files.map(f => `<div class="frow">${ic('doc')}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${f.file}</span><span class="small muted">${f.len}</span></div>`).join('')}
+          <div class="frow dim">${ic('folder')}<span style="flex:1">Music</span><span class="small muted">空</span></div>
+        </div>
+        <p class="hint pad" style="padding-top:12px">选中整个「Record」文件夹后点「打开」。App 只拿到这个文件夹的读取权限。</p>
+      </div>
+    </div>`;
+  }
+  const sel = ui.sheet.sel || {};
+  const n = files.filter(f => f.can && sel[f.key]).length;
+  const body = `<p class="t13">在「Record」里找到 3 个录音，已按时间自动匹配：</p>
+    <div class="list">${files.map(f => `<label class="rowx checkrow" style="flex-direction:row" ${f.can ? '' : 'aria-disabled="true"'}>
+      <input type="checkbox" data-chk="${f.key}" ${f.can ? '' : 'disabled'} ${f.can && sel[f.key] ? 'checked' : ''}>
+      <span><span class="num" style="font-size:13px">${f.file}</span><br><span class="small ${f.can ? '' : 'muted'}">${f.note}</span></span></label>`).join('')}</div>
+    <label class="checkrow"><input type="checkbox" data-chk="remember" ${sel.remember !== false ? 'checked' : ''}><span>记住这个文件夹，下次直接打开<br><span class="small muted">记住的只是这个文件夹的访问授权，不会扫描其他位置。</span></span></label>`;
+  return sheetWrap('导入录音', body, { foot: `<button class="btn btn-sec" data-act="picker">重新选择</button><button class="btn btn-pri grow" data-act="doImport" ${n ? '' : 'disabled'}>导入 ${n} 个文件</button>` });
+}
+
+function shShare() {
+  const body = `<div class="box info"><p class="small muted">从厂商 App 分享进来</p><p><b class="num">C1_20261218_1258.m4a</b></p><p class="small muted">录音卡 C1，12:58–13:20，22 分钟</p></div>
+    <p class="t13">这段时间手机上没有录音，所以作为一段新录音导入。导入后照常传到家里的 Mac mini 处理。</p>
+    <p class="hint">分享进来的是厂商 App 导出的文件；OneOnly Mic 不登录厂商账号，也不读厂商云。</p>`;
+  return sheetWrap('收到 1 个音频', body, { foot: `<button class="btn btn-sec" data-act="closeSheet">不导入</button><button class="btn btn-pri grow" data-act="shareImport">导入为新录音</button>` });
+}
+function shC1Help() {
+  const body = `<ol class="olist">
+      <li><span class="num">1</span><span>打开录音卡 C1 的厂商 App，等录音同步完成。</span></li>
+      <li><span class="num">2</span><span>选中要导入的录音，点「分享」或「导出」。</span></li>
+      <li><span class="num">3</span><span>在系统分享面板里选「OneOnly Mic」。</span></li></ol>
+    <div class="box warn"><h3>为什么不能直接连录音卡 ${tbc('c1')}</h3><p>录音卡 C1 只能先同步到厂商 App。是否有更直接的导出方式，取决于厂商是否开放。</p></div>`;
+  return sheetWrap('从厂商 App 分享进来', body, { foot: `<button class="btn btn-pri grow" data-act="shareSim">模拟一次分享</button>` });
+}
+
+function shConn() {
+  const c = CONN[S.conn];
+  let extra = '';
+  if (S.conn === 'relay') extra = `<p>中继只转发加密数据，读不到内容，但能看到连接时间和流量大小。</p><p>不想经过官方中继：在电脑上「禁用公共中继」，或者填自建中继。</p><div>${tbc('relayLimit')}</div>`;
+  if (S.conn === 'self') extra = '<p class="num">relay.linzx.home</p><p>只转发加密数据，读不到内容。</p>';
+  if (S.conn === 'offline') extra = `<p>${offlineText()}。</p><p class="small muted">不会改传到别的电脑或官方存储。</p>`;
+  const body = `<div class="card" style="padding:14px 12px 12px">${pathBar('large')}</div>
+    <div class="box"><h3 class="c-${c.cls}">${c.name}</h3><p>${c.desc}</p>${extra}</div>
+    <div class="box">
+      <div class="row-l"><span>往返时间</span><span class="num">${c.rtt ? c.rtt + ' ms' : '—'}</span></div>
+      <div class="row-l"><span>待传</span><span class="num js-pending">${mbText()}</span></div>
+      <div class="row-l"><span>今日已传</span><span class="num js-sent">${S.sentMB} MB</span></div>
+      <div class="row-l"><span>电脑</span><span>家里的 Mac mini</span></div>
+      <div class="row-l"><span>连接方式</span><span>iroh v1.x ${repl()}</span></div>
+    </div>
+    <p class="hint">直连建立之前，开头的少量数据也可能先经过中继。官方中继不承载主流量，靠的是限速、界面明示和可以禁用，而不是协议保证。</p>
+    <p class="hint">${S.plat === 'ios' ? 'iOS：录完后保持 App 打开以完成传输；切到后台只有系统进度条，可能被中断。' : 'Android：传输进度显示在通知栏，可以切到后台。'}</p>`;
+  return sheetWrap('连接', body, { sub: '手机到家里的 Mac mini' });
+}
+
+function shFix() {
+  const f = S.fixes[ui.sheet.id]; const l = lineOf(f.rec, f.line);
+  const lineTx = esc(l.tx).replace(/\{f1\}/, f.kind === 'fix' ? (f.undone ? f.orig : f.to) : (S.fixes.f1.undone ? S.fixes.f1.orig : S.fixes.f1.to)).replace(/\{f2\}/, S.fixes.f2.orig);
+  const quote = `<div class="box info"><p class="small muted"><span class="num">${l.t}</span>　${esc(l.who)}</p><p>${lineTx}</p><div><button class="btn sm btn-sec" data-act="listen" data-t="${l.t}">${ic('play', 16)}回听 <span class="num">${l.t.slice(0, 5)}</span></button></div></div>`;
+  if (f.kind === 'fix') {
+    const body = `<div class="box">
+        <div class="row-l"><span>识别原文</span><span>「${f.orig}」</span></div>
+        <div class="row-l"><span>校对为</span><span><b>「${f.to}」</b></span></div>
+        <div class="row-l"><span>现在显示</span><span>${f.undone ? '识别原文（已撤销）' : '校对后的词'}</span></div>
+        <div class="row-l"><span>置信度</span><span class="num">${f.conf}</span></div></div>
+      <div class="box"><h3>依据</h3>${f.basis.map(b => `<div class="bul"><span class="tx">${b}</span></div>`).join('')}</div>
+      ${quote}
+      <p class="hint">识别原文一直保留；撤销只影响你看到的版本。</p>`;
+    return sheetWrap('校对', body, { sub: `词库校对 v${PLUG.lexicon.ver} · 读取逐字稿和日程`, foot: f.undone ? `<button class="btn btn-pri grow" data-act="redoFix" data-id="${ui.sheet.id}">恢复校对</button>` : `<button class="btn btn-sec grow" data-act="undoFix" data-id="${ui.sheet.id}">${ic('undo', 18)}撤销校对</button>` });
+  }
+  const body = `<div class="box"><div class="row-l"><span>识别结果</span><span>「${f.orig}」</span></div><div class="row-l"><span>处理</span><span>保留原文，没有改</span></div><div class="row-l"><span>状态</span><span>${f.checked ? '你已核对' : '待人工核对'}</span></div></div>
+    <div class="box"><h3>为什么没有自动改</h3>${f.basis.map(b => `<div class="bul"><span class="tx">${b}</span></div>`).join('')}</div>
+    ${quote}`;
+  return sheetWrap('数字需人工核对', body, { sub: `词库校对 v${PLUG.lexicon.ver}`, foot: f.checked ? `<button class="btn btn-sec grow" data-act="uncheckNum" data-id="${ui.sheet.id}">取消「已核对」</button>` : `<button class="btn btn-pri grow" data-act="checkNum" data-id="${ui.sheet.id}">${ic('check', 18)}标记为已核对</button>` });
+}
+
+function shSeg() {
+  const i = ui.sheet.i; const T = SEGS.R1; const s = T.segs[i]; const pick = S.picks.R1[i]; const manual = pick !== s.auto;
+  const other = pick === T.a ? T.b : T.a;
+  const rows = [['信噪比', 'snr'], ['削波', 'clip'], ['断帧', 'drop'], ['识别置信度', 'conf']];
+  const body = `<p class="t13">现在用<b>${DEV[pick].name}</b>　<span class="pill ${manual ? 'st-queue' : 'st-work'}">${manual ? '手动选择' : '自动选择'}</span></p>
+    <table class="cmp"><thead><tr><th>指标</th><th class="num ${pick === T.a ? 'pick' : ''}">${DEV[T.a].name}</th><th class="num ${pick === T.b ? 'pick' : ''}">${DEV[T.b].name}</th></tr></thead>
+    <tbody>${rows.map(([l, k]) => `<tr><td>${l}</td><td class="num ${pick === T.a ? 'pick' : ''}">${s.m[T.a][k]}</td><td class="num ${pick === T.b ? 'pick' : ''}">${s.m[T.b][k]}</td></tr>`).join('')}</tbody></table>
+    <div class="box info"><h3>自动选择的理由</h3><p>${s.reason}</p></div>
+    ${manual ? '<p class="hint">你手动换了这一段。电脑会用新选的一轨重新识别这一段（示意）。</p>' : ''}
+    <p class="hint">对齐偏移 ${T.offset}（录音卡 C1 相对无线耳机 W2）。无线耳机 W2 是通话音质 16 kHz。</p>`;
+  const foot = `${manual ? `<button class="btn btn-sec" data-act="autoTrack" data-i="${i}">恢复自动选择</button>` : ''}<button class="btn btn-pri grow" data-act="pickTrack" data-i="${i}" data-id="${other}">这段改用${DEV[other].name}</button>`;
+  return sheetWrap(`第 ${i + 1} 段 <span class="num">${s.from}–${s.to}</span>`, body, { sub: '每段为什么选这一轨', foot });
+}
+
+function shConsent() {
+  const body = `<p>请确认在场的人知道并同意录音。</p>
+    <p class="hint">录音时屏幕顶部一直有红色标志，你可以随时停止。</p>
+    <label class="checkrow"><input type="checkbox" data-chk="skip" ${ui.sheet.skip ? 'checked' : ''}><span>今天不再提醒</span></label>`;
+  return sheetWrap('开始录音前', body, { foot: `<button class="btn btn-sec" data-act="closeSheet">取消</button><button class="btn btn-pri grow" data-act="consentGo">${ic('mic', 18)}开始录音</button>` });
+}
+
+function shRecorder() {
+  const on = S.rec.active; const d = DEV[S.src]; const r = curRec();
+  const body = `<div class="recorder" style="padding:0 0 4px">
+      <div class="src-block"><p class="lab">采集源</p><button class="src-btn" data-act="sheet" data-s="source">${ic(d.icon)}<span>${d.name}</span>${on ? '' : '<span class="chip-sub">更换</span>'}</button></div>
+      ${qualityNote()}
+      <div class="big-timer timer js-timer ${on ? '' : 'idle'}">${hms(recElapsed())}</div>
+      ${levelMeter(on, 44, 'lg')}
+      <div class="rec-chips">${otherChip(on ? r : null)}</div>
+      <p class="hint">${platHint(on ? 'lock' : 'single')}</p>
+    </div>`;
+  return sheetWrap(on ? '录音中' : '录音', body, { foot: on ? `<button class="btn btn-rec grow" data-act="stopRec">${ic('stop', 18)}停止并保存</button>` : `<button class="btn btn-pri grow" data-act="startRec">${ic('mic', 18)}开始录音</button>` });
+}
+
+function shManage() {
+  const B = ui.version === 'B';
+  const list = S.modules.length ? `<div class="list" data-sortable>${S.modules.map(m => {
+    const p = PLUG[m.id];
+    return `<div class="row" data-sort-id="${m.id}"><button class="icbtn sm grip" data-grip aria-label="拖动排序：${p.module.title}">${ic('grip', 18)}</button>
+      <span class="row-main"><span class="row-t">${p.module.title}</span><span class="row-s">${p.name} · ${p.module.reads}</span></span>
+      <button class="icbtn sm" data-act="moveMod" data-id="${m.id}" data-d="-1" aria-label="上移：${p.module.title}">${ic('up', 18)}</button>
+      <button class="icbtn sm" data-act="moveMod" data-id="${m.id}" data-d="1" aria-label="下移：${p.module.title}">${ic('down', 18)}</button>
+      <button class="btn-txt sm danger" data-act="removeMod" data-id="${m.id}">${p.builtin ? '隐藏' : '移除'}</button></div>`;
+  }).join('')}</div>` : '<p class="hint">还没有模块。</p>';
+  let tl = '';
+  if (B) {
+    const types = [['notes', '纪要卡、决策卡'], ['schedule', '提醒草稿卡'], ['decisions', '决策跟进卡'], ['daily', '今天的 3 件事卡'], ['insight', '原话摘录卡']].filter(([id]) => isOn(id));
+    tl = `<h3 class="sec-h">时间线卡片类型</h3><p class="hint">插件除了加置顶模块，也可以往时间线加一种卡片。</p>
+      <div class="list"><div class="row"><span class="row-main"><span class="row-t">录音条目</span><span class="row-s">录音 · 始终显示</span></span><button class="sw" role="switch" aria-checked="true" disabled aria-label="录音条目，始终显示"></button></div>
+      ${types.map(([id, l]) => `<div class="row"><span class="row-main"><span class="row-t">${l}</span><span class="row-s">${PLUG[id].name}</span></span><button class="sw" role="switch" aria-checked="${!!S.tl[id]}" data-act="toggleTl" data-id="${id}" aria-label="${l}"></button></div>`).join('')}</div>`;
+  }
+  const body = `<p class="hint">${B ? '置顶模块在时间线上方横排，' : '抽屉半开时露出前 2 个模块，'}拖动手柄或用上下按钮排序。</p>${list}${tl}`;
+  return sheetWrap(B ? '管理置顶模块和时间线' : '编辑抽屉里的模块', body, { tall: B, foot: `<button class="btn btn-sec" data-act="sheet" data-s="market">${ic('plus', 18)}添加模块</button><button class="btn btn-pri grow" data-act="closeSheet">完成</button>` });
+}
+
+/* ---------- 插件市场 / 添加模块 ---------- */
+function plugStatus(id) {
+  if (S.plugins[id] === 'on') return '<span class="pill st-done">已装</span>';
+  if (S.plugins[id] === 'pending') return '<span class="pill st-queue">等电脑</span>';
+  return '<span class="small muted">未装</span>';
+}
+function shMarket() {
+  const v = ui.sheet.view || 'list';
+  if (v === 'detail') return shMarketDetail();
+  if (v === 'installing' || v === 'done') return shInstall();
+  const addable = Object.keys(S.plugins).filter(id => PLUG[id].module && !S.modules.some(m => m.id === id));
+  const shown = MARKET.filter(id => (PLUG[id].index === 'official' && S.idx.official) || (PLUG[id].index === 'community' && S.idx.community));
+  const idxChip = (k, l) => `<button class="chip" data-act="idx" data-id="${k}" aria-pressed="${!!S.idx[k]}">${S.idx[k] ? ic('check', 14) : ''}${l}</button>`;
+  const body = `${addable.length ? `<h3 class="sec-h">已装插件，可以加回首页</h3><div class="list">${addable.map(id => `<div class="prow"><span class="p-ic">${ic(PLUG[id].icon)}</span><span class="row-main"><span class="row-t">${PLUG[id].module.title}</span><span class="row-s">${PLUG[id].name} · ${PLUG[id].module.reads}</span></span><button class="btn sm btn-sec" data-act="addMod" data-id="${id}">添加到首页</button></div>`).join('')}</div>` : ''}
+    <h3 class="sec-h">插件市场 ${sug('registry')} ${tbc('magpie')}</h3>
+    <div class="chips" role="group" aria-label="市场来源">${idxChip('official', '官方索引')}${idxChip('community', '社区索引')}${idxChip('custom', S.customUrl ? '自建索引' : '添加自建索引')}</div>
+    ${ui.sheet.custom ? `<div style="display:flex;gap:8px"><input class="input" id="customUrl" placeholder="https://你的索引地址/index.json" aria-label="自建索引地址" value="${esc(S.customUrl)}"><button class="btn sm btn-pri" data-act="addIdx" style="height:40px">添加</button></div>` : ''}
+    ${S.idx.custom && S.customUrl ? `<p class="hint">自建索引 <span class="num">${esc(S.customUrl)}</span>：里面没有新插件（示意）。</p>` : ''}
+    <div class="list">${shown.length ? shown.map(id => {
+      const p = PLUG[id];
+      return `<button class="prow" data-act="mDetail" data-id="${id}"><span class="p-ic ${p.author.startsWith('社区') ? 'c' : ''}">${ic(p.icon)}</span><span class="row-main"><span class="row-t">${p.name}</span><span class="row-s">${p.author}<br>${p.module ? '手机模块：' + p.module.title : '没有手机模块，只在电脑端运行'}</span></span>${plugStatus(id)}</button>`;
+    }).join('') : '<div class="row"><span class="row-s">没有选中的索引</span></div>'}</div>
+    <p class="hint">一个插件同时扩展两端：电脑端任务跑在 Agent 运行时里，手机端在首页加模块。</p>`;
+  return sheetWrap('添加模块', body, { tall: true, sub: '模块来自插件：装一个插件，首页就能多一个模块' });
+}
+function shMarketDetail() {
+  const id = ui.sheet.id; const p = PLUG[id]; const m = p.module; const st = S.plugins[id];
+  const third = p.author.startsWith('社区');
+  const body = `<div><button class="btn-txt sm" data-act="mBack" style="display:inline-flex;align-items:center;gap:2px;padding-left:0">${ic('back', 16)}插件市场</button></div>
+    <div style="display:flex;gap:12px;align-items:center"><span class="p-ic ${third ? 'c' : ''}" style="width:48px;height:48px">${ic(p.icon, 24)}</span><div><h3 style="font-size:17px;font-weight:600">${p.name}</h3><p class="small muted">${p.author}</p></div><span style="margin-left:auto">${plugStatus(id)}</span></div>
+    <div class="box">
+      <div class="row-l"><span>版本</span><span class="num">v${p.ver}</span></div>
+      <div class="row-l"><span>签名</span><span class="${p.signed ? 'sig-ok' : 'sig-no'}">${p.signed ? '已签名，作者公钥已核对' : '未签名'}</span></div>
+      <div class="row-l"><span>运行位置</span><span>${p.runs}</span></div>
+      <div class="row-l"><span>来源</span><span>${p.builtin ? '默认插件' : p.index === 'official' ? '官方索引' : '社区索引'}</span></div>
+    </div>
+    <div class="box"><h3>需要的权限</h3><div class="chips">${p.perms.length ? p.perms.map(x => `<span class="perm ${HOT_PERMS.includes(x) ? 'hot' : ''}">${x}</span>`).join('') : '<span class="small muted">不需要</span>'}</div></div>
+    <div class="box"><h3>手机首页模块 ${sug('sandbox')}</h3><p>${m ? `「${m.title}」，${m.reads}。` : '没有手机模块，只在电脑端运行。'}</p>${m ? '<p class="small muted">模块在沙箱里渲染：不能联网，只能读上面声明过的数据。</p>' : ''}</div>
+    <div class="box"><h3>电脑端任务</h3><p>${p.pc}</p><p class="small muted">跑在 Agent 运行时里：DSH 适配器，预览版 v0.3.0-rc.4，会有不兼容变更。</p><div style="display:flex;gap:6px">${repl()}${tbc('dsh')}</div></div>
+    ${p.runs === '需要云端模型' ? '<div class="box warn"><h3>需要云端模型</h3><p>运行时会把访谈逐字稿发给你在电脑上配置的云端模型（自带密钥），每批都会先确认。</p></div>' : ''}
+    ${third ? `<div class="box warn"><h3>安装第三方插件前</h3><p>插件的电脑端代码在宿主进程里运行，不受沙箱限制，能做的事比手机模块多。只安装你信任的作者。</p></div>` : ''}
+    ${!p.signed && !st ? `<label class="checkrow"><input type="checkbox" data-chk="ack" ${ui.ack ? 'checked' : ''}><span>我知道这个插件未签名，仍要安装</span></label>` : ''}`;
+  let foot = '';
+  if (!st) foot = `<button class="btn btn-pri grow" data-act="install" data-id="${id}" ${!p.signed && !ui.ack ? 'disabled' : ''}>安装</button>`;
+  else if (!p.builtin) foot = `<button class="btn btn-danger" data-act="uninstall" data-id="${id}">卸载</button>${m && !S.modules.some(x => x.id === id) ? `<button class="btn btn-pri grow" data-act="addMod" data-id="${id}">添加到首页</button>` : '<span class="grow"></span>'}`;
+  return sheetWrap('插件详情', body, { tall: true, foot });
+}
+function shInstall() {
+  const id = ui.sheet.id; const p = PLUG[id]; const m = p.module; const step = ui.sheet.step || 0; const off = !online();
+  const steps = ['校验签名和版本', off ? '电脑离线：安装请求已排队，上线后完成' : '在电脑上安装电脑端任务', m ? `把「${m.title}」加到首页` : '没有手机模块，跳过'];
+  const list = `<ul class="ilist">${steps.map((s, i) => `<li>${i < step ? ic('check', 18, 'ok') : i === step && ui.sheet.view === 'installing' ? `<span style="width:18px;height:18px;border-radius:50%;border:2px solid var(--brand);flex:none"></span>` : ic('clock', 18, 'todo')}<span>${s}</span></li>`).join('')}</ul>`;
+  if (ui.sheet.view === 'installing') return sheetWrap(`正在安装「${p.name}」`, list, {});
+  const where = { A: m ? `首页最下面多了模块「${m.title}」，可以在「编辑首页」里挪位置、改宽窄。` : '', B: m ? `置顶行多了「${m.title}」。` + (p.cards ? `时间线多了「${p.cards}」。` : '') : '', C: m ? `抽屉里多了「${m.title}」。` : '' }[ui.version];
+  const body = `${list}<div class="box info"><h3>${off ? '已排队，电脑上线后完成安装' : `已安装「${p.name}」`}</h3>
+    ${where ? `<p>${where}</p>` : ''}${id === 'calendar' ? '<p>以后确认提醒草稿时，会同时写入系统日历。</p>' : ''}
+    <p class="small muted">每个模块都标着来源插件和它读取的数据，可以随时移除。</p></div>`;
+  return sheetWrap('安装完成', body, { foot: `<button class="btn btn-sec" data-act="mBack">继续逛</button><button class="btn btn-pri grow" data-act="goHome">回到首页查看</button>` });
+}
+
+function sheetHTML() {
+  if (!ui.sheet) return '';
+  switch (ui.sheet.name) {
+    case 'source': return shSource();
+    case 'picker': return shPicker();
+    case 'share': return shShare();
+    case 'c1help': return shC1Help();
+    case 'conn': return shConn();
+    case 'fix': return shFix();
+    case 'seg': return shSeg();
+    case 'consent': return shConsent();
+    case 'recorder': return shRecorder();
+    case 'manage': return shManage();
+    case 'market': return shMarket();
+  }
+  return '';
+}
+
+/* ==========================================================
+   旁栏（版本切换、演示控制、说明）
+   ========================================================== */
+function controlsHTML() {
+  const lineStyle = k => `--c:var(--${CONN[k].cls});border-top-style:${k === 'relay' || k === 'self' ? 'dashed' : k === 'offline' ? 'dotted' : 'solid'}`;
+  return `<section class="panel" aria-label="演示控制">
+    <div class="demo-h"><h2>演示控制</h2><span>模拟</span></div>
+    <p class="small muted">这些开关不属于产品界面，只用来模拟外部情况。</p>
+    <div class="ctl-g" role="radiogroup" aria-label="电脑连接状态"><p class="ctl-l">电脑连接</p>
+      ${CONN_ORDER.map(k => `<button class="radio" role="radio" aria-checked="${S.conn === k}" data-act="conn" data-id="${k}"><span class="rb"></span><span class="rl">${CONN[k].name}</span><span class="lsample" style="${lineStyle(k)}"></span></button>`).join('')}</div>
+    <div class="ctl-g"><p class="ctl-l">手机平台</p>
+      <div class="segc" role="group" aria-label="手机平台">${[['ios', 'iOS'], ['android', 'Android']].map(([k, l]) => `<button data-act="plat" data-id="${k}" aria-pressed="${S.plat === k}">${l}</button>`).join('')}</div>
+      <p class="small muted">${S.plat === 'ios' ? 'iOS：单路输入；上传要保持 App 打开；有「AirPods 高质量」选项。' : 'Android：通知栏常驻录音提示，传输可以在后台。'}</p></div>
+    <div class="ctl-g"><p class="ctl-l">外部事件</p><button class="btn sm btn-sec" data-act="shareSim">从厂商 App 分享进来</button></div>
+    <button class="btn sm btn-sec" data-act="reset">重置演示</button>
+  </section>`;
+}
+function versionsHTML() {
+  return `<div><h1 class="side-h1">手机三版</h1><p class="side-lead">同一份数据、三种首页和导航。切换版本不会丢状态。</p></div>
+  <div class="vsw" role="group" aria-label="版本">${['A', 'B', 'C'].map(v => `<button class="vbtn" data-act="version" data-v="${v}" aria-pressed="${ui.version === v}"><span class="vl">${v}</span><span class="vn">${VERS[v].name}</span><span class="vd">${VERS[v].line}</span></button>`).join('')}</div>`;
+}
+function notesHTML() {
+  const V = VERS[ui.version];
+  return `<section class="side-sec"><p class="sub">版本 ${ui.version}</p><h2 class="side-h1" style="font-size:17px">${V.name}</h2><p class="note-p">${V.idea}</p></section>
+  <section class="side-sec"><h3>建议试的 3 个操作</h3><ol class="tries">${V.tries.map(t => `<li>${t}</li>`).join('')}</ol></section>
+  <section class="side-sec"><h3>这一版的取舍</h3><div class="tradeoff"><div><h4 class="pro">优点</h4><ul>${V.pros.map(t => `<li>${t}</li>`).join('')}</ul></div><div><h4 class="con">代价</h4><ul>${V.cons.map(t => `<li>${t}</li>`).join('')}</ul></div></div></section>
+  <section class="side-sec"><h3>本版涉及的待确认</h3><ul class="tbclist">${V.tbc.map(([k, t, w]) => `<li>${tbc(k)}<span>${t}<span class="where">在哪看：${w}</span></span></li>`).join('')}</ul></section>
+  <section class="side-sec"><h3>标注说明</h3><div class="legend">
+    <div><span class="tag tbc" style="cursor:default">待确认</span>虚线框：事实还没核实，点开看原因</div>
+    <div><span class="tag sug" style="cursor:default">建议</span>实线框：本方案的设计主张</div>
+    <div><span class="pill st-confirm">待确认</span>底色：等你点头的提醒草稿</div>
+  </div></section>`;
+}
+function renderChrome() {
+  $('#colLeft').innerHTML = versionsHTML() + controlsHTML();
+  $('#colRight').innerHTML = notesHTML();
+  $('#strip').innerHTML = `<div class="segc" role="group" aria-label="版本">${['A', 'B', 'C'].map(v => `<button data-act="version" data-v="${v}" aria-pressed="${ui.version === v}">${v} ${VERS[v].name}</button>`).join('')}</div>
+    <button class="strip-btn" data-act="demo" aria-expanded="${ui.demoOpen}" aria-controls="npanel">${ui.demoOpen ? '收起' : '演示'}</button>`;
+  const np = $('#npanel');
+  np.classList.toggle('open', ui.demoOpen);
+  np.innerHTML = ui.demoOpen ? `<nav class="navrow" aria-label="原型页面"><a class="navlink" aria-current="page" href="oneonly-v2-mobile.html">手机三版</a><a class="navlink" href="oneonly-v2-macos.html">macOS 电脑端</a><a class="navlink" href="oneonly-v2-framework.html">软件框架</a></nav>
+    ${controlsHTML()}<div class="panel">${notesHTML()}</div><p class="small muted">人名、设备、会议内容均为虚构示例；时长与识别结果为示意。</p>` : '';
+}
+
+/* ==========================================================
+   主渲染
+   ========================================================== */
+function homeHTML() { return ui.version === 'B' ? homeB() : ui.version === 'C' ? homeC() : homeA(); }
+function viewHTML() {
+  let h = homeHTML();
+  if (ui.nav.length) {
+    const p = ui.nav[ui.nav.length - 1];
+    const key = [p.page, p.id || '', p.tab || ''].join('-');
+    h += `<div class="page sub ${ui.pageAnim ? 'anim' : ''}" data-scroll="p-${key}">${renderPage(p)}</div>`;
+  }
+  return h;
+}
+function toastHTML() {
+  if (!ui.toast) return '';
+  const t = ui.toast;
+  return `<div class="toast" role="status"><span>${esc(t.text)}</span>${t.act ? `<button class="toast-a" data-act="${t.act}" data-id="${esc(t.id || '')}">${t.label}</button>` : ''}</div>`;
+}
+const scrollMem = {};
+function render() {
+  if (ui.dragging) { ui.pendingRender = true; return; }
+  const app = $('#app');
+  $$('[data-scroll]', app).forEach(el => { scrollMem[el.dataset.scroll] = el.scrollTop; });
+  $$('[data-scroll-x]', app).forEach(el => { scrollMem['x:' + el.dataset.scrollX] = el.scrollLeft; });
+  const activeSel = app.contains(document.activeElement) ? focusKey(document.activeElement) : null;
+  app.className = `app v-${ui.version} ${ui.sheet ? 'has-sheet' : ''}`;
+  app.innerHTML = statusBar() + recBar() + `<div class="view">${viewHTML()}</div>` + sheetHTML() + toastHTML() + '<div class="homebar"></div>';
+  $$('[data-scroll]', app).forEach(el => { if (scrollMem[el.dataset.scroll] != null) el.scrollTop = scrollMem[el.dataset.scroll]; });
+  $$('[data-scroll-x]', app).forEach(el => { const v = scrollMem['x:' + el.dataset.scrollX]; if (v != null) el.scrollLeft = v; });
+  if (ui.scrollTo) { scrollIntoPage(ui.scrollTo); ui.scrollTo = null; }
+  if (ui.sheet && ui.sheet.scrollImport) { const el = $('#lvl-import', app); const b = el && el.closest('.sheet-b'); if (b) b.scrollTop = el.offsetTop - 12; ui.sheet.scrollImport = false; }
+  if (ui.sheetAnim) { const h = $('#sheetTitle', app); if (h) h.focus({ preventScroll: true }); }
+  else {
+    const sel = ui.focusSel || activeSel;
+    if (sel) {
+      const alt = sel.includes('stopRec') ? sel.replace('stopRec', 'startRec') : sel.includes('startRec') ? sel.replace('startRec', 'stopRec') : null;
+      const el = app.querySelector(sel) || (alt && app.querySelector(alt));
+      if (el) el.focus({ preventScroll: true });
+    }
+  }
+  ui.focusSel = null; ui.sheetAnim = false; ui.pageAnim = false;
+}
+function recBar() {
+  if (!S.rec.active) return '';
+  return `<div class="rbar" role="status"><span class="rbar-dot"></span>录音中 <span class="num js-timer">${hms(recElapsed())}</span><span class="rbar-src">${DEV[S.src].name}</span></div>`;
+}
+function renderAll() { renderChrome(); render(); }
+function focusKey(el) {
+  const t = el.closest('[data-act]') || el;
+  if (!t.dataset || !t.dataset.act) return t.id ? '#' + CSS.escape(t.id) : null;
+  let s = `[data-act="${t.dataset.act}"]`;
+  for (const k of ['id', 'page', 's', 'v', 'd', 'i', 'tab', 'line', 'rec']) if (t.dataset[k] != null) s += `[data-${k}="${CSS.escape(t.dataset[k])}"]`;
+  return s;
+}
+function scrollIntoPage(sel) {
+  const el = $('#app').querySelector(sel); if (!el) return;
+  const px = el.closest('.pins'); if (px) px.scrollLeft += el.getBoundingClientRect().left - px.getBoundingClientRect().left - 16;
+  let pg = el.closest('.page, .drawer-b, .sheet-b'); if (!pg) return;
+  const d = el.getBoundingClientRect().top - pg.getBoundingClientRect().top;
+  pg.scrollTop += d - pg.clientHeight / 3;
+}
+
+/* ---------- 提示 ---------- */
+let toastTimer = 0;
+function toast(text, opt = {}) {
+  ui.toast = { text, ...opt };
+  $('#live').textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { ui.toast = null; render(); }, opt.act ? 5000 : 2800);
+}
+
+/* ---------- 导航与弹层 ---------- */
+function push(p) { ui.nav.push(p); ui.pageAnim = true; ui.sheet = null; ui.editA = false; render(); }
+function pop() { ui.nav.pop(); render(); }
+function openSheet(name, params = {}) { ui.opener = focusKey(document.activeElement); ui.sheet = { name, ...params }; ui.sheetAnim = true; render(); }
+function closeSheet(silent) { ui.sheet = null; ui.focusSel = ui.opener || null; if (!silent) render(); }
+function openMod(id) {
+  const map = { history: 'history', schedule: 'schedule', notes: 'notes', lexicon: 'corrections', settings: 'settings' };
+  push(map[id] ? { page: map[id] } : { page: 'mod', id });
+}
+
+/* ---------- 录音 ---------- */
+function sortRecs() {
+  const dayOrder = { today: 0, '12-17': 1, '12-15': 2 };
+  S.recs.sort((a, b) => (dayOrder[a.day] - dayOrder[b.day]) || (minutesOf(b.start) - minutesOf(a.start)) || (b.seqN || 0) - (a.seqN || 0));
+}
+function startRec() {
+  if (S.rec.active) return;
+  if (S.consentAsk && !S.consentSkip) { openSheet('consent', { from: ui.sheet && ui.sheet.name }); return; }
+  doStart();
+}
+function doStart() {
+  const id = 'N' + S.seq; const seqN = S.seq++;
+  S.recs.push({ id, seqN, day: 'today', start: hhmm(nowSec()), end: null, name: '（未命名）', type: '', st: '录音中', tracks: [{ dev: S.src, how: 'live' }], other: S.other || null, mb: 0 });
+  sortRecs();
+  S.rec = { active: true, id, start: performance.now() };
+  const keep = ui.sheet && ui.sheet.name === 'recorder';
+  if (!keep) ui.sheet = null;
+  toast(`开始录音：${DEV[S.src].name}`);
+  render();
+}
+function stopRec() {
+  const r = curRec(); if (!r) return;
+  const el = recElapsed();
+  r.end = hhmm(nowSec()); r.dur = el; r.st = '待传'; r.acc = 0;
+  r.mb = Math.max(1, Math.round(el / 60 * 0.97));
+  S.rec = { active: false };
+  if (ui.sheet && ui.sheet.name === 'recorder') ui.sheet = null;
+  toast(online() ? '已保存到手机，开始传到电脑' : '已保存到手机。电脑离线，上线后补传');
+  render();
+}
+
+/* ---------- 插件安装 ---------- */
+function install(id) {
+  const p = PLUG[id];
+  if (!p.signed && !ui.ack) { toast('请先勾选「我知道这个插件未签名」'); return; }
+  ui.sheet = { name: 'market', view: 'installing', id, step: 0 };
+  render();
+  const next = () => {
+    if (!ui.sheet || ui.sheet.view !== 'installing' || ui.sheet.id !== id) return;
+    ui.sheet.step++;
+    if (ui.sheet.step >= 3) {
+      S.plugins[id] = online() ? 'on' : 'pending';
+      if (p.module && !S.modules.some(m => m.id === id)) S.modules.push({ id, size: p.module.size });
+      if (p.cards) S.tl[id] = true;
+      markNew(id);
+      ui.sheet.view = 'done';
+      $('#live').textContent = `已安装「${p.name}」`;
+    } else setTimeout(next, 650);
+    render();
+  };
+  setTimeout(next, 650);
+}
+let newTimer = 0;
+function markNew(id) {
+  S.newMod = id; clearTimeout(newTimer);
+  newTimer = setTimeout(() => { S.newMod = null; render(); }, 6000);
+}
+
+/* ==========================================================
+   动作
+   ========================================================== */
+const ACT = {
+  version: d => setVersion(d.v),
+  conn: d => {
+    const was = S.conn; S.conn = d.id; lastT = performance.now();
+    if (was === 'offline' && d.id !== 'offline') toast('电脑上线了，开始补传');
+    else if (d.id === 'offline') toast('模拟：家里的 Mac mini 睡眠了');
+    renderAll();
+  },
+  plat: d => { S.plat = d.id; renderAll(); },
+  reset: () => { const v = ui.version; S = freshState(); ui = freshUI(); ui.version = v; renderAll(); toast('已重置演示'); },
+  demo: () => { ui.demoOpen = !ui.demoOpen; renderChrome(); },
+  shareSim: () => { ui.demoOpen = false; ui.nav = []; renderChrome(); openSheet('share'); },
+  startRec: () => startRec(),
+  stopRec: () => stopRec(),
+  consentGo: () => { if (ui.sheet.skip) S.consentSkip = true; const from = ui.sheet.from; ui.sheet = from === 'recorder' ? { name: 'recorder' } : null; doStart(); },
+  sheet: (d, el) => {
+    if (d.s === 'market' && d.id) { ui.ack = false; openSheet('market', { view: 'detail', id: d.id }); return; }
+    openSheet(d.s, { scrollImport: d.focus === 'import', view: d.s === 'market' ? 'list' : undefined });
+  },
+  closeSheet: () => closeSheet(),
+  open: d => push({ page: d.page, id: d.id, tab: d.tab }),
+  back: () => pop(),
+  openMod: d => openMod(d.id),
+  line: d => {
+    ui.nav.push({ page: 'detail', id: d.rec, tab: 'tx', line: d.line });
+    ui.pageAnim = true; ui.sheet = null; ui.scrollTo = '#line-' + d.line;
+    if (d.fix) { ui.sheet = { name: 'fix', id: d.fix }; ui.sheetAnim = true; }
+    render();
+  },
+  tab: d => { const p = ui.nav[ui.nav.length - 1]; if (p) { p.tab = d.tab; p.line = null; } render(); },
+  fix: d => openSheet('fix', { id: d.id }),
+  undoFix: d => { S.fixes[d.id].undone = true; toast('已撤销，显示识别原文', { act: 'redoFix', id: d.id, label: '恢复' }); render(); },
+  redoFix: d => { S.fixes[d.id].undone = false; toast('已恢复校对'); render(); },
+  checkNum: d => { S.fixes[d.id].checked = true; toast('已标记为人工核对过'); render(); },
+  uncheckNum: d => { S.fixes[d.id].checked = false; render(); },
+  listen: d => toast(`回听 ${d.t.slice(0, 5)} 前后 10 秒（模拟播放）`),
+  seg: d => openSheet('seg', { i: +d.i }),
+  pickTrack: d => { S.picks.R1[+d.i] = d.id; toast(`第 ${+d.i + 1} 段改用${DEV[d.id].name}，电脑会重新识别这一段（示意）`); render(); },
+  autoTrack: d => { S.picks.R1[+d.i] = SEGS.R1.segs[+d.i].auto; toast('已恢复自动选择'); render(); },
+  confirmDraft: d => { const x = S.drafts.find(y => y.id === d.id); x.st = 'ok'; S.freshDraft = d.id; clearTimeout(ACT._ft); ACT._ft = setTimeout(() => { S.freshDraft = null; render(); }, 6000); toast(isOn('calendar') ? '已加入日程，并写入系统日历' : `已加入日程：${x.when}`); render(); },
+  ignoreDraft: d => { const x = S.drafts.find(y => y.id === d.id); x.st = 'gone'; toast('已忽略这条提醒草稿', { act: 'undoIgnore', id: d.id, label: '撤销' }); render(); },
+  undoIgnore: d => { const x = S.drafts.find(y => y.id === d.id); if (x) x.st = 'wait'; ui.toast = null; render(); },
+  pickSrc: d => {
+    if (S.rec.active) { toast('录音中不能切换输入，先停止并保存'); return; }
+    S.src = d.id; toast(`采集源：${DEV[d.id].name}`); render();
+  },
+  setOther: d => {
+    const v = d.id || null; S.other = v; const r = curRec(); if (r) r.other = v;
+    toast(v ? `另一轨：${DEV[v].name}，录完后导入` : '不用另一轨'); render();
+  },
+  picker: () => { ui.sheet = { name: 'picker', step: 'browse' }; ui.sheetAnim = !document.querySelector('.sheet'); render(); },
+  pickerOpen: () => {
+    const sel = { remember: true };
+    pickerFiles().forEach(f => { if (f.can) sel[f.key] = f.key === 'a'; });
+    if (!pickerFiles().find(f => f.key === 'a').can) { const c = pickerFiles().find(f => f.key === 'c'); if (c.can) sel.c = true; }
+    ui.sheet = { name: 'picker', step: 'preview', sel }; render();
+  },
+  doImport: () => {
+    const sel = ui.sheet.sel || {}; let n = 0;
+    for (const f of pickerFiles()) {
+      if (!f.can || !sel[f.key]) continue;
+      const r = rec(f.target); if (!r) continue;
+      r.tracks.push({ dev: 'r7', how: 'file' }); if (r.other === 'r7') r.other = null; n++;
+      if (r.st === '已完成') { r.st = '待传'; r.acc = 0; r.re = true; r.mb = Math.max(r.mb, 20); }
+    }
+    ui.sheet = null;
+    toast(n ? `已导入 ${n} 个文件，电脑会重新对齐选轨` : '没有导入文件');
+    render();
+  },
+  shareImport: () => {
+    const id = 'N' + S.seq; const seqN = S.seq++;
+    S.recs.push({ id, seqN, day: 'today', start: '12:58', end: '13:20', name: '（未命名）', type: '', st: '待传', acc: 0, tracks: [{ dev: 'c1', how: 'share' }], other: null, mb: 21 });
+    sortRecs(); ui.sheet = null;
+    toast('已导入「（未命名）12:58」，排队传到电脑');
+    render();
+  },
+  restoreArch: d => { const r = rec(d.id); r.st = '待传'; r.acc = 0; r.note = ''; toast('已恢复，重新处理'); render(); },
+  mDetail: d => { ui.sheet = { name: 'market', view: 'detail', id: d.id }; ui.ack = false; render(); scrollMem['sheet-market-detail'] = 0; },
+  mBack: () => { ui.sheet = { name: 'market', view: 'list' }; render(); },
+  install: d => install(d.id),
+  uninstall: d => {
+    const p = PLUG[d.id]; if (p.builtin) return;
+    delete S.plugins[d.id]; S.modules = S.modules.filter(m => m.id !== d.id);
+    ui.sheet = { name: 'market', view: 'list' };
+    toast(`已卸载「${p.name}」。电脑端任务已停止，历史结果留在电脑上`); render();
+  },
+  addMod: d => {
+    const p = PLUG[d.id];
+    if (!S.modules.some(m => m.id === d.id)) S.modules.push({ id: d.id, size: p.module.size });
+    markNew(d.id); toast(`已把「${p.module.title}」加到首页`);
+    if (ui.toast && ui.toast.act === 'addMod') ui.toast = null;
+    render();
+  },
+  idx: d => {
+    if (d.id === 'custom' && !S.customUrl) { ui.sheet.custom = true; render(); const i = $('#customUrl'); if (i) i.focus(); return; }
+    S.idx[d.id] = !S.idx[d.id]; render();
+  },
+  addIdx: () => {
+    const v = ($('#customUrl') || {}).value; S.customUrl = (v && v.trim()) || 'https://plugins.linzx.home/index.json';
+    S.idx.custom = true; ui.sheet.custom = false; toast('已添加自建索引'); render();
+  },
+  editA: d => { ui.editA = d.v === '1'; ui.focusSel = `[data-act="editA"]`; render(); },
+  moveMod: d => {
+    const i = S.modules.findIndex(m => m.id === d.id); const j = i + Number(d.d);
+    if (i < 0 || j < 0 || j >= S.modules.length) return;
+    [S.modules[i], S.modules[j]] = [S.modules[j], S.modules[i]]; render();
+  },
+  sizeMod: d => { const m = S.modules.find(x => x.id === d.id); m.size = m.size === 'full' ? 'half' : 'full'; render(); },
+  removeMod: d => {
+    const p = PLUG[d.id]; S.modules = S.modules.filter(m => m.id !== d.id);
+    toast(`已${p.builtin ? '隐藏' : '移除'}「${p.module.title}」，插件还在`, { act: 'addMod', id: d.id, label: '撤销' }); render();
+  },
+  toggleTl: d => { S.tl[d.id] = !S.tl[d.id]; render(); },
+  drawer: () => {
+    if (performance.now() < (ui.suppressUntil || 0)) return;
+    ui.drawer = ui.drawer === 'full' ? 'half' : 'full'; render();
+  },
+  toggleConsent: () => { S.consentAsk = !S.consentAsk; if (S.consentAsk) S.consentSkip = false; render(); },
+  testRelay: () => toast('relay.linzx.home 可以连通，往返 72 ms（模拟）'),
+  goHome: () => {
+    const id = ui.sheet && ui.sheet.id; ui.sheet = null; ui.nav = []; ui.editA = false;
+    if (ui.version === 'C' && id && PLUG[id].module) ui.drawer = 'full';
+    if (id && PLUG[id].module) ui.scrollTo = `[data-mod="${id}"]`;
+    render();
+  }
+};
+function setVersion(v) {
+  if (!VERS[v]) return;
+  ui.version = v; ui.nav = []; ui.sheet = null; ui.editA = false; ui.demoOpen = false;
+  try { history.replaceState(null, '', '#' + v); } catch (e) { /* file:// 下可能不允许 */ }
+  renderAll();
+}
+
+/* ==========================================================
+   事件
+   ========================================================== */
+const pop$ = () => $('#pop');
+let popPinned = null;
+function showPop(el, pin) {
+  const p = pop$(); p.textContent = el.dataset.tip; p.hidden = false;
+  const r = el.getBoundingClientRect(); const w = Math.min(280, innerWidth - 16);
+  p.style.maxWidth = w + 'px';
+  p.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+  const ph = p.offsetHeight; let top = r.bottom + 6; if (top + ph > innerHeight - 8) top = r.top - ph - 6;
+  p.style.top = top + 'px';
+  if (pin) popPinned = el;
+}
+function hidePop() { pop$().hidden = true; popPinned = null; }
+
+document.addEventListener('click', e => {
+  const tip = e.target.closest('[data-tip]');
+  if (tip) { e.preventDefault(); e.stopPropagation(); if (popPinned === tip) hidePop(); else showPop(tip, true); return; }
+  if (!pop$().hidden) hidePop();
+  const t = e.target.closest('[data-act]');
+  if (!t || t.disabled || t.tagName === 'INPUT') return;
+  const fn = ACT[t.dataset.act];
+  if (fn) { e.preventDefault(); fn(t.dataset, t, e); }
+});
+document.addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]'); if (t && !popPinned) showPop(t, false); });
+document.addEventListener('mouseout', e => { const t = e.target.closest('[data-tip]'); if (t && !popPinned && !t.contains(e.relatedTarget)) pop$().hidden = true; });
+document.addEventListener('focusin', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) showPop(t, false); });
+document.addEventListener('focusout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t && !popPinned) pop$().hidden = true; });
+document.addEventListener('scroll', e => {
+  const t = e.target;
+  // 手机外框里不该滚动的容器（焦点或 scrollIntoView 可能把它们滚开），立刻复位
+  if (t && t.classList && (t.classList.contains('screen') || t.classList.contains('view') || t.classList.contains('app'))) { t.scrollTop = 0; t.scrollLeft = 0; }
+  if (!pop$().hidden) hidePop();
+}, true);
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.chk; if (!k || !ui.sheet) return;
+  if (k === 'ack') { ui.ack = e.target.checked; render(); return; }
+  if (k === 'skip') { ui.sheet.skip = e.target.checked; return; }
+  ui.sheet.sel = ui.sheet.sel || {}; ui.sheet.sel[k] = e.target.checked; ui.focusSel = `[data-chk="${k}"]`; render();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'customUrl') { ACT.addIdx(); return; }
+  if (e.key !== 'Escape') return;
+  if (!pop$().hidden) { hidePop(); return; }
+  if (ui.demoOpen) { ui.demoOpen = false; renderChrome(); return; }
+  if (ui.sheet) { closeSheet(); return; }
+  if (ui.editA) { ui.editA = false; render(); return; }
+  if (ui.nav.length && $('#app').contains(document.activeElement)) pop();
+});
+
+/* ---------- 拖动排序 & 抽屉 ---------- */
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-grip]');
+  if (g) { startSort(e, g); return; }
+  const h = e.target.closest('[data-dhandle]');
+  if (h) startDrawerDrag(e, h);
+});
+function startSort(e, g) {
+  const item = g.closest('[data-sort-id]'); const box = item && item.parentElement;
+  if (!box) return;
+  e.preventDefault();
+  ui.dragging = true; item.classList.add('dragging'); item.style.pointerEvents = 'none';
+  const scroller = box.closest('.page, .sheet-b, .drawer-b');
+  const move = ev => {
+    if (scroller) {
+      const sr = scroller.getBoundingClientRect();
+      if (ev.clientY < sr.top + 56) scroller.scrollTop -= 14;
+      else if (ev.clientY > sr.bottom - 56) scroller.scrollTop += 14;
+    }
+    const under = document.elementFromPoint(ev.clientX, ev.clientY);
+    const tgt = under && under.closest('[data-sort-id]');
+    if (!tgt || tgt === item || tgt.parentElement !== box) return;
+    const r = tgt.getBoundingClientRect(); const narrow = r.width < box.clientWidth * 0.6;
+    const before = narrow ? ev.clientX < r.left + r.width / 2 : ev.clientY < r.top + r.height / 2;
+    box.insertBefore(item, before ? tgt : tgt.nextSibling);
+  };
+  const up = () => {
+    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+    item.classList.remove('dragging'); item.style.pointerEvents = '';
+    const order = $$('[data-sort-id]', box).map(el => el.dataset.sortId);
+    S.modules.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    ui.dragging = false; ui.pendingRender = false; render();
+  };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+}
+function startDrawerDrag(e, h) {
+  const dr = h.closest('[data-drawer]'); const view = dr.parentElement;
+  const startY = e.clientY, startH = dr.offsetHeight, maxH = view.clientHeight - 52, minH = 226;
+  let moved = false; dr.classList.add('dragging-d'); ui.dragging = true;
+  const move = ev => {
+    const dy = ev.clientY - startY; if (Math.abs(dy) > 5) moved = true;
+    if (moved) dr.style.height = Math.max(minH - 60, Math.min(maxH, startH - dy)) + 'px';
+  };
+  const up = () => {
+    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+    dr.classList.remove('dragging-d'); ui.dragging = false;
+    if (moved) {
+      ui.drawer = dr.offsetHeight > (minH + maxH) / 2 ? 'full' : 'half';
+      ui.suppressUntil = performance.now() + 400;
+      dr.className = `drawer ${ui.drawer}`; dr.style.height = '';
+      setTimeout(() => { ui.pendingRender = false; render(); }, 300);
+    } else if (ui.pendingRender) { ui.pendingRender = false; render(); }
+  };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+}
+
+/* ==========================================================
+   模拟推进
+   ========================================================== */
+let lastT = performance.now();
+function tick() {
+  const t = performance.now(); const dt = Math.min(1000, t - lastT); lastT = t;
+  let changed = false;
+  const isOnline = online();
+  for (const r of S.recs) {
+    if (!DUR[r.st] || r.frozen) continue;
+    if (!isOnline) { if (r.st === '传输中') { r.st = '待传'; r.acc = 0; changed = true; } continue; }
+    const speed = r.st === '传输中' && S.conn === 'relay' ? 0.45 : 1;
+    const wasFlow = r.st === '插件处理中' && stageFrac(r) > 0.55;
+    r.acc = (r.acc || 0) + dt * speed;
+    if (r.st === '插件处理中' && !wasFlow && stageFrac(r) > 0.55) changed = true;
+    if (r.acc >= DUR[r.st]) {
+      if (r.st === '传输中') S.sentMB += r.mb;
+      r.st = STAGES[STAGES.indexOf(r.st) + 1]; r.acc = 0; changed = true;
+      if (r.st === '已完成') { r.re = false; toast(`「${recTitle(r)}」已完成`); }
+    }
+  }
+  for (const id in S.plugins) {
+    if (S.plugins[id] === 'pending' && online()) { S.plugins[id] = 'on'; changed = true; toast(`电脑已上线，「${PLUG[id].name}」安装完成`); }
+  }
+  if (changed) render();
+  updateLive();
+}
+function updateLive() {
+  const app = $('#app');
+  const tm = hms(recElapsed()), ck = hhmm(nowSec()), pm = mbText(), sm = S.sentMB + ' MB';
+  $$('.js-timer', app).forEach(el => { if (el.textContent !== tm) el.textContent = tm; });
+  $$('.js-clock', app).forEach(el => { if (el.textContent !== ck) el.textContent = ck; });
+  $$('.js-pending', app).forEach(el => { if (el.textContent !== pm) el.textContent = pm; });
+  $$('.js-sent', app).forEach(el => { if (el.textContent !== sm) el.textContent = sm; });
+  $$('.js-st[data-id]', app).forEach(el => { const r = rec(el.dataset.id); if (r) { const s = stLabel(r); if (el.textContent !== s) el.textContent = s; } });
+}
+
+/* ==========================================================
+   启动：支持 #A / #B / #C，以及截图用参数
+   例：#C&conn=relay&plat=android&stop=1&page=detail:R1:trk&sheet=market:decisions&drawer=full&edit=1&install=daily
+   ========================================================== */
+function applyHash(full) {
+  const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
+  const [v, ...rest] = h.split('&');
+  if (VERS[v.toUpperCase()]) ui.version = v.toUpperCase();
+  if (!full) return;
+  for (const kv of rest) {
+    const [k, val = ''] = kv.split('=');
+    if (k === 'conn' && CONN[val]) S.conn = val;
+    else if (k === 'plat') S.plat = val === 'android' ? 'android' : 'ios';
+    else if (k === 'stop') { stopRec(); ui.toast = null; }
+    else if (k === 'done') { S.recs.forEach(r => { if (DUR[r.st] && !r.frozen) { r.st = '已完成'; } }); }
+    else if (k === 'install') { val.split(',').forEach(id => { if (PLUG[id]) { S.plugins[id] = 'on'; if (PLUG[id].module && !S.modules.some(m => m.id === id)) S.modules.push({ id, size: PLUG[id].module.size }); } }); }
+    else if (k === 'page') { const [pg, id, tab, line] = val.split(':'); ui.nav = [{ page: pg, id, tab, line }]; if (line) ui.scrollTo = '#line-' + line; }
+    else if (k === 'sheet') {
+      const [s, x] = val.split(':');
+      if (s === 'market') ui.sheet = x ? { name: 'market', view: 'detail', id: x } : { name: 'market', view: 'list' };
+      else if (s === 'fix') ui.sheet = { name: 'fix', id: x || 'f1' };
+      else if (s === 'seg') ui.sheet = { name: 'seg', i: +(x || 0) };
+      else if (s === 'picker') ui.sheet = { name: 'picker', step: x || 'browse' };
+      else ui.sheet = { name: s };
+      if (s === 'picker' && x === 'preview') ACT.pickerOpen();
+    }
+    else if (k === 'drawer') ui.drawer = val === 'full' ? 'full' : 'half';
+    else if (k === 'edit') ui.editA = true;
+    else if (k === 'demo') ui.demoOpen = true;
+  }
+}
+window.addEventListener('hashchange', () => {
+  const v = location.hash.slice(1, 2).toUpperCase();
+  if (VERS[v] && v !== ui.version) setVersion(v);
+});
+applyHash(true);
+renderAll();
+setInterval(tick, 250);
+</script>
+</body>
+</html>
