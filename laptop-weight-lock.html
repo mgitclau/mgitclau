@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>權重鎖 Demo</title>
+<style>
+/* 這一頁是 Demo：不連系統。外觀照 White A（apps/web/src/user/skins/whiteA.css 的權重抽屜）。
+   M 2026-12-19：調好一項權重後，再拖別項時它又被改掉，想要「鎖」。
+   原因：七項加起來固定 100%，拖一條時多出／少掉的部分按比例攤給其他六條（rebalance）。
+   這頁並排 4 種解法：現況、小鎖、保護你調過的、各自獨立（不湊 100%）；
+   上一輪待 M 決定的兩件事（AI 碰不碰鎖、鎖留多久）做成開關，可以模擬對 AI 說話來看。 */
+:root {
+  --panel: #EDF0F5; --group: #EBEEF4; --group2: #E2E7F0; --inner: #F2F4F8;
+  --edge: #2A2F3A; --ink: #12151C; --ink2: #454C5D; --ink3: #5A6174;
+  --accent: #2340C4; --accent-ink: #1A2F96; --accent-soft: #DDE4F7; --signal: #F0602A;
+  --warn-soft: #FBEFD9; --warn-ink: #8A5208; --bad: #AE3626;
+  --line: #D7DCE6; --trk: #D5DAE4; --trk-off: #EEF1F6; --trk-on: #C2CADA;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+  --sh-card: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16 16 8M9 8h7v7'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--panel); color: var(--ink); font: 14px/1.6 var(--sans); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 20px 16px 80px; }
+h1 { font: 700 22px/1.3 var(--display); margin: 0 0 4px; }
+.lead { color: var(--ink2); margin: 0 0 10px; max-width: 80ch; }
+.lead b { color: var(--ink); }
+
+/* 控制列（Demo 用，不是用戶畫面） */
+.bar { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gl { font: 600 12px var(--sans); color: var(--ink3); margin-right: 2px; }
+.btn { appearance: none; min-height: 32px; padding: 0 12px; border: 1.3px solid var(--edge); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px var(--sans); cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--group); }
+.btn:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn .k { font: 600 11px var(--mono); opacity: .55; margin-right: 5px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-ink); }
+.btn.sm { min-height: 28px; padding: 0 10px; font-size: 12.5px; }
+.btn.say { border-style: dashed; font-weight: 500; }
+.opts { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; }
+.opts .gname { font: 600 12px var(--sans); color: var(--ink3); white-space: nowrap; }
+.opts .gname small { display: block; font-weight: 400; font-size: 11px; }
+.msg { font-size: 12.5px; color: var(--ink2); }
+
+.desc { margin-top: 12px; background: #fff; border-radius: 16px; padding: 12px 16px; box-shadow: var(--sh-card); font-size: 13.5px; color: var(--ink2); }
+.desc b.h { display: block; font: 600 15px var(--display); color: var(--ink); margin-bottom: 2px; }
+.desc p { margin: 0 0 4px; }
+.desc ol { margin: 4px 0 0; padding-left: 1.3em; }
+.desc em { font-style: normal; font-weight: 600; color: var(--ink); }
+.desc .cost { color: var(--warn-ink); }
+
+/* 舞台：左＝權重抽屜（用戶畫面），右＝Demo 說明 */
+.stage { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 16px; }
+.stage.phone { grid-template-columns: minmax(0, 390px) minmax(0, 1fr); }
+.ground { padding: 14px; border-radius: 26px; background: radial-gradient(900px 500px at 80% -10%, #D3D9E6 0%, transparent 60%), linear-gradient(180deg, #C6CDDC, #BAC3D5); }
+
+/* ===== 權重抽屜（照 White A） ===== */
+.drawer { background: var(--panel); border-radius: 30px; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(18, 21, 28, .55); transition: opacity .28s var(--ease), translate .28s var(--ease); }
+.drawer.closing { opacity: 0; translate: 24px 0; }
+.d-head { display: flex; align-items: center; justify-content: space-between; padding: 22px 22px 16px 26px; border-bottom: 1px solid var(--line); }
+.d-head h2 { margin: 0; font: 600 22px/1.25 var(--display); letter-spacing: -.02em; }
+.d-x { appearance: none; border: 0; background: transparent; color: var(--ink2); font: 500 13.5px var(--sans); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.d-x:hover { background: var(--group); color: var(--ink); }
+.d-body { padding: 20px 26px; }
+.phone .d-body { padding: 16px 14px; }
+.phone .d-head { padding: 18px 16px 14px 20px; }
+.u-note { margin: 0; font-size: 13px; color: var(--ink2); }
+.u-tip { margin: 4px 0 0; font-size: 12.5px; color: var(--ink3); }
+.u-tip svg { width: 13px; height: 13px; vertical-align: -2px; }
+.d-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 22px 18px; border-top: 1px solid var(--line); background: var(--panel); }
+.d-toast { font-size: 12.5px; color: var(--ink2); }
+
+.u-primary { appearance: none; border: 0; display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 6px 0 16px; border-radius: 999px; background: var(--ink); color: #fff; font: 600 13.5px var(--sans); cursor: pointer; box-shadow: 0 6px 16px -6px rgba(18, 21, 28, .55); }
+.u-primary::after { content: ""; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .14) var(--arrow) no-repeat center / 12px; transition: translate .2s var(--ease); }
+.u-primary:hover { background: #2C3343; }
+.u-primary:hover::after { translate: 2px -2px; }
+.u-secondary { appearance: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 15px; border-radius: 999px; background: #fff; border: 1.3px solid var(--edge); color: var(--ink); font: 500 13.5px var(--sans); cursor: pointer; }
+.u-secondary:hover { background: var(--group); }
+
+/* 滑桿卡 */
+.u-sliders { margin-top: 8px; padding: 6px 18px; border-radius: 20px; background: #fff; box-shadow: var(--sh-card); }
+.phone .u-sliders { padding: 6px 12px; }
+.wrow { padding: 10px 0; border-radius: 12px; transition: background .5s; }
+.wrow + .wrow { border-top: 1px dashed var(--line); }
+.wrow.pulse { background: var(--accent-soft); transition: none; }
+.u-slider { display: grid; grid-template-columns: 56px minmax(0, 1fr) 54px; gap: 12px; align-items: center; font-size: 14.5px; }
+.lock-r .u-slider { grid-template-columns: 56px minmax(0, 1fr) 50px 30px; gap: 10px; }
+.lock-l .u-slider { grid-template-columns: 30px 50px minmax(0, 1fr) 54px; gap: 10px; }
+.phone.lock-r .u-slider, .phone .lock-r .u-slider { gap: 8px; }
+.lab { display: flex; flex-direction: column; align-items: flex-start; font-weight: 600; line-height: 1.25; transition: color .2s; }
+.u-slider output { text-align: right; font: 600 20px/1 var(--display); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; padding: 3px 2px; border-radius: 8px; transition: background .5s, color .5s; }
+.u-slider output.hot { background: var(--accent-soft); color: var(--accent-ink); transition: none; }
+.free-share output { color: var(--ink); }
+
+.trk { position: relative; transition: opacity .2s; }
+.trk input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; }
+.trk input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--bg, var(--trk)); }
+.trk input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--bg, var(--trk)); }
+.trk input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink);
+  box-shadow: 0 4px 10px -2px rgba(22, 30, 52, .35), inset 0 0 0 4px #fff, inset 0 0 0 8px var(--ink); transition: scale .12s, background .2s, box-shadow .2s;
+}
+.trk input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 4px 10px -2px rgba(22, 30, 52, .35); }
+.trk input[type="range"]:hover::-webkit-slider-thumb { scale: 1.1; }
+.trk input[type="range"]:active::-webkit-slider-thumb { scale: 1.18; }
+.cover { position: absolute; inset: 0; cursor: not-allowed; }
+.cover[hidden] { display: none; }
+
+/* 鎖住的樣子 */
+.look-dim .wrow.locked .trk { opacity: .38; }
+.look-dim .wrow.locked .lab { color: var(--ink3); }
+.look-solid .wrow.locked .trk input::-webkit-slider-thumb { background: var(--ink); box-shadow: 0 4px 10px -2px rgba(22, 30, 52, .35); }
+.look-solid .wrow.locked .trk input::-moz-range-thumb { background: var(--ink); }
+.look-solid .wrow.locked .trk input { cursor: not-allowed; }
+.wrow.stuck .trk { opacity: .38; }
+.wrow.shake .u-slider { animation: shake .42s; }
+@keyframes shake { 0%, 100% { translate: 0; } 20% { translate: -5px; } 40% { translate: 5px; } 60% { translate: -3px; } 80% { translate: 2px; } }
+
+/* 鎖按鈕 */
+.lockb { appearance: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 999px; background: transparent; display: grid; place-items: center; color: var(--ink3); cursor: pointer; transition: opacity .15s, background .15s; }
+.lockb svg { width: 16px; height: 16px; }
+.lockb:not([aria-pressed="true"]) { opacity: .5; }
+.lockb:hover { background: var(--group); opacity: 1; }
+.lockb[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); opacity: 1; }
+.idle-hover .wrow:not(:hover):not(:focus-within) .lockb:not([aria-pressed="true"]) { opacity: 0; }
+
+/* 方案 B：「你調的」標記 */
+.mine { appearance: none; margin-top: 3px; padding: 0 7px; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font: 600 11px/1.75 var(--sans); cursor: pointer; white-space: nowrap; }
+.mine:hover { background: #CBD5F2; }
+.mine::after { content: " ×"; opacity: .6; }
+
+.hint { display: block; margin: 4px 0 0 68px; font-size: 12px; color: var(--warn-ink); }
+.lock-l .hint { margin-left: 100px; }
+.hint[hidden] { display: none; }
+
+/* Demo 說明欄 */
+.side { display: flex; flex-direction: column; gap: 12px; }
+.box { background: #fff; border-radius: 18px; padding: 12px 16px; box-shadow: var(--sh-card); }
+.box h3 { margin: 0 0 6px; font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); }
+.box h3::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--signal); vertical-align: 1px; }
+.says { display: flex; flex-wrap: wrap; gap: 6px; }
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.log li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: start; }
+.log li .who { font: 600 11px/1.9 var(--sans); text-align: center; border-radius: 999px; background: var(--group); color: var(--ink2); }
+.log li.ai .who { background: var(--accent); color: #fff; }
+.log li.me .who { background: var(--ink); color: #fff; }
+.log li .t b { color: var(--ink); }
+.log li .t .d { display: block; color: var(--ink3); font-size: 12px; }
+.log li .t .bad { display: block; color: var(--bad); font-size: 12px; font-weight: 600; }
+.log li.new { animation: fadein .35s var(--ease); }
+@keyframes fadein { from { opacity: 0; translate: 0 -4px; } }
+.empty { color: var(--ink3); font-size: 13px; }
+.sum { font: 12px var(--mono); color: var(--ink3); margin-top: 6px; }
+
+.copy { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.copy textarea { width: 100%; min-height: 70px; padding: 10px 12px; border: 1.3px solid var(--line); border-radius: 12px; font: 13.5px/1.5 var(--sans); background: #fff; resize: vertical; }
+@media (max-width: 860px) { .stage, .stage.phone { grid-template-columns: minmax(0, 1fr); } .opts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>權重鎖 Demo</h1>
+  <p class="lead">問題：一項調好後，再拖別項時它又被改掉。原因：<b>七項加起來固定 100%</b>，拖一條時，多出來或少掉的部分會按比例攤給其他六條，剛調好的那條也在裡面。下面 4 種解法可以切換比較；建議先切「現況」感受一下問題。</p>
+
+  <div class="bar">
+    <div class="row">
+      <div class="group" id="gScheme"><span class="gl">解法</span></div>
+      <div class="group"><span class="gl">畫面</span><button class="btn sm" data-dev="pc" type="button">電腦</button><button class="btn sm" data-dev="phone" type="button">手機</button></div>
+      <div class="group"><button class="btn sm" id="bClose" type="button">關上抽屜再打開</button><button class="btn sm" id="bRestart" type="button">全部重來</button></div>
+    </div>
+  </div>
+
+  <div class="desc" id="desc"></div>
+
+  <div class="stage" id="stage">
+    <div class="ground">
+      <div class="drawer" id="drawer" role="dialog" aria-labelledby="dTitle">
+        <div class="d-head"><h2 id="dTitle">調整權重</h2><button class="d-x" type="button" id="dClose">關閉</button></div>
+        <div class="d-body">
+          <p class="u-note" id="note"></p>
+          <p class="u-tip" id="tip" hidden></p>
+          <div class="u-sliders" id="sliders"></div>
+        </div>
+        <div class="d-foot">
+          <button class="u-primary" type="button" id="bApply">套用</button>
+          <button class="u-secondary" type="button" id="bReset">恢復系統建議</button>
+          <span class="d-toast" id="toast"></span>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="box">
+        <h3>模擬對 AI 說</h3>
+        <div class="says" id="says"></div>
+        <p class="msg" style="margin:6px 0 0">AI 會照你說的話調高某一項（模擬系統真的會做的事），看看鎖住的項會不會被動到。</p>
+      </div>
+      <div class="box" id="optBox">
+        <h3>細項開關（每項第一個＝我建議的）</h3>
+        <div class="opts" id="opts"></div>
+      </div>
+      <div class="box">
+        <h3>剛才發生了什麼（Demo 說明，不是用戶畫面）</h3>
+        <ol class="log" id="log"></ol>
+        <div class="sum" id="sum"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="copy">
+    <label class="gl" for="note2">想補充的（會一起複製）</label>
+    <textarea id="note2" placeholder="例如：B 比較好，但標記太顯眼…"></textarea>
+    <div class="row"><button class="btn primary" id="bCopy" type="button">複製我的選擇</button><span class="msg" id="copyMsg"></span></div>
+  </div>
+</div>
+
+<script>
+const KEY = "wlock-demo-1";
+const DIMS = [["perf", "性能"], ["screen", "螢幕"], ["port", "便攜"], ["batt", "續航"], ["cool", "散熱"], ["quiet", "安靜"], ["io", "擴充"]];
+const KEYS = DIMS.map((d) => d[0]);
+const LABEL = Object.fromEntries(DIMS);
+const SUG = { perf: 30, screen: 15, port: 15, batt: 15, cool: 10, quiet: 8, io: 7 };
+const MIN = 1, MAX = 94;
+
+const SCHEMES = [
+  { id: "now", k: "0", name: "現況（沒有鎖）" },
+  { id: "lock", k: "A", name: "小鎖" },
+  { id: "guard", k: "B", name: "保護你調過的" },
+  { id: "free", k: "C", name: "各自獨立（不湊 100%）" },
+];
+// 選項：每項一個開關（第一個＝我建議的預設）；only＝哪些解法才有這一項。
+const OPTS = [
+  { id: "lockSide", name: "鎖的位置", only: ["lock"], vals: [["right", "數字右邊"], ["left", "名稱左邊"]] },
+  { id: "idle", name: "沒鎖時的鎖", only: ["lock"], vals: [["faint", "一直淡淡顯示"], ["hover", "滑過才出現"]], sub: "手機沒有「滑過」" },
+  { id: "look", name: "鎖住的那條", only: ["lock"], vals: [["dim", "整條變淡"], ["solid", "圓鈕變實心"]] },
+  { id: "lockedDrag", name: "去拖鎖住的那條", only: ["lock"], vals: [["shake", "晃一下＋提示"], ["unlock", "直接解鎖並拖動"]] },
+  { id: "band", name: "拖不到的那段", only: ["lock"], vals: [["on", "軌道標淡色"], ["off", "不標"]] },
+  { id: "ai", name: "AI 調權重時", only: ["lock", "guard"], vals: [["respect", "不碰鎖住／你調的"], ["ignore", "照樣會改"]], sub: "上一輪待你定的第 1 件" },
+  { id: "keep", name: "關上抽屜後", only: ["lock", "guard"], vals: [["keep", "鎖還在"], ["drop", "鎖解開"]], sub: "上一輪待你定的第 2 件" },
+  { id: "reset", name: "按「恢復系統建議」", only: ["lock", "guard"], vals: [["unlock", "鎖一起解開"], ["hold", "鎖住的保留你的值"]] },
+  { id: "flash", name: "跟著變的數字", only: ["now", "lock", "guard", "free"], vals: [["on", "閃一下"], ["off", "不閃"]] },
+  { id: "tip", name: "抽屜裡的說明句", only: ["lock", "guard", "free"], vals: [["on", "有"], ["off", "沒有"]] },
+];
+const SAYS = [
+  { t: "port", d: 12, q: "我常帶出門，背包要輕", why: "你常帶出門" },
+  { t: "perf", d: 15, q: "主要打 3A 遊戲", why: "你要打 3A 遊戲" },
+  { t: "batt", d: 10, q: "一整天不插電", why: "你要一整天不插電" },
+  { t: "quiet", d: 10, q: "在圖書館用，要安靜", why: "你在圖書館用" },
+];
+
+const opt = { scheme: "now", dev: "pc", lockSide: "right", idle: "faint", look: "dim", lockedDrag: "shake", band: "on", ai: "respect", keep: "keep", reset: "unlock", flash: "on", tip: "on" };
+try { Object.assign(opt, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch (e) {} };
+
+let W = { ...SUG };           // 解法 現況／小鎖／保護：七項占比（總和 100）
+let IMP = impFrom(SUG);       // 解法 各自獨立：每項的重要度（1～100，不用湊 100）
+let locked = new Set();       // 小鎖
+let touched = [];             // 保護你調過的：照時間，舊→新
+let manual = false;
+let drag = null;              // 這一下拖動的起點 { k, base, imp, order, live }（和系統一樣：每格都從起點算）
+let pend = null;              // 還沒寫進說明欄的拖動 { k, start, startImp, order, timer }
+let anim = null;
+const shown = {};             // 上一次畫出來的整數（判斷要不要閃）
+const hotT = {}, hintT = {};
+const log = [];
+
+const $ = (s) => document.querySelector(s);
+const sum = (o, ks) => ks.reduce((a, k) => a + o[k], 0);
+function impFrom(w) { return Object.fromEntries(KEYS.map((k) => [k, Math.max(1, Math.min(100, Math.round(w[k] * 2)))])); }
+
+/** 把 total 照 base 的比例分給 keys（每項至少 MIN、整數、最大餘數法）——和系統的 rebalance 同一套取整數。 */
+function shareOut(total, keys, base) {
+  if (!keys.length) return {};
+  const s = sum(base, keys) || 1;
+  const exact = keys.map((k) => Math.max(MIN, (total * base[k]) / s));
+  const ints = exact.map((v) => Math.floor(v));
+  let n = total - ints.reduce((a, b) => a + b, 0);
+  const byRem = keys.map((_, i) => i).sort((a, b) => (exact[b] - ints[b]) - (exact[a] - ints[a]) || exact[b] - exact[a]);
+  for (let j = 0; n > 0; n--, j++) ints[byRem[j % byRem.length]]++;
+  const byBig = keys.map((_, i) => i).sort((a, b) => exact[b] - exact[a]);
+  for (let j = 0; n < 0 && j < 1000; j++) { const i = byBig[j % byBig.length]; if (ints[i] > MIN) { ints[i]--; n++; } }
+  return Object.fromEntries(keys.map((k, i) => [k, ints[i]]));
+}
+const shares = (imp) => shareOut(100, KEYS, imp);
+
+/** 小鎖／現況：只在 free 裡攤。回傳新權重（拖的那項會被夾在拖得到的範圍）。 */
+function moveFree(base, k, v, fixed) {
+  const others = KEYS.filter((x) => x !== k);
+  const free = others.filter((x) => !fixed.has(x));
+  const fixedSum = sum(base, others.filter((x) => fixed.has(x)));
+  if (!free.length) return { ...base };
+  const val = Math.max(MIN, Math.min(100 - fixedSum - free.length * MIN, Math.trunc(v)));
+  return { ...base, ...shareOut(100 - fixedSum - val, free, base), [k]: val };
+}
+/** 保護你調過的：先從沒碰過的項拿；沒碰過的都讓到 1% 了，才動你調過的（最早調的先動）。永遠不會卡住。 */
+function moveGuard(base, k, v, order) {
+  const others = KEYS.filter((x) => x !== k);
+  const val = Math.max(MIN, Math.min(100 - others.length * MIN, Math.trunc(v)));
+  const out = { ...base, [k]: val };
+  const T = order.filter((x) => x !== k);
+  const U = others.filter((x) => !T.includes(x));
+  const target = 100 - val, sumT = sum(base, T);
+  const cut = (need) => { for (const x of T) { if (need <= 0) break; const c = Math.min(need, out[x] - MIN); out[x] -= c; need -= c; } };
+  if (U.length) {
+    const left = target - sumT;
+    if (left >= U.length * MIN) return Object.assign(out, shareOut(left, U, base));
+    U.forEach((x) => { out[x] = MIN; });
+    cut(sumT - (target - U.length * MIN));
+    return out;
+  }
+  if (target >= sumT) return Object.assign(out, shareOut(target, T, base));
+  cut(sumT - target);
+  return out;
+}
+function rangeOf(k) {
+  if (opt.scheme !== "lock") return { lo: MIN, hi: MAX, stuck: false };
+  const others = KEYS.filter((x) => x !== k);
+  const free = others.filter((x) => !locked.has(x));
+  if (!free.length) return { lo: W[k], hi: W[k], stuck: true };
+  return { lo: MIN, hi: 100 - sum(W, others.filter((x) => locked.has(x))) - free.length * MIN, stuck: false };
+}
+
+/* ===== 畫面 ===== */
+const LOCK_SVG = (on) => on
+  ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
+  : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg>';
+
+function build() {
+  const sc = opt.scheme, isLock = sc === "lock", left = isLock && opt.lockSide === "left", isFree = sc === "free";
+  const card = $("#sliders");
+  card.className = "u-sliders" + (isLock ? (left ? " lock-l" : " lock-r") : "") + (isLock ? ` look-${opt.look}` : "") + (isLock && opt.idle === "hover" ? " idle-hover" : "") + (isFree ? " free-share" : "");
+  card.innerHTML = KEYS.map((k) => {
+    const lockBtn = isLock ? `<button type="button" class="lockb" data-lock="${k}"></button>` : "";
+    return `<div class="wrow" data-k="${k}">
+      <div class="u-slider">
+        ${left ? lockBtn : ""}
+        <span class="lab">${LABEL[k]}<span class="mtag"></span></span>
+        <div class="trk"><input type="range" min="${MIN}" max="${isFree ? 100 : MAX}" step="1" aria-label="${LABEL[k]}權重"><div class="cover" hidden></div></div>
+        <output></output>
+        ${left ? "" : lockBtn}
+      </div>
+      <small class="hint" hidden></small>
+    </div>`;
+  }).join("");
+  card.querySelectorAll(".wrow").forEach((row) => {
+    const k = row.dataset.k, input = row.querySelector("input"), cover = row.querySelector(".cover");
+    input.addEventListener("pointerdown", () => {
+      if (opt.scheme === "lock" && locked.has(k) && opt.lockedDrag === "unlock") { flush(); locked.delete(k); addLog("me", `你直接拖了鎖住的 <b>${LABEL[k]}</b>，鎖自動解開。`); paint(); }
+      drag = null;
+    });
+    input.addEventListener("focus", () => { drag = null; });
+    input.addEventListener("input", () => onInput(k, input));
+    input.addEventListener("change", () => onChange(k));
+    cover.addEventListener("pointerdown", (e) => { e.preventDefault(); blocked(k); });
+    const lb = row.querySelector(".lockb");
+    if (lb) lb.addEventListener("click", () => toggleLock(k));
+  });
+  KEYS.forEach((k) => { delete shown[k]; });
+  paint();
+}
+
+function blocked(k) {
+  const row = rowOf(k);
+  row.classList.remove("shake"); void row.offsetWidth; row.classList.add("shake");
+  const side = opt.lockSide === "left" ? "左邊" : "右邊";
+  showHint(k, locked.has(k) ? `已鎖住。要調這一條，先點${side}的鎖解開。` : "其他項都鎖住了，這一項動不了；先解開一項。");
+}
+function showHint(k, text) {
+  const h = rowOf(k).querySelector(".hint");
+  h.textContent = text; h.hidden = false;
+  clearTimeout(hintT[k]); hintT[k] = setTimeout(() => { h.hidden = true; }, 2600);
+}
+const rowOf = (k) => document.querySelector(`.wrow[data-k="${k}"]`);
+
+function trackBg(lo, hi) {
+  const at = (v) => `calc(11px + (100% - 22px) * ${(v - MIN) / (MAX - MIN)})`;
+  return `linear-gradient(to right, var(--trk-off) 0 ${at(lo)}, var(--trk-on) ${at(lo)} ${at(hi)}, var(--trk-off) ${at(hi)} 100%)`;
+}
+
+/** 照目前狀態更新每一列；over＝動畫途中要畫的值（小數）。 */
+function paint(over) {
+  const sc = opt.scheme, isFree = sc === "free";
+  const disp = isFree ? shares(over?.imp ?? IMP) : (over?.w ?? W);
+  const knob = isFree ? (over?.imp ?? IMP) : disp;
+  const anyLock = sc === "lock" && locked.size > 0;
+  KEYS.forEach((k) => {
+    const row = rowOf(k); if (!row) return;
+    const input = row.querySelector("input"), out = row.querySelector("output"), cover = row.querySelector(".cover");
+    if (document.activeElement !== input || !drag || drag.k !== k || over) input.value = knob[k];
+    const n = Math.round(disp[k]);
+    out.textContent = `${n}%`;
+    if (shown[k] !== undefined && shown[k] !== n && !(drag && drag.live && drag.k === k) && opt.flash === "on") hot(out, k);
+    shown[k] = n;
+    const isL = sc === "lock" && locked.has(k);
+    const r = rangeOf(k);
+    row.classList.toggle("locked", isL);
+    row.classList.toggle("stuck", !isL && r.stuck);
+    cover.hidden = !((isL && opt.lockedDrag === "shake") || (!isL && r.stuck));
+    input.style.setProperty("--bg", anyLock && opt.band === "on" && !isL && !r.stuck ? trackBg(r.lo, r.hi) : "");
+    input.setAttribute("aria-disabled", String(isL || r.stuck));
+    const lb = row.querySelector(".lockb");
+    if (lb) { lb.innerHTML = LOCK_SVG(isL); lb.setAttribute("aria-pressed", String(isL)); lb.setAttribute("aria-label", `${isL ? "解開" : "鎖住"}${LABEL[k]}`); lb.title = isL ? "點一下解開" : "點一下鎖住，拖別項時這項不會變"; }
+    const tag = row.querySelector(".mtag");
+    const mine = sc === "guard" && touched.includes(k);
+    if (mine && !tag.firstChild) { tag.innerHTML = `<button type="button" class="mine" title="點一下取消保護">你調的</button>`; tag.firstChild.addEventListener("click", () => unguard(k)); }
+    if (!mine && tag.firstChild) tag.innerHTML = "";
+  });
+  // 抽屜上方的字
+  $("#note").textContent = manual ? "現在用的是你調整的權重。" : "這是我依你的需求建議的權重，可以自己調。";
+  const tip = $("#tip");
+  const side = opt.lockSide === "left" ? "左邊" : "右邊";
+  const tips = {
+    lock: `${LOCK_SVG(false)} 想固定某一項，點它${side}的鎖；拖別項時它就不會變。`,
+    guard: "你親手拖過的項會標「你調的」，之後拖別項時盡量不動它。",
+    free: "每一項各自調，不用湊 100%；右邊的數字是換算後的占比。",
+  };
+  tip.hidden = !(opt.tip === "on" && tips[sc]);
+  tip.innerHTML = tips[sc] || "";
+  const total = Math.round(sum(disp, KEYS));
+  $("#sum").textContent = isFree ? `占比合計 ${total}%　｜　重要度：${KEYS.map((k) => `${LABEL[k]} ${Math.round(knob[k])}`).join("、")}` : `合計 ${total}%`;
+}
+function hot(out, k) { out.classList.add("hot"); clearTimeout(hotT[k]); hotT[k] = setTimeout(() => out.classList.remove("hot"), 650); }
+
+/* ===== 操作 ===== */
+function onInput(k, input) {
+  const sc = opt.scheme;
+  if (sc === "lock" && locked.has(k)) { input.value = W[k]; return; }
+  if (pend && pend.k !== k) flush();
+  if (!pend) pend = { k, start: { ...W }, startImp: { ...IMP }, order: touched.filter((x) => x !== k) };
+  if (!drag || drag.k !== k) drag = { k, base: { ...W }, imp: { ...IMP }, order: touched.filter((x) => x !== k) };
+  drag.live = true;
+  const v = Number(input.value);
+  if (sc === "free") { IMP = { ...drag.imp, [k]: v }; }
+  else {
+    if (sc === "lock" && rangeOf(k).stuck) { input.value = W[k]; return; }
+    W = sc === "guard" ? moveGuard(drag.base, k, v, drag.order) : moveFree(drag.base, k, v, sc === "lock" ? locked : new Set());
+    if (W[k] !== v) input.value = W[k];
+    if (sc === "guard") touched = [...touched.filter((x) => x !== k), k];
+  }
+  manual = true;
+  paint();
+  drag.live = false;
+}
+// 放開滑桿後 0.35 秒才寫說明（鍵盤一格一格按時不要每格一行）；其他操作發生前先 flush，順序才對。
+function onChange() { if (pend) { clearTimeout(pend.timer); pend.timer = setTimeout(flush, 350); } }
+function flush() {
+  if (!pend) return;
+  clearTimeout(pend.timer);
+  const d = pend, k = d.k;
+  pend = null;
+  {
+    const sc = opt.scheme;
+    if (sc === "free") {
+      const a = shares(d.startImp), b = shares(IMP);
+      const dir = IMP[k] > d.startImp[k] ? "調高" : "調低";
+      addLog("me", `你把 <b>${LABEL[k]}</b> 的重要度${dir}（占比 ${a[k]}% → ${b[k]}%）。`, `其他圓鈕都沒動；占比跟著變：${diffText(a, b, k) || "沒有"}`);
+    } else {
+      const extra = [];
+      if (sc === "lock") { const ls = KEYS.filter((x) => x !== k && locked.has(x)); if (ls.length) extra.push(`沒動：${ls.map((x) => `${LABEL[x]}（鎖住）`).join("、")}`); }
+      if (sc === "guard") { const g = KEYS.filter((x) => x !== k && d.order.includes(x) && W[x] === d.start[x]); if (g.length) extra.push(`沒動：${g.map((x) => `${LABEL[x]}（你調的）`).join("、")}`); }
+      const moved = diffText(d.start, W, k);
+      addLog("me", `你把 <b>${LABEL[k]}</b> 從 ${d.start[k]}% 拖到 ${W[k]}%。`, [moved ? `跟著變：${moved}` : "其他項都沒變", ...extra].join("；"));
+    }
+  }
+}
+function diffText(a, b, skip) {
+  return KEYS.filter((x) => x !== skip && Math.round(a[x]) !== Math.round(b[x])).map((x) => `${LABEL[x]} ${Math.round(a[x])}→${Math.round(b[x])}`).join("、");
+}
+function toggleLock(k) {
+  flush();
+  if (locked.has(k)) { locked.delete(k); addLog("me", `你解開了 <b>${LABEL[k]}</b>。`); }
+  else {
+    locked.add(k);
+    const free = KEYS.filter((x) => !locked.has(x));
+    addLog("me", `你鎖住了 <b>${LABEL[k]}</b>（${W[k]}%）。`, free.length <= 1 ? (free.length ? `只剩 ${LABEL[free[0]]} 沒鎖，它現在動不了（七項要湊 100%）。` : "七項全鎖了，都動不了。") : "");
+  }
+  drag = null;
+  paint();
+}
+function unguard(k) { flush(); touched = touched.filter((x) => x !== k); addLog("me", `你取消了 <b>${LABEL[k]}</b> 的保護。`); drag = null; paint(); }
+
+function animateTo(target, isImp, done) {
+  if (anim) { cancelAnimationFrame(anim.raf); anim = null; }
+  const from = isImp ? { ...IMP } : { ...W };
+  if (isImp) IMP = target; else W = target;
+  const t0 = performance.now(), dur = 560;
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    const mid = Object.fromEntries(KEYS.map((k) => [k, from[k] + (target[k] - from[k]) * e]));
+    paint(isImp ? { imp: mid } : { w: mid });
+    if (p < 1) anim = { raf: requestAnimationFrame(step) };
+    else { anim = null; paint(); done && done(); }
+  };
+  anim = { raf: requestAnimationFrame(step) };
+}
+function pulse(k) { const r = rowOf(k); r.classList.add("pulse"); setTimeout(() => r.classList.remove("pulse"), 60); }
+
+function askAI(s) {
+  flush(); drag = null;
+  const sc = opt.scheme, name = LABEL[s.t];
+  const said = `用戶：「${s.q}」`;
+  if (sc === "free") {
+    const a = shares(IMP);
+    const next = { ...IMP, [s.t]: Math.min(100, IMP[s.t] + s.d * 2) };
+    animateTo(next, true, () => { const b = shares(IMP); addLog("ai", `${s.why}，我把<b>${name}</b>調高了。`, `${said}　其他圓鈕沒動；占比：${name} ${a[s.t]}→${b[s.t]}、${diffText(a, b, s.t)}`); });
+    return;
+  }
+  const prot = sc === "lock" ? locked : sc === "guard" ? new Set(touched) : new Set();
+  const respect = opt.ai === "respect";
+  if (respect && prot.has(s.t)) {
+    pulse(s.t);
+    addLog("ai", sc === "lock" ? `${s.why}，本來想調高<b>${name}</b>；但你把它鎖在 ${W[s.t]}%，我沒改。想調高的話先解開鎖。` : `${s.why}，本來想調高<b>${name}</b>；但這項是你親手調的（${W[s.t]}%），我沒改。`, `${said}　權重都沒變`);
+    return;
+  }
+  const before = { ...W };
+  let next;
+  if (respect && sc === "lock") {
+    const free = KEYS.filter((x) => x !== s.t && !locked.has(x));
+    if (!free.length) { pulse(s.t); addLog("ai", `${s.why}，本來想調高<b>${name}</b>；但其他項都被你鎖住了，我調不動。`, `${said}　權重都沒變`); return; }
+    next = moveFree(W, s.t, W[s.t] + s.d, locked);
+  } else if (respect && sc === "guard") next = moveGuard(W, s.t, W[s.t] + s.d, touched.filter((x) => x !== s.t));
+  else next = moveFree(W, s.t, W[s.t] + s.d, new Set());
+  const kept = [...prot].filter((x) => x !== s.t && next[x] === before[x]);
+  const broken = [...prot].filter((x) => x !== s.t && next[x] !== before[x]);
+  const keptTxt = respect && kept.length ? `${kept.map((x) => LABEL[x]).join("、")}${sc === "lock" ? "你鎖住了" : "是你調的"}，我沒動。` : "";
+  animateTo(next, false, () => {
+    addLog("ai", `${s.why}，我把<b>${name}</b>從 ${before[s.t]}% 調高到 ${W[s.t]}%。${keptTxt}`,
+      `${said}　跟著變：${diffText(before, W, s.t) || "沒有"}`,
+      broken.length ? `你${sc === "lock" ? "鎖住" : "調過"}的 ${broken.map((x) => `${LABEL[x]} ${before[x]}→${W[x]}`).join("、")} 被 AI 改掉了（這就是「AI 照樣會改」的樣子）` : "");
+  });
+}
+
+function doReset() {
+  flush(); drag = null;
+  const sc = opt.scheme;
+  if (sc === "free") { manual = false; animateTo(impFrom(SUG), true, () => addLog("me", "你按了「恢復系統建議」。")); return; }
+  const prot = sc === "lock" ? new Set(locked) : sc === "guard" ? new Set(touched) : new Set();
+  let next = { ...SUG };
+  if (opt.reset === "hold" && prot.size && sc !== "now") {
+    const keep = [...prot], rest = KEYS.filter((x) => !prot.has(x));
+    next = rest.length ? { ...Object.fromEntries(keep.map((x) => [x, W[x]])), ...shareOut(100 - sum(W, keep), rest, SUG) } : { ...W };
+    addLog("me", "你按了「恢復系統建議」。", `${keep.map((x) => LABEL[x]).join("、")}保留你的值，其他照系統建議的比例分剩下的。`);
+  } else {
+    if (sc !== "now" && prot.size) { locked.clear(); touched = []; }
+    manual = false;
+    addLog("me", "你按了「恢復系統建議」。", sc !== "now" && prot.size ? "全部回到系統建議，鎖也一起解開。" : "全部回到系統建議。");
+  }
+  animateTo(next, false);
+}
+function closeOpen() {
+  flush();
+  const d = $("#drawer");
+  d.classList.add("closing");
+  setTimeout(() => {
+    const sc = opt.scheme;
+    const had = sc === "lock" ? locked.size : sc === "guard" ? touched.length : 0;
+    if (opt.keep === "drop" && had) { locked.clear(); touched = []; }
+    addLog("sys", "抽屜關上又打開了。", had ? (opt.keep === "drop" ? "鎖／你調的標記都解開了；權重值不變。" : "鎖／你調的標記都還在。") : "");
+    drag = null;
+    paint();
+    d.classList.remove("closing");
+  }, 380);
+}
+
+/* ===== 說明欄 ===== */
+function addLog(who, text, detail = "", bad = "") {
+  log.unshift({ who, text, detail, bad, id: Math.random() });
+  if (log.length > 6) log.pop();
+  renderLog(true);
+}
+function renderLog(fresh) {
+  const ol = $("#log");
+  if (!log.length) { ol.innerHTML = `<li class="empty">拖一條滑桿，或按上面「模擬對 AI 說」。</li>`; return; }
+  const whoName = { me: "你", ai: "AI", sys: "系統" };
+  ol.innerHTML = log.map((e, i) => `<li class="${e.who}${fresh && i === 0 ? " new" : ""}"><span class="who">${whoName[e.who]}</span><span class="t">${e.text}${e.detail ? `<span class="d">${e.detail}</span>` : ""}${e.bad ? `<span class="bad">${e.bad}</span>` : ""}</span></li>`).join("");
+}
+
+const DESC = {
+  now: { h: "現況：沒有鎖", p: "七項加起來固定 100%。拖一條，其他六條按比例讓出或補上，<em>你剛調好的那條也會被改</em>。",
+    steps: ["把「續航」拖到 30%。", "再把「性能」拖到 50%：看續航從 30% 被擠成多少。"] },
+  lock: { h: "A　小鎖", p: "每條旁邊一把鎖。<em>鎖住的那條不參與分攤</em>，拖別條時只在沒鎖的項之間分。",
+    cost: "代價：鎖越多，能拖的範圍越小（軌道淡色那段拖不到）；只剩一條沒鎖時它動不了。要先想到「去按鎖」。",
+    steps: ["把「續航」拖到 30%，點它旁邊的鎖。", "把「性能」拖到 50%：續航不動，只有其他五項讓出。", "按右邊「一整天不插電」：AI 想調高續航，但它鎖著。", "切換「AI 調權重時」，再按一次「我常帶出門」比較。"] },
+  guard: { h: "B　保護你調過的（不用按鎖）", p: "你<em>親手拖過的項自動標「你調的」</em>；之後拖別條時先從你沒碰過的項拿，沒碰過的都讓到 1% 了，才動你調過的（最早調的先動）。",
+    cost: "好處：不用學、不會卡住。代價：用戶可能不知道為什麼某些項不動；想讓它跟著變要點「你調的」取消。",
+    steps: ["把「續航」拖到 30%：它自動標上「你調的」。", "把「性能」拖到 50%：續航不動。", "把「性能」一路拖到 90%：沒碰過的都到 1% 後，續航才開始讓。"] },
+  free: { h: "C　各自獨立（不湊 100%）", p: "每條只表示「這項多重要」，<em>拖一條，其他圓鈕完全不動</em>；右邊的 % 是換算出來的占比（重要度 ÷ 全部加總）。這是從根本拿掉「互相牽動」。",
+    cost: "代價：圓鈕沒動、右邊的 % 卻會變，用戶可能要想一下；系統「細項重要度」已經是這種做法。",
+    steps: ["把「續航」拖到最右邊。", "再把「性能」拖到最右邊：續航的圓鈕不動，但占比變小了。"] },
+};
+function renderDesc() {
+  const d = DESC[opt.scheme];
+  $("#desc").innerHTML = `<b class="h">${d.h}</b><p>${d.p}</p>${d.cost ? `<p class="cost">${d.cost}</p>` : ""}<b>試試看：</b><ol>${d.steps.map((s) => `<li>${s}</li>`).join("")}</ol>`;
+}
+
+/* ===== 控制列 ===== */
+function renderBar() {
+  const g = $("#gScheme");
+  g.querySelectorAll("button").forEach((b) => b.remove());
+  SCHEMES.forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn"; b.innerHTML = `<span class="k">${s.k}</span>${s.name}`;
+    b.setAttribute("aria-pressed", String(opt.scheme === s.id));
+    b.addEventListener("click", () => setScheme(s.id));
+    g.appendChild(b);
+  });
+  const box = $("#opts");
+  box.innerHTML = "";
+  OPTS.filter((o) => o.only.includes(opt.scheme)).forEach((o) => {
+    const n = document.createElement("div"); n.className = "gname"; n.innerHTML = o.name + (o.sub ? `<small>${o.sub}</small>` : "");
+    const grp = document.createElement("div"); grp.className = "group";
+    o.vals.forEach(([v, label], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn sm"; b.textContent = label + (i === 0 ? "（建議）" : "");
+      b.setAttribute("aria-pressed", String(opt[o.id] === v));
+      b.addEventListener("click", () => { opt[o.id] = v; save(); renderBar(); build(); });
+      grp.appendChild(b);
+    });
+    box.append(n, grp);
+  });
+  document.querySelectorAll("[data-dev]").forEach((b) => b.setAttribute("aria-pressed", String(opt.dev === b.dataset.dev)));
+  $("#stage").classList.toggle("phone", opt.dev === "phone");
+}
+function setScheme(id) {
+  if (id === opt.scheme) return;
+  flush();
+  const from = opt.scheme;
+  if (from === "free" && id !== "free") W = shares(IMP);
+  if (id === "free" && from !== "free") IMP = impFrom(W);
+  opt.scheme = id; save(); drag = null;
+  addLog("sys", `切到「${SCHEMES.find((s) => s.id === id).name}」。`, "權重值照舊，接著試。");
+  renderBar(); renderDesc(); build();
+}
+function restart() {
+  if (pend) clearTimeout(pend.timer);
+  pend = null;
+  W = { ...SUG }; IMP = impFrom(SUG); locked.clear(); touched = []; manual = false; drag = null; log.length = 0;
+  renderLog(); build();
+}
+
+$("#says").innerHTML = SAYS.map((s, i) => `<button type="button" class="btn sm say" data-say="${i}">「${s.q}」</button>`).join("");
+document.querySelectorAll("[data-say]").forEach((b) => b.addEventListener("click", () => askAI(SAYS[Number(b.dataset.say)])));
+document.querySelectorAll("[data-dev]").forEach((b) => b.addEventListener("click", () => { opt.dev = b.dataset.dev; save(); renderBar(); }));
+$("#bClose").addEventListener("click", closeOpen);
+$("#dClose").addEventListener("click", closeOpen);
+$("#bRestart").addEventListener("click", restart);
+$("#bReset").addEventListener("click", doReset);
+$("#bApply").addEventListener("click", () => { const t = $("#toast"); t.textContent = "已套用（Demo 不會真的重新排名）"; setTimeout(() => { t.textContent = ""; }, 2200); });
+$("#bCopy").addEventListener("click", async () => {
+  const lines = ["權重鎖 Demo 我的選擇：", `解法：${SCHEMES.find((s) => s.id === opt.scheme).k} ${SCHEMES.find((s) => s.id === opt.scheme).name}`];
+  OPTS.filter((o) => o.only.includes(opt.scheme)).forEach((o) => lines.push(`${o.name}：${o.vals.find((v) => v[0] === opt[o.id])[1]}`));
+  const n = $("#note2").value.trim();
+  if (n) lines.push(`補充：${n}`);
+  const text = lines.join("\n");
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {} ta.remove();
+  }
+  $("#copyMsg").textContent = ok ? "已複製，貼給 Lumi 就好" : "複製失敗，請手動選取：" + text;
+});
+
+renderBar(); renderDesc(); renderLog(); build();
+
+// 截圖／自動檢查用
+window.__demo = {
+  set(o) { Object.assign(opt, o); renderBar(); renderDesc(); build(); },
+  drag(k, v) { const el = rowOf(k).querySelector("input"); drag = null; el.value = v; onInput(k, el); flush(); },
+  lock(k) { toggleLock(k); }, ai(i) { askAI(SAYS[i]); }, reset: doReset, restart,
+  get state() { return { W: { ...W }, IMP: { ...IMP }, locked: [...locked], touched: [...touched], log: log.map((e) => e.text) }; },
+};
+</script>
+</body>
+</html>
