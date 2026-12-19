@@ -190,6 +190,29 @@ body.phone .chat{max-width:372px}
 .gauge .gm::before{content:"";position:absolute;opacity:var(--mko,1)}
 .gauge .gm em{position:absolute;top:18px;left:50%;translate:-50% 0;font:normal 500 10.5px var(--sans);color:var(--ink2);white-space:nowrap;opacity:.6}
 .gauge .gm.r em{left:auto;right:-2px;translate:0 0}
+/* 圓點：參考刻度（墨黑）和這台（品牌藍）共用七種樣式；--dc＝顏色 */
+.dotv{position:absolute;left:0;top:50%;translate:-50% -50%;border-radius:50%;box-sizing:border-box;z-index:1}
+.d-ring{width:12px;height:12px;background:#fff;border:2.5px solid var(--dc)}
+.d-solid{width:10px;height:10px;background:var(--dc)}
+.d-small{width:7px;height:7px;background:var(--dc)}
+.d-halo{width:15px;height:15px;background:var(--dc);border:3px solid #fff;box-shadow:0 0 0 1px rgba(18,21,28,.14),0 2px 5px rgba(18,21,28,.25)}
+.d-double{width:18px;height:18px;border:1.5px solid var(--dc);background:radial-gradient(circle,var(--dc) 0 3px,rgba(255,255,255,.92) 3.6px)}
+.d-glow{width:20px;height:20px;background:radial-gradient(circle,var(--dc) 0 4px,color-mix(in srgb,var(--dc) 22%,transparent) 4.6px)}
+.d-thick{width:13px;height:13px;background:#fff;border:3.5px solid var(--dc)}
+.gauge.hasme{margin-top:24px}
+.gauge .gm.me{z-index:2}
+.gauge .gm.me em{top:auto;bottom:calc(100% + 4px);color:var(--accentInk);font-weight:650;opacity:1}
+.gauge .gm.me.r em{left:auto;right:-6px;translate:0 0}
+.dsel{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:8px}
+.dsel > b{display:block;font-size:13.5px;color:var(--ink)} .dsel > span{display:block;font-size:12px;color:var(--ink3);margin-bottom:8px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:5px;margin-bottom:8px}
+.dopt{display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px solid var(--line2);background:var(--card);border-radius:10px;padding:7px 4px 6px;font-size:11.5px;color:var(--ink2);cursor:pointer}
+.dopt:hover{border-color:var(--edge)}
+.dopt[aria-pressed="true"]{border-color:var(--accent);background:var(--accentSoft2);color:var(--accentInk);font-weight:600}
+.dprev{position:relative;width:46px;height:22px}
+.dprev::before{content:"";position:absolute;left:0;right:0;top:50%;height:5px;margin-top:-2.5px;border-radius:5px;background:#DCE1EA}
+.dprev.onbar::before{background:var(--accent)}
+.dprev .dotv{left:50%}
 /* 刻度八種樣式（--mko＝不透明度） */
 .mk-line .gm::before{left:-1px;top:0;bottom:0;width:2px;background:var(--ink);border-radius:2px}
 .mk-tri .gm::before{left:-5px;top:-6px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--ink)}
@@ -478,7 +501,8 @@ const ftName=l=>{
   return `<div class="fnrow"><b>${l.name}</b><button type="button" class="chipbtn" ${ex}>換一台${ico('down',14,2.2)}</button></div>${pr}`;
 };
 const thumb=(id,c='s')=>`<span class="ph ${c}"><img src="laptop-cards-plus/${L[id].img}.jpg" alt="" style="object-position:${L[id].pos}" loading="lazy"></span>`;
-const gauge=(fill,marks,cls='')=>`<div class="gauge ${cls} mk-${S.mk}" style="--mko:${S.mkOp[S.mk]/100}">${fill!=null?`<i class="gf" style="width:${fill}%"></i>`:''}${S.mk==='zone'?marks.map(m=>`<i class="gz" style="left:${m.pos}%"></i>`).join(''):''}${marks.map(m=>`<i class="gm ${m.cls||''}" style="left:${m.pos}%"><em>${m.label}</em></i>`).join('')}</div>`;
+const dotEl=(v,color,op)=>`<i class="dotv d-${v}" style="--dc:${color};opacity:${op/100}"></i>`;
+const gauge=(fill,marks,cls='',me=null)=>{const showMe=me&&f('tx','me');return `<div class="gauge ${cls} ${showMe?'hasme':''}">${fill!=null?`<i class="gf" style="width:${fill}%"></i>`:''}${marks.map(m=>`<i class="gm ref ${m.cls||''}" style="left:${m.pos}%">${dotEl(S.dt,'var(--ink)',S.dtOp[S.dt])}<em>${m.label}</em></i>`).join('')}${showMe?`<i class="gm me ${me.pos>85?'r':''}" style="left:${me.pos}%">${dotEl(S.dm,'var(--accent)',S.dmOp[S.dm])}<em>${me.label}</em></i>`:''}</div>`};
 const TERMS={
  'sRGB 覆蓋率':{user:'sRGB 100% 是什麼意思？',cat:'螢幕',term:'sRGB 覆蓋率',plain:'螢幕能顯示多少「網路上常見的顏色」。100% 表示網頁、照片該有的顏色它都顯示得出來。',
   scale:[['入門','70% 以下'],['夠用','70～95%'],['很好','95% 以上']],at:2,val:'100%',
@@ -491,11 +515,11 @@ const TERMS={
   impact:'你主要修圖和文書，120 Hz 已經很順；要玩對戰遊戲才需要 144 Hz 以上。',count:'你的候選裡 522 / 617 台有 120 Hz 以上，大部分都夠順。',rel:['反應時間','顯示卡','sRGB 覆蓋率'],src:'螢幕更新率怎麼選'}
 };
 const FTBTN=[['chip','名字後面接「換一台」按鈕'],['select','名字包進下拉框'],['below','名字下面另起一行按鈕']];
-const MK=[['line','細線（現在）',100],['tri','小三角',70],['dot','圓點',80],['dash','虛線',60],['notch','白色缺口',100],['tick','下方刻度',60],['zone','建議範圍帶',35],['pill','標籤膠囊',80]];
+const DOTS=[['ring','空心圓圈'],['solid','實心圓'],['small','小實心點'],['halo','實心＋白邊'],['double','雙圈'],['glow','光暈'],['thick','粗邊空心']];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- 狀態 ---------- */
-const S={term:'sRGB 覆蓋率',ftBtn:'chip',mk:'line',mkOp:Object.fromEntries(MK.map(m=>[m[0],m[2]])),on:{},view:{},cpFocus:'h',cpMode:'three',duel:['mb','x1'],cpSame:false,ftModel:'x1',ftOpen:false,chPick:null,txOpen:0,nmDone:false,device:'desk'};
+const S={term:'sRGB 覆蓋率',ftBtn:'chip',dt:'ring',dm:'halo',dtOp:Object.fromEntries(DOTS.map(d=>[d[0],80])),dmOp:Object.fromEntries(DOTS.map(d=>[d[0],100])),on:{},view:{},cpFocus:'h',cpMode:'three',duel:['mb','x1'],cpSame:false,ftModel:'x1',ftOpen:false,chPick:null,txOpen:0,nmDone:false,device:'desk'};
 /* 預設＝M 2026-12-19 的選擇（不要的設成 false） */
 const DEF={'req.icon':false,'req.conv':false,'req.kind':false,'ch.bar':false,'wc.why':false,'wc.effect':false,'rc.stats':false,'rc.procon':false,'tx.thumb':false,'cp.diff':false,'cp.concl':false,'ft.gap':false,'ft.pref':false,'sw.need':false,'sw.more':false};
 const f=(c,k)=>{const key=c+'.'+k;return key in S.on?S.on[key]:DEF[key]!==false;};
@@ -533,12 +557,12 @@ const CARDS=[
   return head+`<div class="hero ${ph?'':'nophoto'}"><div><span class="star">${ico('star',13)}首選</span><h3>${a.name}</h3><span class="price">${money(a.price)}</span>${tg?tagHtml('mb'):`<div class="sub">${spec(a)}</div>`}</div>${ph?thumb('mb',''):''}</div>${f('rc','stats')?`<div class="stats"><div><b>12.1<small>小時</small></b><span>文書續航</span></div><div><b>700<small>nit</small></b><span>螢幕亮度</span></div><div><b>1.37<small>kg</small></b><span>機身重量</span></div></div>`:''}${f('rc','procon')?`<ul class="pc"><li class="g">${ico('check',15,2.2)}續航是三台裡最長的，上班一整天不用找插座</li><li class="w">${ico('alert',15)}記憶體 32 GB，剪 4K 長片會比較吃力</li></ul>`:''}<div class="alts"><div class="eb">也可以考慮</div>${['x1','zx'].map(id=>{const l=L[id];return `<button type="button" class="alt">${ph?thumb(id):''}<span class="at"><b>${l.name}</b>${tg?tagHtml(id):`<span class="sub">${spec(l)}</span>`}</span><span class="price">${money(l.price)}</span><span class="chev">${ico('chev')}</span></button>`}).join('')}</div>`;}},
 
 {id:'tx',group:'給結果',name:'文字段標記',img:'text',when:'代理回覆的文字裡，可以點的句子和機型名。',
- enh:[['thumb','機型標加小圖','句子裡的機型名前面放一張小照片。'],['aff','可點的句子看起來能點','淡藍底＋虛線＋小箭頭，不用猜哪裡能點。'],['visual','展開後畫成圖','數字旁邊畫參考線（修圖要 95%）或一天的時間條，不寫第幾名。']],
+ enh:[['thumb','機型標加小圖','句子裡的機型名前面放一張小照片。'],['aff','可點的句子看起來能點','淡藍底＋虛線＋小箭頭，不用猜哪裡能點。'],['visual','展開後畫成圖','數字旁邊畫參考線（修圖要 95%）或一天的時間條，不寫第幾名。'],['me','尺上標出這台','藍色圓點標出這台的數值在哪，旁邊寫「這台 100%」。']],
  user:'為什麼推薦這台？',
  render(){const fact=(i,t)=>`<button type="button" class="mfact ${f('tx','aff')?'aff':''}" data-act="txopen" data-k="${i}" aria-expanded="${S.txOpen===i}">${t}${f('tx','aff')?ico('down',13,2.4):''}</button>`;
   const chip=`<span class="mchip ${f('tx','thumb')?'':'nothumb'}">${f('tx','thumb')?thumb('mb','xs'):''}荣耀 MagicBook Pro 14</span>`;
   let panel='';const vis=f('tx','visual');
-  if(S.txOpen===0)panel=vis?`<div class="fpanel"><div class="frow"><span>sRGB 覆蓋率</span><b>100%</b>${gauge(100,[{pos:95,label:'修圖要 95%',cls:'r'}])}</div><div class="frow"><span>螢幕亮度</span><b>700 nit</b>${gauge(70,[{pos:30,label:'室內 300'},{pos:50,label:'靠窗 500'}])}</div></div>`
+  if(S.txOpen===0)panel=vis?`<div class="fpanel"><div class="frow"><span>sRGB 覆蓋率</span><b>100%</b>${gauge(100,[{pos:95,label:'修圖要 95%',cls:'r'}],'',{pos:100,label:'這台 100%'})}</div><div class="frow"><span>螢幕亮度</span><b>700 nit</b>${gauge(70,[{pos:30,label:'室內 300'},{pos:50,label:'靠窗 500'}],'',{pos:70,label:'這台 700 nit'})}</div></div>`
    :`<div class="fpanel"><div class="frow"><span>sRGB 覆蓋率</span><b>100 %</b><small>候選第 1 / 42</small></div><div class="frow"><span>螢幕亮度</span><b>700 nit</b><small>候選第 3 / 42</small></div></div>`;
   if(S.txOpen===1)panel=vis?`<div class="fpanel"><div class="frow"><span>文書續航</span><b>12.1 小時</b><div class="day"><i class="df" style="width:${12.1/16*100}%">約 21:06 才沒電</i></div><div class="dayl"><span>09:00 出門</span><span>13:00</span><span>17:00</span><span>21:00</span><span>01:00</span></div></div></div>`
    :`<div class="fpanel"><div class="frow"><span>文書續航</span><b>12.1 小時</b><small>候選第 2 / 42</small></div></div>`;
@@ -612,7 +636,8 @@ const CARDS=[
 const list=document.getElementById('list');
 function sectionHTML(c,i){
   const plus=S.view[c.id]!=='orig';
-  const mkSel=c.id==='tx'?`<div class="extra"><b style="color:var(--ink)">刻度樣式</b>：展開後那兩條尺用哪一種。每種的不透明度可以各自調。<div class="mks">${MK.map(([k,nm])=>`<div class="mk ${S.mk===k?'on':''}"><button type="button" class="mkpick" data-act="mkpick" data-k="${k}" aria-pressed="${S.mk===k}"><span class="radio"></span>${nm}</button><div class="gauge mini mk-${k}" style="--mko:${S.mkOp[k]/100}"><i class="gf" style="width:70%"></i>${k==='zone'?'<i class="gz" style="left:50%"></i>':''}<i class="gm" style="left:50%">${k==='pill'?'<em>95%</em>':''}</i></div><label class="mkop">不透明度<input type="range" min="10" max="100" step="5" value="${S.mkOp[k]}" data-mkop="${k}" aria-label="${nm}的不透明度"><output>${S.mkOp[k]}%</output></label></div>`).join('')}</div></div>`:'';
+  const dotPick=(w,title,hint,cur,op,color)=>`<div class="dsel"><b>${title}</b><span>${hint}</span><div class="dgrid">${DOTS.map(([k,nm])=>`<button type="button" class="dopt" data-act="${w}" data-k="${k}" aria-pressed="${cur===k}"><span class="dprev ${w==='dm'?'onbar':''}"><i class="dotv d-${k}" style="--dc:${color}"></i></span>${nm}</button>`).join('')}</div><label class="mkop">不透明度<input type="range" min="10" max="100" step="5" value="${op}" data-dop="${w}" aria-label="${title}的不透明度"><output>${op}%</output></label></div>`;
+  const mkSel=c.id==='tx'?`<div class="extra">${dotPick('dt','參考刻度的圓點','修圖要 95%、室內 300 這類',S.dt,S.dtOp[S.dt],'var(--ink)')}${dotPick('dm','這台的圓點','標出這台的數值（要開「尺上標出這台」）',S.dm,S.dmOp[S.dm],'var(--accent)')}</div>`:'';
   const extra=c.extra==='term'?`<div class="extra">示範名詞（同一套畫法換三個名詞看看）<div class="seg" role="group" style="flex-wrap:wrap">${Object.keys(TERMS).map(k=>`<button type="button" data-act="term" data-k="${k}" aria-pressed="${S.term===k}">${k}</button>`).join('')}</div></div>`
    :c.extra==='ftbtn'?`<div class="extra"><b style="color:var(--ink)">換一台的按鈕樣式</b>（要先開「名字旁邊可以換一台」）<div class="optlist">${FTBTN.map(([k,nm])=>`<button type="button" data-act="ftbtn" data-k="${k}" aria-pressed="${S.ftBtn===k}"><span class="radio"></span>${nm}</button>`).join('')}</div></div>`
    :c.extra?`<div class="extra">排法<div class="seg" role="group"><button type="button" data-act="cpmode" data-k="three" aria-pressed="${S.cpMode==='three'}">三台表格</button><button type="button" data-act="cpmode" data-k="two" aria-pressed="${S.cpMode==='two'}">兩台對決</button></div></div>`:'';
@@ -645,7 +670,8 @@ list.addEventListener('click',e=>{
     case 'ftpick':S.ftModel=k;S.ftOpen=false;break;
     case 'nmrelax':S.nmDone=true;break;
     case 'nmundo':S.nmDone=false;break;
-    case 'mkpick':S.mk=k;S.txOpen=S.txOpen<0?0:S.txOpen;break;
+    case 'dt':S.dt=k;S.txOpen=S.txOpen<0?0:S.txOpen;break;
+    case 'dm':S.dm=k;S.txOpen=S.txOpen<0?0:S.txOpen;break;
     case 'term':S.term=k;break;
     case 'trel':if(TERMS[k])S.term=k;else{toast(`會接著問「${k} 是什麼？」`);return;}break;
     case 'ftbtn':S.ftBtn=k;S.ftOpen=false;break;
@@ -653,7 +679,7 @@ list.addEventListener('click',e=>{
   }
   renderOne(id);
 });
-list.addEventListener('input',e=>{const r=e.target.closest('[data-mkop]');if(!r)return;const k=r.dataset.mkop,v=+r.value;S.mkOp[k]=v;r.nextElementSibling.textContent=v+'%';document.querySelectorAll('.gauge.mk-'+k).forEach(g=>g.style.setProperty('--mko',v/100));});
+list.addEventListener('input',e=>{const r=e.target.closest('[data-dop]');if(!r)return;const w=r.dataset.dop,v=+r.value;if(w==='dt')S.dtOp[S.dt]=v;else S.dmOp[S.dm]=v;r.nextElementSibling.textContent=v+'%';document.querySelectorAll(w==='dt'?'#c-tx .gm.ref .dotv':'#c-tx .gm.me .dotv').forEach(d=>d.style.opacity=v/100);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.ftOpen){S.ftOpen=false;renderOne('ft');}});
 
 document.querySelectorAll('[data-dev]').forEach(b=>b.addEventListener('click',()=>{S.device=b.dataset.dev;applyDevice();}));
@@ -663,12 +689,12 @@ document.querySelectorAll('[data-all]').forEach(b=>b.addEventListener('click',()
 /* ---------- 儲存／複製 ---------- */
 const KEY='laptopCardsPlus.v1';
 const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1800);};
-document.getElementById('save').addEventListener('click',()=>{try{localStorage.setItem(KEY,JSON.stringify({on:S.on,view:S.view,cpMode:S.cpMode,device:S.device,mk:S.mk,mkOp:S.mkOp,ftBtn:S.ftBtn}));toast('已儲存在這個瀏覽器');}catch(_){toast('這個瀏覽器不能儲存，請直接按「複製給 Lumi」');}});
-document.getElementById('reset').addEventListener('click',()=>{S.on={};S.view={};S.cpMode='three';S.ftBtn='chip';S.term='sRGB 覆蓋率';S.mk='line';S.mkOp=Object.fromEntries(MK.map(m=>[m[0],m[2]]));try{localStorage.removeItem(KEY)}catch(_){}renderAll();toast('已全部重設');});
+document.getElementById('save').addEventListener('click',()=>{try{localStorage.setItem(KEY,JSON.stringify({on:S.on,view:S.view,cpMode:S.cpMode,device:S.device,dt:S.dt,dm:S.dm,dtOp:S.dtOp,dmOp:S.dmOp,ftBtn:S.ftBtn}));toast('已儲存在這個瀏覽器');}catch(_){toast('這個瀏覽器不能儲存，請直接按「複製給 Lumi」');}});
+document.getElementById('reset').addEventListener('click',()=>{S.on={};S.view={};S.cpMode='three';S.ftBtn='chip';S.term='sRGB 覆蓋率';S.dt='ring';S.dm='halo';S.dtOp=Object.fromEntries(DOTS.map(d=>[d[0],80]));S.dmOp=Object.fromEntries(DOTS.map(d=>[d[0],100]));try{localStorage.removeItem(KEY)}catch(_){}renderAll();toast('已全部重設');});
 function summary(){
   return '回覆卡片加強版 · 我的選擇\n'+CARDS.map(c=>{
     const v=S.view[c.id]==='orig'?'（停在原本）':'';
-    return `${c.name}${v}：`+c.enh.map(([k,t])=>`${t} ${f(c.id,k)?'要':'不要'}`).join('、')+(c.id==='cp'?`；排法停在${S.cpMode==='three'?'三台表格':'兩台對決'}`:'')+(c.id==='ft'?`；換一台的按鈕：${FTBTN.find(m=>m[0]===S.ftBtn)[1]}`:'')+(c.id==='tx'?`；刻度樣式：${MK.find(m=>m[0]===S.mk)[1]}，不透明度 ${S.mkOp[S.mk]}%`:'');
+    return `${c.name}${v}：`+c.enh.map(([k,t])=>`${t} ${f(c.id,k)?'要':'不要'}`).join('、')+(c.id==='cp'?`；排法停在${S.cpMode==='three'?'三台表格':'兩台對決'}`:'')+(c.id==='ft'?`；換一台的按鈕：${FTBTN.find(m=>m[0]===S.ftBtn)[1]}`:'')+(c.id==='tx'?`；參考刻度的圓點：${DOTS.find(d=>d[0]===S.dt)[1]}，不透明度 ${S.dtOp[S.dt]}%；這台的圓點：${DOTS.find(d=>d[0]===S.dm)[1]}，不透明度 ${S.dmOp[S.dm]}%`:'');
   }).join('\n')+'\nhttps://mgitclau.github.io/mgitclau/laptop-cards-plus.html';
 }
 document.getElementById('copy').addEventListener('click',async()=>{
@@ -676,6 +702,6 @@ document.getElementById('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(t);toast('已複製，貼給 Lumi 就好');}
   catch(_){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'已複製，貼給 Lumi 就好':'複製失敗');}
 });
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(S.on,s.on||{});Object.assign(S.view,s.view||{});if(s.cpMode)S.cpMode=s.cpMode;if(s.device)S.device=s.device;if(s.mk)S.mk=s.mk;if(s.ftBtn)S.ftBtn=s.ftBtn;if(s.mkOp)Object.assign(S.mkOp,s.mkOp);}}catch(_){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(S.on,s.on||{});Object.assign(S.view,s.view||{});if(s.cpMode)S.cpMode=s.cpMode;if(s.device)S.device=s.device;if(s.dt)S.dt=s.dt;if(s.dm)S.dm=s.dm;if(s.dtOp)Object.assign(S.dtOp,s.dtOp);if(s.dmOp)Object.assign(S.dmOp,s.dmOp);if(s.ftBtn)S.ftBtn=s.ftBtn;}}catch(_){}
 applyDevice();renderAll();
 </script>
