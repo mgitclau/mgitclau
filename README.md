@@ -126,4 +126,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 回覆卡片加強版（開發庫開著的 9 種卡＋推薦卡，圖文重畫；每項加強可單獨開關、可切回原本截圖對照、電腦／手機寬度、儲存選擇與複製給 Lumi） | https://mgitclau.github.io/mgitclau/laptop-cards-plus.html | 2026-12-19 |
 | AI 筆電選購助手 · 權重鎖 Demo（調好的權重拖別項時又被改掉的 4 種解法：現況、A 小鎖、B 保護你調過的、C 各自獨立不湊 100%；小鎖的位置／樣子／拖不到的範圍等細項開關；可模擬對 AI 說話看 AI 碰不碰鎖、恢復系統建議與關上抽屜後鎖留不留；電腦／手機、複製我的選擇） | https://mgitclau.github.io/mgitclau/laptop-weight-lock.html | 2026-12-19 |
 | AI 筆電選購助手 · 權重鎖「鎖住的樣子」Demo（只看鎖住時：鎖本身 16 種，位置分數字右邊、名稱左邊、名稱旁邊、圓鈕、軌道、數字、整列；鎖住後的權重條分圓鈕、軌道、整列、數字四處共 18 種，不再整條變灰；可自由搭配、6 個快速組合、放進抽屜可拖可解鎖、鎖本身／權重條各自並排、電腦／手機、複製我的選擇） | https://mgitclau.github.io/mgitclau/laptop-weight-lock-styles.html | 2026-12-20 |
-| AI 筆電選購助手 · 權重鎖出現時機 Demo（一開始不顯示鎖；同一條權重手動調到第 2 次，全部的鎖一起出現、之後一直在；鎖住樣子 L4 墨黑圓＋白鎖；細節：出現前留不留位置、出現時淡入或直接出現；旁邊即時顯示每條調過幾次；電腦／手機、複製我的選擇） | https://mgitclau.github.io/mgitclau/laptop-weight-lock-timing.html | 2026-12-20 |
+| AI 筆電選購助手 · 權重鎖出現時機 Demo（一開始不顯示鎖；同一條權重第 2 次一開始拖，全部的鎖馬上一起出現、不打斷拖動、之後一直在；鎖住的項自己可以直接拖，只是調別的項時不跟著變；鎖住樣子 L4 墨黑圓＋白鎖；出現時淡入或直接出現；旁邊即時顯示每條調過幾次；電腦／手機、複製我的選擇） | https://mgitclau.github.io/mgitclau/laptop-weight-lock-timing.html | 2026-12-20 |

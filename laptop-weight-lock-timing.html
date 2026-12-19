@@ -8,9 +8,11 @@
 /* 這一頁是 Demo：不連系統。外觀照 White A（apps/web/src/user/skins/whiteA.css 的權重抽屜）。
    M 2026-12-20 定的：
    1. 鎖住的樣子＝L4（數字右邊・墨黑圓＋白鎖），權重條不變。
-   2. 一開始不顯示鎖；同一條權重用戶手動調到第 2 次（按住拖、放開，而且值真的變了才算一次），所有的鎖一起出現。
+   2. 一開始不顯示鎖；同一條權重第 2 次一開始拖（圓鈕一動、值真的變了），所有的鎖馬上一起出現，不等放開。
+      鎖那一欄一開始就留好位置（只是看不見），出現時只把它顯示出來、不重畫滑桿，拖到一半不會斷。
    3. 鎖出現後，這段對話裡一直在（關上抽屜、恢復系統建議都不會再藏起來）。
    4. 不加說明句。
+   5. 鎖＝調別的項時它不跟著變；用戶自己可以直接拖鎖住的項，拖完還是鎖著、停在新值。
    前兩頁（weight-lock.html、lock-styles.html）沒動。 */
 :root {
   --panel: #EDF0F5; --group: #EBEEF4; --group2: #E2E7F0;
@@ -89,9 +91,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .wrow { position: relative; padding: 10px 0; }
 .wrow + .wrow { border-top: 1px dashed var(--line); }
 .u-slider { display: grid; grid-template-columns: 56px minmax(0, 1fr) 54px 30px; gap: 10px; align-items: center; font-size: 14.5px; }
-/* 鎖還沒出現、而且「不留位置」時：沒有鎖那一欄 */
-.u-sliders.no-slot .u-slider { grid-template-columns: 56px minmax(0, 1fr) 54px; gap: 12px; }
-.u-sliders.no-slot .slot { display: none; }
 .phone .u-slider { gap: 8px; }
 .lab { font-weight: 600; line-height: 1.25; }
 .u-slider output { text-align: right; font: 600 20px/1 var(--display); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -106,8 +105,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 }
 .trk input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 4px 10px -2px rgba(22, 30, 52, .35); }
 .trk input[type="range"]:hover::-webkit-slider-thumb { scale: 1.1; }
-.wrow.locked .trk input { cursor: not-allowed; }
-.wrow.locked .trk input:hover::-webkit-slider-thumb { scale: 1; }
 .cover { position: absolute; inset: 0; cursor: not-allowed; }
 .cover[hidden] { display: none; }
 .wrow.stuck .trk { opacity: .45; }
@@ -124,7 +121,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .lk-open:hover { background: var(--group); opacity: 1; }
 .lk-on { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; box-shadow: 0 4px 10px -4px rgba(18, 21, 28, .6); }
 .lk-on svg { width: 13px; height: 13px; }
-/* 還沒出現：藏起來（留位置時用 visibility，不留位置時整欄拿掉） */
+/* 還沒出現：位置留著、看不見也點不到（visibility），出現時只拿掉這個 class，不重畫 */
 .u-sliders.hidden-locks .slot { visibility: hidden; }
 /* 出現的那一下 */
 .u-sliders.appear-fade .slot { animation: lockin .42s var(--ease) both; }
@@ -144,7 +141,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 <body>
 <div class="wrap">
   <h1>鎖出現的時機 Demo</h1>
-  <p class="lead">一開始<b>不顯示鎖</b>。同一條權重你手動調到<b>第 2 次</b>（按住拖、放開，而且值真的變了才算一次），所有的鎖<b>一起出現</b>；之後這段對話裡一直都在。鎖住的樣子用你選的 L4（墨黑圓＋白鎖），權重條不變。</p>
+  <p class="lead">一開始<b>不顯示鎖</b>。同一條權重你<b>第 2 次一開始拖</b>（圓鈕一動），所有的鎖<b>馬上一起出現</b>，不用等放開，也不會打斷你正在拖的那一下；之後這段對話裡一直都在。<b>鎖住的項你自己照樣可以拖</b>，鎖只是讓它在你調別的項時不跟著變。鎖住的樣子用 L4（墨黑圓＋白鎖），權重條不變。</p>
 
   <div class="bar">
     <div class="group"><span class="gl">畫面</span><button class="btn" data-dev="pc" type="button">電腦</button><button class="btn" data-dev="phone" type="button">手機</button></div>
@@ -185,13 +182,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 
   <div class="copy">
     <label class="gl" for="note2">想補充的（會一起複製）</label>
-    <textarea id="note2" placeholder="例如：第 2 次太快了，第 3 次比較好…"></textarea>
+    <textarea id="note2" placeholder="例如：淡入可以再快一點…"></textarea>
     <div class="group"><button class="btn primary" id="bCopy" type="button">複製我的選擇</button><span class="msg" id="copyMsg"></span></div>
   </div>
 </div>
 
 <script>
-const KEY = "wlock-timing-1";
+const KEY = "wlock-timing-2";
 const DIMS = [["perf", "性能"], ["screen", "螢幕"], ["port", "便攜"], ["batt", "續航"], ["cool", "散熱"], ["quiet", "安靜"], ["io", "擴充"]];
 const KEYS = DIMS.map((d) => d[0]);
 const LABEL = Object.fromEntries(DIMS);
@@ -203,10 +200,9 @@ const SVG = {
 };
 // 細節開關（第一個＝我建議的）
 const OPTS = [
-  { id: "slot", name: "鎖出現前", vals: [["keep", "先留好位置（出現時滑桿不變短）"], ["none", "不留位置（出現時滑桿變短一點）"]] },
   { id: "fade", name: "鎖出現的那一下", vals: [["fade", "從小淡入"], ["none", "直接出現"]] },
 ];
-const opt = { dev: "pc", slot: "keep", fade: "fade" };
+const opt = { dev: "pc", fade: "fade" };
 try { Object.assign(opt, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch (e) {} };
 
@@ -216,13 +212,14 @@ let shown = false;            // 鎖出現了沒（出現後這段對話一直�
 let manual = false;
 let count = Object.fromEntries(KEYS.map((k) => [k, 0]));
 let drag = null;              // 這一下拖動的起點（和系統一樣：每格都從起點算）
-let pend = null;              // 還沒算進次數的一次調整 { k, start, timer }
+let sess = null;              // 正在進行的「一次調整」{ k, start, changed, last, timer }
 const hintT = {};
 const log = [];
 const $ = (s) => document.querySelector(s);
 const sum = (o, ks) => ks.reduce((a, k) => a + o[k], 0);
 
-/* ===== 權重計算（同系統：只在沒鎖的項之間按比例分，總和 100、每項至少 1、最大餘數法） ===== */
+/* ===== 權重計算（同系統：其他鎖住的項不動，只在沒鎖的項之間按比例分；總和 100、每項至少 1、最大餘數法）
+   拖的那一項本身鎖不鎖都可以拖（鎖只擋「調別的項時跟著變」）。 ===== */
 function shareOut(total, keys, base) {
   if (!keys.length) return {};
   const s = sum(base, keys) || 1;
@@ -243,21 +240,23 @@ function moveFree(base, k, v) {
   const val = Math.max(MIN, Math.min(100 - fixedSum - free.length * MIN, Math.trunc(v)));
   return { ...base, ...shareOut(100 - fixedSum - val, free, base), [k]: val };
 }
-const stuck = (k) => !locked.has(k) && KEYS.every((x) => x === k || locked.has(x));
+// 其他項全部鎖住時，這一項動不了（七項要湊 100%）
+const stuck = (k) => KEYS.every((x) => x === k || locked.has(x));
 
 /* ===== 畫面 ===== */
-function build(appearNow = false) {
+function build() {
   const card = $("#sliders");
-  card.className = "u-sliders" + (!shown ? (opt.slot === "keep" ? " hidden-locks" : " no-slot") : "") + (appearNow && opt.fade === "fade" ? " appear-fade" : "");
+  card.className = "u-sliders" + (shown ? "" : " hidden-locks");
   card.innerHTML = KEYS.map((k) => {
     const isL = locked.has(k);
     const btn = isL
       ? `<button type="button" class="lk lk-on" data-act="lock" aria-label="解開${LABEL[k]}" title="點一下解開">${SVG.fill}</button>`
-      : `<button type="button" class="lk lk-open" data-act="lock" aria-label="鎖住${LABEL[k]}" title="點一下鎖住，拖別項時這項不會變"${shown ? "" : ' tabindex="-1"'}>${SVG.open}</button>`;
-    return `<div class="wrow${isL ? " locked" : ""}" data-k="${k}"><div class="u-slider"><span class="lab">${LABEL[k]}</span><div class="trk"><input type="range" min="${MIN}" max="${MAX}" step="1" value="${W[k]}" aria-label="${LABEL[k]}權重"><div class="cover"${isL || stuck(k) ? "" : " hidden"}></div></div><output>${W[k]}%</output><span class="slot">${btn}</span></div><small class="hint" hidden></small></div>`;
+      : `<button type="button" class="lk lk-open" data-act="lock" aria-label="鎖住${LABEL[k]}" title="點一下鎖住，調別的項時這項不會跟著變"${shown ? "" : ' tabindex="-1"'}>${SVG.open}</button>`;
+    return `<div class="wrow${isL ? " locked" : ""}" data-k="${k}"><div class="u-slider"><span class="lab">${LABEL[k]}</span><div class="trk"><input type="range" min="${MIN}" max="${MAX}" step="1" value="${W[k]}" aria-label="${LABEL[k]}權重"><div class="cover"${stuck(k) ? "" : " hidden"}></div></div><output>${W[k]}%</output><span class="slot">${btn}</span></div><small class="hint" hidden></small></div>`;
   }).join("");
   paint();
 }
+// 只更新數字與狀態，不重畫列（拖到一半呼叫也不會打斷拖動）
 function paint() {
   KEYS.forEach((k) => {
     const row = document.querySelector(`.wrow[data-k="${k}"]`);
@@ -266,38 +265,40 @@ function paint() {
     row.querySelector("output").textContent = `${W[k]}%`;
     const st = stuck(k);
     row.classList.toggle("stuck", st);
-    row.querySelector(".cover").hidden = !(locked.has(k) || st);
+    row.querySelector(".cover").hidden = !st;
   });
   $("#note").textContent = manual ? "現在用的是你調整的權重。" : "這是我依你的需求建議的權重，可以自己調。";
   $("#counts").innerHTML = KEYS.map((k) => `<span class="cnt${count[k] >= 2 ? " two" : ""}">${LABEL[k]}<b>${count[k]}</b></span>`).join("");
-  $("#state").innerHTML = shown ? "<b>鎖已經出現</b>：這段對話裡一直都在。" : "鎖還沒出現：任何一條調到第 2 次，全部的鎖一起出現。";
+  $("#state").innerHTML = shown ? "<b>鎖已經出現</b>：這段對話裡一直都在。" : "鎖還沒出現：任何一條第 2 次一開始拖，全部的鎖馬上一起出現。";
+}
+/** 鎖出現：只拿掉 hidden-locks（位置本來就留著），不重畫任何一列。 */
+function reveal(k) {
+  shown = true;
+  const card = $("#sliders");
+  card.classList.remove("hidden-locks");
+  if (opt.fade === "fade") card.classList.add("appear-fade");
+  card.querySelectorAll(".lk-open").forEach((b) => b.removeAttribute("tabindex"));
+  addLog(`第 2 次開始拖 <b>${LABEL[k]}</b> → 全部的鎖一起出現（你還在拖，沒有被打斷）`, "hit");
 }
 function addLog(text, cls = "") { log.unshift({ text, cls }); if (log.length > 7) log.pop(); renderLog(true); }
 function renderLog(fresh) {
-  $("#log").innerHTML = log.length ? log.map((e, i) => `<li class="${e.cls}${fresh && i === 0 ? " new" : ""}">${e.text}</li>`).join("") : `<li>拖一條滑桿看看。同一條調第 2 次時，鎖會一起出現。</li>`;
+  $("#log").innerHTML = log.length ? log.map((e, i) => `<li class="${e.cls}${fresh && i === 0 ? " new" : ""}">${e.text}</li>`).join("") : `<li>拖一條滑桿看看。同一條第 2 次一開始拖，鎖就會一起出現。</li>`;
 }
 
-/* ===== 次數：按住拖、放開算一次（鍵盤連按 0.6 秒內算同一次），值真的變了才算 ===== */
-function flush() {
-  if (!pend) return;
-  clearTimeout(pend.timer);
-  const { k, start } = pend; pend = null;
-  if (W[k] === start) return;
-  count[k]++;
-  addLog(`你第 ${count[k]} 次調 <b>${LABEL[k]}</b>：${start}% → ${W[k]}%`);
-  if (!shown && count[k] >= 2) {
-    shown = true;
-    addLog(`同一條調到第 2 次 → 全部的鎖一起出現`, "hit");
-    build(true);
-    return;
-  }
-  paint();
+/* ===== 一次調整＝按下滑桿到放開（鍵盤連按 0.6 秒內算同一次）。
+   這一次裡值第一次真的變了，就算這一條「調了一次」；第 2 次一開始變，就讓鎖出現。 ===== */
+function startSess(k) { endSess(); sess = { k, start: W[k], changed: false, last: Date.now(), timer: 0 }; }
+function endSess(s = sess) {
+  if (!s || s !== sess) return;
+  clearTimeout(s.timer);
+  sess = null;
+  if (s.changed) addLog(`你第 ${count[s.k]} 次調 <b>${LABEL[s.k]}</b>：${s.start}% → ${W[s.k]}%${locked.has(s.k) ? "（鎖住的，拖完還是鎖著）" : ""}`);
 }
 
 const card = $("#sliders");
 card.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act='lock']"); if (!b) return;
-  flush();
+  endSess();
   const k = b.closest(".wrow").dataset.k;
   if (locked.has(k)) { locked.delete(k); addLog(`你解開了 <b>${LABEL[k]}</b>`); }
   else { locked.add(k); addLog(`你鎖住了 <b>${LABEL[k]}</b>（${W[k]}%）`); }
@@ -309,29 +310,42 @@ card.addEventListener("pointerdown", (e) => {
     const row = e.target.closest(".wrow"), k = row.dataset.k;
     row.classList.remove("shake"); void row.offsetWidth; row.classList.add("shake");
     const h = row.querySelector(".hint");
-    h.textContent = locked.has(k) ? "已鎖住。要調這一條，先點右邊的鎖解開。" : "其他項都鎖住了，這一項動不了；先解開一項。";
+    h.textContent = "其他項都鎖住了，這一項動不了（七項要湊 100%）；先解開一項。";
     h.hidden = false; clearTimeout(hintT[k]); hintT[k] = setTimeout(() => { h.hidden = true; }, 2600);
     return;
   }
-  if (e.target.matches("input[type=range]")) drag = null;
+  if (e.target.matches("input[type=range]")) { drag = null; startSess(e.target.closest(".wrow").dataset.k); }
+});
+card.addEventListener("keydown", (e) => {
+  if (!e.target.matches("input[type=range]")) return;
+  const k = e.target.closest(".wrow").dataset.k;
+  if (!sess || sess.k !== k || Date.now() - sess.last > 600) { drag = null; startSess(k); }
+  sess.last = Date.now();
 });
 card.addEventListener("focusin", (e) => { if (e.target.matches("input[type=range]")) drag = null; });
 card.addEventListener("input", (e) => {
   const input = e.target; if (!input.matches("input[type=range]")) return;
   const k = input.closest(".wrow").dataset.k;
-  if (locked.has(k) || stuck(k)) { input.value = W[k]; return; }
-  if (pend && pend.k !== k) flush();
-  if (!pend) pend = { k, start: W[k] };
+  if (stuck(k)) { input.value = W[k]; return; }
+  if (!sess || sess.k !== k) startSess(k);
   if (!drag || drag.k !== k) drag = { k, base: { ...W } };
   W = moveFree(drag.base, k, Number(input.value));
   if (W[k] !== Number(input.value)) input.value = W[k];
   manual = true;
+  if (!sess.changed && W[k] !== sess.start) {
+    sess.changed = true;
+    count[k]++;
+    if (!shown && count[k] >= 2) reveal(k);
+  }
   paint();
 });
 card.addEventListener("change", (e) => {
-  if (!e.target.matches("input[type=range]") || !pend) return;
-  clearTimeout(pend.timer); pend.timer = setTimeout(flush, 600);
+  if (!e.target.matches("input[type=range]") || !sess) return;
+  const s = sess;
+  clearTimeout(s.timer); s.timer = setTimeout(() => endSess(s), 600);
 });
+// 滑鼠放開就結束這一次（放開後馬上再拖＝下一次）
+card.addEventListener("pointerup", () => { if (sess) endSess(); });
 
 /* ===== 控制 ===== */
 function renderOpts() {
@@ -342,7 +356,7 @@ function renderOpts() {
     o.vals.forEach(([v, label]) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "btn"; b.textContent = label; b.setAttribute("aria-pressed", String(opt[o.id] === v));
-      b.addEventListener("click", () => { opt[o.id] = v; save(); renderOpts(); build(); });
+      b.addEventListener("click", () => { opt[o.id] = v; save(); renderOpts(); });
       g.appendChild(b);
     });
     box.append(n, g);
@@ -351,13 +365,13 @@ function renderOpts() {
   $("#stage").classList.toggle("phone", opt.dev === "phone");
 }
 function closeOpen() {
-  flush();
+  endSess();
   const d = $("#drawer"); d.classList.add("closing");
   setTimeout(() => { addLog(shown ? "抽屜關上又打開：鎖還在" : "抽屜關上又打開：鎖還沒出現，次數照算"); drag = null; build(); d.classList.remove("closing"); }, 380);
 }
 function restart() {
-  if (pend) clearTimeout(pend.timer);
-  pend = null; drag = null; W = { ...SUG }; locked = new Set(); shown = false; manual = false;
+  if (sess) clearTimeout(sess.timer);
+  sess = null; drag = null; W = { ...SUG }; locked = new Set(); shown = false; manual = false;
   count = Object.fromEntries(KEYS.map((k) => [k, 0])); log.length = 0; renderLog(); build();
 }
 document.querySelectorAll("[data-dev]").forEach((b) => b.addEventListener("click", () => { opt.dev = b.dataset.dev; save(); renderOpts(); }));
@@ -365,13 +379,13 @@ $("#bClose").addEventListener("click", closeOpen);
 $("#dClose").addEventListener("click", closeOpen);
 $("#bRestart").addEventListener("click", restart);
 $("#bReset").addEventListener("click", () => {
-  flush(); W = { ...SUG }; locked = new Set(); manual = false; drag = null;
+  endSess(); W = { ...SUG }; locked = new Set(); manual = false; drag = null;
   addLog(shown ? "你按了「恢復系統建議」：全部回到建議值、鎖都解開；鎖的圖示還在" : "你按了「恢復系統建議」：全部回到建議值");
   build();
 });
 $("#bApply").addEventListener("click", () => { const t = $("#toast"); t.textContent = "已套用（Demo 不會真的重新排名）"; setTimeout(() => { t.textContent = ""; }, 2200); });
 $("#bCopy").addEventListener("click", async () => {
-  const lines = ["鎖出現的時機 Demo 我的選擇：", "時機：同一條調到第 2 次，全部的鎖一起出現", ...OPTS.map((o) => `${o.name}：${o.vals.find((v) => v[0] === opt[o.id])[1]}`)];
+  const lines = ["鎖出現的時機 Demo 我的選擇：", "時機：同一條第 2 次一開始拖，全部的鎖馬上一起出現", "鎖住的項：自己可以直接拖，只是調別的項時不跟著變", ...OPTS.map((o) => `${o.name}：${o.vals.find((v) => v[0] === opt[o.id])[1]}`)];
   const n = $("#note2").value.trim();
   if (n) lines.push(`補充：${n}`);
   const text = lines.join("\n");
@@ -385,10 +399,10 @@ $("#bCopy").addEventListener("click", async () => {
 
 renderOpts(); renderLog(); build();
 
-// 自動檢查用：drag＝一次完整的調整（拖完放開）
+// 自動檢查用：drag＝一次完整的調整（按下、拖到 v、放開）
 window.__demo = {
   set(o) { Object.assign(opt, o); renderOpts(); build(); },
-  drag(k, v) { const el = document.querySelector(`.wrow[data-k="${k}"] input`); drag = null; el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); flush(); },
+  drag(k, v) { const el = document.querySelector(`.wrow[data-k="${k}"] input`); drag = null; startSess(k); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); endSess(); },
   restart,
   get state() { return { W: { ...W }, locked: [...locked], shown, count: { ...count } }; },
 };
