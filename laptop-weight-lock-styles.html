@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鎖住的樣子 Demo</title>
+<style>
+/* 這一頁是 Demo：不連系統。外觀照 White A（apps/web/src/user/skins/whiteA.css 的權重抽屜）。
+   M 2026-12-20：只做「鎖住時」的樣子——鎖本身（位置、造型、細節）做很多種；鎖住後的權重條也做幾種，不要再整條變灰。
+   我的理由：灰色在介面裡＝停用、不算數；但鎖住的那項是用戶最確定的決定、照樣算進排名，所以要看起來「定住了」，不是「變淡」。
+   沒鎖時都一樣：淡淡的開鎖（名稱左邊的兩種放在左邊，其他都在右邊）。
+   上一頁（4 種解法）是 weight-lock.html，沒動。 */
+:root {
+  --panel: #EDF0F5; --group: #EBEEF4; --group2: #E2E7F0; --inner: #F2F4F8;
+  --edge: #2A2F3A; --ink: #12151C; --ink2: #454C5D; --ink3: #5A6174;
+  --accent: #2340C4; --accent-ink: #1A2F96; --accent-soft: #DDE4F7; --accent-faint: #EEF2FC; --signal: #F0602A;
+  --warn-ink: #8A5208; --line: #D7DCE6; --trk: #D5DAE4;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+  --sh-card: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16 16 8M9 8h7v7'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--panel); color: var(--ink); font: 14px/1.6 var(--sans); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 80px; }
+h1 { font: 700 22px/1.3 var(--display); margin: 0 0 4px; }
+.lead { color: var(--ink2); margin: 0 0 10px; max-width: 84ch; }
+.lead b { color: var(--ink); }
+
+/* 控制列（Demo 用） */
+.bar { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gl { font: 600 12px var(--sans); color: var(--ink3); margin-right: 2px; }
+.btn { appearance: none; min-height: 32px; padding: 0 12px; border: 1.3px solid var(--edge); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px var(--sans); cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--group); }
+button:focus-visible, input:focus-visible, .mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn .k { font: 600 11px var(--mono); opacity: .55; margin-right: 5px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-ink); }
+.btn.sm { min-height: 28px; padding: 0 10px; font-size: 12.5px; }
+.btn.combo { border-style: dashed; font-weight: 500; }
+.now { font-size: 12.5px; color: var(--ink2); }
+.now b { color: var(--ink); }
+.msg { font-size: 12.5px; color: var(--ink2); }
+
+/* 舞台 */
+.stage { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 16px; }
+.stage.phone { grid-template-columns: minmax(0, 390px) minmax(0, 1fr); }
+.ground { padding: 14px; border-radius: 26px; background: radial-gradient(900px 500px at 80% -10%, #D3D9E6 0%, transparent 60%), linear-gradient(180deg, #C6CDDC, #BAC3D5); }
+.side { display: flex; flex-direction: column; gap: 12px; }
+.box { background: #fff; border-radius: 18px; padding: 12px 16px; box-shadow: var(--sh-card); }
+.box h3 { margin: 0 0 8px; font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); }
+.box h3::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--signal); vertical-align: 1px; }
+.picks { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: start; }
+.picks .gname { font: 600 12px/28px var(--sans); color: var(--ink3); white-space: nowrap; }
+.picks .note { grid-column: 1 / -1; margin: -2px 0 2px; font-size: 12px; color: var(--ink3); }
+
+/* ===== 權重抽屜（照 White A） ===== */
+.drawer { background: var(--panel); border-radius: 30px; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(18, 21, 28, .55); }
+.d-head { display: flex; align-items: center; justify-content: space-between; padding: 22px 22px 16px 26px; border-bottom: 1px solid var(--line); }
+.d-head h2 { margin: 0; font: 600 22px/1.25 var(--display); letter-spacing: -.02em; }
+.d-x { appearance: none; border: 0; background: transparent; color: var(--ink2); font: 500 13.5px var(--sans); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.d-x:hover { background: var(--group); color: var(--ink); }
+.d-body { padding: 20px 26px; }
+.phone .d-body { padding: 16px 14px; }
+.phone .d-head { padding: 18px 16px 14px 20px; }
+.u-note { margin: 0; font-size: 13px; color: var(--ink2); }
+.d-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 22px 18px; border-top: 1px solid var(--line); background: var(--panel); }
+.d-toast { font-size: 12.5px; color: var(--ink2); }
+.u-primary { appearance: none; border: 0; display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 6px 0 16px; border-radius: 999px; background: var(--ink); color: #fff; font: 600 13.5px var(--sans); cursor: pointer; box-shadow: 0 6px 16px -6px rgba(18, 21, 28, .55); }
+.u-primary::after { content: ""; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .14) var(--arrow) no-repeat center / 12px; }
+.u-primary:hover { background: #2C3343; }
+.u-secondary { appearance: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 15px; border-radius: 999px; background: #fff; border: 1.3px solid var(--edge); color: var(--ink); font: 500 13.5px var(--sans); cursor: pointer; }
+.u-secondary:hover { background: var(--group); }
+
+/* ===== 滑桿卡 ===== */
+.u-sliders { margin-top: 8px; padding: 6px 18px; border-radius: 20px; background: #fff; box-shadow: var(--sh-card); }
+.phone .u-sliders { padding: 6px 12px; }
+.wrow { position: relative; padding: 10px 0; border-radius: 12px; transition: background .25s, box-shadow .25s; }
+.wrow + .wrow { border-top: 1px dashed var(--line); }
+.u-slider { display: grid; align-items: center; gap: 10px; font-size: 14.5px; }
+.home-r .u-slider { grid-template-columns: 56px minmax(0, 1fr) var(--nw, 54px) var(--rw, 30px); }
+.home-l .u-slider { grid-template-columns: var(--rw, 30px) 50px minmax(0, 1fr) var(--nw, 54px); }
+.phone .u-slider { gap: 8px; }
+.slot { display: grid; place-items: center; min-height: 30px; }
+.lab { display: flex; flex-direction: column; align-items: flex-start; font-weight: 600; line-height: 1.25; transition: color .2s; }
+.ln { display: inline-flex; align-items: center; white-space: nowrap; }
+.u-slider output { position: relative; display: flex; justify-content: flex-end; align-items: center; gap: 3px; }
+.nv { font: 600 20px/1 var(--display); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; transition: background .2s, color .2s; }
+
+.trk { position: relative; --kx: calc(var(--tw, 11px) + (100% - 2 * var(--tw, 11px)) * var(--f, 0)); }
+.trk input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; }
+.trk input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--bg, var(--trk)); }
+.trk input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--bg, var(--trk)); }
+.trk input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink);
+  box-shadow: 0 4px 10px -2px rgba(22, 30, 52, .35), inset 0 0 0 4px #fff, inset 0 0 0 8px var(--ink); transition: scale .12s;
+}
+.trk input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 4px 10px -2px rgba(22, 30, 52, .35); }
+.trk input[type="range"]:hover::-webkit-slider-thumb { scale: 1.1; }
+.wrow.locked .trk input { cursor: not-allowed; }
+.wrow.locked .trk input:hover::-webkit-slider-thumb { scale: 1; }
+.cover { position: absolute; inset: 0; cursor: not-allowed; z-index: 1; }
+.cover[hidden] { display: none; }
+.wrow.stuck .trk { opacity: .45; }
+.wrow.shake .u-slider { animation: shake .42s; }
+@keyframes shake { 0%, 100% { translate: 0; } 20% { translate: -5px; } 40% { translate: 5px; } 60% { translate: -3px; } 80% { translate: 2px; } }
+.hint { display: block; margin: 4px 0 0 68px; font-size: 12px; color: var(--warn-ink); }
+.home-l .hint { margin-left: 100px; }
+.hint[hidden] { display: none; }
+
+/* ===== 鎖（共用） ===== */
+.lk { appearance: none; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; display: inline-grid; place-items: center; font: inherit; }
+.lk svg { display: block; }
+.lk-open { width: 30px; height: 30px; border-radius: 999px; color: var(--ink3); opacity: .5; }
+.lk-open svg { width: 16px; height: 16px; }
+.lk-open:hover { background: var(--group); opacity: 1; }
+
+/* L1 現況：藍底圓＋實心鎖 */
+.s-L1 { width: 30px; height: 30px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
+.s-L1 svg { width: 16px; height: 16px; }
+/* L2 細線鎖、沒有底色 */
+.s-L2 { width: 30px; height: 30px; border-radius: 999px; color: var(--ink); }
+.s-L2 svg { width: 18px; height: 18px; stroke-width: 2.3; }
+.s-L2:hover { background: var(--group); }
+/* L3 藍色膠囊「已鎖」 */
+.s-L3 { display: inline-flex; gap: 3px; height: 26px; padding: 0 9px 0 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font: 600 12px/1 var(--sans); white-space: nowrap; }
+.s-L3 svg { width: 12px; height: 12px; }
+/* L4 墨黑圓＋白鎖 */
+.s-L4 { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; box-shadow: 0 4px 10px -4px rgba(18, 21, 28, .6); }
+.s-L4 svg { width: 13px; height: 13px; }
+/* L5 名稱左邊・藍色實心鎖 */
+.s-L5 { width: 30px; height: 30px; border-radius: 999px; color: var(--accent); }
+.s-L5 svg { width: 18px; height: 18px; }
+.s-L5:hover { background: var(--accent-faint); }
+/* L6 名稱左邊・墨黑圓＋白鎖 */
+.s-L6 { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; }
+.s-L6 svg { width: 13px; height: 13px; }
+/* L7 名稱後面一把小鎖 */
+.lk-inline { width: 20px; height: 20px; margin-left: 2px; border-radius: 6px; color: var(--accent); }
+.lk-inline svg { width: 13px; height: 13px; }
+/* L8 名稱下面的「已鎖」小標 */
+.lk-tag { display: inline-flex; gap: 2px; margin-top: 4px; padding: 0 6px 0 4px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font: 600 11px/1.75 var(--sans); white-space: nowrap; }
+.lk-tag svg { width: 10px; height: 10px; }
+/* 軌道上的鎖（L9～L12）：疊在軌道上，可以點 */
+.ov { position: absolute; z-index: 2; }
+.ov-knob { left: var(--kx); top: 50%; translate: -50% -50%; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; box-shadow: 0 4px 10px -2px rgba(35, 64, 196, .5); }
+.ov-knob svg { width: 13px; height: 13px; }
+.wrow.locked.lk-L9 .trk input::-webkit-slider-thumb { opacity: 0; }
+.wrow.locked.lk-L9 .trk input::-moz-range-thumb { opacity: 0; }
+.ov-above { left: var(--kx); top: -15px; translate: -50% 0; height: 18px; padding: 0 5px; border-radius: 6px; background: var(--ink); color: #fff; }
+.ov-above::after { content: ""; position: absolute; left: 50%; bottom: -4px; translate: -50% 0; border: 4px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+.ov-above svg { width: 11px; height: 11px; }
+.ov-pin { left: var(--kx); top: -11px; translate: -50% 0; width: 22px; height: 26px; rotate: 20deg; transform-origin: 50% 96%; }
+.ov-pin svg { width: 22px; height: 26px; filter: drop-shadow(0 2px 2px rgba(22, 30, 52, .3)); }
+.ov-end { right: -3px; top: 50%; translate: 0 -50%; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); color: var(--ink); }
+.ov-end svg { width: 11px; height: 11px; }
+/* L13 數字放進帶鎖的膠囊 */
+.lk-num { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px 4px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
+.lk-num svg { width: 12px; height: 12px; }
+.lk-num .nv { font-size: 17px; color: inherit; }
+/* L14 數字前面一把小鎖 */
+.lk-pre { width: 18px; height: 22px; color: var(--ink2); }
+.lk-pre svg { width: 14px; height: 14px; }
+/* L15 數字右上角的小圓鎖 */
+.lk-sup { position: absolute; top: -12px; right: -15px; width: 17px; height: 17px; border-radius: 50%; background: var(--accent); color: #fff; box-shadow: 0 0 0 2px #fff; }
+.lk-sup svg { width: 9px; height: 9px; }
+/* L16 右上角的角標 */
+.lk-corner { position: absolute; top: 0; right: 0; width: 30px; height: 30px; border-top-right-radius: 12px; background: linear-gradient(225deg, var(--accent) 50%, transparent 50%); color: #fff; place-items: start end; padding: 4px 4px 0 0; }
+.lk-corner svg { width: 10px; height: 10px; }
+
+/* ===== 鎖住後的權重條（x-＝這一列鎖住時才套） ===== */
+/* 圓鈕 */
+.wrow.locked.x-k1 .trk input::-webkit-slider-thumb { background: var(--ink); box-shadow: 0 4px 10px -2px rgba(22, 30, 52, .35); }
+.wrow.locked.x-k1 .trk input::-moz-range-thumb { background: var(--ink); }
+.wrow.locked.x-k2 .trk input::-webkit-slider-thumb { background: var(--accent); border-color: var(--accent); box-shadow: 0 4px 10px -2px rgba(35, 64, 196, .45); }
+.wrow.locked.x-k2 .trk input::-moz-range-thumb { background: var(--accent); border-color: var(--accent); }
+.wrow.locked.x-k3 .trk input::-webkit-slider-thumb { border-radius: 6px; }
+.wrow.locked.x-k3 .trk input::-moz-range-thumb { border-radius: 5px; }
+.wrow.locked.x-k5 { --tw: 3px; }
+.wrow.locked.x-k5 .trk input::-webkit-slider-thumb { width: 6px; height: 24px; margin-top: -9px; border-radius: 3px; background: var(--ink); border: 0; box-shadow: none; }
+.wrow.locked.x-k5 .trk input::-moz-range-thumb { width: 6px; height: 24px; border-radius: 3px; background: var(--ink); border: 0; box-shadow: none; }
+.ov-clamp { position: absolute; left: var(--kx); top: 50%; width: 40px; height: 28px; translate: -50% -50%; pointer-events: none; z-index: 1; }
+.ov-clamp::before, .ov-clamp::after { content: ""; position: absolute; top: 0; bottom: 0; width: 7px; border: 2.5px solid var(--ink); }
+.ov-clamp::before { left: 0; border-right: 0; border-radius: 6px 0 0 6px; }
+.ov-clamp::after { right: 0; border-left: 0; border-radius: 0 6px 6px 0; }
+/* 軌道 */
+.wrow.locked.x-t1 .trk input { --bg: linear-gradient(to right, var(--ink) 0 var(--kx), var(--trk) 0); }
+.wrow.locked.x-t2 .trk input { --bg: linear-gradient(to right, var(--accent) 0 var(--kx), var(--trk) 0); }
+.wrow.locked.x-t3 .trk input { --bg: linear-gradient(to right, var(--trk) 0 var(--kx), transparent 0); }
+.wrow.locked.x-t4 .trk input { --bg: linear-gradient(to right, var(--accent) 0 var(--kx), #E8EBF2 0); }
+.wrow.locked.x-t4 .trk input::-webkit-slider-runnable-track { height: 10px; }
+.wrow.locked.x-t4 .trk input::-moz-range-track { height: 10px; }
+.wrow.locked.x-t4 .trk input::-webkit-slider-thumb { opacity: 0; }
+.wrow.locked.x-t4 .trk input::-moz-range-thumb { opacity: 0; }
+.wrow.locked.x-t4 .ov-clamp { display: none; }
+/* 整列 */
+.wrow.locked:is(.x-r1, .x-r2, .x-r3, .x-r4) { margin-inline: -10px; padding-inline: 10px; }
+.phone .wrow.locked:is(.x-r1, .x-r2, .x-r3, .x-r4) { margin-inline: -8px; padding-inline: 8px; }
+.wrow.locked.x-r1 { background: var(--accent-faint); }
+.wrow.locked.x-r2 { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.wrow.locked.x-r3 { box-shadow: inset 3px 0 0 var(--accent); border-radius: 4px 12px 12px 4px; }
+.wrow.locked.x-r4 { z-index: 1; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 8px 20px -8px rgba(22, 30, 52, .35); }
+.wrow.locked.x-r4 + .wrow, .wrow.locked.x-r4 { border-top-color: transparent; }
+.wrow.locked.x-r5 .trk { opacity: .38; }
+.wrow.locked.x-r5 .lab { color: var(--ink3); }
+/* 數字（L13 已經把數字包起來，不套） */
+.wrow.locked.x-n1:not(.lk-L13) .nv { color: var(--accent-ink); }
+.wrow.locked.x-n2:not(.lk-L13) .nv { padding: 4px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 17px; }
+.wrow.locked.x-n3:not(.lk-L13) .nv { padding: 4px 7px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 17px; }
+.wrow.locked.x-n4:not(.lk-L13) .nv { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2.5px; text-underline-offset: 5px; }
+
+/* ===== 並排 ===== */
+.gridwrap { margin-top: 16px; }
+.gh { margin: 18px 0 8px; font: 600 14px var(--display); color: var(--ink); }
+.gh small { font: 400 12px var(--sans); color: var(--ink3); margin-left: 6px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.mini { position: relative; padding: 12px 12px 14px; border-radius: 20px; background: var(--group2); cursor: pointer; outline: 2px solid transparent; transition: outline-color .15s, background .15s; }
+.mini:hover { background: #D9DFEA; }
+.mini[aria-pressed="true"] { outline-color: var(--accent); background: var(--accent-soft); }
+.mini-h { display: flex; gap: 8px; align-items: baseline; margin: 0 4px 2px; font-size: 13.5px; }
+.mini-h b { font: 600 11px var(--mono); color: var(--ink3); }
+.mini-s { margin: 0 4px; font-size: 12px; color: var(--ink3); }
+.mini .u-sliders { pointer-events: none; }
+.chosen { position: absolute; top: 10px; right: 12px; padding: 0 8px; border-radius: 999px; background: var(--accent); color: #fff; font: 600 11px/1.8 var(--sans); }
+
+.copy { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.copy textarea { width: 100%; min-height: 70px; padding: 10px 12px; border: 1.3px solid var(--line); border-radius: 12px; font: 13.5px/1.5 var(--sans); background: #fff; resize: vertical; }
+@media (max-width: 860px) { .bar { position: static; } .stage, .stage.phone { grid-template-columns: minmax(0, 1fr); } .picks { grid-template-columns: 1fr; } .picks .gname { line-height: 1.4; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>鎖住的樣子 Demo</h1>
+  <p class="lead">只看<b>鎖住時</b>長怎樣。灰色在介面裡等於「停用、不算數」，可是鎖住的那項是用戶最確定的決定、照樣算進排名，所以這裡每一種都不讓它變淡（只有「整列 › 整條變淡」留著當對照）。分兩組、可以自由搭配：<b>鎖本身</b> 16 種（位置、造型、細節都不同），<b>鎖住後的權重條</b> 分圓鈕、軌道、整列、數字四處各幾種。沒鎖時都一樣：淡淡的開鎖。</p>
+
+  <div class="bar">
+    <div class="row">
+      <div class="group" id="gView"><span class="gl">看法</span></div>
+      <div class="group" id="gDev"><span class="gl">畫面</span><button class="btn sm" data-dev="pc" type="button">電腦</button><button class="btn sm" data-dev="phone" type="button">手機</button></div>
+      <div class="group" id="gCombo"><span class="gl">快速組合</span></div>
+      <button class="btn sm" id="bRestart" type="button">全部重來</button>
+    </div>
+    <div class="now" id="now"></div>
+  </div>
+
+  <div id="viewDrawer">
+    <div class="stage" id="stage">
+      <div class="ground">
+        <div class="drawer" role="dialog" aria-labelledby="dTitle">
+          <div class="d-head"><h2 id="dTitle">調整權重</h2><button class="d-x" type="button">關閉</button></div>
+          <div class="d-body">
+            <p class="u-note">現在用的是你調整的權重。</p>
+            <div id="live"></div>
+          </div>
+          <div class="d-foot">
+            <button class="u-primary" type="button" id="bApply">套用</button>
+            <button class="u-secondary" type="button" id="bReset">恢復系統建議</button>
+            <span class="d-toast" id="toast"></span>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="box"><h3>鎖本身（16 種）</h3><div class="picks" id="pLock"></div></div>
+        <div class="box"><h3>鎖住後的權重條</h3><div class="picks" id="pBar"></div></div>
+        <div class="box"><h3>怎麼試</h3><p class="msg" style="margin:0">便攜、續航一開始就鎖住了。點右邊淡淡的開鎖可以再鎖一項；點鎖住那項的鎖（每種位置不同）可以解開；拖沒鎖的項，看鎖住的那兩項動不動。去拖鎖住的那條會晃一下並提示怎麼解開。</p></div>
+      </div>
+    </div>
+  </div>
+  <div id="viewLocks" class="gridwrap" hidden></div>
+  <div id="viewBars" class="gridwrap" hidden></div>
+
+  <div class="copy">
+    <label class="gl" for="note2">想補充的（會一起複製）</label>
+    <textarea id="note2" placeholder="例如：L9 不錯，但藍色太搶…"></textarea>
+    <div class="row"><button class="btn primary" id="bCopy" type="button">複製我的選擇</button><span class="msg" id="copyMsg"></span></div>
+  </div>
+</div>
+
+<script>
+const KEY = "wlock-styles-1";
+const DIMS = [["perf", "性能"], ["screen", "螢幕"], ["port", "便攜"], ["batt", "續航"], ["cool", "散熱"], ["quiet", "安靜"], ["io", "擴充"]];
+const KEYS = DIMS.map((d) => d[0]);
+const LABEL = Object.fromEntries(DIMS);
+const START = { perf: 33, screen: 10, port: 12, batt: 30, cool: 6, quiet: 5, io: 4 };
+const START_LOCKED = ["port", "batt"];
+const MIN = 1, MAX = 94;
+
+const SVG = {
+  fill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  line: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>',
+  open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg>',
+  pin: '<svg viewBox="0 0 22 26" aria-hidden="true"><path d="M11 12.5v12" stroke="#454C5D" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="7" r="6" fill="#F0602A"/><circle cx="9" cy="5" r="1.8" fill="#fff" opacity=".55"/></svg>',
+};
+
+// 鎖本身：每種＝位置＋造型＋細節。home＝沒鎖時那把淡淡的開鎖放哪（r 右邊、l 左邊）；where＝鎖住後點哪裡解開。
+const PRESETS = [
+  { id: "L1", g: "數字右邊", name: "現況：藍底圓＋實心鎖", home: "r", where: "右邊的鎖" },
+  { id: "L2", g: "數字右邊", name: "細線鎖、沒有底色", home: "r", where: "右邊的鎖" },
+  { id: "L3", g: "數字右邊", name: "藍色膠囊「已鎖」", home: "r", rw: 62, where: "右邊的「已鎖」" },
+  { id: "L4", g: "數字右邊", name: "墨黑圓＋白鎖", home: "r", where: "右邊的鎖" },
+  { id: "L5", g: "名稱左邊", name: "藍色實心鎖、沒有底色", home: "l", where: "左邊的鎖" },
+  { id: "L6", g: "名稱左邊", name: "墨黑圓＋白鎖", home: "l", where: "左邊的鎖" },
+  { id: "L7", g: "名稱旁邊", name: "名稱後面一把藍色小鎖", home: "r", where: "名稱後面的小鎖" },
+  { id: "L8", g: "名稱旁邊", name: "名稱下面的「已鎖」小標", home: "r", where: "名稱下面的「已鎖」" },
+  { id: "L9", g: "圓鈕", name: "圓鈕本身變成一把鎖", home: "r", where: "圓鈕上的鎖" },
+  { id: "L10", g: "圓鈕", name: "圓鈕上方的小浮標", home: "r", where: "圓鈕上方的小鎖" },
+  { id: "L11", g: "圓鈕", name: "一根圖釘釘在圓鈕上", home: "r", where: "圖釘" },
+  { id: "L12", g: "軌道", name: "軌道尾端掛一把鎖", home: "r", where: "軌道尾端的鎖" },
+  { id: "L13", g: "數字", name: "數字放進帶鎖的膠囊", home: "r", nw: 74, where: "數字" },
+  { id: "L14", g: "數字", name: "數字前面一把小鎖", home: "r", nw: 70, where: "數字前面的小鎖" },
+  { id: "L15", g: "數字", name: "數字右上角的小圓鎖", home: "r", where: "數字右上角的小鎖" },
+  { id: "L16", g: "整列", name: "這一列右上角的角標", home: "r", where: "右上角的角標" },
+];
+const PRE = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
+// 鎖住後的權重條：四處各選一種（第一個＝不變）。
+const BAR = [
+  { id: "knob", name: "圓鈕", vals: [["k0", "不變"], ["k1", "變實心墨黑"], ["k2", "變實心藍"], ["k3", "變方塊（圓的會滾、方的不會）"], ["k4", "兩邊夾住"], ["k5", "變成一根直線刻度"]] },
+  { id: "track", name: "軌道", vals: [["t0", "不變"], ["t1", "塗滿到圓鈕（墨黑）"], ["t2", "塗滿到圓鈕（藍）"], ["t3", "圓鈕後面的軌道消失"], ["t4", "變成實心長條、不畫圓鈕"]], note: "「實心長條」不畫圓鈕，圓鈕那幾種就不套。" },
+  { id: "row", name: "整列", vals: [["r0", "不變"], ["r1", "淡藍底"], ["r2", "藍色外框"], ["r3", "左邊一條藍邊"], ["r4", "浮起來一層"], ["r5", "整條變淡（現況，對照用）"]] },
+  { id: "num", name: "數字", vals: [["n0", "不變"], ["n1", "變藍"], ["n2", "放進淡藍膠囊"], ["n3", "墨黑膠囊白字"], ["n4", "加藍色底線"]], note: "L13 已經把數字放進膠囊，數字這幾種不套。" },
+];
+const COMBOS = [
+  { name: "現況", lock: "L1", knob: "k0", track: "t0", row: "r5", num: "n0" },
+  { name: "藍色已選", lock: "L1", knob: "k2", track: "t2", row: "r1", num: "n0" },
+  { name: "黑色定住", lock: "L4", knob: "k3", track: "t1", row: "r0", num: "n0" },
+  { name: "量好的長條", lock: "L13", knob: "k0", track: "t4", row: "r0", num: "n0" },
+  { name: "釘住浮起", lock: "L11", knob: "k0", track: "t0", row: "r4", num: "n0" },
+  { name: "鎖在圓鈕上", lock: "L9", knob: "k0", track: "t3", row: "r0", num: "n1" },
+];
+const VIEWS = [["drawer", "放進抽屜"], ["locks", "鎖本身並排（16）"], ["bars", "權重條並排（22）"]];
+
+const opt = { view: "drawer", dev: "pc", lock: "L1", knob: "k0", track: "t0", row: "r0", num: "n0" };
+try { Object.assign(opt, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch (e) {} };
+
+let W = { ...START };
+let locked = new Set(START_LOCKED);
+let drag = null;
+const hintT = {};
+const $ = (s) => document.querySelector(s);
+const sum = (o, ks) => ks.reduce((a, k) => a + o[k], 0);
+const barName = (g, v) => BAR.find((b) => b.id === g).vals.find((x) => x[0] === v)[1];
+
+/* ===== 權重計算（同系統：只在沒鎖的項之間按比例分，總和 100、每項至少 1、最大餘數法） ===== */
+function shareOut(total, keys, base) {
+  if (!keys.length) return {};
+  const s = sum(base, keys) || 1;
+  const exact = keys.map((k) => Math.max(MIN, (total * base[k]) / s));
+  const ints = exact.map((v) => Math.floor(v));
+  let n = total - ints.reduce((a, b) => a + b, 0);
+  const byRem = keys.map((_, i) => i).sort((a, b) => (exact[b] - ints[b]) - (exact[a] - ints[a]) || exact[b] - exact[a]);
+  for (let j = 0; n > 0; n--, j++) ints[byRem[j % byRem.length]]++;
+  const byBig = keys.map((_, i) => i).sort((a, b) => exact[b] - exact[a]);
+  for (let j = 0; n < 0 && j < 1000; j++) { const i = byBig[j % byBig.length]; if (ints[i] > MIN) { ints[i]--; n++; } }
+  return Object.fromEntries(keys.map((k, i) => [k, ints[i]]));
+}
+function moveFree(base, k, v) {
+  const others = KEYS.filter((x) => x !== k);
+  const free = others.filter((x) => !locked.has(x));
+  const fixedSum = sum(base, others.filter((x) => locked.has(x)));
+  if (!free.length) return { ...base };
+  const val = Math.max(MIN, Math.min(100 - fixedSum - free.length * MIN, Math.trunc(v)));
+  return { ...base, ...shareOut(100 - fixedSum - val, free, base), [k]: val };
+}
+const stuck = (k) => !locked.has(k) && KEYS.every((x) => x === k || locked.has(x));
+
+/* ===== 一列 ===== */
+function rowHTML(k, v, isL, P, B) {
+  const cls = ["wrow", `lk-${P.id}`];
+  if (isL) cls.push("locked", `x-${B.knob}`, `x-${B.track}`, `x-${B.row}`, `x-${B.num}`);
+  const f = (v - MIN) / (MAX - MIN);
+  const act = (c, inner, label = `解開${LABEL[k]}`) => `<button type="button" class="lk ${c}" data-act="lock" aria-label="${label}" title="點一下解開">${inner}</button>`;
+  const slotLocked = {
+    L1: act("s-L1", SVG.fill), L2: act("s-L2", SVG.line), L3: act("s-L3", SVG.fill + "已鎖"), L4: act("s-L4", SVG.fill),
+    L5: act("s-L5", SVG.fill), L6: act("s-L6", SVG.fill),
+  }[P.id];
+  const slot = isL ? (slotLocked || "") : `<button type="button" class="lk lk-open" data-act="lock" aria-label="鎖住${LABEL[k]}" title="點一下鎖住，拖別項時這項不會變">${SVG.open}</button>`;
+  const labInline = isL && P.id === "L7" ? act("lk-inline", SVG.fill) : "";
+  const labTag = isL && P.id === "L8" ? act("lk-tag", SVG.fill + "已鎖") : "";
+  const ov = isL ? ({ L9: act("ov ov-knob", SVG.fill), L10: act("ov ov-above", SVG.fill), L11: act("ov ov-pin", SVG.pin), L12: act("ov ov-end", SVG.fill) }[P.id] || "") : "";
+  const clamp = isL && B.knob === "k4" ? `<span class="ov-clamp" aria-hidden="true"></span>` : "";
+  let num = `<span class="nv">${v}%</span>`;
+  if (isL && P.id === "L13") num = act("lk-num", SVG.fill + `<span class="nv">${v}%</span>`);
+  if (isL && P.id === "L14") num = act("lk-pre", SVG.fill) + num;
+  if (isL && P.id === "L15") num += act("lk-sup", SVG.fill);
+  const corner = isL && P.id === "L16" ? act("lk-corner", SVG.fill) : "";
+  const slotEl = `<span class="slot">${slot}</span>`;
+  return `<div class="${cls.join(" ")}" data-k="${k}"><div class="u-slider">${P.home === "l" ? slotEl : ""}<span class="lab"><span class="ln">${LABEL[k]}${labInline}</span>${labTag}</span><div class="trk" style="--f:${f}"><input type="range" min="${MIN}" max="${MAX}" step="1" value="${v}" aria-label="${LABEL[k]}權重"${isL ? ' aria-disabled="true"' : ""}><div class="cover"${isL || stuck(k) ? "" : " hidden"}></div>${clamp}${ov}</div><output>${num}</output>${P.home === "r" ? slotEl : ""}</div>${corner}<small class="hint" hidden></small></div>`;
+}
+function cardAttrs(P) { return `class="u-sliders home-${P.home}" style="--rw:${P.rw || 30}px;--nw:${P.nw || 54}px"`; }
+const curBar = () => ({ knob: opt.knob, track: opt.track, row: opt.row, num: opt.num });
+
+/* ===== 放進抽屜 ===== */
+function buildLive() {
+  const P = PRE[opt.lock];
+  $("#live").innerHTML = `<div ${cardAttrs(P)} id="sliders">${KEYS.map((k) => rowHTML(k, W[k], locked.has(k), P, curBar())).join("")}</div>`;
+}
+function rebuildRow(k) {
+  const old = document.querySelector(`#sliders .wrow[data-k="${k}"]`);
+  const tmp = document.createElement("div");
+  tmp.innerHTML = rowHTML(k, W[k], locked.has(k), PRE[opt.lock], curBar());
+  old.replaceWith(tmp.firstChild);
+}
+function paintValues() {
+  KEYS.forEach((k) => {
+    const row = document.querySelector(`#sliders .wrow[data-k="${k}"]`); if (!row) return;
+    const input = row.querySelector("input");
+    if (!(drag && drag.k === k)) input.value = W[k];
+    row.querySelector(".trk").style.setProperty("--f", (W[k] - MIN) / (MAX - MIN));
+    row.querySelector(".nv").textContent = `${W[k]}%`;
+    const st = stuck(k);
+    row.classList.toggle("stuck", st);
+    row.querySelector(".cover").hidden = !(locked.has(k) || st);
+  });
+}
+function toggleLock(k) {
+  if (locked.has(k)) locked.delete(k); else locked.add(k);
+  drag = null;
+  buildLive();
+}
+function blocked(k) {
+  const row = document.querySelector(`#sliders .wrow[data-k="${k}"]`);
+  row.classList.remove("shake"); void row.offsetWidth; row.classList.add("shake");
+  const h = row.querySelector(".hint");
+  h.textContent = locked.has(k) ? `已鎖住。要調這一條，先點${PRE[opt.lock].where}解開。` : "其他項都鎖住了，這一項動不了；先解開一項。";
+  h.hidden = false;
+  clearTimeout(hintT[k]); hintT[k] = setTimeout(() => { h.hidden = true; }, 2600);
+}
+const live = $("#live");
+live.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act='lock']");
+  if (b) toggleLock(b.closest(".wrow").dataset.k);
+});
+live.addEventListener("pointerdown", (e) => {
+  if (e.target.classList.contains("cover")) { e.preventDefault(); blocked(e.target.closest(".wrow").dataset.k); return; }
+  if (e.target.matches("input[type=range]")) drag = null;
+});
+live.addEventListener("focusin", (e) => { if (e.target.matches("input[type=range]")) drag = null; });
+live.addEventListener("input", (e) => {
+  const input = e.target; if (!input.matches("input[type=range]")) return;
+  const k = input.closest(".wrow").dataset.k;
+  if (locked.has(k) || stuck(k)) { input.value = W[k]; return; }
+  if (!drag || drag.k !== k) drag = { k, base: { ...W } };
+  W = moveFree(drag.base, k, Number(input.value));
+  if (W[k] !== Number(input.value)) input.value = W[k];
+  paintValues();
+});
+
+/* ===== 並排 ===== */
+const MINI_KEYS = ["perf", "port", "batt", "cool"];
+function miniRows(P, B) { return `<div ${cardAttrs(P)}>${MINI_KEYS.map((k) => rowHTML(k, START[k], START_LOCKED.includes(k), P, B)).join("")}</div>`; }
+function buildLocks() {
+  $("#viewLocks").innerHTML = `<p class="now" style="margin:4px 0 14px">每張都用你目前選的權重條（${barSummary()}）。點一張就選它。便攜、續航是鎖住的，性能、散熱沒鎖。</p>` +
+    `<div class="grid">${PRESETS.map((p) => {
+      const on = opt.lock === p.id;
+      return `<div class="mini" role="button" tabindex="0" data-pick-lock="${p.id}" aria-pressed="${on}">${on ? '<span class="chosen">已選</span>' : ""}<div class="mini-h"><b>${p.id}</b><span>${p.g}・${p.name}</span></div><p class="mini-s">解開：點${p.where}</p>${miniRows(p, curBar())}</div>`;
+    }).join("")}</div>`;
+}
+function buildBars() {
+  const P = PRE[opt.lock];
+  const plain = { knob: "k0", track: "t0", row: "r0", num: "n0" };
+  $("#viewBars").innerHTML = `<p class="now" style="margin:4px 0 0">每張只換一處，其他三處都是「不變」；鎖用你目前選的 ${P.id}（${P.name}）。點一張就選它（只換那一處，其他處保留你原本的選擇）。</p>` +
+    BAR.map((b) => `<h2 class="gh">${b.name}${b.note ? `<small>${b.note}</small>` : ""}</h2><div class="grid">${b.vals.map(([v, name]) => {
+      const on = opt[b.id] === v;
+      return `<div class="mini" role="button" tabindex="0" data-pick-bar="${b.id}:${v}" aria-pressed="${on}">${on ? '<span class="chosen">已選</span>' : ""}<div class="mini-h"><b>${v.toUpperCase()}</b><span>${b.name}・${name}</span></div>${miniRows(P, { ...plain, [b.id]: v })}</div>`;
+    }).join("")}</div>`).join("");
+}
+function onPick(e) {
+  const m = e.target.closest(".mini"); if (!m) return;
+  if (m.dataset.pickLock) opt.lock = m.dataset.pickLock;
+  if (m.dataset.pickBar) { const [g, v] = m.dataset.pickBar.split(":"); opt[g] = v; }
+  save(); renderAll();
+}
+["#viewLocks", "#viewBars"].forEach((s) => {
+  $(s).addEventListener("click", onPick);
+  $(s).addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(e); } });
+});
+
+/* ===== 控制列與側欄 ===== */
+function barSummary() { return BAR.map((b) => `${b.name}＝${barName(b.id, opt[b.id])}`).join("、"); }
+function btn(label, pressed, onClick, cls = "btn sm") {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = cls; b.innerHTML = label; b.setAttribute("aria-pressed", String(pressed));
+  b.addEventListener("click", onClick);
+  return b;
+}
+function renderBar() {
+  const gv = $("#gView"); gv.querySelectorAll("button").forEach((b) => b.remove());
+  VIEWS.forEach(([id, name]) => gv.appendChild(btn(name, opt.view === id, () => { opt.view = id; save(); renderAll(); }, "btn")));
+  const gc = $("#gCombo"); gc.querySelectorAll("button").forEach((b) => b.remove());
+  COMBOS.forEach((c) => {
+    const on = ["lock", "knob", "track", "row", "num"].every((x) => opt[x] === c[x]);
+    gc.appendChild(btn(c.name, on, () => { Object.assign(opt, { lock: c.lock, knob: c.knob, track: c.track, row: c.row, num: c.num }); save(); renderAll(); }, "btn sm combo"));
+  });
+  document.querySelectorAll("[data-dev]").forEach((b) => b.setAttribute("aria-pressed", String(opt.dev === b.dataset.dev)));
+  $("#gDev").hidden = opt.view !== "drawer";
+  const P = PRE[opt.lock];
+  $("#now").innerHTML = `目前：<b>鎖 ${P.id}</b> ${P.g}・${P.name}　｜　<b>權重條</b> ${barSummary()}`;
+}
+function renderPicks() {
+  const pl = $("#pLock"); pl.innerHTML = "";
+  [...new Set(PRESETS.map((p) => p.g))].forEach((g) => {
+    const n = document.createElement("div"); n.className = "gname"; n.textContent = g;
+    const grp = document.createElement("div"); grp.className = "group";
+    PRESETS.filter((p) => p.g === g).forEach((p) => grp.appendChild(btn(`<span class="k">${p.id}</span>${p.name}`, opt.lock === p.id, () => { opt.lock = p.id; save(); renderAll(); })));
+    pl.append(n, grp);
+  });
+  const pb = $("#pBar"); pb.innerHTML = "";
+  BAR.forEach((b) => {
+    const n = document.createElement("div"); n.className = "gname"; n.textContent = b.name;
+    const grp = document.createElement("div"); grp.className = "group";
+    b.vals.forEach(([v, name]) => grp.appendChild(btn(name, opt[b.id] === v, () => { opt[b.id] = v; save(); renderAll(); })));
+    pb.append(n, grp);
+    if (b.note) { const t = document.createElement("p"); t.className = "note"; t.textContent = b.note; pb.append(t); }
+  });
+}
+function renderAll() {
+  renderBar();
+  $("#viewDrawer").hidden = opt.view !== "drawer";
+  $("#viewLocks").hidden = opt.view !== "locks";
+  $("#viewBars").hidden = opt.view !== "bars";
+  $("#stage").classList.toggle("phone", opt.dev === "phone");
+  if (opt.view === "drawer") { renderPicks(); buildLive(); }
+  if (opt.view === "locks") buildLocks();
+  if (opt.view === "bars") buildBars();
+}
+
+document.querySelectorAll("[data-dev]").forEach((b) => b.addEventListener("click", () => { opt.dev = b.dataset.dev; save(); renderAll(); }));
+$("#bRestart").addEventListener("click", () => { W = { ...START }; locked = new Set(START_LOCKED); drag = null; renderAll(); });
+$("#bReset").addEventListener("click", () => {
+  W = { ...START }; locked = new Set(START_LOCKED); drag = null; buildLive();
+  const t = $("#toast"); t.textContent = "Demo：回到一開始（便攜、續航鎖住）"; setTimeout(() => { t.textContent = ""; }, 2200);
+});
+$("#bApply").addEventListener("click", () => { const t = $("#toast"); t.textContent = "已套用（Demo 不會真的重新排名）"; setTimeout(() => { t.textContent = ""; }, 2200); });
+$("#bCopy").addEventListener("click", async () => {
+  const P = PRE[opt.lock];
+  const lines = ["權重鎖「鎖住的樣子」我的選擇：", `鎖：${P.id} ${P.g}・${P.name}`, `權重條：${barSummary()}`];
+  const n = $("#note2").value.trim();
+  if (n) lines.push(`補充：${n}`);
+  const text = lines.join("\n");
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {} ta.remove();
+  }
+  $("#copyMsg").textContent = ok ? "已複製，貼給 Lumi 就好" : "複製失敗，請手動選取：" + text;
+});
+
+renderAll();
+
+// 截圖／自動檢查用
+window.__demo = {
+  set(o) { Object.assign(opt, o); renderAll(); },
+  lock(k) { toggleLock(k); },
+  drag(k, v) { const el = document.querySelector(`#sliders .wrow[data-k="${k}"] input`); drag = null; el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); },
+  get state() { return { W: { ...W }, locked: [...locked], opt: { ...opt } }; },
+};
+</script>
+</body>
+</html>

@@ -125,3 +125,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 地盤圖（權重怎麼調，誰會是第一名：三角形裡每一點是一種權重分法、顏色是那種分法下的第一名；可切換預算與「分數曲線」試算看地盤怎麼被重劃、點任一位置看前五名與最近的邊界、系統現在把各種人放在哪、差一點就有地盤的機器清單；開發庫 720 台、v2.1.26 引擎，源檔 docs/地盤圖/ 可重跑） | https://mgitclau.github.io/mgitclau/laptop-territory-map.html | 2026-12-19 |
 | AI 筆電選購助手 · 回覆卡片加強版（開發庫開著的 9 種卡＋推薦卡，圖文重畫；每項加強可單獨開關、可切回原本截圖對照、電腦／手機寬度、儲存選擇與複製給 Lumi） | https://mgitclau.github.io/mgitclau/laptop-cards-plus.html | 2026-12-19 |
 | AI 筆電選購助手 · 權重鎖 Demo（調好的權重拖別項時又被改掉的 4 種解法：現況、A 小鎖、B 保護你調過的、C 各自獨立不湊 100%；小鎖的位置／樣子／拖不到的範圍等細項開關；可模擬對 AI 說話看 AI 碰不碰鎖、恢復系統建議與關上抽屜後鎖留不留；電腦／手機、複製我的選擇） | https://mgitclau.github.io/mgitclau/laptop-weight-lock.html | 2026-12-19 |
+| AI 筆電選購助手 · 權重鎖「鎖住的樣子」Demo（只看鎖住時：鎖本身 16 種，位置分數字右邊、名稱左邊、名稱旁邊、圓鈕、軌道、數字、整列；鎖住後的權重條分圓鈕、軌道、整列、數字四處共 18 種，不再整條變灰；可自由搭配、6 個快速組合、放進抽屜可拖可解鎖、鎖本身／權重條各自並排、電腦／手機、複製我的選擇） | https://mgitclau.github.io/mgitclau/laptop-weight-lock-styles.html | 2026-12-20 |
