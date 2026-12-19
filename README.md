@@ -123,3 +123,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · Lumi 選購對話室 第二期（餐飲店員、門市買家、婚禮快剪師、會計與錄音師，63 輪模擬對話、20 張全新互動卡片，可在對話中改選、試聽合成聲音與複製試機單） | https://mgitclau.github.io/mgitclau/laptop-buying-stories-2.html | 2026-12-17 |
 | AI 筆電選購助手 · 回覆卡片對照（左：我們 v2.1.26 真實卡片截圖；中：嵌入 Lumi Demo 對應卡片可直接操作；右：雙方優缺點與換我改的改法和優先順序） | https://mgitclau.github.io/mgitclau/laptop-cards-vs-lab.html | 2026-12-17 |
 | AI 筆電選購助手 · 地盤圖（權重怎麼調，誰會是第一名：三角形裡每一點是一種權重分法、顏色是那種分法下的第一名；可切換預算與「分數曲線」試算看地盤怎麼被重劃、點任一位置看前五名與最近的邊界、系統現在把各種人放在哪、差一點就有地盤的機器清單；開發庫 720 台、v2.1.26 引擎，源檔 docs/地盤圖/ 可重跑） | https://mgitclau.github.io/mgitclau/laptop-territory-map.html | 2026-12-19 |
+| AI 筆電選購助手 · 回覆卡片加強版（開發庫開著的 9 種卡＋推薦卡，圖文重畫；每項加強可單獨開關、可切回原本截圖對照、電腦／手機寬度、儲存選擇與複製給 Lumi） | https://mgitclau.github.io/mgitclau/laptop-cards-plus.html | 2026-12-19 |
