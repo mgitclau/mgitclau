@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>代理 3.0 檔案地圖</title>
+<style>
+:root{
+  --ground:#C6CDDC;--ground-2:#BAC3D5;--panel:#EDF0F5;--card:#fff;--group:#EBEEF4;--group-2:#E2E7F0;--inner:#F2F4F8;
+  --ink:#12151C;--ink-2:#454C5D;--ink-3:#5A6174;--edge:#2A2F3A;--line:#D7DCE6;--line-2:#E4E8EF;
+  --accent:#2340C4;--accent-soft:#DDE4F7;--accent-line:#B8C6F0;--accent-ink:#1A2F96;--signal:#F0602A;--signal-soft:#FDEBE3;--signal-ink:#A8401A;
+  --good:#1D7349;--good-soft:#DFF1E7;
+  --sh-card:0 1px 2px rgba(22,30,52,.05),0 12px 32px -10px rgba(22,30,52,.16);
+  --sh-panel:0 30px 60px -30px rgba(30,40,70,.35);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang TC","Noto Sans TC",monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:14px/1.6 var(--sans);color:var(--ink);background:radial-gradient(1200px 700px at 80% -10%,#D3D9E6 0%,transparent 60%),linear-gradient(180deg,var(--ground),var(--ground-2));background-attachment:fixed;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(35,64,196,.22)}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono)}
+.wrap{max-width:1320px;margin:0 auto;padding:36px 20px 80px}
+.eyebrow{display:flex;align-items:center;gap:8px;margin:0;font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--signal);flex:none}
+.hero h1{margin:10px 0 12px;font:700 clamp(28px,5vw,42px)/1.12 var(--display);letter-spacing:-.015em}
+.hero .lead{margin:0;max-width:900px;font-size:16px;line-height:1.75;color:var(--ink-2);text-wrap:pretty}
+.hero .lead b{color:var(--ink)}
+section{margin-top:48px}
+.sec-h{margin:8px 0 4px;font:650 23px/1.3 var(--display);letter-spacing:-.005em}
+.sec-sub{margin:0 0 16px;max-width:940px;color:var(--ink-2);font-size:14px;text-wrap:pretty}
+.panel{background:var(--panel);border-radius:30px;padding:14px;box-shadow:var(--sh-panel)}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh-card);padding:18px 18px 20px}
+
+/* 數字 */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:980px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.tiles{grid-template-columns:1fr}}
+.tile{background:var(--card);border-radius:22px;box-shadow:var(--sh-card);padding:16px 18px}
+.tile h3{margin:6px 0 10px;font:650 16px var(--display)}
+.tile .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-top:1px solid var(--line-2);font-size:13px;color:var(--ink-2)}
+.tile .row:first-of-type{border-top:0}
+.tile .row b{font:700 22px/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.tile .row b small{font-size:12px;font-weight:600;color:var(--ink-3);margin-left:2px}
+.tile p{margin:8px 0 0;font-size:12.5px;color:var(--ink-3);text-wrap:pretty}
+.tile.now{background:#FAFBFD}
+
+/* 方案切換 */
+.ctlbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;padding:10px;margin:-4px -4px 12px;border-radius:22px;background:rgba(237,240,245,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 15px;border-radius:999px;background:var(--card);border:1.3px solid var(--edge);font-size:14px;font-weight:500;line-height:1.3;transition:background .15s,scale .12s}
+.chip:hover{background:var(--group)}
+.chip:active{scale:.97}
+.chip em{font:500 10.5px var(--mono);font-style:normal;color:var(--ink-3)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.chip[aria-pressed="true"] em{color:rgba(255,255,255,.7)}
+.hint{font-size:12.5px;color:var(--ink-3)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:13px;height:13px;border-radius:4px;flex:none}
+.sw.m{background:var(--accent-soft);border:1.3px solid var(--accent-line)}
+.sw.p{background:var(--group);border:1.3px solid #A7B0C2}
+.sw.d{width:8px;height:8px;border-radius:50%;background:var(--signal)}
+.sw.s{background:#fff;border:1.3px solid var(--signal)}
+
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:1020px){.mapgrid{grid-template-columns:1fr}}
+
+/* 架構圖 */
+.band{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:stretch}
+@media (max-width:620px){.band{grid-template-columns:1fr}}
+.band-l{font:600 11px/1.35 var(--mono);letter-spacing:.04em;color:var(--ink-3);padding-top:10px;text-wrap:pretty}
+.band-l small{display:block;font-weight:500;font-size:10.5px;color:var(--ink-3);opacity:.85}
+.band-b{border-radius:16px;background:var(--inner);padding:10px}
+.band.model .band-b{background:#F4F6FC;border:1.3px dashed var(--accent-line)}
+.band.data .band-b{background:#F1F2F5}
+.link{display:grid;grid-template-columns:92px 1fr;gap:10px}
+@media (max-width:620px){.link{grid-template-columns:1fr}.link .sp{display:none}}
+.link .lbl{position:relative;height:30px;display:flex;align-items:center;justify-content:center;font:500 11px var(--mono);color:var(--ink-3)}
+.link .lbl::before{content:"";position:absolute;left:50%;top:2px;bottom:2px;width:1.5px;background:#A7B0C2;z-index:0}
+.link .lbl span{position:relative;z-index:1;background:var(--card);padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.row > *{flex:1 1 160px}
+.bx{display:flex;flex-direction:column;gap:3px;text-align:left;border-radius:13px;padding:9px 11px;font-size:12px;line-height:1.45;background:#fff;border:1.3px solid var(--line);transition:box-shadow .15s,scale .12s,outline-color .15s;outline:2.5px solid transparent;outline-offset:2px;min-width:0}
+.bx:hover{box-shadow:0 6px 16px -8px rgba(22,30,52,.45)}
+.bx:active{scale:.98}
+.bx.m{background:var(--accent-soft);border-color:var(--accent-line)}
+.bx.p{background:var(--group);border-color:#A7B0C2}
+.bx b{font-size:13.5px;font-weight:650;color:var(--ink)}
+.bx .k{font:500 10px var(--mono);letter-spacing:.04em;color:var(--ink-3)}
+.bx .r,.bx .t,.bx .o{color:var(--ink-2);word-break:break-word}
+.bx .r::before{content:"讀 ";font-weight:600;color:var(--signal-ink)}
+.bx .t::before{content:"工具 ";font-weight:600;color:var(--accent-ink)}
+.bx .o::before{content:"交出 ";font-weight:600;color:var(--good)}
+.bx[aria-pressed="true"]{outline-color:var(--signal)}
+.bx.static{cursor:default}
+.bx.static:hover{box-shadow:none}
+.flowrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.flowrow > .bx{flex:1 1 200px}
+.fa{flex:none;font:600 14px var(--mono);color:#8A93A6}
+.sub-l{font:500 10.5px var(--mono);color:var(--ink-3);text-align:center;margin:8px 0 6px}
+.grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media (max-width:620px){.grid6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.loopnote{font:500 11px var(--mono);color:var(--signal-ink);text-align:right;margin-top:5px}
+.brain{border:2px solid var(--accent);border-radius:16px;background:linear-gradient(180deg,#F3F6FD,#E9EEFB);padding:10px}
+.brain > .bx{margin-bottom:8px;width:100%}
+.shelf-h{font:500 10.5px var(--mono);letter-spacing:.05em;color:var(--ink-3);margin:2px 0 6px}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (max-width:760px){.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bx.s{background:#fff;border-color:var(--signal)}
+.bx.s b{font-size:12.5px}
+.side2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+@media (max-width:620px){.side2{grid-template-columns:1fr}}
+.dchips{display:flex;flex-wrap:wrap;gap:6px}
+.dchip{font-size:12px;padding:4px 10px;border-radius:9px;background:#fff;border:1px solid var(--line);line-height:1.4}
+.dchip.new{border-color:var(--signal);background:var(--signal-soft)}
+.dchip.doc::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--signal);margin-right:5px;vertical-align:1px}
+.dchip small{color:var(--ink-3)}
+
+/* 右欄：說明與檔案樹 */
+.right{position:sticky;top:84px;display:grid;gap:12px}
+@media (max-width:1020px){.right{position:static}}
+.insp h3{margin:2px 0 4px;font:700 18px var(--display)}
+.insp .one{margin:0 0 10px;font-size:13px;color:var(--ink-2);text-wrap:pretty}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12.5px;line-height:1.5}
+.kv dt{font:600 11px/1.6 var(--mono);color:var(--ink-3)}
+.kv dd{margin:0;text-wrap:pretty}
+.tree{position:relative;font:12px/1.6 var(--mono);background:#FAFBFD;border-radius:14px;padding:10px 6px;max-height:560px;overflow:auto;border:1px solid var(--line-2)}
+@media (max-width:1020px){.tree{max-height:none}}
+.tl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:10px;padding:1px 8px;border-radius:7px;align-items:baseline;transition:background .15s}
+.tl .p{white-space:pre;color:var(--ink)}
+.tl .d{font-family:var(--sans);font-size:11.5px;color:var(--ink-3);text-wrap:pretty}
+.tl.dir .p{color:var(--ink-3);font-weight:600}
+.tl.md .p{color:var(--signal-ink);font-weight:600}
+.tl.on{background:var(--signal-soft)}
+.tl.on .d{color:var(--ink)}
+.tl.dim{opacity:.42}
+.tree-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.tree-h b{font:650 15px var(--display)}
+.tree-h span{font:500 11px var(--mono);color:var(--ink-3)}
+.steps{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:s}
+.steps li{display:flex;gap:10px;font-size:13px;line-height:1.55;padding:7px 10px;border-radius:12px;background:var(--inner);text-wrap:pretty}
+.steps li::before{counter-increment:s;content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px/22px var(--mono);text-align:center}
+.steps code{font-size:12px;color:var(--signal-ink)}
+
+/* 表格 */
+.tbl-wrap{overflow-x:auto;border-radius:22px;background:var(--card);box-shadow:var(--sh-card)}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line-2);font-size:13px;line-height:1.55}
+thead th{font:600 13.5px/1.3 var(--display);background:var(--inner)}
+tbody th{font-weight:650;width:150px}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+td .f{display:inline-block;font:600 12px var(--mono);color:var(--signal-ink)}
+td .w{display:inline-block;margin-left:4px;font:500 10.5px var(--mono);padding:1px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink)}
+td .w.p{background:var(--group);color:var(--ink-2)}
+td .w.s{background:var(--signal-soft);color:var(--signal-ink)}
+td small{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
+.pkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:14px}
+.pkg div{background:var(--inner);border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.5}
+.pkg code{font-weight:700;color:var(--ink)}
+footer{margin-top:40px;font-size:12.5px;color:var(--ink-2);text-wrap:pretty}
+@media (max-width:600px){.wrap{padding:24px 16px 60px}.panel{padding:10px;border-radius:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">AI 筆電選購助手 · 代理 3.0 · 2026-12-21</p>
+  <h1>兩套方案各有哪些檔案</h1>
+  <p class="lead">兩套的<b>模組一樣多</b>（11 個），每個模組都是一個資料夾、裡面固定幾個檔案，所以<b>檔案總數也差不多</b>。真正的差別在三件事：說明文件怎麼分、誰讀哪一份、一輪怎麼串起來。</p>
+</header>
+
+<section aria-labelledby="s1">
+  <p class="eyebrow">一、數字</p>
+  <h2 class="sec-h" id="s1">每套幾個檔案</h2>
+  <p class="sec-sub">「說明」是告訴模型的文件（後台每份一頁可改）；「程式檔」包含工具、格式、測試和串接。數字照下面的檔案樹自動算出來。</p>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section aria-labelledby="s2">
+  <p class="eyebrow">二、架構圖</p>
+  <h2 class="sec-h" id="s2">一層一層看，點任何一塊看它的檔案</h2>
+  <p class="sec-sub">由上往下：用戶端 → 一輪主機（程式）→ 模型 → 程式模組 → 資料。點一個方塊，右邊會寫出它讀哪份說明、用哪些工具、交出什麼，檔案樹裡屬於它的檔案會亮起來。</p>
+  <div class="panel">
+    <div class="ctlbar">
+      <div class="chips" id="planChips" role="group" aria-label="選方案"></div>
+      <div class="legend">
+        <span><i class="sw m"></i>模型</span><span><i class="sw p"></i>程式</span><span><i class="sw s"></i>技能包</span><span><i class="sw d"></i>說明文件</span>
+      </div>
+    </div>
+    <div class="mapgrid">
+      <div class="card" id="diagram"></div>
+      <div class="right">
+        <article class="card insp" id="insp" aria-live="polite"></article>
+        <article class="card">
+          <div class="tree-h"><b>檔案樹</b><span id="treeCount"></span></div>
+          <div class="tree" id="tree"></div>
+        </article>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="tree-h"><b>一輪怎麼走</b><span id="stepsPlan"></span></div>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s3">
+  <p class="eyebrow">三、對照</p>
+  <h2 class="sec-h" id="s3">每個模組在兩套裡對應哪個檔案</h2>
+  <p class="sec-sub">同一個模組，兩套的程式檔幾乎一樣（工具、格式、測試題可以共用），差在說明文件：方案一每份是一個獨立專家的完整說明，方案二是主代理翻開的技能包。</p>
+  <div class="tbl-wrap"><table id="cmp"></table></div>
+  <div class="pkg">
+    <div><code>doc.md</code>　說明。預設文字放這裡，正式版存在開發庫，後台每份一頁可改。</div>
+    <div><code>tools.ts</code>　這個模組的專用工具＋參數檢查；不合法就退回並說原因。</div>
+    <div><code>contract.ts</code>　輸入、輸出格式。模組之間只靠它溝通，所以能單獨換。</div>
+    <div><code>eval.json</code>　這個模組自己的測試題，可以單獨評分。</div>
+    <div><code>*.test.ts</code>　自動化測試：工具、格式、檢查規則都要有。</div>
+    <div><code>facts.ts</code>／<code>catalog.ts</code>　程式自動產生的事實（分數怎麼算、欄位目錄），不手寫，不會過期。</div>
+  </div>
+</section>
+
+<footer>
+  現況對照：代理 2.0 的 13 個工具寫在同一個程式檔裡，說明是 1 份核心＋7 本手冊（開發庫另存一組分層版，開關關著）。3.0 改成一個模組一個資料夾。兩套另外都要：1 個資料庫遷移（用戶畫像、計畫版本、每一步紀錄），以及後台 2～3 頁（計畫版本、每一步的輸入輸出、評測結果）；這些不算在上面的數字裡。檔名和數量是規劃，還沒做。
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  /* ---------- 模組 ---------- */
+  var M = {
+    portrait: { n: "用戶畫像", kind: "m", tools: "update_portrait", out: "畫像的改動（每條附證據）", one: "記住「這個人」：身分、現在的機器、痛點、場景、在意的事、還不確定的事。" },
+    plan: { n: "規劃", kind: "m", tools: "write_plan", out: "這輪計畫（每改一次存一版）", one: "這輪要達成什麼、找誰、為什麼；每個結果過檢查點，要回頭就改計畫。" },
+    needs: { n: "需求與權重", kind: "m", tools: "propose_changes", out: "需求與權重的改動（程式檢查後套用）", one: "把畫像翻成系統看得懂的條件和權重。" },
+    query: { n: "資料查詢", kind: "m", tools: "find_columns、search_laptops、get_specs", out: "查準的事實（附單位、來源欄）", one: "照欄位目錄找欄、照資料的寫法填值；程式檢查並核對結果。" },
+    pool: { n: "評分與候選池", kind: "p", tools: "pool_state、rival、diff、pool_what_if", out: "名次、局面、誰可能翻盤、兩台差在哪", one: "程式：算分、排名、主／次候選池、試算放寬；並自動產生「分數怎麼算」的說明。" },
+    compare: { n: "比較", kind: "m", tools: "compare", out: "對這個人的差別（真實單位）", one: "從「對你來說」講兩三台的差別。" },
+    kb: { n: "知識", kind: "m", tools: "search_knowledge", out: "條目＋一句白話答案", one: "名詞、技術比較、軟體需求、購買常識，查知識庫不憑印象。" },
+    ask: { n: "追問", kind: "m", tools: "propose_question", out: "一題＋選項＋為什麼問", one: "照畫像的空缺挑最值得問的一題：先問人，再問機器。" },
+    recommend: { n: "推薦", kind: "m", tools: "recommend", out: "推薦哪幾台、為什麼、代價", one: "每一台都要引用畫像和查到的事實，並說代價。" },
+    write: { n: "表達與卡片", kind: "m", tools: "reply", out: "文字＋卡片", one: "先接住他說的，再講結果；選對卡片、照格式交。" },
+    review: { n: "審稿", kind: "m", tools: "check_facts、review", out: "通過，或退回並說哪裡不對", one: "程式核對事實；另一個模型看有沒有答到、像不像懂他。" },
+    core: { n: "主代理核心", kind: "m", tools: "write_plan、open_skill＋翻開那包的工具", out: "計畫、對技能包的呼叫、最後的回覆", one: "身分與說話方式、每輪怎麼做（先寫計畫、每個結果過檢查點、什麼時候停）、技能包目錄（每包一行：什麼時候翻開）。" },
+    identity: { n: "身分與說話方式", kind: "m", tools: "—", out: "—", one: "你是誰、怎麼說話。每個專家開頭都帶（寫作者帶完整版，其他帶短版）。" },
+    runner: { n: "一輪主機", kind: "p", tools: "—", out: "—", one: "程式：收到一句話後照順序叫模型、傳東西、處理回頭與停。" },
+    shared: { n: "共用", kind: "p", tools: "—", out: "—", one: "畫像與計畫版本的存取、每一步紀錄、整批跑測試題。" }
+  };
+
+  /* 各方案的說明檔名與誰讀 */
+  var PLAN = {
+    p1: { label: "方案一 · 專家團隊", key: "A",
+      doc: { identity: "身分與說話方式.md", portrait: "畫像專家.md", plan: "規劃者.md", needs: "需求與權重專家.md", query: "查詢專家.md", compare: "比較專家.md", kb: "知識專家.md", ask: "追問專家.md", recommend: "推薦專家.md", write: "寫作者.md", review: "審稿.md" },
+      reads: { portrait: "畫像專家.md＋身分（短）", plan: "規劃者.md＋身分（短）＋分數說明（自動）", needs: "需求與權重專家.md＋簡報", query: "查詢專家.md＋簡報＋欄位目錄（用工具查）", compare: "比較專家.md＋簡報", kb: "知識專家.md＋簡報", ask: "追問專家.md＋簡報＋畫像的空缺", recommend: "推薦專家.md＋簡報＋分數說明（自動）", write: "寫作者.md＋身分（完整）＋各專家的結果", review: "審稿.md＋草稿＋畫像" },
+      who: { portrait: "獨立模型", plan: "獨立模型", needs: "獨立模型", query: "獨立模型", compare: "獨立模型", kb: "獨立模型", ask: "獨立模型", recommend: "獨立模型", write: "獨立模型", review: "獨立模型" },
+      runner: [["orchestrator.ts", "一輪主機：畫像 → 規劃 → 派工 → 收結果 → 回頭 → 寫作 → 審稿；判斷什麼時候停"], ["brief.ts", "組簡報：規劃者寫的內容＋自動帶上相關的畫像條目"], ["dispatch.ts", "同時派給多個專家、等結果、重派"], ["runner.test.ts", "自動化測試"]],
+      shared: [["identity.md", "身分與說話方式（每個專家開頭都帶）", "identity"], ["state.ts", "畫像、計畫版本的存取"], ["trace.ts", "每一步的輸入輸出紀錄（給後台看）"], ["eval-runner.ts", "整批跑測試題"], ["shared.test.ts", "自動化測試"]],
+      mods: ["portrait", "plan", "needs", "query", "compare", "kb", "ask", "recommend", "write", "review", "pool"],
+      steps: ["<code>orchestrator.ts</code> 收到一句話，先叫畫像專家（讀 <code>畫像專家.md</code>），更新畫像", "叫規劃者（讀 <code>規劃者.md</code>）寫計畫 v1，存一版", "<code>brief.ts</code> 給每個要用的專家組簡報，<code>dispatch.ts</code> 同時派出去；每個專家讀自己的 <code>.md</code>", "專家用自己的工具；查詢走查詢引擎（欄位目錄、同義詞）再查開發庫", "結果交回規劃者，過檢查點；要回頭就改計畫 v2、重組簡報、重派", "寫作者（讀 <code>寫作者.md</code>＋完整身分）把結果合成文字＋卡片", "審稿（讀 <code>審稿.md</code>＋程式核對）；不過就退回寫作者或規劃者", "送出；每一步的輸入輸出寫進紀錄"] },
+    p2: { label: "方案二 · 主代理＋技能包", key: "B",
+      doc: { core: "主代理核心.md", portrait: "畫像.md", needs: "需求與權重.md", query: "查詢.md", compare: "比較.md", kb: "知識.md", ask: "追問.md", recommend: "推薦.md", write: "表達與卡片.md", review: "審稿.md" },
+      reads: { core: "主代理核心.md＋目前翻開的技能包＋分數說明（自動）", review: "審稿.md＋草稿＋畫像" },
+      who: { core: "主代理", review: "獨立模型" },
+      runner: [["main-agent.ts", "主代理迴圈：寫計畫、翻技能包、看結果、回頭、停"], ["skill-loader.ts", "翻開技能包：把那一包的說明和工具加進主代理"], ["review-loop.ts", "交給審稿；退回時把原因交回主代理"], ["runner.test.ts", "自動化測試"]],
+      shared: [["state.ts", "畫像、計畫版本的存取"], ["trace.ts", "每一步的輸入輸出紀錄（給後台看）"], ["eval-runner.ts", "整批跑測試題"], ["shared.test.ts", "自動化測試"]],
+      mods: ["core", "portrait", "needs", "query", "compare", "kb", "ask", "recommend", "write", "review", "pool"],
+      skills: ["portrait", "needs", "query", "compare", "kb", "ask", "recommend", "write"],
+      steps: ["<code>main-agent.ts</code> 收到一句話；主代理讀 <code>主代理核心.md</code>（裡面有技能包目錄，每包一行）", "主代理寫計畫 v1（<code>write_plan</code>），存一版", "要用哪種能力就 <code>open_skill</code>，<code>skill-loader.ts</code> 把那包的說明和工具加進來", "用工具；查詢走查詢引擎（欄位目錄、同義詞）再查開發庫", "每個結果過檢查點；要回頭就改計畫、再翻需要的技能包", "翻開「表達與卡片」寫文字＋卡片", "<code>review-loop.ts</code> 交審稿（讀 <code>審稿.md</code>＋程式核對）；不過就退回主代理", "送出；每一步的輸入輸出寫進紀錄"] },
+    rec: { label: "建議版", key: "C",
+      doc: { core: "主代理核心.md", portrait: "畫像.md", needs: "需求與權重.md", query: "查詢專家.md", compare: "比較.md", kb: "知識.md", ask: "追問.md", recommend: "推薦.md", write: "表達與卡片.md", review: "審稿.md" },
+      reads: { core: "主代理核心.md＋目前翻開的技能包＋分數說明（自動）", query: "查詢專家.md＋主代理的問題＋欄位目錄（用工具查）", review: "審稿.md＋草稿＋畫像" },
+      who: { core: "主代理", query: "獨立模型", review: "獨立模型" },
+      runner: [["main-agent.ts", "主代理迴圈：寫計畫、翻技能包、看結果、回頭、停"], ["skill-loader.ts", "翻開技能包：把那一包的說明和工具加進主代理"], ["query-expert.ts", "把資料問題交給獨立的查詢專家，只收結論"], ["review-loop.ts", "交給審稿；退回時把原因交回主代理"], ["runner.test.ts", "自動化測試"]],
+      shared: [["state.ts", "畫像、計畫版本的存取"], ["trace.ts", "每一步的輸入輸出紀錄（給後台看）"], ["eval-runner.ts", "整批跑測試題"], ["shared.test.ts", "自動化測試"]],
+      mods: ["core", "portrait", "needs", "query", "compare", "kb", "ask", "recommend", "write", "review", "pool"],
+      skills: ["portrait", "needs", "compare", "kb", "ask", "recommend", "write"],
+      steps: ["<code>main-agent.ts</code> 收到一句話；主代理讀 <code>主代理核心.md</code>", "主代理寫計畫 v1，存一版", "要用哪種能力就翻開那個技能包", "需要查資料時，<code>query-expert.ts</code> 把問題交給查詢專家（讀 <code>查詢專家.md</code>），它在自己的空間查完，只交回結論", "每個結果過檢查點；要回頭就改計畫", "翻開「表達與卡片」寫文字＋卡片", "交審稿；不過就退回主代理", "送出；每一步的輸入輸出寫進紀錄"] }
+  };
+  var DESC = { "doc.md": "說明", "tools.ts": "專用工具＋參數檢查", "contract.ts": "輸入、輸出格式", "eval.json": "這個模組自己的測試題", "test": "自動化測試", "catalog.ts": "從資料庫產生欄位目錄（欄名、單位、範圍、值的寫法）", "synonyms.json": "手寫補充：欄位意思、同義詞（華碩＝ASUS＝华硕）", "facts.ts": "照目前設定自動產生「分數怎麼算」的說明" };
+  var FOLDER = { core: "core", portrait: "portrait", plan: "plan", needs: "needs", query: "query", pool: "pool", compare: "compare", kb: "kb", ask: "ask", recommend: "recommend", write: "write", review: "review" };
+
+  function treeOf(pk) {
+    var P = PLAN[pk], lines = [];
+    lines.push({ p: "apps/api/src/agent3/", d: P.label, dir: true, mod: null });
+    lines.push({ p: "├─ runner/", d: "一輪主機（程式）", dir: true, mod: "runner" });
+    P.runner.forEach(function (r, i) { lines.push({ p: "│  " + (i === P.runner.length - 1 ? "└─ " : "├─ ") + r[0], d: r[1], mod: "runner", file: true }); });
+    lines.push({ p: "├─ shared/", d: "共用", dir: true, mod: "shared" });
+    P.shared.forEach(function (r, i) { var md = /\.md$/.test(r[0]); lines.push({ p: "│  " + (i === P.shared.length - 1 ? "└─ " : "├─ ") + r[0], d: r[1], mod: r[2] || "shared", file: true, md: md }); });
+    lines.push({ p: "└─ modules/", d: "一個模組一個資料夾", dir: true, mod: null });
+    P.mods.forEach(function (m, mi) {
+      var lastMod = mi === P.mods.length - 1, pre = lastMod ? "   " : "   ";
+      var files;
+      if (m === "pool") files = ["facts.ts", "tools.ts", "contract.ts", "pool.test.ts"];
+      else { files = ["doc.md", "tools.ts", "contract.ts", "eval.json", FOLDER[m] + ".test.ts"]; if (m === "query") files.push("catalog.ts", "synonyms.json"); }
+      var tag = m === "pool" ? "程式" : (P.doc[m] || "");
+      var role = P.skills ? (P.skills.indexOf(m) >= 0 ? "技能包" : (P.who[m] || "")) : (P.who[m] || "");
+      lines.push({ p: "   " + (lastMod ? "└─ " : "├─ ") + FOLDER[m] + "/", d: M[m].n + (role ? "（" + role + "）" : ""), dir: true, mod: m });
+      files.forEach(function (f, fi) {
+        var d = /\.test\.ts$/.test(f) ? DESC.test : DESC[f];
+        if (f === "doc.md") d = "說明：" + tag;
+        lines.push({ p: "   " + (lastMod ? "   " : "│  ") + (fi === files.length - 1 ? "└─ " : "├─ ") + f, d: d, mod: m, file: true, md: f === "doc.md" });
+      });
+    });
+    return lines;
+  }
+  function countOf(pk) {
+    var t = treeOf(pk), files = t.filter(function (l) { return l.file; });
+    return { total: files.length, md: files.filter(function (l) { return l.md; }).length };
+  }
+
+  /* ---------- 數字 ---------- */
+  var tilesEl = document.getElementById("tiles");
+  var tilesHtml = ["p1", "p2", "rec"].map(function (pk) {
+    var c = countOf(pk);
+    var note = pk === "p1" ? "多一份「身分」共用說明和「規劃者」，因為每個專家都是獨立的模型。" : pk === "p2" ? "身分和規劃都寫在主代理核心裡；其他 8 份是技能包。" : "和方案二一樣，只是「查詢」改成獨立專家，多一個串接檔。";
+    return '<div class="tile"><p class="eyebrow">' + esc(PLAN[pk].label) + '</p><h3>' + (pk === "p1" ? "多個腦袋分工" : pk === "p2" ? "一個腦袋統籌" : "方案二＋查詢專家") + '</h3>' +
+      '<div class="row"><span>手寫說明</span><b>' + c.md + '<small>份</small></b></div>' +
+      '<div class="row"><span>自動產生的說明</span><b>2<small>份</small></b></div>' +
+      '<div class="row"><span>檔案總數</span><b>' + c.total + '<small>個</small></b></div><p>' + esc(note) + "</p></div>";
+  }).join("");
+  tilesHtml += '<div class="tile now"><p class="eyebrow">對照：2.0 現況</p><h3>一個大工具檔</h3><div class="row"><span>說明</span><b>8<small>份</small></b></div><div class="row"><span>工具</span><b>13<small>個</small></b></div><div class="row"><span>工具寫在</span><b style="font-size:15px">同一個檔</b></div><p>1 份核心＋7 本手冊；工具說明和手冊分開放，同一件事常寫在好幾處。</p></div>';
+  tilesEl.innerHTML = tilesHtml;
+
+  /* ---------- 架構圖 ---------- */
+  var cur = "p1", sel = "query";
+  var chips = document.getElementById("planChips");
+  ["p1", "p2", "rec"].forEach(function (pk) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.p = pk;
+    b.innerHTML = "<em>" + PLAN[pk].key + "</em>" + esc(PLAN[pk].label);
+    b.addEventListener("click", function () { cur = pk; if (!validSel()) sel = pk === "p1" ? "plan" : "core"; renderAll(); });
+    chips.appendChild(b);
+  });
+  function validSel() {
+    if (sel === "runner" || sel === "shared" || sel === "pool") return true;
+    if (sel === "identity") return cur === "p1";
+    if (sel === "plan") return cur === "p1";
+    if (sel === "core") return cur !== "p1";
+    return PLAN[cur].mods.indexOf(sel) >= 0;
+  }
+
+  function bx(m, cls, extra) {
+    var P = PLAN[cur], d = M[m];
+    var reads = (P.reads && P.reads[m]) || (P.doc[m] ? P.doc[m] : "");
+    return '<button type="button" class="bx ' + cls + '" data-mod="' + m + '">' + (extra || "") + "<b>" + esc(d.n) + "</b>" +
+      (reads ? '<span class="r">' + esc(reads) + "</span>" : "") + (d.tools !== "—" ? '<span class="t">' + esc(d.tools) + "</span>" : "") + (d.out !== "—" ? '<span class="o">' + esc(d.out) + "</span>" : "") + "</button>";
+  }
+  function band(label, sub, body, cls) { return '<div class="band ' + (cls || "") + '"><div class="band-l">' + label + (sub ? "<small>" + sub + "</small>" : "") + '</div><div class="band-b">' + body + "</div></div>"; }
+  function link(t) { return '<div class="link"><span class="sp"></span><div class="lbl"><span>' + esc(t) + "</span></div></div>"; }
+
+  function diagramHtml() {
+    var P = PLAN[cur], h = "";
+    h += band("用戶端", "", '<div class="row"><div class="bx static"><b>對話</b><span>用戶打字、按卡片、選選項</span></div><div class="bx static"><b>候選池畫面</b><span>名次照程式算的，和回覆講同一件事</span></div></div>');
+    h += link("一句話 ↓　回覆＋卡片 ↑");
+    var runnerTxt = P.runner.filter(function (r) { return !/test/.test(r[0]); }).map(function (r) { return r[0]; }).join("、");
+    h += band("一輪主機", "程式", '<div class="row"><button type="button" class="bx p" data-mod="runner"><b>一輪主機</b><span class="k">runner/</span><span>' + esc(runnerTxt) + '</span></button><button type="button" class="bx p" data-mod="shared"><b>共用</b><span class="k">shared/</span><span>畫像與計畫版本、每一步紀錄、跑測試題</span></button></div>');
+    h += link(cur === "p1" ? "叫專家、傳簡報 ↓　交回結果 ↑" : "叫主代理、翻技能包 ↓　結果 ↑");
+    var model = "";
+    if (cur === "p1") {
+      model += '<div class="flowrow">' + bx("portrait", "m") + '<span class="fa">→</span>' + bx("plan", "m") + "</div>";
+      model += '<p class="sub-l">規劃者寫簡報，派給（可同時、可再派）</p><div class="grid6">' + ["needs", "query", "compare", "kb", "ask", "recommend"].map(function (m) { return bx(m, "m"); }).join("") + "</div>";
+      model += '<p class="sub-l">↓ 結果交回規劃者過檢查點；要回頭就改計畫、重派</p>';
+      model += '<div class="flowrow">' + bx("write", "m") + '<span class="fa">→</span>' + bx("review", "m") + '</div><p class="loopnote">↺ 不過 → 退回寫作者或規劃者</p>';
+      model += '<div class="side2"><button type="button" class="bx m" data-mod="identity"><b>身分與說話方式</b><span class="r">身分與說話方式.md</span><span>每個專家開頭都帶</span></button></div>';
+    } else {
+      model += '<div class="brain">' + bx("core", "m", '<span class="k">一個模型 · 看得到整段對話和畫像</span>') +
+        '<p class="shelf-h">技能包（要用才翻開；每包＝一份說明＋專用工具）</p><div class="shelf">' + P.skills.map(function (m) { return bx(m, "s"); }).join("") + "</div></div>";
+      model += '<div class="side2">' + (cur === "rec" ? bx("query", "m", '<span class="k">獨立模型 · 主代理 ⇄ 查詢專家</span>') : "") + bx("review", "m", '<span class="k">獨立模型 · 不過就退回主代理</span>') + "</div>";
+    }
+    h += band("模型", cur === "p1" ? "10 個獨立模型" : cur === "p2" ? "主代理＋審稿" : "主代理＋查詢專家＋審稿", model, "model");
+    h += link("呼叫工具 ↓　結果 ↑");
+    h += band("程式模組", "", '<div class="row"><button type="button" class="bx p" data-mod="pool"><b>評分與候選池</b><span>算分、排名、主／次候選池、試算放寬；自動產生「分數怎麼算」</span></button><button type="button" class="bx p" data-mod="query"><b>查詢引擎</b><span>檢查欄名和值、同義詞換成資料的寫法、組好查詢、核對結果</span></button><button type="button" class="bx p" data-mod="review"><b>審稿核對</b><span>數字對得上資料、機型存在、文字和右邊名次一致、卡片格式</span></button></div>');
+    h += link("讀寫 ↓");
+    h += band("資料", "開發庫", '<div class="dchips"><span class="dchip">機型（唯讀）</span><span class="dchip new">欄位目錄 <small>新</small></span><span class="dchip">知識庫</span><span class="dchip new">用戶畫像 <small>新</small></span><span class="dchip new">計畫版本 <small>新</small></span><span class="dchip">每一步紀錄</span><span class="dchip doc">說明文件（後台每份一頁可改）</span></div>', "data");
+    h += link("後台看得到 ↓");
+    h += band("後台", "", '<div class="dchips"><span class="dchip doc">每份說明一頁</span><span class="dchip new">計畫版本 <small>新</small></span><span class="dchip new">每一步輸入輸出 <small>新</small></span><span class="dchip new">評測結果 <small>新</small></span><span class="dchip">每個模組一個開關</span></div>');
+    return h;
+  }
+
+  function inspHtml() {
+    var P = PLAN[cur], d = M[sel];
+    var files = treeOf(cur).filter(function (l) { return l.file && l.mod === sel; }).length;
+    var who = sel === "pool" || sel === "runner" || sel === "shared" ? "程式" : (P.skills && P.skills.indexOf(sel) >= 0 ? "技能包（主代理翻開）" : (P.who[sel] || (sel === "identity" ? "共用說明" : "")));
+    var reads = (P.reads && P.reads[sel]) || P.doc[sel] || (sel === "pool" ? "（程式，不讀說明；它產生「分數怎麼算」給別人讀）" : "—");
+    var extra = "";
+    if (cur !== "p1" && sel === "core") extra = "<dt>包含</dt><dd>2.0 的核心說明、規劃、檢查點、停的規則、技能包目錄</dd>";
+    if (cur === "p1" && sel === "plan") extra = "<dt>包含</dt><dd>規劃、檢查點、怎麼寫簡報、什麼時候回頭和停</dd>";
+    return '<p class="eyebrow">' + esc(P.label) + "</p><h3>" + esc(d.n) + '</h3><p class="one">' + esc(d.one) + '</p><dl class="kv">' +
+      "<dt>是誰</dt><dd>" + esc(who) + "</dd><dt>讀</dt><dd>" + esc(reads) + "</dd>" + extra +
+      (d.tools !== "—" ? "<dt>工具</dt><dd>" + esc(d.tools) + "</dd>" : "") + (d.out !== "—" ? "<dt>交出</dt><dd>" + esc(d.out) + "</dd>" : "") +
+      "<dt>檔案</dt><dd>" + files + " 個（檔案樹裡亮起來的）</dd></dl>";
+  }
+
+  function treeHtml() {
+    return treeOf(cur).map(function (l) {
+      var on = l.mod && l.mod === sel;
+      var cls = "tl" + (l.dir ? " dir" : "") + (l.md ? " md" : "") + (on ? " on" : (sel && !l.dir && l.mod ? " dim" : ""));
+      return '<div class="' + cls + '"><span class="p">' + esc(l.p) + '</span><span class="d">' + esc(l.d || "") + "</span></div>";
+    }).join("");
+  }
+
+  function renderAll() {
+    Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute("aria-pressed", b.dataset.p === cur ? "true" : "false"); });
+    document.getElementById("diagram").innerHTML = diagramHtml();
+    document.getElementById("insp").innerHTML = inspHtml();
+    document.getElementById("tree").innerHTML = treeHtml();
+    var c = countOf(cur);
+    document.getElementById("treeCount").textContent = c.total + " 個檔案，其中說明 " + c.md + " 份";
+    document.getElementById("stepsPlan").textContent = PLAN[cur].label;
+    document.getElementById("steps").innerHTML = PLAN[cur].steps.map(function (s) { return "<li><span>" + s + "</span></li>"; }).join("");
+    document.querySelectorAll("#diagram [data-mod]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.mod === sel ? "true" : "false");
+      b.addEventListener("click", function () { sel = b.dataset.mod; renderAll(); });
+    });
+    var on = document.querySelector("#tree .tl.on");
+    if (on) { var tr = document.getElementById("tree"); tr.scrollTop = Math.max(0, on.offsetTop - 40); }
+  }
+  renderAll();
+
+  /* ---------- 對照表 ---------- */
+  var ROWS = [
+    ["身分與說話方式", ["身分與說話方式.md", "s", "共用說明", "每個專家開頭都帶"], ["主代理核心.md", "m", "寫在核心裡", ""], ["主代理核心.md", "m", "寫在核心裡", ""]],
+    ["規劃（含檢查點、何時停）", ["規劃者.md", "m", "獨立模型", "還要寫：怎麼給專家寫簡報"], ["主代理核心.md", "m", "寫在核心裡", ""], ["主代理核心.md", "m", "寫在核心裡", ""]],
+    ["用戶畫像", ["畫像專家.md", "m", "獨立模型", ""], ["畫像.md", "s", "技能包", ""], ["畫像.md", "s", "技能包", ""]],
+    ["需求與權重", ["需求與權重專家.md", "m", "獨立模型", ""], ["需求與權重.md", "s", "技能包", ""], ["需求與權重.md", "s", "技能包", ""]],
+    ["資料查詢", ["查詢專家.md", "m", "獨立模型", "＋欄位目錄（自動＋手寫補充）"], ["查詢.md", "s", "技能包", "＋欄位目錄"], ["查詢專家.md", "m", "獨立模型", "＋欄位目錄"]],
+    ["評分與候選池", ["facts.ts", "p", "程式", "自動產生「分數怎麼算」給規劃者、推薦專家讀"], ["facts.ts", "p", "程式", "自動產生，給主代理讀"], ["facts.ts", "p", "程式", "自動產生，給主代理讀"]],
+    ["比較", ["比較專家.md", "m", "獨立模型", ""], ["比較.md", "s", "技能包", ""], ["比較.md", "s", "技能包", ""]],
+    ["知識", ["知識專家.md", "m", "獨立模型", ""], ["知識.md", "s", "技能包", ""], ["知識.md", "s", "技能包", ""]],
+    ["追問", ["追問專家.md", "m", "獨立模型", ""], ["追問.md", "s", "技能包", ""], ["追問.md", "s", "技能包", ""]],
+    ["推薦", ["推薦專家.md", "m", "獨立模型", ""], ["推薦.md", "s", "技能包", ""], ["推薦.md", "s", "技能包", ""]],
+    ["表達與卡片", ["寫作者.md", "m", "獨立模型", "要負責把各專家的結果合在一起"], ["表達與卡片.md", "s", "技能包", ""], ["表達與卡片.md", "s", "技能包", ""]],
+    ["審稿", ["審稿.md", "m", "獨立模型", ""], ["審稿.md", "m", "獨立模型", ""], ["審稿.md", "m", "獨立模型", ""]]
+  ];
+  document.getElementById("cmp").innerHTML = "<thead><tr><th>模組</th><th>方案一 · 專家團隊</th><th>方案二 · 主代理＋技能包</th><th>建議版</th></tr></thead><tbody>" +
+    ROWS.map(function (r) {
+      return "<tr><th>" + esc(r[0]) + "</th>" + r.slice(1).map(function (c) {
+        return '<td><span class="f">' + esc(c[0]) + '</span><span class="w ' + c[1] + '">' + esc(c[2]) + "</span>" + (c[3] ? "<small>" + esc(c[3]) + "</small>" : "") + "</td>";
+      }).join("") + "</tr>";
+    }).join("") +
+    '<tr><th>內容上的差別</th><td colspan="1"><small style="margin:0">每份都是一個專家的完整說明：多寫「你會收到的簡報長什麼樣」「交回什麼格式」</small></td><td colspan="2"><small style="margin:0">技能包比較短：第一行寫「什麼時候翻開」，會列進主代理核心的技能包目錄；不用寫身分和交接格式</small></td></tr></tbody>';
+})();
+</script>
+</body>
+</html>

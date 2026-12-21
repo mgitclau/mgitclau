@@ -6,6 +6,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
+| AI 筆電選購助手 · 代理 3.0 檔案地圖（方案一／方案二／建議版各幾個檔案；分層架構圖：用戶端→一輪主機→模型→程式模組→資料→後台，點方塊看讀哪份說明、工具、交出什麼並亮出檔案樹；模組對應檔案對照表） | https://mgitclau.github.io/mgitclau/laptop-agent-v3-files.html | 2026-12-21 |
 | AI 筆電選購助手 · 代理會回頭（拿到結果後回到前面重做的五種情況；建築系學生情境逐步模擬：一路走到底 vs 每步過檢查點，計畫 v1→v3、理解與候選池隨步更新、模組使用次數；開發庫真實數字） | https://mgitclau.github.io/mgitclau/laptop-agent-replan-demo.html | 2026-12-21 |
 | AI 筆電選購助手 · 代理 3.0 兩套方案（方案一 專家團隊／方案二 主代理＋技能包：模組可點開看說明、工具、輸入輸出與測試題；同一句話 4 種情境三套逐步對照、用戶看到的回覆與品質評分；共用底座；優缺點；建議） | https://mgitclau.github.io/mgitclau/laptop-agent-v3-two-plans.html | 2026-12-21 |
 | AI 筆電選購助手 · 代理三種架構對照（2.0 現況／編排＋路由＋按需讀／3.0 提案：架構圖、同一句話三套各跑一次的播放對照、優缺點逐項表、每件事由誰決定、文件怎麼給、實測數字） | https://mgitclau.github.io/mgitclau/laptop-agent-arch-three.html | 2026-12-21 |
