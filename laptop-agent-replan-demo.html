@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>代理會回頭</title>
+<style>
+:root{
+  --ground:#C6CDDC;--ground-2:#BAC3D5;--panel:#EDF0F5;--card:#fff;--group:#EBEEF4;--group-2:#E2E7F0;--inner:#F2F4F8;
+  --ink:#12151C;--ink-2:#454C5D;--ink-3:#5A6174;--edge:#2A2F3A;--line:#D7DCE6;--line-2:#E4E8EF;
+  --accent:#2340C4;--accent-soft:#DDE4F7;--accent-line:#B8C6F0;--accent-ink:#1A2F96;--signal:#F0602A;--signal-soft:#FDEBE3;--signal-ink:#A8401A;
+  --good:#1D7349;--good-soft:#DFF1E7;--warn:#9A5B0B;--warn-soft:#FBEFD9;--bad:#AE3626;--bad-soft:#F8E4E0;
+  --sh-card:0 1px 2px rgba(22,30,52,.05),0 12px 32px -10px rgba(22,30,52,.16);
+  --sh-panel:0 30px 60px -30px rgba(30,40,70,.35);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang TC","Noto Sans TC",monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:14px/1.6 var(--sans);color:var(--ink);background:radial-gradient(1200px 700px at 80% -10%,#D3D9E6 0%,transparent 60%),linear-gradient(180deg,var(--ground),var(--ground-2));background-attachment:fixed;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(35,64,196,.22)}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono)}
+.wrap{max-width:1280px;margin:0 auto;padding:36px 20px 80px}
+.eyebrow{display:flex;align-items:center;gap:8px;margin:0;font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--signal);flex:none}
+.hero h1{margin:10px 0 12px;font:700 clamp(28px,5vw,42px)/1.12 var(--display);letter-spacing:-.015em}
+.hero .lead{margin:0;max-width:880px;font-size:16px;line-height:1.75;color:var(--ink-2);text-wrap:pretty}
+.hero .lead b{color:var(--ink)}
+section{margin-top:52px}
+.sec-h{margin:8px 0 4px;font:650 23px/1.3 var(--display);letter-spacing:-.005em}
+.sec-sub{margin:0 0 16px;max-width:920px;color:var(--ink-2);font-size:14px;text-wrap:pretty}
+.panel{background:var(--panel);border-radius:30px;padding:14px;box-shadow:var(--sh-panel)}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh-card);padding:18px 18px 20px}
+
+/* 什麼時候會回頭 */
+.triggers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:1180px){.triggers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){.triggers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.triggers{grid-template-columns:1fr}}
+.trig h3{margin:8px 0 6px;font:650 15.5px/1.35 var(--display);text-wrap:pretty}
+.trig p{margin:0 0 8px;font-size:13px;color:var(--ink-2);line-height:1.55;text-wrap:pretty}
+.trig .ex{background:var(--inner);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.55;color:var(--ink)}
+.trig .back{display:inline-flex;margin-top:8px;font:500 11px var(--mono);color:var(--signal-ink);background:var(--signal-soft);padding:3px 8px;border-radius:999px}
+.trig .here{display:inline-flex;margin-left:6px;font:500 11px var(--mono);color:var(--accent-ink);background:var(--accent-soft);padding:3px 8px;border-radius:999px}
+
+/* 模擬 */
+.ctlbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;padding:10px 10px;margin:-4px -4px 10px;border-radius:22px;background:rgba(237,240,245,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 8px 0 18px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 16px -6px rgba(18,21,28,.55);transition:background .18s,scale .12s}
+.btn-primary::after{content:"▶";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);font-size:10px}
+.btn-primary:hover{background:#2C3343}
+.btn-primary:active{scale:.97}
+.btn-primary:disabled{background:#B4BBC9;box-shadow:none;cursor:default}
+.btn-sec{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--card);border:1.3px solid var(--edge);font-weight:500;font-size:14px;transition:background .15s,scale .12s}
+.btn-sec:hover{background:var(--group)}
+.btn-sec:active{scale:.97}
+.btn-sec:disabled{opacity:.4;cursor:default}
+.stepno{font:500 12.5px var(--mono);color:var(--ink-2)}
+.say{display:flex;justify-content:flex-end;margin:0 4px 12px}
+.bubble{max-width:700px;background:var(--accent);color:#fff;padding:11px 16px;border-radius:18px 18px 4px 18px;font-size:15px;line-height:1.55;box-shadow:0 8px 20px -10px rgba(35,64,196,.6)}
+.bubble small{display:block;font:500 10.5px/1.4 var(--mono);letter-spacing:.06em;opacity:.78;margin-bottom:3px}
+
+.strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 4px 14px;padding:10px 12px;border-radius:16px;background:var(--card);box-shadow:var(--sh-card)}
+.strip-h{font:500 10.5px var(--mono);letter-spacing:.06em;color:var(--ink-3);margin-right:4px}
+.mp{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 10px;border-radius:999px;font-size:12.5px;background:var(--inner);color:var(--ink-3);border:1.3px solid transparent;transition:background .2s,color .2s,border-color .2s}
+.mp.seen{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent-line)}
+.mp.p.seen{background:var(--group-2);color:var(--ink);border-color:var(--line)}
+.mp.now{border-color:var(--signal);box-shadow:0 0 0 3px rgba(240,96,42,.18)}
+.mp em{font-style:normal;font:700 10.5px var(--mono);background:var(--signal);color:#fff;border-radius:999px;padding:1px 6px}
+
+.sim{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"lin loop state";gap:14px;align-items:start}
+@media (max-width:1140px){.sim{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"loop state" "lin lin"}}
+@media (max-width:760px){.sim{grid-template-columns:1fr;grid-template-areas:"state" "loop" "lin"}}
+.lin{grid-area:lin}.loop{grid-area:loop}.state{grid-area:state}
+.state{position:sticky;top:84px}
+@media (max-width:760px){.state{position:static}}
+.lane-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.lane-h b{font:700 16px/1.3 var(--display)}
+.lane-h .tag{font:500 10.5px var(--mono);letter-spacing:.05em;color:var(--ink-3);white-space:nowrap}
+.lane-sub{margin:0 0 10px;font-size:12.5px;color:var(--ink-3);text-wrap:pretty}
+.lin.card{background:#FAFBFD}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{border-radius:14px;padding:9px 11px 10px;background:var(--inner);border-left:3px solid var(--line);animation:in .35s var(--ease)}
+.step.now{box-shadow:0 0 0 2px var(--signal)}
+@keyframes in{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+.step-h{display:flex;align-items:center;gap:7px}
+.step-h b{font-size:13.5px;font-weight:650;flex:1;min-width:0}
+.step-h .n{font:600 10.5px var(--mono);color:var(--ink-3)}
+.w{flex:none;font:600 10px/1 var(--mono);letter-spacing:.03em;padding:4px 6px;border-radius:6px}
+.w.m{background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent-line)}
+.w.p{background:var(--group);color:var(--ink-2);border:1px solid var(--line)}
+.w.mp2{background:linear-gradient(90deg,var(--accent-soft) 50%,var(--group) 50%);color:var(--ink-2);border:1px solid var(--line)}
+.step.m{border-left-color:var(--accent)} .step.p{border-left-color:#8A93A6} .step.mp2{border-left-color:var(--accent)}
+.did{margin:6px 0 0;font-size:13px;line-height:1.55;text-wrap:pretty}
+.call{display:block;margin-top:6px;font-size:11.5px;line-height:1.5;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 8px;white-space:pre-wrap;word-break:break-word;color:var(--ink-2)}
+.src{display:inline-block;margin-top:5px;font:500 10.5px var(--mono);color:var(--ink-3)}
+.chk{margin-top:8px;border-radius:12px;background:var(--signal-soft);border:1.3px solid #F5B89E;padding:8px 10px;font-size:12.5px;line-height:1.55}
+.chk .q{display:block;font:600 10.5px var(--mono);letter-spacing:.05em;color:var(--signal-ink);margin-bottom:2px}
+.chk .back{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font:600 11.5px var(--sans);color:#fff;background:var(--signal);border-radius:999px;padding:3px 10px}
+.chk.ok{background:var(--good-soft);border-color:#A9D8BD}
+.chk.ok .q{color:var(--good)}
+.final{margin-top:12px;animation:in .4s var(--ease)}
+.reply{background:#fff;border:1.3px solid var(--line);border-radius:18px 18px 18px 4px;padding:11px 14px;font-size:14px;line-height:1.7;text-wrap:pretty}
+.reply small{display:block;font:500 10.5px/1.4 var(--mono);letter-spacing:.06em;color:var(--ink-3);margin-bottom:3px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.opts span{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1.3px solid var(--edge);background:#fff}
+.score{margin-top:10px;display:grid;gap:5px}
+.sc{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5;padding:6px 9px;border-radius:10px;background:var(--inner)}
+.sc .dot{flex:none;width:18px;height:18px;border-radius:50%;font:700 11px/18px var(--sans);text-align:center;color:#fff;margin-top:1px}
+.sc .dot.g{background:var(--good)} .sc .dot.a{background:var(--warn)} .sc .dot.b{background:var(--bad)}
+.sc b{font-weight:650;white-space:nowrap}
+.sc span{color:var(--ink-2)}
+.wait{font-size:12.5px;color:var(--ink-3);padding:8px 2px;margin:0}
+
+.state .card + .card{margin-top:12px}
+.st-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.st-h b{font:650 14.5px var(--display)}
+.ver{font:700 11px var(--mono);color:#fff;background:var(--ink);padding:3px 8px;border-radius:999px}
+.ver.bump{animation:bump .6s var(--ease)}
+@keyframes bump{0%{background:var(--signal);scale:1.25}100%{background:var(--ink);scale:1}}
+.plan{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.plan li{display:flex;gap:8px;font-size:13px;line-height:1.5;padding:5px 8px;border-radius:9px;text-wrap:pretty}
+.plan li::before{flex:none;width:16px;text-align:center;font-weight:700}
+.plan li.todo::before{content:"○";color:var(--ink-3)}
+.plan li.done::before{content:"✓";color:var(--good)}
+.plan li.add{background:var(--signal-soft)}
+.plan li.add::before{content:"＋";color:var(--signal-ink)}
+.plan li.drop{color:var(--ink-3);text-decoration:line-through}
+.plan li.drop::before{content:"✕";color:var(--bad)}
+.why{margin:8px 0 0;font-size:12.5px;color:var(--signal-ink);line-height:1.5;text-wrap:pretty}
+.why:empty{display:none}
+.facts{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.facts li{font-size:12.5px;line-height:1.5;padding:6px 9px;border-radius:9px;background:var(--inner);text-wrap:pretty}
+.facts li i{font-style:normal;font:600 10.5px var(--mono);color:var(--ink-3);margin-right:6px}
+.facts li.new{background:var(--signal-soft);animation:in .4s var(--ease)}
+.facts li.gap{background:var(--accent-soft)}
+.pool{display:grid;gap:6px}
+.pl{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:12.5px;padding:6px 9px;border-radius:9px;background:var(--inner);line-height:1.45}
+.pl b{font:700 15px var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl.new{background:var(--signal-soft);animation:in .4s var(--ease)}
+.empty{font-size:12.5px;color:var(--ink-3)}
+
+.note{margin:14px 4px 2px;padding:12px 14px;border-radius:14px;background:var(--card);font-size:13.5px;line-height:1.65;text-wrap:pretty;box-shadow:var(--sh-card)}
+.note b{color:var(--signal-ink)}
+
+/* 設計 */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:960px){.grid2,.grid3{grid-template-columns:1fr}}
+.dz h3{margin:8px 0 8px;font:650 16px/1.35 var(--display)}
+.dz p{margin:0 0 8px;font-size:13.5px;color:var(--ink-2);line-height:1.6;text-wrap:pretty}
+.qs{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:q}
+.qs li{display:flex;gap:10px;font-size:13.5px;line-height:1.55;padding:8px 10px;border-radius:12px;background:var(--inner);text-wrap:pretty}
+.qs li::before{counter-increment:q;content:counter(q);flex:none;width:22px;height:22px;border-radius:50%;background:var(--signal);color:#fff;font:700 11.5px/22px var(--mono);text-align:center}
+.arch{display:grid;gap:8px}
+.arch div{padding:9px 11px;border-radius:12px;background:var(--inner);font-size:13px;line-height:1.55;text-wrap:pretty}
+.arch b{display:block;font-size:13.5px}
+footer{margin-top:40px;font-size:12.5px;color:var(--ink-2);text-wrap:pretty}
+@media (max-width:600px){.wrap{padding:24px 16px 60px}.panel{padding:10px;border-radius:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">AI 筆電選購助手 · 代理 3.0 · 2026-12-21</p>
+  <h1>拿到結果之後，代理會回頭</h1>
+  <p class="lead">會，而且很常見。<b>每拿到一個結果，都可能改變「對這個人的理解」或「這輪該做什麼」</b>，這時就要回到前面某一步重做，而不是照原計畫一路做完。前兩頁的流程畫得太直，這頁專門把「回頭」演出來。</p>
+</header>
+
+<section aria-labelledby="s1">
+  <p class="eyebrow">一、什麼時候會回頭</p>
+  <h2 class="sec-h" id="s1">五種常見的情況</h2>
+  <p class="sec-sub">前兩種就是下面模擬的那段對話；例子裡的數字都是開發庫查到的真實結果。</p>
+  <div class="triggers">
+    <article class="card trig"><p class="eyebrow">1</p><h3>讀到的資料改變了理解</h3><p>知識庫、規格查完，發現原本的想法不成立。</p><div class="ex">知識庫說 Lumion 至少要 6GB 顯示記憶體 → 有獨顯的機器通常重，「輕」可能做不到</div><span class="back">↩ 回到規劃</span><span class="here">模擬第 3 步</span></article>
+    <article class="card trig"><p class="eyebrow">2</p><h3>結果看起來對，其實要調整</h3><p>數字沒錯，但直接拿去用會誤導用戶。</p><div class="ex">「1.8 公斤以下有 3 台」→ 一看全是同一款 ThinkPad T14p 的三個配置，其實只有 1 款</div><span class="back">↩ 回到候選池重算</span><span class="here">模擬第 7 步</span></article>
+    <article class="card trig"><p class="eyebrow">3</p><h3>查到 0 台或太多台</h3><p>先懷疑查法，不要直接把結果告訴用戶。</p><div class="ex">寫「華碩」查到 0 台 → 資料寫的是「华硕」，改了重查 → 74 台</div><span class="back">↩ 回到查詢</span></article>
+    <article class="card trig"><p class="eyebrow">4</p><h3>算出來和用戶說的衝突</h3><p>最符合條件的，偏偏不符合他在意的事；或最適合的在次候選池。</p><div class="ex">他說每天背去學校，但符合條件的 75 台一半在 2.46 公斤以上 → 試算放寬，還是要問他取捨</div><span class="back">↩ 回到候選池試算或追問</span><span class="here">模擬第 6、8 步</span></article>
+    <article class="card trig"><p class="eyebrow">5</p><h3>審稿退回</h3><p>退回不只是改寫：數字對不上要回去重查，漏答要回去補查。</p><div class="ex">草稿寫「1.8 公斤以下有 3 台可以選」→ 程式核對：3 台是同一款 → 退回改寫</div><span class="back">↩ 回到查詢或規劃</span></article>
+  </div>
+</section>
+
+<section aria-labelledby="s2">
+  <p class="eyebrow">二、模擬</p>
+  <h2 class="sec-h" id="s2">建築系學生：一路走到底，對比會回頭</h2>
+  <p class="sec-sub">左邊拿到結果就往下做，不回頭；中間每拿到一個結果都過一次「檢查點」，需要時回到前面重做。右邊是它腦中的三樣東西隨著每一步怎麼變：計畫（第幾版）、對這個人的理解、候選池現況。上面一排記錄每個模組被用了幾次。</p>
+  <div class="panel">
+    <div class="ctlbar">
+      <div class="ctrls">
+        <button class="btn-sec" id="prevBtn" type="button">上一步</button>
+        <button class="btn-primary" id="nextBtn" type="button">下一步</button>
+        <button class="btn-sec" id="allBtn" type="button">全部顯示</button>
+        <button class="btn-sec" id="resetBtn" type="button">從頭</button>
+      </div>
+      <span class="stepno" id="stepNo"></span>
+    </div>
+    <div class="say"><div class="bubble"><small>用戶</small>我是建築系學生，要跑 Revit 和 Lumion，預算八千。想要輕一點，每天要背去學校。</div></div>
+    <div class="strip" id="strip"><span class="strip-h">模組用了幾次</span></div>
+    <div class="sim">
+      <article class="card lin">
+        <div class="lane-h"><b>一路走到底</b><span class="tag">拿到結果就往下</span></div>
+        <p class="lane-sub">同樣的模組、同樣的資料，只是不回頭。</p>
+        <div class="steps" id="linSteps"></div>
+        <div id="linFin"></div>
+      </article>
+      <article class="card loop">
+        <div class="lane-h"><b>會回頭</b><span class="tag">每個結果都過檢查點</span></div>
+        <p class="lane-sub">照方案二（主代理＋技能包）來演；方案一的差別寫在下面第三節。</p>
+        <div class="steps" id="loopSteps"></div>
+        <div id="loopFin"></div>
+      </article>
+      <div class="state">
+        <article class="card">
+          <div class="st-h"><b>計畫</b><span class="ver" id="ver">v0</span></div>
+          <ul class="plan" id="plan"></ul>
+          <p class="why" id="why"></p>
+        </article>
+        <article class="card">
+          <div class="st-h"><b>對這個人的理解</b></div>
+          <ul class="facts" id="facts"></ul>
+        </article>
+        <article class="card">
+          <div class="st-h"><b>候選池現況</b></div>
+          <div class="pool" id="pool"></div>
+        </article>
+      </div>
+    </div>
+    <p class="note" id="endNote" hidden>差別不在誰的模組比較好，兩邊用的模組和資料一模一樣。差在<b>拿到結果之後有沒有停下來想</b>：中間那欄回頭了三次（規劃用了 3 次、候選池用了 2 次），才發現「3 台」其實是 1 款、放寬條件沒用，最後問出一題只有走到這裡才想得到的問題：Lumion 會不會在這台筆電上跑。</p>
+  </div>
+</section>
+
+<section aria-labelledby="s3">
+  <p class="eyebrow">三、怎麼讓它會回頭</p>
+  <h2 class="sec-h" id="s3">設計上要加的三件事</h2>
+  <p class="sec-sub">2.0 的代理迴圈其實也能回頭，但要不要回頭全看模型當下有沒有想到；沒有東西逼它停下來檢查，也沒有計畫版本可以看。</p>
+  <div class="grid3">
+    <article class="card dz">
+      <p class="eyebrow">檢查點</p>
+      <h3>每拿到一個結果，先回答三個問題</h3>
+      <ol class="qs">
+        <li>這個結果合理嗎？（0 台、太多台、同一款重複、數字怪）</li>
+        <li>它改變了我對這個人的理解嗎？</li>
+        <li>原本的計畫還對嗎？不對就改，並寫出理由</li>
+      </ol>
+    </article>
+    <article class="card dz">
+      <p class="eyebrow">計畫有版本</p>
+      <h3>每次改計畫都留一版</h3>
+      <p>v1 → v2 → v3，每一版寫「因為看到什麼，所以改成什麼」，存在後台。你之後看對話紀錄，就知道它在哪裡回頭、為什麼回頭，回頭得對不對。</p>
+      <p><b>什麼時候停：</b>不設固定次數。回頭之後沒有新發現（同樣的結果又出現），就停下來，把還不確定的照實告訴用戶，或問他。另留一個技術上的保險，防止卡住。</p>
+    </article>
+    <article class="card dz">
+      <p class="eyebrow">兩套怎麼回頭</p>
+      <h3>方案二最自然，方案一多一次交接</h3>
+      <div class="arch">
+        <div><b>方案二 · 主代理＋技能包</b>主代理自己看結果、自己改計畫、再翻開需要的技能包。一個腦袋，回頭不用交接。</div>
+        <div><b>方案一 · 專家團隊</b>專家把結果交回規劃者，規劃者改計畫、重新派工、重寫簡報。每回頭一次就多一次交接，簡報漏寫的又會丟。</div>
+        <div><b>建議版</b>主代理回頭；查詢專家只負責把每次的查詢查準，「要不要回頭」由主代理決定。</div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<footer>
+  依據：開發庫唯讀查詢（2026-12-21）：預算八千內 388 台；顯示記憶體 6GB 以上且記憶體 16GB 以上 75 台，重量中位數 2.46 公斤，1.8 公斤以下 3 台、全是 ThinkPad T14p 酷睿版的三個配置（7,200／7,500／7,700 元，1.56 公斤，顯示記憶體 8GB，記憶體 32GB）；顯示記憶體放寬到 4GB，1.8 公斤以下還是這 3 台；2.3 公斤以內、顯示記憶體 8GB 以上 11 台；1.6 公斤以下、記憶體 16GB 以上 175 台。知識庫條目 kb_000035（Lumion）、kb_000045（Revit）。「一路走到底」推薦的那台是示意。3.0 是提案，沒做、沒測。
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var MODS = [
+    ["portrait", "畫像", "m"], ["plan", "規劃", "m"], ["kb", "知識", "m"], ["needs", "需求與權重", "m"],
+    ["pool", "評分與候選池", "p"], ["query", "查詢", "m"], ["ask", "追問", "m"], ["write", "表達與卡片", "m"], ["review", "審稿", "m"]
+  ];
+
+  var PLANS = [
+    null,
+    { items: [["todo", "查 Revit、Lumion 要什麼配置"], ["todo", "記成條件"], ["todo", "查候選"], ["todo", "推薦"]], why: "" },
+    { items: [["done", "查 Revit、Lumion 要什麼配置"], ["todo", "記成條件：顯示記憶體 ≥ 6GB、記憶體 ≥ 16GB"], ["todo", "查候選"], ["add", "先量「輕」和「跑得動 Lumion」衝突多大"], ["todo", "看衝突大小，再決定推薦還是問"]], why: "改版理由：知識庫說真正的門檻是 Lumion，而有獨顯的機器通常重，可能和「每天背」衝突。" },
+    { items: [["done", "查 Revit、Lumion 要什麼配置"], ["done", "記成條件"], ["done", "查候選：75 台，輕的只有 1 款"], ["done", "量衝突：放寬顯示記憶體也沒用"], ["drop", "推薦單一台"], ["add", "擺出兩條路：最輕的 1 款／2.3 公斤內 11 台"], ["add", "先問：Lumion 會不會在這台筆電上跑"]], why: "改版理由：衝突靠放寬條件解決不了，要由他取捨；而他會不會在這台筆電上跑 Lumion，決定這個門檻算不算數。" }
+  ];
+
+  /* 每一步：在哪個模組、做什麼、檢查點；狀態用累加的方式寫 */
+  var LOOP = [
+    { mod: "portrait", w: "m", t: "主代理 · 畫像", did: "記下：建築系學生、要跑 Revit 和 Lumion、預算八千、想要輕（每天背去學校）。",
+      facts: [["身分", "建築系學生"], ["軟體", "Revit、Lumion"], ["預算", "八千"], ["在意", "輕，每天背去學校"]], pool: [["預算八千內", "388 台"]] },
+    { mod: "plan", w: "m", t: "主代理 · 寫計畫", did: "第一版：查兩套軟體要什麼 → 記成條件 → 查候選 → 推薦。", plan: 1 },
+    { mod: "kb", w: "m", t: "主代理 · 知識", did: "Lumion：記憶體至少 16GB、顯示記憶體至少 6GB（建議 12GB）。Revit：吃單核頻率，顯卡要求低。", src: "kb_000035、kb_000045",
+      chk: { q: "檢查點：改變了理解嗎？", a: "改變了。真正卡門檻的是 Lumion，不是 Revit；而有獨顯的機器通常重，可能和「每天背」衝突。原計畫直接推薦會漏掉這件事。", back: "回到規劃" },
+      facts: [["推論", "真正的門檻是 Lumion：顯示記憶體 ≥ 6GB、記憶體 ≥ 16GB（出處 kb_000035）"]] },
+    { mod: "plan", w: "m", t: "主代理 · 改計畫", did: "第二版：記條件之後，先量衝突有多大，再決定推薦還是問。", plan: 2 },
+    { mod: "needs", w: "m", t: "主代理 · 需求與權重", did: "記兩條必要條件（顯示記憶體 ≥ 6GB、記憶體 ≥ 16GB，附出處）；調高性能，便攜維持高。" },
+    { mod: "pool", w: "p", t: "評分與候選池", did: "符合條件 75 台；重量中位數 2.46 公斤；1.8 公斤以下 3 台。",
+      chk: { q: "檢查點：結果合理嗎？", a: "對一個每天背的人不合理：符合的一半在 2.46 公斤以上。先看那 3 台輕的是什麼。", back: "回到查詢" },
+      pool: [["符合必要條件", "75 台"], ["重量中位數", "2.46 公斤"], ["1.8 公斤以下", "3 台"]] },
+    { mod: "query", w: "mp2", t: "主代理 · 查詢", did: "查那 3 台的名稱、價格、重量、顯示記憶體。", code: "get_specs(三台的 id, [\"name\",\"price\",\"body_weight_kg\",\"vram_gb\",\"memory_gb\"])",
+      chk: { q: "檢查點：結果要調整嗎？", a: "要。3 台全是 ThinkPad T14p 酷睿版的三個配置（7,200／7,500／7,700 元），其實只有 1 款。直接說「有 3 台可以選」會誤導他。", back: "回到候選池試算" },
+      pool: [["1.8 公斤以下", "3 台＝1 款"], ["那 1 款", "T14p 1.56 公斤、顯示記憶體 8GB"]] },
+    { mod: "pool", w: "p", t: "評分與候選池 · 試算放寬", did: "顯示記憶體放寬到 4GB：1.8 公斤以下還是只有這 1 款。重量放寬到 2.3 公斤、顯示記憶體 8GB 以上：11 台。", code: "pool_what_if([{\"vram_gb\":\"≥ 4\"}])  /  pool_what_if([{\"body_weight_kg\":\"≤ 2.3\"},{\"vram_gb\":\"≥ 8\"}])",
+      chk: { q: "檢查點：計畫還對嗎？", a: "不對。放寬顯示記憶體沒用，輕和跑得動只能二選一，要由他取捨。但如果他不在這台筆電上跑 Lumion，門檻就不算數：1.6 公斤以下、記憶體 16GB 以上有 175 台。", back: "回到規劃" },
+      facts: [["衝突", "「輕」和「跑得動 Lumion」只有 1 款同時做到，放寬也沒用"]],
+      pool: [["放寬顯示記憶體到 4GB", "還是 1 款"], ["2.3 公斤內、8GB 以上", "11 台"], ["不在筆電上跑 Lumion", "175 台"]] },
+    { mod: "plan", w: "m", t: "主代理 · 改計畫", did: "第三版：不推薦單一台；擺出兩條路，先問一題只有走到這裡才想得到的問題。", plan: 3,
+      facts: [["空缺", "Lumion 會不會在這台筆電上跑（決定門檻算不算數）", "gap"]] },
+    { mod: "ask", w: "m", t: "主代理 · 追問", did: "題目：「Lumion 會在這台筆電上跑，還是在學校電腦教室或家裡的桌機跑？」理由：答案決定要不要為 Lumion 背重的。" },
+    { mod: "write", w: "m", t: "主代理 · 表達與卡片", did: "先講清楚門檻從哪來，再擺兩條路和代價，最後問一題；附選項卡。" },
+    { mod: "review", w: "m", t: "審稿", did: "程式核對：1.56 公斤、75 台、11 台、175 台、顯示記憶體數字都對得上資料；1 款三個配置有說清楚。審稿模型：講了代價、沒有硬推、問題和他有關。",
+      chk: { q: "審稿", a: "通過。", back: "", ok: true } }
+  ];
+  var LOOP_FINAL = {
+    reply: "Revit 對顯卡要求不高，真正卡門檻的是 Lumion：顯示記憶體至少 6GB、記憶體至少 16GB。八千內夠這個門檻、又在 1.8 公斤以下的，其實只有一款：ThinkPad T14p 酷睿版（1.56 公斤、顯示記憶體 8GB、記憶體 32GB），三個配置差在價格。願意背到 2.3 公斤，顯示記憶體 8GB 以上的有 11 台。先問一個關鍵的：Lumion 會在這台筆電上跑嗎？如果不會，1.6 公斤以下的選擇有 175 台。",
+    opts: ["會，在這台筆電上跑", "只在學校電腦教室跑", "家裡有桌機", "我自己說"],
+    score: [["推薦對不對", "g", "沒有把同一款當成三個選擇；說清楚代價"], ["問出真實需求", "g", "問到一件只有走到這裡才想得到的事"], ["被理解", "g", "「每天背」一直被放在心上"]]
+  };
+  var LIN = [
+    { w: "m", t: "記需求", did: "建築系學生、Revit、Lumion、預算八千、想要輕。" },
+    { w: "m", t: "知識", did: "Lumion：顯示記憶體至少 6GB、記憶體至少 16GB。" },
+    { w: "m", t: "記條件、調權重", did: "記兩條必要條件，調高性能。" },
+    { w: "p", t: "評分與候選池", did: "符合 75 台，照分數排好。" },
+    { w: "m", t: "推薦第一名", did: "推薦分數第一的效能本（2.4 公斤級，示意）。" }
+  ];
+  var LIN_FINAL = {
+    reply: "建築系跑 Lumion，顯示記憶體很重要！我推薦這台效能本：顯示記憶體 8GB、記憶體 32GB，跑 Revit 和 Lumion 都很順，很適合你。",
+    score: [["推薦對不對", "a", "跑得動，但 2.4 公斤級，每天背很辛苦"], ["問出真實需求", "b", "沒問；會不會在筆電上跑 Lumion 根本沒想到"], ["被理解", "b", "他說的「每天背」被丟掉了"]]
+  };
+
+  var maxK = LOOP.length + 1, k = 0, lastVer = 0;
+  var strip = document.getElementById("strip");
+  MODS.forEach(function (m) { strip.insertAdjacentHTML("beforeend", '<span class="mp ' + m[2] + '" id="mp-' + m[0] + '">' + esc(m[1]) + "</span>"); });
+
+  function wLabel(w) { return w === "m" ? "模型" : w === "p" ? "程式" : "模型＋程式"; }
+  function loopHtml(s, i) {
+    var chk = "";
+    if (s.chk) chk = '<div class="chk' + (s.chk.ok ? " ok" : "") + '"><span class="q">' + esc(s.chk.q) + "</span>" + esc(s.chk.a) + (s.chk.back ? '<br><span class="back">↩ ' + esc(s.chk.back) + "</span>" : "") + "</div>";
+    return '<div class="step ' + s.w + '" data-i="' + i + '"><div class="step-h"><span class="w ' + s.w + '">' + wLabel(s.w) + "</span><b>" + esc(s.t) + '</b><span class="n">' + (i + 1) + "</span></div>" +
+      '<p class="did">' + esc(s.did) + "</p>" + (s.code ? '<code class="call">' + esc(s.code) + "</code>" : "") + (s.src ? '<span class="src">出處 ' + esc(s.src) + "</span>" : "") + chk + "</div>";
+  }
+  function linHtml(s, i) {
+    return '<div class="step ' + s.w + '"><div class="step-h"><span class="w ' + s.w + '">' + wLabel(s.w) + "</span><b>" + esc(s.t) + '</b><span class="n">' + (i + 1) + '</span></div><p class="did">' + esc(s.did) + "</p></div>";
+  }
+  function finHtml(f) {
+    return '<div class="final"><div class="reply"><small>用戶看到的回覆</small>' + esc(f.reply) +
+      (f.opts ? '<div class="opts">' + f.opts.map(function (o) { return "<span>" + esc(o) + "</span>"; }).join("") + "</div>" : "") + '</div><div class="score">' +
+      f.score.map(function (s) { return '<div class="sc"><i class="dot ' + s[1] + '" aria-hidden="true">' + (s[1] === "g" ? "✓" : s[1] === "a" ? "△" : "✕") + "</i><b>" + esc(s[0]) + "</b><span>" + esc(s[2]) + "</span></div>"; }).join("") + "</div></div>";
+  }
+
+  function render(animate) {
+    var shown = Math.min(k, LOOP.length);
+    /* 中間 */
+    var box = document.getElementById("loopSteps");
+    while (box.children.length > shown) box.removeChild(box.lastChild);
+    for (var i = box.children.length; i < shown; i++) box.insertAdjacentHTML("beforeend", loopHtml(LOOP[i], i));
+    Array.prototype.forEach.call(box.children, function (el, idx) { el.classList.toggle("now", idx === shown - 1 && k <= LOOP.length); });
+    document.getElementById("loopFin").innerHTML = k > LOOP.length ? finHtml(LOOP_FINAL) : (k === LOOP.length ? '<p class="wait">下一步：看用戶收到的回覆</p>' : "");
+    /* 左邊 */
+    var lb = document.getElementById("linSteps"), ln = Math.min(k, LIN.length);
+    while (lb.children.length > ln) lb.removeChild(lb.lastChild);
+    for (var j = lb.children.length; j < ln; j++) lb.insertAdjacentHTML("beforeend", linHtml(LIN[j], j));
+    var linDone = k > LIN.length;
+    document.getElementById("linFin").innerHTML = linDone ? finHtml(LIN_FINAL) : (k === LIN.length ? '<p class="wait">下一步：看用戶收到的回覆</p>' : "");
+    if (linDone && k <= LOOP.length) document.getElementById("linFin").insertAdjacentHTML("beforeend", '<p class="wait">它已經結束了；右邊還在想。</p>');
+    /* 模組次數 */
+    var counts = {};
+    for (var a = 0; a < shown; a++) counts[LOOP[a].mod] = (counts[LOOP[a].mod] || 0) + 1;
+    MODS.forEach(function (m) {
+      var el = document.getElementById("mp-" + m[0]), c = counts[m[0]] || 0;
+      el.classList.toggle("seen", c > 0);
+      el.classList.toggle("now", shown > 0 && LOOP[shown - 1].mod === m[0] && k <= LOOP.length);
+      el.innerHTML = esc(m[1]) + (c > 1 ? "<em>×" + c + "</em>" : "");
+    });
+    /* 計畫 */
+    var ver = 0;
+    for (var b = 0; b < shown; b++) if (LOOP[b].plan) ver = LOOP[b].plan;
+    var verEl = document.getElementById("ver");
+    verEl.textContent = ver ? "v" + ver : "還沒寫";
+    if (animate && ver !== lastVer && ver > 0) { verEl.classList.remove("bump"); void verEl.offsetWidth; verEl.classList.add("bump"); }
+    lastVer = ver;
+    var plan = PLANS[ver];
+    document.getElementById("plan").innerHTML = plan ? plan.items.map(function (it) { return '<li class="' + it[0] + '">' + esc(it[1]) + "</li>"; }).join("") : '<li class="todo">讀完這句話才寫</li>';
+    document.getElementById("why").textContent = plan ? plan.why : "";
+    /* 理解 */
+    var facts = [], newFrom = -1;
+    for (var c2 = 0; c2 < shown; c2++) if (LOOP[c2].facts) { if (c2 === shown - 1) newFrom = facts.length; facts = facts.concat(LOOP[c2].facts); }
+    document.getElementById("facts").innerHTML = facts.length ? facts.map(function (f, idx) {
+      var cls = f[2] === "gap" ? "gap" : (newFrom >= 0 && idx >= newFrom ? "new" : "");
+      return '<li class="' + cls + '"><i>' + esc(f[0]) + "</i>" + esc(f[1]) + "</li>";
+    }).join("") : '<li class="empty">還沒讀這句話</li>';
+    /* 候選池：最近一次的狀態 */
+    var pool = null, poolAt = -1;
+    for (var d = 0; d < shown; d++) if (LOOP[d].pool) { pool = LOOP[d].pool; poolAt = d; }
+    document.getElementById("pool").innerHTML = pool ? pool.map(function (p) { return '<div class="pl' + (poolAt === shown - 1 ? " new" : "") + '"><span>' + esc(p[0]) + "</span><b>" + esc(p[1]) + "</b></div>"; }).join("") : '<p class="empty">還沒查</p>';
+    /* 控制 */
+    document.getElementById("prevBtn").disabled = k <= 0;
+    document.getElementById("nextBtn").disabled = k >= maxK;
+    document.getElementById("stepNo").textContent = k >= maxK ? "全部步驟" : k === 0 ? "按「下一步」開始" : "第 " + k + " 步／共 " + LOOP.length + " 步";
+    document.getElementById("endNote").hidden = k < maxK;
+  }
+
+  document.getElementById("nextBtn").addEventListener("click", function () { if (k < maxK) { k++; render(true); } });
+  document.getElementById("prevBtn").addEventListener("click", function () { if (k > 0) { k--; render(false); } });
+  document.getElementById("allBtn").addEventListener("click", function () { k = maxK; render(false); });
+  document.getElementById("resetBtn").addEventListener("click", function () { k = 0; render(false); });
+
+  k = reduce ? maxK : 1;
+  render(false);
+})();
+</script>
+</body>
+</html>
