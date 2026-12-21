@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>代理 3.0 兩套方案</title>
+<style>
+:root{
+  --ground:#C6CDDC;--ground-2:#BAC3D5;--panel:#EDF0F5;--card:#fff;--group:#EBEEF4;--group-2:#E2E7F0;--inner:#F2F4F8;
+  --ink:#12151C;--ink-2:#454C5D;--ink-3:#5A6174;--edge:#2A2F3A;--line:#D7DCE6;--line-2:#E4E8EF;
+  --accent:#2340C4;--accent-soft:#DDE4F7;--accent-line:#B8C6F0;--accent-ink:#1A2F96;--signal:#F0602A;--signal-ink:#A8401A;
+  --good:#1D7349;--good-soft:#DFF1E7;--warn:#9A5B0B;--warn-soft:#FBEFD9;--bad:#AE3626;--bad-soft:#F8E4E0;
+  --sh-card:0 1px 2px rgba(22,30,52,.05),0 12px 32px -10px rgba(22,30,52,.16);
+  --sh-panel:0 30px 60px -30px rgba(30,40,70,.35);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang TC","Noto Sans TC",monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:14px/1.6 var(--sans);color:var(--ink);background:radial-gradient(1200px 700px at 80% -10%,#D3D9E6 0%,transparent 60%),linear-gradient(180deg,var(--ground),var(--ground-2));background-attachment:fixed;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(35,64,196,.22)}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:36px 20px 80px}
+.eyebrow{display:flex;align-items:center;gap:8px;margin:0;font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--signal);flex:none}
+.hero h1{margin:10px 0 12px;font:700 clamp(28px,5vw,42px)/1.12 var(--display);letter-spacing:-.015em}
+.hero .lead{margin:0;max-width:860px;font-size:16px;line-height:1.75;color:var(--ink-2);text-wrap:pretty}
+.hero .lead b{color:var(--ink)}
+.pill-note{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:7px 14px;border-radius:999px;background:var(--card);box-shadow:var(--sh-card);font-size:13px;color:var(--ink-2)}
+.pill-note b{color:var(--ink)}
+section{margin-top:52px}
+.sec-h{margin:8px 0 4px;font:650 23px/1.3 var(--display);letter-spacing:-.005em}
+.sec-sub{margin:0 0 16px;max-width:900px;color:var(--ink-2);font-size:14px;text-wrap:pretty}
+.panel{background:var(--panel);border-radius:30px;padding:14px;box-shadow:var(--sh-panel)}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh-card);padding:18px 18px 20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1080px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:960px){.grid3,.grid2{grid-template-columns:1fr}}
+@media (max-width:620px){.grid4{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;font-size:13px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:14px;height:14px;border-radius:5px;flex:none}
+.sw.m{background:var(--accent-soft);border:1.3px solid var(--accent-line)}
+.sw.p{background:var(--group);border:1.3px solid var(--line)}
+.sw.s{background:#fff;border:1.3px solid var(--signal)}
+
+/* 架構圖 */
+.arch-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 10px;margin-bottom:4px}
+.arch-head h3{margin:0;font:700 19px/1.3 var(--display)}
+.arch-head .k{font:500 10.5px var(--mono);letter-spacing:.06em;color:var(--ink-3)}
+.one{margin:4px 0 14px;color:var(--ink-2);font-size:13.5px;text-wrap:pretty}
+.flow{display:flex;flex-direction:column;align-items:stretch}
+.end{border-radius:12px;padding:8px 12px;font-size:13px;text-align:center;background:#fff;border:1.3px dashed #B9C0CE;color:var(--ink-2)}
+.end.out{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+.arr{height:20px;position:relative}
+.arr::before{content:"";position:absolute;left:50%;top:2px;bottom:6px;width:1.5px;background:#9AA3B5}
+.arr::after{content:"";position:absolute;left:calc(50% - 4px);bottom:2px;border:4.5px solid transparent;border-top:6px solid #9AA3B5;border-bottom:0}
+.mod{display:block;width:100%;text-align:left;border-radius:14px;padding:9px 12px 10px;font-size:13px;line-height:1.45;border:1.3px solid var(--accent-line);background:var(--accent-soft);transition:box-shadow .15s,scale .12s,background .15s;position:relative}
+.mod b{display:block;font-size:14px;font-weight:650;color:var(--ink)}
+.mod span{color:var(--ink-2)}
+.mod .tag{position:absolute;top:9px;right:10px;font:500 10px/1 var(--mono);letter-spacing:.05em;color:var(--accent-ink)}
+.mod.p{background:var(--group);border-color:var(--line)}
+.mod.p .tag{color:var(--ink-3)}
+.mod:hover{box-shadow:0 6px 16px -8px rgba(22,30,52,.45)}
+.mod:active{scale:.98}
+.mod[aria-pressed="true"]{outline:2.5px solid var(--signal);outline-offset:2px}
+.mod::after{content:"點開看";position:absolute;right:10px;bottom:8px;font:500 10px var(--mono);color:var(--ink-3);opacity:0;transition:opacity .15s}
+.mod:hover::after{opacity:1}
+.experts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.experts .mod{padding:7px 10px 8px}
+.experts .mod b{font-size:13px}
+.experts .mod span{font-size:12px}
+.fan{font:500 11px var(--mono);color:var(--ink-3);text-align:center;margin:-2px 0 6px}
+.brain{border:2px solid var(--accent);border-radius:18px;background:linear-gradient(180deg,#F3F6FD,#E9EEFB);padding:12px}
+.brain-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.brain-h b{font:700 15px var(--display)}
+.brain-h .tag{font:500 10px var(--mono);color:var(--accent-ink)}
+.brain-sees{margin:6px 0 10px;font-size:12.5px;color:var(--ink-2)}
+.shelf-h{font:500 10.5px var(--mono);letter-spacing:.06em;color:var(--ink-3);margin:10px 0 6px}
+.shelf{display:flex;flex-wrap:wrap;gap:6px}
+.skill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 11px;border-radius:999px;background:#fff;border:1.3px solid var(--signal);font-size:12.5px;font-weight:500;transition:background .15s,scale .12s}
+.skill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--signal)}
+.skill.p{border-color:#9AA3B5}
+.skill.p::before{background:var(--ink-3)}
+.skill:hover{background:#FFF5F0}
+.skill:active{scale:.97}
+.skill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.loopback{font:500 11px var(--mono);color:var(--signal-ink);text-align:right;margin-top:4px}
+.cap{margin:12px 0 0;font-size:12.5px;color:var(--ink-3);text-wrap:pretty}
+
+/* 模組說明 */
+.inspector{margin-top:14px}
+.insp-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.insp-h h3{margin:0;font:700 20px var(--display)}
+.insp-h .who{font:500 11px var(--mono);letter-spacing:.06em;padding:4px 9px;border-radius:999px;background:var(--group);color:var(--ink-2)}
+.insp-one{margin:6px 0 14px;color:var(--ink-2);font-size:14px;text-wrap:pretty}
+.insp-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+@media (max-width:860px){.insp-grid{grid-template-columns:1fr}}
+.box{background:var(--inner);border-radius:14px;padding:12px 14px}
+.box h4{margin:0 0 6px;font:500 10.5px/1.3 var(--mono);letter-spacing:.07em;color:var(--ink-3)}
+.box ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px;line-height:1.55}
+.box p{margin:0;font-size:13px;line-height:1.55;text-wrap:pretty}
+.box code{display:block;font-size:12px;line-height:1.55;background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin-top:5px;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.box code:first-of-type{margin-top:0}
+.box + .box{margin-top:10px}
+.where{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:620px){.where{grid-template-columns:1fr}}
+
+/* 播放 */
+.player-top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;padding:6px 6px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 14px;border-radius:999px;background:var(--card);border:1.3px solid var(--edge);font-size:13.5px;font-weight:500;line-height:1.3;transition:background .15s,scale .12s}
+.chip:hover{background:var(--group)}
+.chip:active{scale:.97}
+.chip em{font:500 10.5px var(--mono);font-style:normal;color:var(--ink-3)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.chip[aria-pressed="true"] em{color:rgba(255,255,255,.7)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 8px 0 18px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 16px -6px rgba(18,21,28,.55);transition:background .18s,scale .12s}
+.btn-primary::after{content:"▶";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);font-size:10px}
+.btn-primary:hover{background:#2C3343}
+.btn-primary:active{scale:.97}
+.btn-sec{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--card);border:1.3px solid var(--edge);font-weight:500;font-size:14px;transition:background .15s,scale .12s}
+.btn-sec:hover{background:var(--group)}
+.btn-sec:active{scale:.97}
+.btn-sec:disabled{opacity:.4;cursor:default}
+.stepno{font:500 12.5px var(--mono);color:var(--ink-2);padding:0 4px}
+.say{display:flex;justify-content:flex-end;padding:0 6px 14px}
+.bubble{max-width:680px;background:var(--accent);color:#fff;padding:11px 16px;border-radius:18px 18px 4px 18px;font-size:15px;line-height:1.55;box-shadow:0 8px 20px -10px rgba(35,64,196,.6)}
+.bubble small{display:block;font:500 10.5px/1.4 var(--mono);letter-spacing:.06em;opacity:.78;margin-bottom:3px}
+.ctxline{margin:0 6px 14px;font-size:12.5px;color:var(--ink-2)}
+.lane{display:flex;flex-direction:column}
+.lane.ref{background:#FAFBFD}
+.lane-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.lane-h b{font:700 16px/1.3 var(--display)}
+.lane-h .tag{font:500 10.5px var(--mono);letter-spacing:.05em;color:var(--ink-3);white-space:nowrap}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{border-radius:14px;padding:9px 11px 10px;background:var(--inner);border-left:3px solid var(--line);animation:in .35s var(--ease)}
+.step.g{border-left-color:var(--good)}
+.step.r{border-left-color:var(--warn);background:#FDF7EC}
+.step.b{border-left-color:var(--bad);background:#FCF0EE}
+@keyframes in{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+.step-h{display:flex;align-items:center;gap:7px}
+.step-h b{font-size:13.5px;font-weight:650;flex:1;min-width:0}
+.w{flex:none;font:600 10px/1 var(--mono);letter-spacing:.03em;padding:4px 6px;border-radius:6px}
+.w.m{background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent-line)}
+.w.p{background:var(--group);color:var(--ink-2);border:1px solid var(--line)}
+.w.mp{background:linear-gradient(90deg,var(--accent-soft) 50%,var(--group) 50%);color:var(--ink-2);border:1px solid var(--line)}
+.fl{flex:none;width:18px;height:18px;border-radius:50%;font:700 11px/18px var(--sans);text-align:center;color:#fff}
+.fl.g{background:var(--good)} .fl.r{background:var(--warn)} .fl.b{background:var(--bad)}
+.sees{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11.5px;color:var(--ink-3)}
+.ctx{padding:1px 7px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+.ctx.keep{border-color:var(--good);color:var(--good)}
+.ctx.lost{border-color:var(--bad);color:var(--bad);text-decoration:line-through;background:var(--bad-soft)}
+.did{margin:6px 0 0;font-size:13px;line-height:1.55;color:var(--ink);text-wrap:pretty}
+.call{display:block;margin-top:6px;font-size:11.5px;line-height:1.5;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 8px;white-space:pre-wrap;word-break:break-word;color:var(--ink-2)}
+.fnote{margin:6px 0 0;font-size:12.5px;line-height:1.5;text-wrap:pretty}
+.step.r .fnote{color:var(--warn)}
+.step.b .fnote{color:var(--bad)}
+.step.g .fnote{color:var(--good)}
+.final{margin-top:12px;animation:in .4s var(--ease)}
+.reply{background:#fff;border:1.3px solid var(--line);border-radius:18px 18px 18px 4px;padding:11px 14px;font-size:14px;line-height:1.65;text-wrap:pretty}
+.reply small{display:block;font:500 10.5px/1.4 var(--mono);letter-spacing:.06em;color:var(--ink-3);margin-bottom:3px}
+.score{margin-top:10px;display:grid;gap:5px}
+.sc{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5;padding:6px 9px;border-radius:10px;background:var(--inner)}
+.sc .dot{flex:none;width:18px;height:18px;border-radius:50%;font:700 11px/18px var(--sans);text-align:center;color:#fff;margin-top:1px}
+.sc .dot.g{background:var(--good)} .sc .dot.a{background:var(--warn)} .sc .dot.b{background:var(--bad)} .sc .dot.n{background:#B4BBC9}
+.sc b{font-weight:650;white-space:nowrap}
+.sc span{color:var(--ink-2)}
+.wait{font-size:12.5px;color:var(--ink-3);padding:10px 4px}
+.note{margin:14px 6px 2px;padding:12px 14px;border-radius:14px;background:var(--card);font-size:13.5px;line-height:1.6;text-wrap:pretty;box-shadow:var(--sh-card)}
+.note b{color:var(--signal-ink)}
+
+/* 底座 */
+.base h3{margin:6px 0 8px;font:650 16px/1.35 var(--display)}
+.base p{margin:0 0 8px;font-size:13px;color:var(--ink-2);text-wrap:pretty}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12.5px;background:var(--inner);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.kv dt{color:var(--ink-3);font:500 11px/1.7 var(--mono)}
+.kv dd{margin:0;line-height:1.55}
+.kv dd code{font-size:12px}
+.ba{display:grid;gap:6px}
+.ba div{border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.55}
+.ba .before{background:var(--bad-soft)}
+.ba .after{background:var(--good-soft)}
+.ba i{display:block;font-style:normal;font:600 10.5px var(--mono);letter-spacing:.05em;margin-bottom:3px}
+.ba .before i{color:var(--bad)} .ba .after i{color:var(--good)}
+.ba code{font-size:11.5px;word-break:break-word}
+.checks{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:12.5px}
+.checks li{display:flex;gap:7px;line-height:1.5}
+.checks li::before{content:"✓";flex:none;color:var(--good);font-weight:700}
+.mini-h{font:500 10.5px var(--mono);letter-spacing:.06em;color:var(--ink-3);margin:8px 0 4px}
+
+/* 表格 */
+.tbl-wrap{overflow-x:auto;border-radius:22px;background:var(--card);box-shadow:var(--sh-card)}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line-2);font-size:13.5px;line-height:1.55}
+thead th{font:600 14px/1.3 var(--display);background:var(--inner)}
+tbody th{font-weight:650;width:160px}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+td .cell{display:flex;gap:8px;align-items:flex-start;text-wrap:pretty}
+.dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;font:700 11px/18px var(--sans);text-align:center;color:#fff}
+.dot.g{background:var(--good)} .dot.a{background:var(--warn)} .dot.b{background:var(--bad)}
+
+/* 建議 */
+.verdict{background:var(--ink);color:#fff;border-radius:22px;padding:22px 22px 24px;box-shadow:var(--sh-panel)}
+.verdict .eyebrow{color:rgba(255,255,255,.7)}
+.verdict .big{margin:10px 0 16px;font:650 18px/1.6 var(--display);text-wrap:pretty}
+.vgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:start}
+@media (max-width:860px){.vgrid{grid-template-columns:1fr}}
+.vflow{display:flex;flex-direction:column}
+.vnode{border-radius:14px;padding:9px 12px;font-size:13px;line-height:1.5;background:rgba(255,255,255,.08);border:1.3px solid rgba(255,255,255,.22)}
+.vnode b{display:block;font-size:14px}
+.vnode.main{border:2px solid #8EA2F0;background:rgba(142,162,240,.14)}
+.vnode .side{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.vnode .side span{font-size:12px;padding:4px 9px;border-radius:9px;background:#fff;color:var(--ink);font-weight:600}
+.vnode .skills{margin-top:6px;font-size:12px;color:rgba(255,255,255,.75)}
+.varr{height:18px;position:relative}
+.varr::before{content:"";position:absolute;left:50%;top:2px;bottom:5px;width:1.5px;background:rgba(255,255,255,.45)}
+.varr::after{content:"";position:absolute;left:calc(50% - 4px);bottom:1px;border:4.5px solid transparent;border-top:6px solid rgba(255,255,255,.45);border-bottom:0}
+.verdict ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:v}
+.verdict li{display:flex;gap:12px;font-size:14px;line-height:1.65;color:rgba(255,255,255,.88);text-wrap:pretty}
+.verdict li::before{counter-increment:v;content:counter(v);flex:none;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.14);font:600 12px/24px var(--mono);text-align:center;margin-top:1px}
+.verdict li b{color:#fff}
+footer{margin-top:40px;font-size:12.5px;color:var(--ink-2);text-wrap:pretty}
+@media (max-width:600px){.wrap{padding:24px 16px 60px}.panel{padding:10px;border-radius:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">AI 筆電選購助手 · 代理 3.0 方案對照 · 2026-12-21</p>
+  <h1>兩套 3.0：專家團隊，還是主代理＋技能包</h1>
+  <p class="lead">目標是<b>回覆更好</b>：查得準、問得到人、說法對得上資料、讓他覺得被理解。兩套都高度模組化，差別只在一件事：<b>由一個腦袋統籌，還是由一組專家分工</b>。現況 2.0 放在旁邊當參照。</p>
+  <p class="pill-note">這頁比的是<b>回覆品質</b>，不比快慢、回合數或花費。</p>
+</header>
+
+<section aria-labelledby="s1">
+  <p class="eyebrow">一、兩套長什麼樣</p>
+  <h2 class="sec-h" id="s1">架構與模組</h2>
+  <p class="sec-sub">每個方塊都是一個模組，點一下就在下面看到它的「包」：說明寫什麼、有哪些工具、交出什麼、拿什麼題目測它，以及它在兩套裡各自怎麼跑。</p>
+  <div class="legend">
+    <span><i class="sw m"></i>獨立的模型（專家）</span>
+    <span><i class="sw p"></i>程式</span>
+    <span><i class="sw s"></i>技能包：主代理要用時才翻開的說明＋專用工具</span>
+  </div>
+  <div class="grid2">
+    <article class="card">
+      <div class="arch-head"><h3>方案一 · 專家團隊</h3><span class="k">多個腦袋分工</span></div>
+      <p class="one">規劃者看完畫像，把這輪拆成幾件事，各派給一個專家；每個專家有自己的說明和工具，只看得到交到它手上的簡報。</p>
+      <div class="flow" id="flow1">
+        <div class="end">用戶說一句話</div>
+        <div class="arr" aria-hidden="true"></div>
+        <button class="mod" type="button" data-mod="portrait"><span class="tag">專家</span><b>畫像專家</b><span>更新「這個人」</span></button>
+        <div class="arr" aria-hidden="true"></div>
+        <button class="mod" type="button" data-mod="plan"><span class="tag">專家</span><b>規劃者</b><span>定這輪目標、派工、給每個專家寫簡報</span></button>
+        <div class="arr" aria-hidden="true"></div>
+        <p class="fan">依計畫派給（可同時、可再派）</p>
+        <div class="experts">
+          <button class="mod" type="button" data-mod="needs"><b>需求與權重</b><span>專家</span></button>
+          <button class="mod" type="button" data-mod="query"><b>查詢</b><span>專家＋程式</span></button>
+          <button class="mod p" type="button" data-mod="pool"><b>評分與候選池</b><span>程式</span></button>
+          <button class="mod" type="button" data-mod="compare"><b>比較</b><span>專家</span></button>
+          <button class="mod" type="button" data-mod="kb"><b>知識</b><span>專家</span></button>
+          <button class="mod" type="button" data-mod="ask"><b>追問</b><span>專家</span></button>
+          <button class="mod" type="button" data-mod="recommend"><b>推薦</b><span>專家</span></button>
+        </div>
+        <div class="arr" aria-hidden="true"></div>
+        <button class="mod" type="button" data-mod="write"><span class="tag">專家</span><b>寫作者</b><span>把各專家交回的結果寫成文字＋卡片</span></button>
+        <div class="arr" aria-hidden="true"></div>
+        <button class="mod" type="button" data-mod="review"><span class="tag">程式＋專家</span><b>審稿</b><span>核對事實、看有沒有答到、像不像懂他</span></button>
+        <p class="loopback">↺ 不過 → 退回寫作者或規劃者</p>
+        <div class="arr" aria-hidden="true"></div>
+        <div class="end out">回覆＋卡片</div>
+      </div>
+      <p class="cap">每個藍框是一個獨立的模型，各自只看得到自己拿到的東西。好處是專心；代價是交接時可能丟東西。</p>
+    </article>
+
+    <article class="card">
+      <div class="arch-head"><h3>方案二 · 主代理＋技能包</h3><span class="k">一個腦袋統籌</span></div>
+      <p class="one">一個主代理看得到整段對話和畫像，自己寫計畫、自己執行；要用哪種能力就翻開那個技能包。寫完交給獨立的審稿。</p>
+      <div class="flow" id="flow2">
+        <div class="end">用戶說一句話</div>
+        <div class="arr" aria-hidden="true"></div>
+        <div class="brain">
+          <div class="brain-h"><b>主代理</b><span class="tag">一個模型</span></div>
+          <p class="brain-sees">看得到：整段對話、用戶畫像、自己的計畫、查過的結果</p>
+          <button class="mod" type="button" data-mod="plan"><span class="tag">內建</span><b>先寫計畫</b><span>這輪目標和步驟，存後台；執行中可以改</span></button>
+          <p class="shelf-h">技能包（要用才翻開）</p>
+          <div class="shelf">
+            <button class="skill" type="button" data-mod="portrait">畫像</button>
+            <button class="skill" type="button" data-mod="needs">需求與權重</button>
+            <button class="skill" type="button" data-mod="query">查詢</button>
+            <button class="skill p" type="button" data-mod="pool">評分與候選池</button>
+            <button class="skill" type="button" data-mod="compare">比較</button>
+            <button class="skill" type="button" data-mod="kb">知識</button>
+            <button class="skill" type="button" data-mod="ask">追問</button>
+            <button class="skill" type="button" data-mod="recommend">推薦</button>
+            <button class="skill" type="button" data-mod="write">表達與卡片</button>
+          </div>
+        </div>
+        <div class="arr" aria-hidden="true"></div>
+        <button class="mod" type="button" data-mod="review"><span class="tag">程式＋專家</span><b>審稿</b><span>獨立的眼睛：核對事實、看有沒有答到、像不像懂他</span></button>
+        <p class="loopback">↺ 不過 → 退回主代理修改</p>
+        <div class="arr" aria-hidden="true"></div>
+        <div class="end out">回覆＋卡片</div>
+      </div>
+      <p class="cap">只有一個腦袋，所以不會在交接時丟東西；代價是所有判斷都壓在它身上，資料查得多時容易被帶著走。</p>
+    </article>
+  </div>
+
+  <article class="card inspector" id="insp" aria-live="polite"></article>
+</section>
+
+<section aria-labelledby="s2">
+  <p class="eyebrow">二、跑一次看看</p>
+  <h2 class="sec-h" id="s2">同一句話，三套各跑一次</h2>
+  <p class="sec-sub">每一步寫出：誰在做、它看得到什麼（紅色劃掉＝交接時沒傳過去）、做了什麼。最後是用戶真正看到的回覆，以及照「查得準、問到人、懂這個人、說法一致」打的分。機型和數字是示意；四句話各自凸顯一種差別。</p>
+  <div class="panel">
+    <div class="player-top">
+      <div class="chips" id="scChips" role="group" aria-label="選一句話"></div>
+      <div class="ctrls">
+        <button class="btn-sec" id="prevBtn" type="button">上一步</button>
+        <button class="btn-primary" id="nextBtn" type="button">下一步</button>
+        <button class="btn-sec" id="allBtn" type="button">全部顯示</button>
+        <span class="stepno" id="stepNo"></span>
+      </div>
+    </div>
+    <p class="ctxline" id="ctxLine"></p>
+    <div class="say"><div class="bubble" id="bubble"></div></div>
+    <div class="grid3" id="lanes"></div>
+    <p class="note" id="scNote"></p>
+  </div>
+</section>
+
+<section aria-labelledby="s3">
+  <p class="eyebrow">三、兩套共用的底座</p>
+  <h2 class="sec-h" id="s3">不管選哪套都要做的四件事</h2>
+  <p class="sec-sub">上面播放裡「查得準」「說法一致」的進步，大多來自這四件，不是來自選哪套架構。</p>
+  <div class="grid4">
+    <article class="card base">
+      <p class="eyebrow">欄位目錄</p>
+      <h3>每一欄寫清楚意思、單位、值怎麼寫</h3>
+      <dl class="kv">
+        <dt>欄名</dt><dd><code>dual_load_noise_db</code></dd>
+        <dt>意思</dt><dd>處理器和顯卡同時滿載時的噪音</dd>
+        <dt>單位</dt><dd>分貝，越低越安靜</dd>
+        <dt>範圍</dt><dd>一萬內最低 37.9，中位數 44.3</dd>
+        <dt>用戶說法</dt><dd>吵、安靜、風扇聲</dd>
+      </dl>
+      <dl class="kv">
+        <dt>欄名</dt><dd><code>brand</code></dd>
+        <dt>值的寫法</dt><dd>华硕、惠普、联想、ThinkPad…（資料是簡體原樣）</dd>
+        <dt>同義詞</dt><dd>華碩＝ASUS＝华硕；華碩含 ROG</dd>
+      </dl>
+    </article>
+    <article class="card base">
+      <p class="eyebrow">專用查詢工具</p>
+      <h3>不再讓模型自己寫 SQL</h3>
+      <div class="ba">
+        <div class="before"><i>2.0 現在</i>模型寫 <code>WHERE brand = '華碩'</code> → 0 台，沒有人發現，回覆說「沒有」</div>
+        <div class="after"><i>3.0</i><code>search_laptops({條件:[["brand","=","華碩"]]})</code> → 程式：「沒有『華碩』，同義詞對到『华硕』，已改用」→ 74 台</div>
+        <div class="after"><i>3.0</i>欄名寫錯 → 程式：「沒有 noise_db，你是不是要 dual_load_noise_db（雙烤噪音）？」</div>
+      </div>
+    </article>
+    <article class="card base">
+      <p class="eyebrow">回覆前審稿</p>
+      <h3>程式核對事實，另一個模型看有沒有懂他</h3>
+      <p class="mini-h">程式核對</p>
+      <ul class="checks"><li>每個數字都對得上資料</li><li>提到的機型存在、在候選池裡</li><li>文字提到的機型和右邊名次一致</li><li>卡片格式正確</li></ul>
+      <p class="mini-h">審稿模型照清單看</p>
+      <ul class="checks"><li>他問的每件事都回到了</li><li>接住了畫像裡的新事實</li><li>像好店員說話，不像規格表</li></ul>
+    </article>
+    <article class="card base">
+      <p class="eyebrow">評測題</p>
+      <h3>用同一批題目量「回覆有沒有變好」</h3>
+      <p>每題是一段真實對話，加上好回覆的標準。例：</p>
+      <dl class="kv">
+        <dt>題目</dt><dd>「之前那台用三年就又燙又吵……」</dd>
+        <dt>好回覆</dt><dd>接住被燙怕了；問上一台怎麼用；說安靜要有分貝根據</dd>
+        <dt>評分</dt><dd>推薦對不對、問出真實需求、讓他覺得被理解</dd>
+      </dl>
+      <p>改任何一個模組，就整批重跑一次。</p>
+    </article>
+  </div>
+</section>
+
+<section aria-labelledby="s4">
+  <p class="eyebrow">四、優缺點</p>
+  <h2 class="sec-h" id="s4">逐項對照</h2>
+  <p class="sec-sub">綠＝好、黃＝普通、紅＝差。表格可以左右滑。</p>
+  <div class="tbl-wrap"><table id="cmpTable"></table></div>
+</section>
+
+<section aria-labelledby="s5">
+  <div class="verdict">
+    <p class="eyebrow">五、我的建議</p>
+    <h2 class="sec-h" id="s5" style="color:#fff;margin-top:8px">方案二當骨架，只把「查詢」和「審稿」做成獨立專家</h2>
+    <p class="big">第一目標是讓用戶覺得被理解，這需要一個看得到全局的腦袋。查詢和審稿正好相反：最好不被對話帶著走。</p>
+    <div class="vgrid">
+      <div class="vflow" aria-label="建議的架構">
+        <div class="vnode">用戶說一句話</div>
+        <div class="varr" aria-hidden="true"></div>
+        <div class="vnode main"><b>主代理</b>看整段對話＋畫像，寫計畫，翻開技能包
+          <div class="skills">畫像 · 需求與權重 · 評分與候選池 · 比較 · 知識 · 追問 · 推薦 · 表達與卡片</div>
+          <div class="side"><span>⇄ 查詢專家（獨立）</span></div>
+        </div>
+        <div class="varr" aria-hidden="true"></div>
+        <div class="vnode"><b>審稿（獨立）</b>不過就退回主代理</div>
+        <div class="varr" aria-hidden="true"></div>
+        <div class="vnode">回覆＋卡片</div>
+      </div>
+      <ol>
+        <li><span><b>主代理保住「懂這個人」</b>：播放 A 裡，「會用很久」只有一個腦袋看全局時才不會丟。</span></li>
+        <li><span><b>查詢拆出去</b>：播放 D 裡，查很多資料時，獨立專家把過程關在自己的空間，主代理只拿結論，回覆不會變成規格表。它的輸入輸出很清楚，拆出去不會丟東西。</span></li>
+        <li><span><b>審稿一定獨立</b>：要用新的眼睛看；播放 A、B 裡，漏答和說法打架都是它攔下的。</span></li>
+        <li><span><b>兩套都做成開關</b>，先做共用底座和評測題，再用同一批題目比過才定。以上的好壞都是推算，還沒驗證。</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>
+  依據：v2.1.29 程式與開發庫（2026-12-21 唯讀查詢：品牌寫「华硕」、寫「華碩」查到 0 台；一萬內華碩 OLED 21 台；雙烤噪音最低 37.9、中位數 44.3 分貝）、2026-12-13 追問統計。開發庫啟用的資料手冊是舊版，沒寫「照資料的寫法查」這條。兩套 3.0 都是提案，沒做、沒測；播放裡的步驟、機型與數字是示意，用來看兩套的差別。
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- 模組 ---------- */
+  var MODS = {
+    portrait: { name: "用戶畫像", who: "模型", one: "記住「這個人」，不只是規格條件。其他模組都從這裡知道他是誰。",
+      doc: ["記六類：身分、現在的機器、痛點、使用場景、在意的事、還不確定的事", "每一條都附用戶原話當證據；推測要標「把握低」", "新的話和舊的矛盾時，改舊的並留下理由", "只記他說的或明顯推得出的，不替他編"],
+      tools: ["update_portrait({條目: [{類別, 內容, 證據, 把握}]})"],
+      io: "這一句＋目前畫像 → 畫像的改動",
+      test: "「之前那台用三年就又燙又吵」→ 要記：痛點＝散熱和噪音；線索＝一台會用很久",
+      p1: "獨立的「畫像專家」，是第一棒，看得到整段對話。", p2: "主代理翻開這個技能包自己記。" },
+    plan: { name: "規劃", who: "模型", one: "先想清楚這輪要達成什麼、缺什麼資料、要找哪幾個模組，再動手。",
+      doc: ["這輪目標從四種起點組合：回答、追問、推薦、比較", "什麼時候資料算夠：畫像的空缺會不會讓推薦差很多", "每一步寫做什麼、找誰、為什麼", "做完回頭檢查：目標達成了嗎？他問的每件事都排進去了嗎？"],
+      tools: ["write_plan({目標, 步驟: [{做什麼, 找誰, 為什麼}]})", "（方案一另有）brief({給誰, 要做什麼, 相關的畫像條目})"],
+      io: "畫像＋局面 → 這輪計畫（存後台給你看）",
+      test: "一句話裡要推薦、也問 OLED 會不會烙印 → 計畫必須兩件都排進去",
+      p1: "專職的「規劃者」：派專家，並給每個專家寫簡報；簡報漏寫的，專家就不知道。", p2: "主代理自己寫計畫（同一個工具，一樣存後台），執行中可以改。" },
+    needs: { name: "需求與權重", who: "模型提出、程式檢查", one: "把畫像翻成系統看得懂的需求和權重改動；程式檢查合不合法再套用。",
+      doc: ["明確條件和模糊偏好怎麼分（「預算一萬」是條件，「輕一點」是偏好）", "七項權重各代表什麼（由程式照目前設定自動填，不手寫）", "用戶手動調過或鎖住的不能動"],
+      tools: ["propose_changes({需求: [...], 權重: {...}}) → 程式檢查範圍和衝突，不合法就退回並說原因"],
+      io: "畫像 → 需求與權重的改動",
+      test: "「輕一點」→ 記成偏好、調高便攜；不能當成必要條件把 1.5 公斤以上全刪掉",
+      p1: "獨立專家，只看規劃者給的簡報。", p2: "技能包。" },
+    query: { name: "資料查詢", who: "模型＋程式", one: "把一個資料問題查準：照欄位目錄找欄、照資料的寫法填值，程式檢查並核對結果。",
+      doc: ["先查欄位目錄，再查資料", "值要照目錄的寫法（目錄附同義詞）", "查到 0 台時先懷疑條件寫法，不要直接說「沒有」", "每個重點附單位和來源欄", "各種用途看哪個數字（算圖、AI 畫圖、遊戲…）寫在這裡"],
+      tools: ["find_columns(關鍵字) → 欄名、意思、單位、值的寫法、同義詞", "search_laptops({條件: [[欄, 比較, 值]], 排序, 筆數}) → 程式先驗欄名和值", "get_specs(ids, 欄[])"],
+      io: "一個資料問題 → 查準的事實（附單位、來源欄）",
+      test: "「華碩的 OLED」→ brand 要用「华硕」、panel_type 要用「OLED」；不能回「沒有」",
+      p1: "獨立的「查詢專家」，在自己的空間裡查，只交回結論。", p2: "技能包。（建議版：拆成獨立專家）" },
+    pool: { name: "評分與候選池", who: "程式", one: "算分、排名、主／次候選池，並算出局面：第一名是誰、誰最可能翻盤、兩台用真實單位差在哪。",
+      doc: ["（全部由程式照目前設定自動產生）分數怎麼算、0～100 是什麼意思、不含價格", "主／次候選池的規則"],
+      tools: ["pool_state() → 前幾名、各池台數", "rival() → 誰最可能翻盤", "diff(a, b) → 兩台用真實單位差在哪"],
+      io: "需求、權重 → 名次與局面",
+      test: "調高安靜後第一名換人 → 要說得出換成誰、差幾分貝",
+      p1: "程式，規劃者或專家呼叫。", p2: "程式，主代理呼叫。" },
+    compare: { name: "比較", who: "模型＋程式", one: "從「對你來說」講兩三台的差別，用真實單位，不講分數。",
+      doc: ["先講他在意的那幾項", "用公斤、小時、分貝，不講分數", "一次最多三個差別，並說代價"],
+      tools: ["compare(ids, 面向[]) → 每項的真實數值與差距"],
+      io: "2～4 台＋畫像 → 對這個人的差別",
+      test: "他在意噪音 → 第一句就講滿載噪音差多少",
+      p1: "獨立專家。", p2: "技能包。" },
+    kb: { name: "知識", who: "程式查、模型讀", one: "名詞、技術比較、軟體需求、購買常識，查知識庫，不憑印象。",
+      doc: ["哪些問題一定要查", "回答附條目編號", "把知識和這個人的用法連起來"],
+      tools: ["search_knowledge(問題) → 條目"],
+      io: "問題 → 條目＋一句白話答案",
+      test: "「OLED 會不會烙印」→ 要查；他寫程式時要連到「畫面很久不動」",
+      p1: "獨立專家，只看簡報裡的問題。", p2: "技能包。" },
+    ask: { name: "追問", who: "模型", one: "照畫像的空缺挑最值得問的一題：先問人，再問機器。",
+      doc: ["先問人：現在用什麼、哪裡不滿意、給誰用、念什麼科系", "一次一題，說為什麼問", "題目從畫像的空缺和局面來", "給 2～4 個選項，最後一個讓他自己說"],
+      tools: ["propose_question({題目, 為什麼問, 選項[], 補哪個空缺})"],
+      io: "畫像空缺＋局面 → 最值得問的一題",
+      test: "「我是大學生，預算五千」→ 好題目是問科系或會用的軟體，不是「螢幕要幾吋」",
+      p1: "獨立專家，看簡報和畫像的空缺。", p2: "技能包。" },
+    recommend: { name: "推薦", who: "模型", one: "推薦哪幾台、為什麼適合他、代價是什麼。",
+      doc: ["每一台都要引用至少一條畫像和一條查到的事實", "要說代價：這台哪裡不如另一台", "次候選池的好機器可以提，但要說得放寬什麼"],
+      tools: ["recommend({ids, 對你來說為什麼, 代價})"],
+      io: "局面＋畫像 → 推薦與理由",
+      test: "理由不能只說「性能強」，要說「剪 4K 不卡」這種對他的意思",
+      p1: "獨立專家，看簡報和查詢結果。", p2: "技能包。" },
+    write: { name: "表達與卡片", who: "模型", one: "先回應他說的，再講結果；選對卡片、照格式交。",
+      doc: ["先接住他說的，再給結論", "文字提到誰，右邊就要排得到誰", "選卡規則表：什麼情況用哪張", "輸出格式（卡片才顯示得出來）"],
+      tools: ["reply({文字, 卡片[]})"],
+      io: "計畫的結果 → 文字＋卡片",
+      test: "他問了兩件事 → 兩件都要在文字裡回到",
+      p1: "獨立的「寫作者」，只看各專家交回的結果，要負責把它們合在一起。", p2: "主代理自己寫，翻開這個技能包看選卡規則和格式。" },
+    review: { name: "審稿", who: "程式＋模型", one: "回覆送出前，用一雙新的眼睛看：事實對不對、有沒有答到、像不像懂他。",
+      doc: ["程式核對：數字對得上資料、機型存在且在池裡、文字提到的機型和右邊名次一致、卡片格式對", "審稿模型照清單看：每件事都回到了嗎、接住畫像裡的新事實了嗎、像好店員嗎", "退回時要說哪裡不對、退回給誰"],
+      tools: ["check_facts(回覆) → 對不上的地方", "review(回覆, 畫像, 這一句) → 通過，或退回＋原因"],
+      io: "回覆草稿 → 通過，或退回並說哪裡不對",
+      test: "草稿寫「最安靜的是 A 機」，資料是 B 機 41、A 機 47 分貝 → 必須退回",
+      p1: "獨立。", p2: "獨立（兩套一樣）。" }
+  };
+
+  var insp = document.getElementById("insp");
+  function showMod(id) {
+    var m = MODS[id];
+    document.querySelectorAll("[data-mod]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mod === id ? "true" : "false"); });
+    insp.innerHTML =
+      '<div class="insp-h"><h3>' + esc(m.name) + '</h3><span class="who">' + esc(m.who) + "</span></div>" +
+      '<p class="insp-one">' + esc(m.one) + "</p>" +
+      '<div class="insp-grid"><div>' +
+        '<div class="box"><h4>說明寫什麼</h4><ul>' + m.doc.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul></div>" +
+        '<div class="box"><h4>測試題</h4><p>' + esc(m.test) + "</p></div>" +
+      "</div><div>" +
+        '<div class="box"><h4>專用工具</h4>' + m.tools.map(function (t) { return "<code>" + esc(t) + "</code>"; }).join("") + "</div>" +
+        '<div class="box"><h4>輸入 → 輸出</h4><p>' + esc(m.io) + "</p></div>" +
+      "</div></div>" +
+      '<div class="where"><div class="box"><h4>在方案一裡</h4><p>' + esc(m.p1) + '</p></div><div class="box"><h4>在方案二裡</h4><p>' + esc(m.p2) + "</p></div></div>";
+  }
+  document.querySelectorAll("[data-mod]").forEach(function (b) { b.addEventListener("click", function () { showMod(b.dataset.mod); }); });
+  showMod("query");
+
+  /* ---------- 播放 ---------- */
+  function st(a, w, f, did, o) { o = o || {}; return { a: a, w: w, f: f, did: did, sees: o.sees || [], keep: o.keep || [], lost: o.lost || [], code: o.code || "", note: o.note || "" }; }
+  var LANES = [
+    { k: "v2", name: "2.0 現況", tag: "參照", ref: true },
+    { k: "p1", name: "方案一 · 專家團隊", tag: "提案" },
+    { k: "p2", name: "方案二 · 主代理＋技能包", tag: "提案" }
+  ];
+  var SC = [
+    {
+      key: "a", chip: "懂這個人", say: "之前那台用三年就變得又燙又吵，這次不想再這樣。預算一萬，主要剪 vlog。",
+      note: "差在「會用很久」這條線索：方案一的規劃者寫簡報時沒寫進去，查詢專家就沒去查記憶體能不能加；方案二只有一個腦袋，計畫自己多排了一步。2.0 沒有審稿，「A 機很安靜」這種沒根據的話會直接送到用戶眼前。",
+      v2: { steps: [
+        st("代理", "m", "g", "記需求：預算一萬（必要條件）、剪片；「又燙又吵」記成偏好；調高散熱、安靜、性能權重", { sees: ["整段對話", "7 本手冊", "狀態"] }),
+        st("代理", "m", "g", "查候選池前幾名，再用 SQL 查前三台的噪音", { code: "SELECT name, dual_load_noise_db FROM agent_laptops WHERE id IN (…)" }),
+        st("代理", "m", "r", "寫回覆：推薦 A 機，說它「效能強也很安靜」；追問「你比較在意螢幕還是性能？」", { note: "A 機是分數第一，不是最安靜的；「用三年」沒接到；追問問的是機器" }),
+        st("程式", "p", "r", "三道檢查：意圖交了、新資訊記了 → 送出", { note: "說法對不對得上資料，不在檢查範圍" })
+      ], reply: "被燙怕了真的很煩！照你的預算和剪片需求，A 機效能強也很安靜，很適合你。想再確認一下：你比較在意螢幕還是性能？",
+        score: [["查得準", "a", "「很安靜」沒有數字根據"], ["問到人", "b", "問的是機器的格子"], ["懂這個人", "a", "接住燙和吵，沒接「用三年」"], ["說法一致", "b", "A 機其實比 B 機吵 6 分貝"]] },
+      p1: { steps: [
+        st("畫像專家", "m", "g", "記三條：痛點＝散熱和噪音（證據：又燙又吵）；線索＝一台會用很久（證據：用三年）；場景＝剪 vlog", { sees: ["整段對話", "畫像說明"] }),
+        st("規劃者", "m", "g", "計畫：記需求與權重 → 查安靜又能剪片的 → 先問一題再推薦；同時派查詢專家和追問專家", { sees: ["畫像", "局面", "規劃說明"] }),
+        st("規劃者寫簡報", "m", "r", "給查詢專家的簡報只寫了要查什麼", { keep: ["預算一萬", "剪 vlog", "要安靜"], lost: ["會用很久"], note: "交接丟了「會用很久」，查詢專家就不會去查記憶體能不能加" }),
+        st("查詢專家", "mp", "g", "找欄位「噪音」→ dual_load_noise_db（雙烤噪音，分貝）；照它由低到高查，程式核對數字", { sees: ["簡報", "查詢說明", "欄位目錄"], code: 'search_laptops({條件:[["price","≤",10000]], 排序:"dual_load_noise_db 由低到高"})' }),
+        st("追問專家", "m", "g", "題目：「上一台主要拿來做什麼，才會燙成那樣？」理由：知道怎麼用，才知道要多安靜、多涼", { sees: ["簡報", "畫像的空缺", "追問說明"] }),
+        st("寫作者", "m", "g", "寫草稿：先接住被燙怕了，再講最安靜的兩台，最後問一題", { sees: ["計畫", "各專家交回的結果", "畫像摘要"] }),
+        st("審稿", "mp", "g", "數字都對得上資料、有接住痛點 → 通過", { sees: ["草稿", "資料", "畫像"] })
+      ], reply: "被燙怕了很能理解，這次我把安靜放前面。一萬內雙烤最安靜的是 B 機，大約 41 分貝；A 機剪片快一些，但會到 47 分貝。先問一題：上一台主要拿來做什麼，才會燙成那樣？",
+        score: [["查得準", "g", "有欄位目錄，數字核對過"], ["問到人", "g", "問上一台怎麼用"], ["懂這個人", "a", "「會用很久」在交接時丟了"], ["說法一致", "g", "審稿核對過"]] },
+      p2: { steps: [
+        st("主代理 · 畫像", "m", "g", "記三條：痛點＝散熱和噪音；線索＝一台會用很久；場景＝剪 vlog", { sees: ["整段對話", "畫像", "畫像說明"] }),
+        st("主代理 · 寫計畫", "m", "g", "記需求 → 查安靜又能剪片的 → 查記憶體能不能加 → 先問一題（存後台）", { note: "看得到「用三年」，計畫自己多排了一步" }),
+        st("主代理 · 查詢", "mp", "g", "找欄位「噪音、記憶體上限」→ dual_load_noise_db（分貝）、memory_max_gb；程式核對數字", { sees: ["整段對話", "畫像", "查詢說明", "欄位目錄"], code: 'search_laptops({條件:[["price","≤",10000]], 排序:"dual_load_noise_db 由低到高", 欄:["memory_max_gb"]})' }),
+        st("主代理 · 追問", "m", "g", "題目：「上一台主要拿來做什麼，才會燙成那樣？」"),
+        st("主代理 · 表達與卡片", "m", "g", "寫回覆，附需求對照卡"),
+        st("審稿", "mp", "g", "數字都對得上資料、有接住痛點 → 通過", { sees: ["草稿", "資料", "畫像"] })
+      ], reply: "被燙怕了很能理解，這次我把安靜放前面。一萬內雙烤最安靜的是 B 機，大約 41 分貝，記憶體之後還能加到 32GB，用很多年也不怕不夠。先問一題：上一台主要拿來做什麼，才會燙成那樣？",
+        score: [["查得準", "g", "有欄位目錄，數字核對過"], ["問到人", "g", "問上一台怎麼用"], ["懂這個人", "g", "接住了「會用很久」"], ["說法一致", "g", "審稿核對過"]] }
+    },
+    {
+      key: "b", chip: "一句話好幾件事", say: "預算一萬，想要華碩的 OLED。順便問一下 OLED 會不會烙印？我主要寫程式。",
+      note: "兩套都靠專用查詢工具把「華碩」換成資料裡的「华硕」，這是底座的功勞。差別在後面：方案一每件事都有專家負責，一次就全答到，但沒人把「寫程式」和「烙印」連起來；方案二一個腦袋顧四件事，第一次漏了烙印，靠審稿攔下，補的時候自然連上了。",
+      v2: { steps: [
+        st("代理", "m", "g", "記需求：預算一萬、華碩、OLED、寫程式", { sees: ["整段對話", "7 本手冊", "狀態"] }),
+        st("代理", "m", "b", "用 SQL 查華碩 OLED → 0 台", { code: "SELECT … WHERE brand = '華碩' AND panel_type = 'OLED' AND price <= 10000", note: "資料裡品牌寫「华硕」；開發庫啟用的資料手冊是舊版，沒提醒要照資料的寫法查" }),
+        st("代理", "m", "g", "查知識庫「OLED 烙印」"),
+        st("代理", "m", "b", "寫回覆：烙印放心；一萬內沒有華碩的 OLED", { note: "把查錯的 0 台當成事實告訴用戶" }),
+        st("程式", "p", "r", "三道檢查 → 送出", { note: "查詢結果對不對，不在檢查範圍" })
+      ], reply: "OLED 正常使用不太會烙印，放心。不過一萬內目前沒有華碩的 OLED 機型，要不要看看其他品牌？",
+        score: [["查得準", "b", "其實有 21 台"], ["每件事都回到", "g", "兩件都回了"], ["把事情連起來", "b", "沒提寫程式畫面久不動的事"], ["說法一致", "b", "「沒有」和資料不符"]] },
+      p1: { steps: [
+        st("畫像專家", "m", "g", "記：寫程式、偏好華碩、要 OLED；待回答：OLED 會不會烙印", { sees: ["整段對話", "畫像說明"] }),
+        st("規劃者", "m", "g", "計畫：三件事分給三個專家同時做 —— 查詢專家查華碩 OLED、知識專家查烙印、推薦專家等結果挑", { note: "每件事都有人負責" }),
+        st("查詢專家", "mp", "g", "程式回：brand 沒有「華碩」，目錄的同義詞對到「华硕」，已改用 → 21 台", { sees: ["簡報", "查詢說明", "欄位目錄"], code: 'search_laptops({條件:[["brand","=","華碩"],["panel_type","=","OLED"],["price","≤",10000]]})' }),
+        st("知識專家", "m", "g", "條目：長時間顯示同一個畫面才容易烙印；建議深色主題、自動隱藏工作列", { sees: ["簡報：OLED 會不會烙印", "知識庫"], lost: ["寫程式"] }),
+        st("推薦專家", "m", "g", "挑兩台：螢幕最好的 X、最輕的 Y", { sees: ["簡報", "查詢結果"] }),
+        st("寫作者", "m", "r", "機型一段、烙印一段，分開寫", { sees: ["各專家交回的結果"], note: "每個專家只看到自己那一塊，沒人把「寫程式＝畫面很久不動」和烙印連起來" }),
+        st("審稿", "mp", "g", "數字核對通過；審稿模型提醒「寫程式和烙印有關」→ 退回寫作者補一句 → 通過")
+      ], reply: "一萬內華碩的 OLED 有 21 台，我先挑兩台：螢幕最好的 X、最輕的 Y。烙印的話，長時間顯示同一個畫面才容易發生；你寫程式畫面常常很久不動，建議開深色主題、自動隱藏工作列。",
+        score: [["查得準", "g", "程式自動改成資料的寫法"], ["每件事都回到", "g", "一件一個專家，一次就答到"], ["把事情連起來", "a", "第一次沒連上，靠審稿補"], ["說法一致", "g", "審稿核對過"]] },
+      p2: { steps: [
+        st("主代理 · 畫像", "m", "g", "記：寫程式、偏好華碩、要 OLED；待回答：OLED 會不會烙印", { sees: ["整段對話", "畫像", "畫像說明"] }),
+        st("主代理 · 寫計畫", "m", "r", "計畫：查華碩 OLED → 推薦", { note: "一個腦袋同時顧四件事，計畫漏排了「烙印」那一問" }),
+        st("主代理 · 查詢", "mp", "g", "程式同樣改成「华硕」→ 21 台", { code: 'search_laptops({條件:[["brand","=","華碩"],["panel_type","=","OLED"],["price","≤",10000]]})' }),
+        st("主代理 · 推薦", "m", "g", "挑兩台：螢幕最好的 X、最輕的 Y"),
+        st("主代理 · 表達", "m", "r", "寫草稿，沒回答烙印"),
+        st("審稿", "mp", "g", "審稿模型：「用戶問了 OLED 會不會烙印，草稿沒回答」→ 退回主代理"),
+        st("主代理 · 知識", "m", "g", "補查烙印；因為看得到「寫程式」，直接連起來", { sees: ["整段對話", "畫像", "知識庫"] }),
+        st("審稿", "mp", "g", "→ 通過")
+      ], reply: "一萬內華碩的 OLED 有 21 台，先挑兩台：螢幕最好的 X、最輕的 Y。你問的烙印：長時間顯示同一個畫面才容易發生，寫程式剛好是這種用法，建議開深色主題、自動隱藏工作列。",
+        score: [["查得準", "g", "程式自動改成資料的寫法"], ["每件事都回到", "a", "第一次漏了，靠審稿補"], ["把事情連起來", "g", "同一個腦袋自然連上"], ["說法一致", "g", "審稿核對過"]] }
+    },
+    {
+      key: "c", chip: "問到人", say: "我是大學生，預算五千。",
+      note: "這一格兩套<b>一樣好</b>：進步來自「追問」這個模組的說明（先問人、再問機器），不是來自架構。這部分只改 2.0 的追問手冊也能先拿到。",
+      v2: { steps: [
+        st("代理", "m", "g", "記需求：預算五千；「大學生」沒有對應的欄位，只記在備註", { sees: ["整段對話", "7 本手冊", "狀態"] }),
+        st("代理", "m", "g", "看權重敏感度：便攜和性能最能改變前幾名"),
+        st("代理", "m", "r", "追問：「你比較在意輕薄還是性能？」", { note: "追問手冊叫它問「會不會讓推薦差很多」的事，所以只問機器的格子" }),
+        st("程式", "p", "g", "三道檢查 → 送出")
+      ], reply: "了解！大學生預算五千有不少選擇。想先確認：你比較在意輕薄好帶，還是性能強一點？",
+        score: [["問到人", "b", "問的是機器"], ["懂這個人", "a", "「大學生」只用來打招呼"], ["查得準", "n", "這輪沒查資料"]] },
+      p1: { steps: [
+        st("畫像專家", "m", "g", "記：身分＝大學生；空缺：科系、會用的軟體、現在用什麼", { sees: ["整段對話", "畫像說明"] }),
+        st("規劃者", "m", "g", "計畫：先問一題，不推薦"),
+        st("追問專家", "m", "g", "照說明「先問人，再問機器」→「你念什麼科系？平常會用到哪些軟體？」附選項", { sees: ["簡報", "畫像的空缺", "追問說明"] }),
+        st("寫作者", "m", "g", "寫草稿"),
+        st("審稿", "mp", "g", "→ 通過")
+      ], reply: "大學生預算五千，選擇不少。先問一個最影響推薦的：你念什麼科系，平常會用到哪些軟體？（文書上網／寫程式／設計剪片／打遊戲／我自己說）",
+        score: [["問到人", "g", "問科系和軟體"], ["懂這個人", "g", "從身分找空缺"], ["查得準", "n", "這輪沒查資料"]] },
+      p2: { steps: [
+        st("主代理 · 畫像", "m", "g", "記：身分＝大學生；空缺：科系、會用的軟體、現在用什麼", { sees: ["整段對話", "畫像", "畫像說明"] }),
+        st("主代理 · 寫計畫", "m", "g", "先問一題，不推薦"),
+        st("主代理 · 追問", "m", "g", "同一份追問說明 → 同一個題目，附選項"),
+        st("審稿", "mp", "g", "→ 通過")
+      ], reply: "大學生預算五千，選擇不少。先問一個最影響推薦的：你念什麼科系，平常會用到哪些軟體？（文書上網／寫程式／設計剪片／打遊戲／我自己說）",
+        score: [["問到人", "g", "問科系和軟體"], ["懂這個人", "g", "從身分找空缺"], ["查得準", "n", "這輪沒查資料"]] }
+    },
+    {
+      key: "d", chip: "要查很多資料", say: "我想用 Blender 算圖，也想跑本機 AI 畫圖，一萬內哪台顯卡最划算？",
+      note: "這一格<b>方案一比較好</b>：查很多資料時，獨立的查詢專家把過程關在自己的空間裡，只交回結論；方案二的主代理塞滿跑分表，第一次寫成了規格清單。這就是我建議方案二把「查詢」拆成獨立專家的原因。",
+      v2: { steps: [
+        st("代理", "m", "g", "記需求：預算一萬、算圖、AI 畫圖", { sees: ["整段對話", "7 本手冊", "狀態"] }),
+        st("代理", "m", "g", "找欄位「Blender」「顯示記憶體」"),
+        st("代理", "m", "r", "用 SQL 查了一次、再查、再查，自己判斷看哪個跑分", { note: "手冊沒寫算圖、AI 畫圖各看哪個數字，全靠模型自己猜" }),
+        st("代理", "m", "r", "寫回覆：列三台和一串跑分"),
+        st("程式", "p", "g", "三道檢查 → 送出")
+      ], reply: "幫你查了：X 機 Blender 跑分 1850、顯示記憶體 8GB；Y 機 2010、12GB；Z 機 1620、8GB。綜合來看 X 機最划算。",
+        score: [["查得準", "a", "看哪個數字靠猜"], ["好讀、像在跟他講話", "a", "一串跑分"], ["說法一致", "g", "數字是查來的"]] },
+      p1: { steps: [
+        st("畫像專家", "m", "g", "記：算圖、AI 畫圖、在意划算", { sees: ["整段對話", "畫像說明"] }),
+        st("規劃者", "m", "g", "派查詢專家：「一萬內，算圖和 AI 畫圖最划算的顯卡」"),
+        st("查詢專家", "mp", "g", "在自己的空間裡查了 6 次、算每塊錢換到的跑分，只交回結論：3 台、各一句為什麼", { sees: ["簡報", "查詢說明（含算圖、AI 畫圖各看哪個數字）", "欄位目錄"], note: "查詢說明可以寫很細；查詢過程不會塞進主對話" }),
+        st("推薦專家", "m", "g", "挑 X，備選 Y", { sees: ["簡報", "查詢專家的結論"] }),
+        st("寫作者", "m", "g", "寫草稿"),
+        st("審稿", "mp", "g", "數字核對 → 通過")
+      ], reply: "一萬內最划算的是 X 機：算圖比同價位快約三成，顯示記憶體 8GB，跑 AI 畫圖不會卡在記憶體不夠。如果想畫更大張的圖，Y 機多 1500 元換 12GB。",
+        score: [["查得準", "g", "說明寫清楚看哪個數字"], ["好讀、像在跟他講話", "g", "只交結論"], ["說法一致", "g", "審稿核對過"]] },
+      p2: { steps: [
+        st("主代理 · 畫像", "m", "g", "記：算圖、AI 畫圖、在意划算", { sees: ["整段對話", "畫像", "畫像說明"] }),
+        st("主代理 · 寫計畫", "m", "g", "查顯卡 → 算划算 → 推薦"),
+        st("主代理 · 查詢", "mp", "r", "查了 6 次，每次的跑分表都留在它的腦袋裡", { sees: ["整段對話", "畫像", "查詢說明", "6 張跑分表"], note: "主代理的空間塞滿跑分表，容易被帶著走" }),
+        st("主代理 · 表達", "m", "r", "資料都對，但寫成跑分清單"),
+        st("審稿", "mp", "g", "數字核對通過；審稿模型提醒「太像規格表」→ 退回改寫 → 通過")
+      ], reply: "X 機最划算：算圖比同價位快約三成，顯示記憶體 8GB，AI 畫圖夠用；想畫更大張，Y 機多 1500 元換 12GB。",
+        score: [["查得準", "g", "說明寫清楚看哪個數字"], ["好讀、像在跟他講話", "a", "第一次寫成清單，靠審稿改"], ["說法一致", "g", "審稿核對過"]] }
+    }
+  ];
+
+  var MARK = { g: "✓", a: "△", b: "✕", n: "–", r: "!" };
+  var chipsEl = document.getElementById("scChips"), lanesEl = document.getElementById("lanes");
+  var bubble = document.getElementById("bubble"), noteEl = document.getElementById("scNote"), ctxLine = document.getElementById("ctxLine");
+  var prevBtn = document.getElementById("prevBtn"), nextBtn = document.getElementById("nextBtn"), allBtn = document.getElementById("allBtn"), stepNo = document.getElementById("stepNo");
+  var cur = null, k = 0, maxK = 0;
+
+  SC.forEach(function (sc, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.k = sc.key;
+    b.innerHTML = "<em>" + String.fromCharCode(65 + i) + "</em>" + esc(sc.chip);
+    b.addEventListener("click", function () { load(sc.key, reduce ? -1 : 1); });
+    chipsEl.appendChild(b);
+  });
+
+  function stepHtml(s) {
+    var w = s.w === "m" ? "模型" : s.w === "p" ? "程式" : "模型＋程式";
+    var sees = "";
+    if (s.sees.length || s.keep.length || s.lost.length) {
+      sees = '<div class="sees">' + (s.keep.length || s.lost.length ? "簡報：" : "看得到：") +
+        s.sees.map(function (c) { return '<span class="ctx">' + esc(c) + "</span>"; }).join("") +
+        s.keep.map(function (c) { return '<span class="ctx keep">' + esc(c) + "</span>"; }).join("") +
+        s.lost.map(function (c) { return '<span class="ctx lost" title="沒傳過去">' + esc(c) + "</span>"; }).join("") + "</div>";
+    }
+    return '<div class="step ' + s.f + '"><div class="step-h"><span class="w ' + s.w + '">' + w + "</span><b>" + esc(s.a) + '</b><span class="fl ' + s.f + '" aria-hidden="true">' + (s.f === "g" ? "✓" : s.f === "r" ? "!" : "✕") + "</span></div>" +
+      sees + '<p class="did">' + esc(s.did) + "</p>" + (s.code ? '<code class="call">' + esc(s.code) + "</code>" : "") + (s.note ? '<p class="fnote">' + esc(s.note) + "</p>" : "") + "</div>";
+  }
+
+  function load(key, startAt) {
+    cur = SC.filter(function (s) { return s.key === key; })[0];
+    Array.prototype.forEach.call(chipsEl.children, function (b) { b.setAttribute("aria-pressed", b.dataset.k === key ? "true" : "false"); });
+    bubble.innerHTML = "<small>用戶</small>" + esc(cur.say);
+    noteEl.innerHTML = esc(cur.note).replace(/&lt;b&gt;/g, "<b>").replace(/&lt;\/b&gt;/g, "</b>");
+    ctxLine.textContent = "每一欄都從同一句話開始；按「下一步」三欄一起往下走一步。";
+    maxK = Math.max.apply(null, LANES.map(function (L) { return cur[L.k].steps.length; })) + 1;
+    lanesEl.innerHTML = LANES.map(function (L, li) {
+      return '<article class="card lane' + (L.ref ? " ref" : "") + '"><div class="lane-h"><b>' + esc(L.name) + '</b><span class="tag">' + esc(L.tag) + '</span></div><div class="steps" id="steps' + li + '"></div><div id="fin' + li + '"></div></article>';
+    }).join("");
+    k = startAt < 0 ? maxK : startAt;
+    render();
+  }
+
+  function render() {
+    LANES.forEach(function (L, li) {
+      var lane = cur[L.k], n = lane.steps.length;
+      var shown = Math.min(k, n);
+      var box = document.getElementById("steps" + li);
+      var have = box.children.length;
+      if (have > shown) { while (box.children.length > shown) box.removeChild(box.lastChild); }
+      for (var i = have; i < shown; i++) box.insertAdjacentHTML("beforeend", stepHtml(lane.steps[i]));
+      var fin = document.getElementById("fin" + li);
+      if (k > n) {
+        if (!fin.querySelector(".final")) {
+          fin.innerHTML = '<div class="final"><div class="reply"><small>用戶看到的回覆</small>' + esc(lane.reply) + '</div><div class="score">' +
+            lane.score.map(function (s) { return '<div class="sc"><i class="dot ' + s[1] + '" aria-hidden="true">' + MARK[s[1]] + "</i><b>" + esc(s[0]) + "</b><span>" + esc(s[2]) + "</span></div>"; }).join("") + "</div></div>";
+        }
+      } else {
+        fin.innerHTML = k === n ? '<p class="wait">下一步：看用戶收到的回覆</p>' : "";
+      }
+    });
+    prevBtn.disabled = k <= 0;
+    nextBtn.disabled = k >= maxK;
+    stepNo.textContent = k >= maxK ? "全部步驟" : "第 " + k + " 步／共 " + (maxK - 1) + " 步";
+    noteEl.hidden = k < maxK;
+  }
+
+  prevBtn.addEventListener("click", function () { if (k > 0) { k--; rebuild(); } });
+  nextBtn.addEventListener("click", function () { if (k < maxK) { k++; render(); } });
+  allBtn.addEventListener("click", function () { k = maxK; render(); });
+  function rebuild() { LANES.forEach(function (L, li) { document.getElementById("fin" + li).innerHTML = ""; }); render(); }
+
+  load("a", reduce ? -1 : 1);
+
+  /* ---------- 優缺點表 ---------- */
+  var CMP = [
+    ["懂這個人", ["b", "專家只看簡報，畫像以外的語氣和線索容易在交接時丟掉"], ["g", "一個腦袋看整段對話，線索不會丟"]],
+    ["說明能寫多細", ["g", "每個專家只讀自己那份，寫再細也不干擾別人"], ["a", "要用才翻開，但最後都疊在同一個腦袋裡"]],
+    ["查很多資料時", ["g", "查詢過程關在專家自己的空間，只交結論"], ["b", "跑分表塞滿主代理，回覆容易變成規格表"]],
+    ["一句話好幾件事", ["g", "一件一個專家，不容易漏"], ["a", "一個腦袋顧好幾件，可能漏，要靠審稿"]],
+    ["把不同的事連起來", ["a", "每個專家只看自己那塊，要靠寫作者合"], ["g", "同一個腦袋自然連上"]],
+    ["說法一致", ["a", "專家之間可能打架，要靠寫作者和審稿統一"], ["g", "出自同一個腦袋"]],
+    ["模組獨立", ["g", "每個專家能單獨測、單獨換模型、單獨開關"], ["a", "說明和工具獨立，判斷不獨立；追問好不好要整段跑才看得出"]],
+    ["出錯好查", ["a", "要分清是派錯、簡報漏了，還是專家做錯"], ["a", "過程是一條線，但判斷混在一起"]],
+    ["從 2.0 改過去", ["b", "大改，要整個重寫"], ["g", "一塊一塊換，可以邊改邊比"]]
+  ];
+  document.getElementById("cmpTable").innerHTML = '<thead><tr><th></th><th>方案一 · 專家團隊</th><th>方案二 · 主代理＋技能包</th></tr></thead><tbody>' +
+    CMP.map(function (r) {
+      return "<tr><th>" + esc(r[0]) + "</th>" + r.slice(1).map(function (c) {
+        return '<td><div class="cell"><i class="dot ' + c[0] + '" aria-hidden="true">' + MARK[c[0]] + "</i><span>" + esc(c[1]) + "</span></div></td>";
+      }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+})();
+</script>
+</body>
+</html>
