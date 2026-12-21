@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>權重 1～10 級 Demo</title>
+<style>
+/* 這一頁是 Demo：不連系統，只用示範資料。外觀照 White A（apps/web/src/user/skins/whiteA.css 的權重抽屜）。
+   M 2026-12-21：七項湊 100% 的權重對用戶太複雜，想新增一套權重方案：
+   1. 只留六項（拿掉最後的「擴充」）；2. 每項從「可加減的滑桿＋百分比」改成用戶自己選 1～10 級。
+   這頁左邊是現在的版本（七項、加起來 100%、拖一條其他會跟著變），右邊是新方案（六項、各自 1～10 級、互不牽動）。 */
+:root {
+  --panel: #EDF0F5; --group: #EBEEF4; --group2: #E2E7F0; --inner: #F2F4F8; --card: #fff;
+  --ground: #C6CDDC; --ground2: #BAC3D5;
+  --edge: #2A2F3A; --ink: #12151C; --ink2: #454C5D; --ink3: #5A6174;
+  --accent: #2340C4; --accent-ink: #1A2F96; --accent-soft: #DDE4F7; --signal: #F0602A; --signal-ink: #A8401A;
+  --line: #D7DCE6; --line2: #E4E8EF; --trk: #D5DAE4; --off: #E2E7F0; --ghost: #A9B1C2;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+  --sh-card: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16 16 8M9 8h7v7'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--panel); color: var(--ink); font: 14px/1.6 var(--sans); }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 20px 16px 80px; }
+h1 { font: 700 22px/1.3 var(--display); margin: 0 0 4px; letter-spacing: -.01em; }
+.lead { color: var(--ink2); margin: 0 0 12px; max-width: 82ch; }
+
+/* 需求整理 */
+.req { margin: 0 0 14px; padding: 14px 18px; border-radius: 18px; background: var(--card); box-shadow: var(--sh-card); max-width: 900px; }
+.req h2 { margin: 0 0 6px; font: 500 11px/1.3 var(--mono); letter-spacing: .08em; color: var(--ink3); }
+.req ol { margin: 0; padding-left: 1.4em; }
+.req li { margin: 2px 0; color: var(--ink2); }
+.req li b { color: var(--ink); }
+
+/* 控制列（Demo 用，不是用戶畫面） */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.gl { font: 600 12px var(--sans); color: var(--ink3); margin-right: 2px; }
+.btn { appearance: none; min-height: 30px; padding: 0 11px; border: 1.3px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 500 12.5px var(--sans); cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--edge); }
+.btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.btn.act { border-color: var(--edge); font-weight: 600; }
+.btn.act:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.toast { font: 500 12px var(--sans); color: var(--accent-ink); }
+
+/* 舞台：模擬系統畫面的底色 */
+.stage { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; padding: 26px 20px; border-radius: 26px;
+  background: radial-gradient(1200px 700px at 80% -10%, #D3D9E6 0%, transparent 60%), linear-gradient(180deg, var(--ground), var(--ground2)); }
+.col { display: flex; flex-direction: column; gap: 8px; width: 480px; max-width: 100%; }
+.stage[data-width="phone"] .col { width: 366px; }
+.cap { font: 500 11px/1.4 var(--mono); letter-spacing: .06em; color: var(--ink2); padding-left: 10px; }
+.cap b { color: var(--ink); font-weight: 600; }
+.col.side-off { display: none; }
+
+/* 抽屜（White A） */
+.drawer { border-radius: 30px; background: var(--panel); box-shadow: 0 40px 80px -30px rgba(18, 21, 28, .55); overflow: hidden; }
+.d-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 22px 16px 26px; border-bottom: 1px solid var(--line); }
+.d-head h2 { margin: 0; font: 600 22px/1.25 var(--display); letter-spacing: -.02em; }
+.u-link { border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; color: var(--ink2); font-size: 13.5px; cursor: pointer; }
+.u-link:hover { background: var(--group); color: var(--ink); }
+.d-body { display: flex; flex-direction: column; gap: 8px; padding: 20px 26px; }
+.stage[data-width="phone"] .d-body { padding: 18px 16px; }
+.stage[data-width="phone"] .d-head { padding: 18px 16px 14px 20px; }
+.u-note { margin: 0; font-size: 13px; color: var(--ink2); }
+.u-note.hint { color: var(--ink3); font-size: 12.5px; }
+.d-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 22px 18px; border-top: 1px solid var(--line); background: var(--panel); }
+.applied { font-size: 12.5px; color: var(--ink3); opacity: 0; transition: opacity .3s; }
+.applied.show { opacity: 1; }
+
+.u-primary { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 6px 0 16px; border: 0; border-radius: 999px; background: var(--ink); color: #fff;
+  font: 600 13.5px var(--sans); cursor: pointer; box-shadow: 0 8px 18px -8px rgba(18, 21, 28, .55); transition: background .15s, scale .12s; }
+.u-primary::after { content: ""; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .16) var(--arrow) no-repeat center / 12px; transition: translate .15s; }
+.u-primary:hover:not(:disabled) { background: #2C3343; }
+.u-primary:hover:not(:disabled)::after { translate: 2px -2px; }
+.u-primary:active:not(:disabled) { scale: .97; }
+.u-primary:disabled { background: #B4BBC9; color: #F2F4F8; box-shadow: none; cursor: default; }
+.u-secondary { min-height: 36px; padding: 0 15px; border: 1.3px solid var(--edge); border-radius: 999px; background: #fff; color: var(--ink); font: 500 13.5px var(--sans); cursor: pointer; }
+.u-secondary:hover:not(:disabled) { background: var(--group); }
+.u-secondary:disabled { border-color: #C3CADB; color: #9AA2B3; cursor: default; }
+
+/* 權重卡（白卡） */
+.sliders { margin-top: 6px; padding: 6px 18px; border-radius: 20px; background: var(--card); box-shadow: var(--sh-card); }
+.stage[data-width="phone"] .sliders { padding: 4px 14px; }
+.sliders > div { padding: 10px 0; border-radius: 10px; transition: background-color 1.2s var(--ease); }
+.sliders > div + div { border-top: 1px dashed var(--line); }
+.sliders > div.flash { background-color: var(--accent-soft); transition: none; }
+.why { display: block; margin: 2px 0 0 68px; font-size: 11.5px; color: var(--ink3); line-height: 1.45; }
+.why.mine { color: var(--ink2); }
+.stage[data-why="off"] .why { display: none; }
+
+/* 左：現在的滑桿 */
+.u-slider { display: grid; grid-template-columns: 56px minmax(0, 1fr) 54px; gap: 12px; align-items: center; font-size: 14.5px; }
+.u-slider > span { font-weight: 600; }
+.u-slider output { font: 600 20px/1 var(--display); letter-spacing: -.02em; text-align: right; }
+.u-slider input[type="range"], .tick input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; --p: 50%; }
+.u-slider input[type="range"]::-webkit-slider-runnable-track, .tick input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--ink) 0 var(--p), var(--trk) var(--p) 100%); }
+.u-slider input[type="range"]::-moz-range-track, .tick input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--trk); }
+.u-slider input[type="range"]::-moz-range-progress, .tick input[type="range"]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--ink); }
+.u-slider input[type="range"]::-webkit-slider-thumb, .tick input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink);
+  box-shadow: 0 4px 10px -2px rgba(22, 30, 52, .35), inset 0 0 0 4px #fff, inset 0 0 0 8px var(--ink); transition: scale .12s; }
+.u-slider input[type="range"]::-moz-range-thumb, .tick input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 4px 10px -2px rgba(22, 30, 52, .35); }
+.u-slider input[type="range"]:hover::-webkit-slider-thumb, .tick input[type="range"]:hover::-webkit-slider-thumb { scale: 1.1; }
+.u-slider input[type="range"]:active::-webkit-slider-thumb, .tick input[type="range"]:active::-webkit-slider-thumb { scale: 1.18; }
+
+/* 右：1～10 級 */
+.lv { display: grid; grid-template-columns: 56px minmax(0, 1fr) var(--outw, 34px); gap: 12px; align-items: center; font-size: 14.5px; }
+.lv-name { font-weight: 600; }
+.drawer[data-out="num"] { --outw: 34px; }
+.drawer[data-out="word"] { --outw: 64px; }
+.drawer[data-out="both"] { --outw: 60px; }
+.drawer[data-out="none"] .lv { grid-template-columns: 56px minmax(0, 1fr); }
+.drawer[data-out="none"] .lv-out { display: none; }
+.lv-out { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; line-height: 1; min-height: 28px; }
+.lv-out b { font: 600 20px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.lv-out small { font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.drawer[data-out="num"] .lv-out small, .drawer[data-out="word"] .lv-out b { display: none; }
+.drawer[data-out="both"] .lv-out b { font-size: 18px; }
+.drawer[data-out="both"] .lv-out small { margin-top: 3px; font-size: 11px; font-weight: 500; color: var(--ink3); }
+.stage[data-width="phone"] .lv, .stage[data-width="phone"] .u-slider { grid-template-columns: 36px minmax(0, 1fr) var(--outw, 34px); gap: 9px; }
+.stage[data-width="phone"] .u-slider { grid-template-columns: 36px minmax(0, 1fr) 44px; }
+.stage[data-width="phone"] .drawer[data-out="none"] .lv { grid-template-columns: 36px minmax(0, 1fr); }
+.stage[data-width="phone"] .why { margin-left: 45px; }
+
+/* 一格一格的樣子（方格條、圓點、數字鍵、階梯、加減鈕中間那條） */
+.cells { display: flex; gap: 3px; height: 30px; align-items: center; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: 8px; }
+.cell { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
+.cell i { display: block; font-style: normal; background: var(--off); transition: background-color .14s, color .14s, transform .14s var(--ease); }
+.cell.on i { background: var(--ink); }
+.cell.ghost i { background: var(--ghost); }
+.cell.fade i { background: #6C7488; }
+.cells[data-s="seg"] .cell i { width: 100%; height: 14px; border-radius: 3px; }
+.cells[data-s="seg"] .cell:first-child i { border-radius: 7px 3px 3px 7px; }
+.cells[data-s="seg"] .cell:last-child i { border-radius: 3px 7px 7px 3px; }
+.cells[data-s="dots"] { gap: 2px; }
+.cells[data-s="dots"] .cell i { width: min(16px, 100%); aspect-ratio: 1; border-radius: 50%; }
+.cells[data-s="dots"] .cell.cur i { transform: scale(1.18); }
+.cells[data-s="steps"] { align-items: flex-end; height: 32px; }
+.cells[data-s="steps"] .cell { align-items: flex-end; }
+.cells[data-s="steps"] .cell i { width: 100%; height: calc(6px + var(--n) * 2.6px); border-radius: 3px 3px 2px 2px; }
+.cells[data-s="nums"] { gap: 3px; }
+.cells[data-s="nums"] .cell i { width: 100%; height: 28px; border-radius: 8px; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px var(--line);
+  font: 600 12px/1 var(--mono); color: var(--ink3); font-variant-numeric: tabular-nums; }
+.cells[data-s="nums"] .cell.on i { background: var(--group2); box-shadow: none; color: var(--ink2); }
+.cells[data-s="nums"] .cell.cur i { background: var(--ink); color: #fff; box-shadow: 0 4px 10px -4px rgba(18, 21, 28, .6); }
+.cells[data-s="nums"] .cell.ghost i { background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+.cells[data-s="nums"] .cell.fade i { background: #F6F7FA; color: #B0B7C6; box-shadow: inset 0 0 0 1px var(--line2); }
+.stage[data-width="phone"] .cells[data-s="nums"] { gap: 2px; }
+.stage[data-width="phone"] .cells[data-s="nums"] .cell i { height: 22px; font-size: 10.5px; border-radius: 6px; letter-spacing: -.04em; }
+
+/* 加減鈕 */
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper .cells { flex: 1; height: 26px; }
+.stepper .cells .cell i { width: 100%; height: 10px; border-radius: 3px; }
+.sbtn { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.3px solid var(--edge); background: #fff; font: 500 17px/1 var(--sans); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.sbtn:hover:not(:disabled) { background: var(--group); }
+.sbtn:active:not(:disabled) { scale: .92; }
+.sbtn:disabled { border-color: #C3CADB; color: #B0B7C6; cursor: default; }
+
+/* 刻度滑桿 */
+.tick { display: flex; flex-direction: column; }
+.ticks { display: flex; justify-content: space-between; padding: 0 11px; margin-top: -3px; }
+.ticks span { width: 0; display: flex; flex-direction: column; align-items: center; font: 500 10px/1 var(--mono); color: #9AA2B3; }
+.ticks span::before { content: ""; width: 1.5px; height: 4px; background: #C3CADB; margin-bottom: 3px; border-radius: 1px; }
+.ticks span.on { color: var(--ink); font-weight: 700; }
+
+/* 換算表（Demo 用） */
+.calc { margin: 18px auto 0; max-width: 760px; padding: 16px 18px; border-radius: 20px; background: var(--card); box-shadow: var(--sh-card); }
+.calc h3 { margin: 0 0 2px; font: 600 16px/1.3 var(--display); }
+.calc .sub { margin: 0 0 10px; font-size: 12.5px; color: var(--ink3); }
+.calc .group { margin-bottom: 10px; }
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 420px; font-size: 13.5px; }
+th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line2); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font: 500 11.5px/1.3 var(--sans); color: var(--ink3); }
+td.num { font: 500 13.5px var(--mono); font-variant-numeric: tabular-nums; }
+td.dim { color: #9AA2B3; }
+tr.sum td { border-bottom: 0; font-weight: 600; }
+.calc .foot { margin: 10px 0 0; font-size: 12.5px; color: var(--ink2); }
+
+@media (max-width: 560px) {
+  .stage { padding: 16px 10px; gap: 22px; border-radius: 20px; }
+  .bar { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0s !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>權重 1～10 級 Demo</h1>
+  <p class="lead">左邊是現在的權重抽屜（七項、加起來 100%，拖一條其他六條會跟著變）；右邊是新方案（六項，每項自己選 1～10 級，互不牽動）。兩邊都可以直接點、拖。Demo 不連系統。</p>
+
+  <section class="req">
+    <h2>需求整理</h2>
+    <ol>
+      <li><b>只留六項</b>：性能、螢幕、便攜、續航、散熱、安靜；拿掉最後的「擴充」（排序時不算擴充）。</li>
+      <li><b>每項 1～10 級</b>：不再拖「加減百分比」的滑桿，用戶直接選「這項我有多在意」。</li>
+      <li><b>各項互不牽動</b>：調一項，其他項完全不動（所以用不到權重鎖）；系統再把六個級數換算成排序用的比重。</li>
+      <li><b>新增一套、不取代</b>：和現在的 100% 版用開關切換，方便找真實用戶比較。</li>
+    </ol>
+  </section>
+
+  <div class="bar" id="bar">
+    <div class="row" id="optRow1"></div>
+    <div class="row" id="optRow2"></div>
+    <div class="row">
+      <div class="group">
+        <button type="button" class="btn act" id="aiBtn">模擬 AI 依需求調整</button>
+        <button type="button" class="btn act" id="restartBtn">全部重來</button>
+        <button type="button" class="btn act" id="copyBtn">複製我的選擇</button>
+        <span class="toast" id="toast" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="col" id="colOld">
+      <div class="cap"><b>現在</b>・七項加起來 100%</div>
+      <div class="drawer" id="dOld">
+        <div class="d-head"><h2>調整權重</h2><button type="button" class="u-link" tabindex="-1">關閉</button></div>
+        <div class="d-body">
+          <p class="u-note" id="oldNote">這是我依你的需求建議的權重，可以自己調。</p>
+          <div class="sliders" id="rowsOld"></div>
+        </div>
+        <div class="d-foot">
+          <button type="button" class="u-primary" id="applyOld" disabled>套用</button>
+          <button type="button" class="u-secondary" id="resetOld" disabled>恢復系統建議</button>
+          <span class="applied" id="appliedOld"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col" id="colNew">
+      <div class="cap"><b>新方案</b>・六項各自 1～10 級</div>
+      <div class="drawer" id="dNew" data-out="num">
+        <div class="d-head"><h2>調整權重</h2><button type="button" class="u-link" tabindex="-1">關閉</button></div>
+        <div class="d-body">
+          <p class="u-note">這是我依你的需求建議的，可以自己調。</p>
+          <p class="u-note hint" id="hint">每項選 1～10，越高代表越在意；調一項不會動到別項。</p>
+          <div class="sliders" id="rowsNew"></div>
+        </div>
+        <div class="d-foot">
+          <button type="button" class="u-primary" id="applyNew" disabled>套用</button>
+          <button type="button" class="u-secondary" id="resetNew" disabled>恢復系統建議</button>
+          <span class="applied" id="appliedNew"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="calc">
+    <h3>換算給排序用的比重</h3>
+    <p class="sub">Demo 才看得到，用戶畫面不顯示。新方案：每項級數 ÷ 六項級數加總（或用下面的「拉開」）。</p>
+    <div class="group" id="mapGroup"></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>項目</th><th>現在（七項湊 100）</th><th>新方案的級數</th><th>新方案換算後</th></tr></thead>
+        <tbody id="calcBody"></tbody>
+      </table>
+    </div>
+    <p class="foot" id="calcFoot"></p>
+  </section>
+</div>
+
+<script>
+"use strict";
+const DIMS6 = [["performance", "性能"], ["display", "螢幕"], ["portability", "便攜"], ["battery", "續航"], ["thermal", "散熱"], ["noise", "安靜"]];
+const DIMS7 = [...DIMS6, ["expandability", "擴充"]];
+const K6 = DIMS6.map(([k]) => k), K7 = DIMS7.map(([k]) => k);
+const LABEL = Object.fromEntries(DIMS7);
+
+/* 現在的系統預設（七項、加起來 100） */
+const W7_DEFAULT = { performance: 33, display: 21, portability: 14, battery: 12, thermal: 10, noise: 6, expandability: 4 };
+/* 新方案的系統建議（示範用戶：會剪片、偶爾帶出門） */
+const LV_DEFAULT = { performance: 7, display: 5, portability: 4, battery: 4, thermal: 3, noise: 2 };
+const WHY_DEFAULT = {
+  performance: "因為你用的軟體，建議 7 級", display: "因為你說的話，建議 5 級", portability: "因為攜帶頻率，建議 4 級",
+  battery: "系統預設 4 級", thermal: "系統預設 3 級", noise: "系統預設 2 級",
+};
+/* 模擬 AI：用戶說「我常帶去圖書館，要輕、要安靜」 */
+const AI_TARGET = { portability: 8, noise: 6, battery: 6 };
+const AI_SAY = "模擬用戶說：「我常帶去圖書館，要輕、要安靜」";
+
+const WORD = (n) => n <= 2 ? "不太在意" : n <= 4 ? "有點在意" : n <= 6 ? "在意" : n <= 8 ? "很在意" : "非常在意";
+
+/* ---------- Demo 選項 ---------- */
+const GROUPS = [
+  { id: "style", row: 1, label: "樣子", items: [["seg", "方格條"], ["dots", "圓點"], ["nums", "數字鍵"], ["steps", "階梯"], ["tick", "刻度滑桿"], ["step", "加減鈕"]] },
+  { id: "out", row: 1, label: "右邊顯示", items: [["num", "數字"], ["word", "文字"], ["both", "數字＋文字"], ["none", "不顯示"]] },
+  { id: "why", row: 2, label: "調整原因", items: [["on", "開"], ["off", "關"]] },
+  { id: "hint", row: 2, label: "說明句", items: [["on", "開"], ["off", "關"]] },
+  { id: "ghost", row: 2, label: "滑過預覽", items: [["on", "開"], ["off", "關"]] },
+  { id: "side", row: 2, label: "並排現在的版本", items: [["on", "開"], ["off", "關"]] },
+  { id: "width", row: 2, label: "寬度", items: [["pc", "電腦"], ["phone", "手機"]] },
+];
+const MAP_GROUP = { id: "map", label: "換算方式", items: [["lin", "直線（級數 ÷ 加總）"], ["sq", "拉開（級數² ÷ 加總）"]] };
+const OPT_DEFAULT = { style: "seg", out: "num", why: "on", hint: "on", ghost: "on", side: "on", width: "pc", map: "lin" };
+const STORE = "weight-levels-demo-v1";
+let opt = { ...OPT_DEFAULT };
+try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s) for (const k of Object.keys(OPT_DEFAULT)) if (s[k]) opt[k] = s[k]; } catch (e) { /* 沒有瀏覽器記憶體也照常 */ }
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(opt)); } catch (e) { /* 略過 */ } };
+
+const $ = (s, r = document) => r.querySelector(s);
+const stage = $("#stage"), dNew = $("#dNew");
+
+function buildGroup(g, host) {
+  const box = document.createElement("div");
+  box.className = "group";
+  box.innerHTML = `<span class="gl">${g.label}</span>` + g.items.map(([v, t]) => `<button type="button" class="btn" data-g="${g.id}" data-v="${v}" aria-pressed="${opt[g.id] === v}">${t}</button>`).join("");
+  host.appendChild(box);
+}
+GROUPS.forEach((g) => buildGroup(g, $(g.row === 1 ? "#optRow1" : "#optRow2")));
+buildGroup(MAP_GROUP, $("#mapGroup"));
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".btn[data-g]");
+  if (!b) return;
+  const g = b.dataset.g, v = b.dataset.v;
+  if (opt[g] === v) return;
+  opt[g] = v; save();
+  document.querySelectorAll(`.btn[data-g="${g}"]`).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === v)));
+  applyOpt(g);
+});
+function applyOpt(changed) {
+  stage.dataset.width = opt.width;
+  stage.dataset.why = opt.why;
+  dNew.dataset.out = opt.out;
+  $("#hint").hidden = opt.hint !== "on";
+  $("#colOld").classList.toggle("side-off", opt.side !== "on");
+  if (!changed || changed === "style") buildNew();
+  if (changed === "ghost") clearGhost();
+  renderCalc();
+}
+
+/* ---------- 新方案：1～10 級 ---------- */
+let lv = { ...LV_DEFAULT };            // 畫面上的草稿
+let applied = { ...LV_DEFAULT };       // 已套用
+let sys = { ...LV_DEFAULT };           // 系統（或 AI）最後建議的值
+let sysWhy = { ...WHY_DEFAULT };
+let ghost = null;                      // { k, n } 滑鼠停在哪一格
+let drag = null;                       // { k, id } 正在拖的
+let animating = false;
+
+function cellsHtml(k, s) {
+  let h = `<div class="cells" data-s="${s}" data-k="${k}" role="slider" tabindex="0" aria-label="${LABEL[k]}有多在意" aria-valuemin="1" aria-valuemax="10">`;
+  for (let i = 1; i <= 10; i++) h += `<span class="cell" data-i="${i}" style="--n:${i}"><i>${s === "nums" ? i : ""}</i></span>`;
+  return h + "</div>";
+}
+function scaleHtml(k) {
+  const s = opt.style;
+  if (s === "tick") {
+    return `<div class="tick"><input type="range" min="1" max="10" step="1" data-k="${k}" aria-label="${LABEL[k]}有多在意"><div class="ticks">${Array.from({ length: 10 }, (_, i) => `<span data-i="${i + 1}">${i + 1}</span>`).join("")}</div></div>`;
+  }
+  if (s === "step") {
+    return `<div class="stepper"><button type="button" class="sbtn" data-k="${k}" data-d="-1" aria-label="${LABEL[k]}降一級">−</button>${cellsHtml(k, "seg")}<button type="button" class="sbtn" data-k="${k}" data-d="1" aria-label="${LABEL[k]}升一級">+</button></div>`;
+  }
+  return cellsHtml(k, s);
+}
+function buildNew() {
+  const host = $("#rowsNew");
+  host.innerHTML = K6.map((k) => `
+    <div data-row="${k}">
+      <div class="lv"><span class="lv-name">${LABEL[k]}</span><div class="lv-scale">${scaleHtml(k)}</div><output class="lv-out"><b></b><small></small></output></div>
+      <small class="why"></small>
+    </div>`).join("");
+  ghost = null; drag = null;
+  K6.forEach(updateRow);
+  updateFootNew();
+}
+function updateRow(k) {
+  const row = $(`[data-row="${k}"]`);
+  if (!row) return;
+  const n = Math.round(lv[k]);
+  const g = ghost && ghost.k === k ? ghost.n : null;
+  row.querySelectorAll(".cell").forEach((c) => {
+    const i = +c.dataset.i;
+    c.classList.toggle("on", i <= n && !(g !== null && g < n && i > g));
+    c.classList.toggle("cur", i === n);
+    c.classList.toggle("ghost", g !== null && g > n && i > n && i <= g);
+    c.classList.toggle("fade", g !== null && g < n && i > g && i <= n);
+  });
+  const cells = row.querySelector(".cells");
+  if (cells) { cells.setAttribute("aria-valuenow", n); cells.setAttribute("aria-valuetext", `${n} 級，${WORD(n)}`); }
+  const inp = row.querySelector('input[type="range"]');
+  if (inp) { inp.value = n; inp.style.setProperty("--p", `${(n - 1) / 9 * 100}%`); inp.setAttribute("aria-valuetext", `${n} 級，${WORD(n)}`); }
+  row.querySelectorAll(".ticks span").forEach((t) => t.classList.toggle("on", +t.dataset.i === n));
+  row.querySelectorAll(".sbtn").forEach((b) => { b.disabled = (b.dataset.d === "-1" && n <= 1) || (b.dataset.d === "1" && n >= 10); });
+  row.querySelector(".lv-out b").textContent = n;
+  row.querySelector(".lv-out small").textContent = WORD(n);
+  const why = row.querySelector(".why");
+  const mine = n !== sys[k];
+  why.textContent = mine ? `你調整的（我建議 ${sys[k]} 級）` : sysWhy[k];
+  why.classList.toggle("mine", mine);
+}
+function setLevel(k, v) {
+  if (animating) return;
+  v = Math.max(1, Math.min(10, v));
+  if (v === lv[k]) return;
+  lv[k] = v;
+  updateRow(k); updateFootNew(); renderCalc();
+}
+const idxAt = (cells, x) => { const r = cells.getBoundingClientRect(); return Math.max(1, Math.min(10, Math.floor((x - r.left) / r.width * 10) + 1)); };
+function clearGhost() { if (!ghost) return; const k = ghost.k; ghost = null; updateRow(k); }
+
+const rowsNew = $("#rowsNew");
+rowsNew.addEventListener("pointerdown", (e) => {
+  const cells = e.target.closest(".cells");
+  if (!cells || e.button > 0) return;
+  const k = cells.dataset.k;
+  clearGhost();
+  drag = { k, id: e.pointerId };
+  try { cells.setPointerCapture(e.pointerId); } catch (err) { /* 略過 */ }
+  setLevel(k, idxAt(cells, e.clientX));
+});
+rowsNew.addEventListener("pointermove", (e) => {
+  const cells = e.target.closest(".cells");
+  if (drag && drag.id === e.pointerId) {
+    const c = rowsNew.querySelector(`.cells[data-k="${drag.k}"]`);
+    if (c) setLevel(drag.k, idxAt(c, e.clientX));
+    return;
+  }
+  if (opt.ghost !== "on" || e.pointerType !== "mouse" || !cells || animating) { clearGhost(); return; }
+  const k = cells.dataset.k, n = idxAt(cells, e.clientX);
+  if (ghost && ghost.k === k && ghost.n === n) return;
+  const prev = ghost && ghost.k !== k ? ghost.k : null;
+  ghost = { k, n };
+  if (prev) updateRow(prev);
+  updateRow(k);
+});
+const endDrag = (e) => { if (drag && drag.id === e.pointerId) drag = null; };
+rowsNew.addEventListener("pointerup", endDrag);
+rowsNew.addEventListener("pointercancel", endDrag);
+rowsNew.addEventListener("pointerleave", () => { if (!drag) clearGhost(); });
+rowsNew.addEventListener("keydown", (e) => {
+  const cells = e.target.closest(".cells");
+  if (!cells) return;
+  const k = cells.dataset.k;
+  let v = null;
+  if (e.key === "ArrowRight" || e.key === "ArrowUp") v = lv[k] + 1;
+  else if (e.key === "ArrowLeft" || e.key === "ArrowDown") v = lv[k] - 1;
+  else if (e.key === "Home") v = 1;
+  else if (e.key === "End") v = 10;
+  else if (/^[0-9]$/.test(e.key)) v = e.key === "0" ? 10 : +e.key;
+  if (v === null) return;
+  e.preventDefault();
+  setLevel(k, v);
+});
+rowsNew.addEventListener("input", (e) => { if (e.target.matches('input[type="range"]')) setLevel(e.target.dataset.k, +e.target.value); });
+rowsNew.addEventListener("click", (e) => { const b = e.target.closest(".sbtn"); if (b) setLevel(b.dataset.k, lv[b.dataset.k] + +b.dataset.d); });
+
+const sameLv = (a, b) => K6.every((k) => a[k] === b[k]);
+function updateFootNew() {
+  $("#applyNew").disabled = sameLv(lv, applied) || animating;
+  $("#resetNew").disabled = (sameLv(lv, sys) && sameLv(applied, sys)) || animating;
+}
+function flashText(id, text) {
+  const el = $(id);
+  el.textContent = text; el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1800);
+}
+$("#applyNew").addEventListener("click", () => { applied = { ...lv }; updateFootNew(); flashText("#appliedNew", "已套用（Demo 不連系統）"); });
+$("#resetNew").addEventListener("click", () => { lv = { ...sys }; applied = { ...sys }; K6.forEach(updateRow); updateFootNew(); renderCalc(); flashText("#appliedNew", "已恢復系統建議"); });
+
+/* 模擬 AI：一次只演一列，數字一格一格走到新值 */
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+$("#aiBtn").addEventListener("click", async () => {
+  if (animating) return;
+  animating = true; clearGhost(); updateFootNew();
+  const btn = $("#aiBtn"); btn.disabled = true;
+  $("#toast").textContent = AI_SAY;
+  for (const k of K6) {
+    if (!(k in AI_TARGET)) continue;
+    const from = lv[k], to = AI_TARGET[k];
+    const row = $(`[data-row="${k}"]`);
+    row.classList.add("flash");
+    sys[k] = to; sysWhy[k] = `因為你說的話，${sys[k] === from ? "維持" : `${from} → ${to}`} 級`;
+    if (!reduced) await wait(260);
+    const dir = to > from ? 1 : -1;
+    for (let v = from; v !== to; v += dir) { lv[k] = v + dir; updateRow(k); renderCalc(); if (!reduced) await wait(90); }
+    updateRow(k);
+    row.classList.remove("flash");
+    if (!reduced) await wait(380);
+  }
+  applied = { ...lv };
+  animating = false; updateFootNew();
+  btn.textContent = "已模擬（按「全部重來」再看一次）";
+});
+$("#restartBtn").addEventListener("click", () => {
+  if (animating) return;
+  lv = { ...LV_DEFAULT }; applied = { ...LV_DEFAULT }; sys = { ...LV_DEFAULT }; sysWhy = { ...WHY_DEFAULT };
+  w7 = { ...W7_DEFAULT }; w7Applied = { ...W7_DEFAULT };
+  const btn = $("#aiBtn"); btn.disabled = false; btn.textContent = "模擬 AI 依需求調整";
+  $("#toast").textContent = "";
+  buildNew(); buildOld(); renderCalc();
+});
+
+/* ---------- 現在：七項湊 100 的滑桿（照系統的 rebalance：拖的那一下記起點、其餘照比例分） ---------- */
+let w7 = { ...W7_DEFAULT }, w7Applied = { ...W7_DEFAULT };
+let oldBase = null;
+function rebalance(base, key, v) {
+  v = Math.max(1, Math.min(94, v));
+  const others = K7.filter((k) => k !== key);
+  const restT = 100 - v;
+  const baseRest = others.reduce((s, k) => s + base[k], 0);
+  const raw = others.map((k) => ({ k, x: baseRest > 0 ? base[k] / baseRest * restT : restT / others.length }));
+  const out = {};
+  raw.forEach((r) => { out[r.k] = Math.max(1, Math.floor(r.x)); });
+  let diff = restT - others.reduce((s, k) => s + out[k], 0);
+  const order = raw.slice().sort((a, b) => (b.x - Math.floor(b.x)) - (a.x - Math.floor(a.x)));
+  for (let i = 0; diff > 0; i++, diff--) out[order[i % order.length].k]++;
+  while (diff < 0) { const big = others.filter((k) => out[k] > 1).sort((a, b) => out[b] - out[a])[0]; out[big]--; diff++; }
+  out[key] = v;
+  return out;
+}
+function buildOld() {
+  $("#rowsOld").innerHTML = K7.map((k) => `
+    <div data-old="${k}">
+      <label class="u-slider"><span>${LABEL[k]}</span><input type="range" min="1" max="94" step="1" data-k="${k}" aria-label="${LABEL[k]}權重"><output></output></label>
+      <small class="why"></small>
+    </div>`).join("");
+  updateOld();
+}
+const sameW7 = (a, b) => K7.every((k) => a[k] === b[k]);
+function updateOld() {
+  const manual = !sameW7(w7, W7_DEFAULT);
+  K7.forEach((k) => {
+    const row = $(`[data-old="${k}"]`);
+    const inp = row.querySelector("input");
+    inp.value = w7[k];
+    inp.style.setProperty("--p", `${(w7[k] - 1) / 93 * 100}%`);
+    row.querySelector("output").textContent = `${w7[k]}%`;
+    const why = row.querySelector(".why");
+    why.textContent = manual ? "你調整的" : `系統預設 ${W7_DEFAULT[k]}%`;
+    why.classList.toggle("mine", manual);
+  });
+  $("#oldNote").textContent = manual ? "現在用的是你調整的權重。" : "這是我依你的需求建議的權重，可以自己調。";
+  $("#applyOld").disabled = sameW7(w7, w7Applied);
+  $("#resetOld").disabled = sameW7(w7, W7_DEFAULT) && sameW7(w7Applied, W7_DEFAULT);
+}
+const rowsOld = $("#rowsOld");
+rowsOld.addEventListener("pointerdown", (e) => { if (e.target.matches("input")) oldBase = null; });
+rowsOld.addEventListener("focusin", () => { oldBase = null; });
+rowsOld.addEventListener("input", (e) => {
+  const k = e.target.dataset.k;
+  if (!k) return;
+  if (!oldBase || oldBase.k !== k) oldBase = { k, base: { ...w7 } };
+  w7 = rebalance(oldBase.base, k, +e.target.value);
+  updateOld(); renderCalc();
+});
+$("#applyOld").addEventListener("click", () => { w7Applied = { ...w7 }; updateOld(); flashText("#appliedOld", "已套用（Demo 不連系統）"); });
+$("#resetOld").addEventListener("click", () => { w7 = { ...W7_DEFAULT }; w7Applied = { ...W7_DEFAULT }; oldBase = null; updateOld(); renderCalc(); flashText("#appliedOld", "已恢復系統建議"); });
+
+/* ---------- 換算表 ---------- */
+function toPct(vals) {
+  const keys = Object.keys(vals);
+  const sum = keys.reduce((s, k) => s + vals[k], 0);
+  const raw = keys.map((k) => ({ k, x: vals[k] / sum * 100 }));
+  const out = {};
+  raw.forEach((r) => { out[r.k] = Math.floor(r.x); });
+  let diff = 100 - keys.reduce((s, k) => s + out[k], 0);
+  raw.sort((a, b) => (b.x - Math.floor(b.x)) - (a.x - Math.floor(a.x)));
+  for (let i = 0; diff > 0; i++, diff--) out[raw[i].k]++;
+  return out;
+}
+function renderCalc() {
+  const vals = {};
+  K6.forEach((k) => { const n = Math.round(lv[k]); vals[k] = opt.map === "sq" ? n * n : n; });
+  const pct = toPct(vals);
+  const sumLv = K6.reduce((s, k) => s + Math.round(lv[k]), 0);
+  $("#calcBody").innerHTML = K7.map((k) => {
+    const isNew = K6.includes(k);
+    return `<tr><td>${LABEL[k]}</td><td class="num">${w7[k]}%</td><td class="num${isNew ? "" : " dim"}">${isNew ? `${Math.round(lv[k])} 級` : "拿掉"}</td><td class="num${isNew ? "" : " dim"}">${isNew ? `${pct[k]}%` : "不算"}</td></tr>`;
+  }).join("") + `<tr class="sum"><td>合計</td><td class="num">100%</td><td class="num">${sumLv} 級</td><td class="num">100%</td></tr>`;
+  $("#calcFoot").textContent = opt.map === "sq"
+    ? "拉開：級數先平方再分，高的項目比重更大（例如 8 級和 4 級差 4 倍，直線只差 2 倍）。六項全選一樣的級數時，結果還是每項約 17%。"
+    : "新方案只看六項之間的高低：六項全選 10、和全選 1，結果一樣（每項約 17%）。";
+}
+
+applyOpt();
+buildOld();
+
+/* ---------- 複製我的選擇 ---------- */
+$("#copyBtn").addEventListener("click", async () => {
+  const name = (g, v) => g.items.find(([x]) => x === v)[1];
+  const lines = ["權重 1～10 級 Demo・我的選擇", ...[...GROUPS, MAP_GROUP].map((g) => `- ${g.label}：${name(g, opt[g.id])}`),
+    `- 目前級數：${K6.map((k) => `${LABEL[k]} ${Math.round(lv[k])}`).join("、")}`];
+  const text = lines.join("\n");
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    ta.remove();
+  }
+  $("#toast").textContent = ok ? "已複製，可以直接貼給 Lumi" : "複製失敗，請手動選取";
+});
+</script>
+</body>
+</html>
