@@ -6,6 +6,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
+| AI 筆電選購助手 · 代理三種架構對照（2.0 現況／編排＋路由＋按需讀／3.0 提案：架構圖、同一句話三套各跑一次的播放對照、優缺點逐項表、每件事由誰決定、文件怎麼給、實測數字） | https://mgitclau.github.io/mgitclau/laptop-agent-arch-three.html | 2026-12-21 |
 | OneOnly Mic v3 · 手机三方案（设备台 / 一天 / 待办箱，Android） | https://mgitclau.github.io/mgitclau/oneonly-v3-mobile.html | 2026-12-18 |
 | OneOnly Mic v3 · macOS 电脑端（多轨时间线与场景） | https://mgitclau.github.io/mgitclau/oneonly-v3-macos.html | 2026-12-18 |
 | OneOnly Mic v3 · 软件框架（多设备同录与场景判断） | https://mgitclau.github.io/mgitclau/oneonly-v3-framework.html | 2026-12-18 |
