@@ -134,3 +134,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 權重鎖出現時機 Demo（一開始不顯示鎖；同一條權重第 2 次一開始拖，全部的鎖馬上一起出現、不打斷拖動、之後一直在；鎖住的項自己可以直接拖，只是調別的項時不跟著變；鎖住樣子 L4 墨黑圓＋白鎖；出現時淡入或直接出現；旁邊即時顯示每條調過幾次；電腦／手機、複製我的選擇） | https://mgitclau.github.io/mgitclau/laptop-weight-lock-timing.html | 2026-12-20 |
 | AI 筆電選購助手 · 權重 1～10 級 Demo（新權重方案：只留六項、拿掉擴充，每項自己選 1～10 級、互不牽動；左邊並排現在七項湊 100% 的滑桿；1～10 級六種樣子：方格條、圓點、數字鍵、階梯、刻度滑桿、加減鈕；右邊顯示數字／文字、調整原因、說明句、滑過預覽開關；模擬 AI 依需求調整；換算給排序用的比重表（直線／拉開）；電腦／手機、複製我的選擇） | https://mgitclau.github.io/mgitclau/laptop-weight-levels.html | 2026-12-21 |
 | AI 筆電選購助手 · 選物店外觀 Demo（左邊對話、右邊層架：筆電站在架上、價籤掛在架邊、第一名旁邊有引用你說過的話的店員手寫卡；三個配色青瓷／藕粉／霧藍、電腦／手機；可回答追問、打字、改條件、調在意的事、收藏、對比、拿下來看） | https://mgitclau.github.io/mgitclau/laptop-style-shop.html | 2026-12-22 |
+| AI 筆電選購助手 · 餘溫 Afterglow 外觀 Demo（框架、文案、按鈕完全照 v2.1.30，只換風格：越適合你的機型越熱、碰過的地方留下餘溫、AI 剛寫的字由熱轉白、底層即時熱場；可切換現在的 White A 對照、重播對話，篩選／權重／收藏／對比都能操作） | https://mgitclau.github.io/mgitclau/laptop-style-afterglow.html | 2026-12-22 |
