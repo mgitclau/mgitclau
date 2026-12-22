@@ -6,7 +6,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
-| 声音花园（点空地种花，种得越高音越高；风吹过时花依次响起，有声音才有颜色；五种花五种声音，可以把花园用链接送人） | https://mgitclau.github.io/mgitclau/sound-garden.html | 2026-12-22 |
+| 声音花园（点空地种花，种得越高音越高；风吹过时花依次响起，有声音才有颜色；五种花五种声音；内置四首曲子：茉莉花、友谊地久天长、奇异恩典、江湖小调；可以把花园用链接送人） | https://mgitclau.github.io/mgitclau/sound-garden.html | 2026-12-22 |
 | AI 筆電選購助手 · 一句話的旅程（代理 2.0 現況 對照 3.0 建議版：十個差別、交給 AI 的東西、主說明（2.0 白話＋原文／3.0 全文）、建築系學生一句話兩邊逐步走一遍、12 個主題兩邊說明並排打開；可切左右並排／只看一邊） | https://mgitclau.github.io/mgitclau/laptop-agent-v3-story.html | 2026-12-21（2026-12-22 加 2.0 對照） |
 | AI 筆電選購助手 · 代理 3.0 檔案地圖（方案一／方案二／建議版各幾個檔案；分層架構圖：用戶端→一輪主機→模型→程式模組→資料→後台，點方塊看讀哪份說明、工具、交出什麼並亮出檔案樹；模組對應檔案對照表） | https://mgitclau.github.io/mgitclau/laptop-agent-v3-files.html | 2026-12-21 |
 | AI 筆電選購助手 · 代理會回頭（拿到結果後回到前面重做的五種情況；建築系學生情境逐步模擬：一路走到底 vs 每步過檢查點，計畫 v1→v3、理解與候選池隨步更新、模組使用次數；開發庫真實數字） | https://mgitclau.github.io/mgitclau/laptop-agent-replan-demo.html | 2026-12-21 |
