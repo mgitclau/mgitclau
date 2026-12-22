@@ -137,3 +137,4 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | AI 筆電選購助手 · 選物店外觀 Demo（左邊對話、右邊層架：筆電站在架上、價籤掛在架邊、第一名旁邊有引用你說過的話的店員手寫卡；三個配色青瓷／藕粉／霧藍、電腦／手機；可回答追問、打字、改條件、調在意的事、收藏、對比、拿下來看） | https://mgitclau.github.io/mgitclau/laptop-style-shop.html | 2026-12-22 |
 | AI 筆電選購助手 · 餘溫 Afterglow 外觀 Demo（框架、文案、按鈕完全照 v2.1.30，只換風格：越適合你的機型越熱、碰過的地方留下餘溫、AI 剛寫的字由熱轉白、底層即時熱場；可切換現在的 White A 對照、重播對話，篩選／權重／收藏／對比都能操作） | https://mgitclau.github.io/mgitclau/laptop-style-afterglow.html | 2026-12-22 |
 | AI 筆電選購助手 · 外觀新方案三套（同一個介面、同一份設定，只換外觀：餘溫・亮一階＝深色靛藍玻璃與熱像儀、餘溫・白天＝熱滲進紙裡的等溫線、墨在水裡＝即時流體模擬，越適合墨越濃；上方原地切換、可對照上一版餘溫與現在的 White A，重播對話、全部回覆卡片，篩選／權重／收藏／對比都能操作） | https://mgitclau.github.io/mgitclau/laptop-styles.html | 2026-12-22 |
+| AI 筆電選購助手 · 外觀新方案第二輪（同一個介面，只換外觀：餘溫・精煉＝熱只在等你回答的題目和最適合的那台、鍵帽＝能按的就是一顆會沉下去的鍵、一台一色＝每台筆電走到哪都是同一個顏色；先做主畫面，可對照上一版與現在的 White A） | https://mgitclau.github.io/mgitclau/laptop-styles2.html | 2026-12-23 |
