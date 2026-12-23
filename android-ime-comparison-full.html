@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>完整版｜FlorisBoard · 小企鹅 · 同文 原始碼級功能與架構對比</title>
+<style>
+:root{--bg:#f6f7fb;--surface:#fff;--surface2:#f0f2f8;--text:#1b2030;--muted:#5b647a;--border:#e0e5f0;--shadow:0 5px 20px rgba(24,34,60,.06);
+--fl:#e05a8a;--flbg:#fdeef4;--fc:#2583c9;--fcbg:#eaf5ff;--tr:#d48220;--trbg:#fdf3e4;--good:#1d8a5e;--goodbg:#e6f6ee;--code:#202638;--codefg:#e8ecf7}
+html[data-theme=dark]{--bg:#111521;--surface:#1a2030;--surface2:#222a3d;--text:#e8ecf7;--muted:#a0abc4;--border:#303a52;--shadow:0 5px 20px rgba(0,0,0,.3);
+--fl:#ff82b0;--flbg:#3a2230;--fc:#5db6ff;--fcbg:#1b2d42;--tr:#f0ac54;--trbg:#392b1b;--good:#4fd39b;--goodbg:#17342a;--code:#0d111b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+a{color:var(--fc);text-decoration:none}a:hover{text-decoration:underline}
+code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--surface2);padding:1px 5px;border-radius:5px}
+.wrap{max-width:1260px;margin:auto;padding:0 16px}
+header.hero{background:linear-gradient(135deg,#15213a,#2b3960 55%,#3f2b50);color:#fff;padding:34px 0 28px}
+.hero h1{margin:0 0 8px;font-size:clamp(21px,3.4vw,32px);line-height:1.32}
+.hero p{margin:0;color:#cdd7ee;font-size:14px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+.hero .meta span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:12px}
+nav.sticky{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+nav .inner{display:flex;gap:5px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}nav .inner::-webkit-scrollbar{display:none}
+nav a{flex:none;padding:6px 11px;border-radius:99px;color:var(--muted);font-size:13px;font-weight:600}
+nav a:hover,nav a.active{background:var(--surface2);color:var(--text);text-decoration:none}
+section{margin:32px 0}
+h2.sec{margin:0 0 5px;font-size:21px;display:flex;align-items:baseline;gap:9px}
+h2.sec .num{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.desc{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:17px;box-shadow:var(--shadow)}
+.apphead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.apphead h3{margin:0;font-size:19px}.apphead p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.chip{font-size:11.5px;padding:3px 8px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+.fl{border-top:4px solid var(--fl)}.fc{border-top:4px solid var(--fc)}.tr{border-top:4px solid var(--tr)}
+.fl h3{color:var(--fl)}.fc h3{color:var(--fc)}.tr h3{color:var(--tr)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 12px}
+.search input{border:0;outline:0;background:transparent;color:var(--text);font-size:14px;flex:1;min-width:0}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:600}
+.btn:hover{border-color:var(--fc)}
+.inv{display:grid;gap:16px}
+details.cat{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+details.cat summary{cursor:pointer;list-style:none;padding:11px 15px;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px;background:var(--surface2)}
+details.cat summary::-webkit-details-marker{display:none}
+details.cat summary:before{content:'▸';color:var(--muted);transition:transform .15s}
+details.cat[open] summary:before{transform:rotate(90deg)}
+details.cat .cnt{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:auto}
+ul.feat{margin:0;padding:6px 15px 12px 30px}
+ul.feat li{padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 55%,transparent);font-size:13.3px}
+ul.feat li:last-child{border-bottom:0}
+ul.feat b{display:block;font-size:13.6px}
+ul.feat span{color:var(--muted);font-size:12.5px;display:block;margin-top:2px;line-height:1.6}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:13.2px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+thead th{position:sticky;top:0;background:var(--surface2);z-index:2;white-space:nowrap}
+thead th.c1{color:var(--fl)}thead th.c2{color:var(--fc)}thead th.c3{color:var(--tr)}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:color-mix(in srgb,var(--surface2) 50%,transparent)}
+td:first-child{font-weight:700;width:140px;background:color-mix(in srgb,var(--surface2) 45%,transparent)}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.layer{border:1px dashed var(--border);border-radius:9px;padding:8px 10px;margin:6px 0;background:var(--surface2);font-size:12.5px}
+.layer b{display:block;color:var(--muted);font-size:11px;letter-spacing:.04em;margin-bottom:2px}
+.layer.native{background:color-mix(in srgb,var(--code) 6%,var(--surface));border-style:solid}
+.arrow{text-align:center;color:var(--muted);font-size:11px;line-height:1}
+.callout{border-left:4px solid var(--fc);background:var(--surface);padding:12px 15px;border-radius:0 11px 11px 0;margin:14px 0;font-size:13.5px}
+.callout b{display:block;margin-bottom:3px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cite{font-size:12.5px;color:var(--muted);columns:2;column-gap:26px;margin:0;padding-left:18px}
+.cite li{margin:5px 0;break-inside:avoid}
+footer{border-top:1px solid var(--border);margin-top:36px;padding:18px 0 32px;color:var(--muted);font-size:12.5px}
+@media(max-width:980px){.arch,.cols3{grid-template-columns:1fr}.cite{columns:1}}
+@media(max-width:560px){td:first-child{width:112px}table{font-size:12.4px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<h1>三大 Android 開源輸入法 · 原始碼級完整對比</h1>
+<p>FlorisBoard · 小企鹅（Fcitx5 for Android）· 同文（Trime）— 逐項盤點偏好設定、字串資源、UI 模組、Assets、原生子模組與開源依賴</p>
+<div class="meta"><span>調研日期：2026-12-23</span><span>方法：Clone 三個官方 repo 後直接讀取原始碼（非僅 README）</span><span>單檔離線 HTML</span></div>
+</div></header>
+<nav class="sticky"><div class="inner">
+<a href="#method">盤點方法與修正</a><a href="#inv">功能全清單（逐項）</a><a href="#matrix">橫向對比矩陣</a><a href="#arch">原始碼層級架構</a><a href="#deps">開源依賴</a><a href="#keys">設定鍵全量</a><a href="#advice">選型建議</a><a href="#sources">來源</a>
+</div></nav>
+<div class="wrap">
+<section id="method">
+<h2 class="sec"><span class="num">01</span>這次做了什麼（相較上一版）</h2>
+<p class="desc">上一版只讀了 README／文件／版本檔，確實漏掉大量設定與功能。本版直接 <code>git clone --depth 1</code> 三個官方倉庫，逐個讀取：</p>
+<div class="cols3">
+<div class="card fl"><h3>🌸 FlorisBoard</h3><p class="desc" style="margin:0">1002 條 <code>strings.xml</code>、<code>AppPrefs.kt</code>（159 偏好鍵）、<code>Routes.kt</code>（40+ 畫面）、<code>QuickAction.kt</code>（27 動作）、<code>SwipeAction.kt</code>（29 動作）、Snygg 161 條樣式字串與 <code>assets/ime</code>（136 版面／57 映射／24 貨幣集／4 composer）。</p></div>
+<div class="card fc"><h3>🐧 小企鹅</h3><p class="desc" style="margin:0">321 條 <code>strings.xml</code>、<code>AppPrefs.kt</code>（50+ 偏好鍵）、<code>ui/main/settings/*</code> 與 <code>input/*</code> 共 70+ Kotlin 檔、<code>app/src/main/cpp/CMakeLists.txt</code>、<code>.gitmodules</code> 與 9 個插件 APK 列表。</p></div>
+<div class="card tr"><h3>📜 同文</h3><p class="desc" style="margin:0">248 條 <code>strings.xml</code>、<code>AppPrefs.kt</code>（55+ 偏好鍵）、<code>trime.yaml</code>（1726 行）與 <code>tongwenfeng.trime.yaml</code>（4234 行，46 配色／50 鍵盤／192 按鍵）、<code>ime/*</code> 與 <code>data/theme/*</code> 原始碼。</p></div>
+</div>
+<div class="callout"><b>重要修正（上一版不準確之處）</b>
+① FlorisBoard 已有 <b>Kaomoji 面板</b>、<b>Emoticon 面板</b>、<b>影片剪貼板歷史</b>、<b>ExternalVoiceInput 快捷動作</b>、<b>浮動鍵盤與縮放模式（0.6 alpha）</b>，並非「只有構想」；但 0.6 alpha 介面仍明言「建議（系統 autofill 除外）與拼字檢查在此版本不可用」。<br>
+② 小企鹅除 README 所列外，還有 <b>Quick Phrase 編輯器、標點映射編輯器、自訂短語、展開候選 Grid/Flexbox 樣式、EditorInfo Inspector、EditText Playground、heap dump、使用者資料 Zip 導入導出、敏感剪貼板遮罩</b>。<br>
+③ 同文的 YAML 內建 <b>46 組配色、50 組鍵盤、192 種預設按鍵</b>，並有 <b>主題診斷、浮動液態鍵盤、正規表示式剪貼板去重/過濾、SAF 雙向同步與背景WorkManager</b>。
+</div>
+</section>
+
+<section id="inv">
+<h2 class="sec"><span class="num">02</span>功能全清單（依原始碼逐項）</h2>
+<p class="desc">每個摺疊區可點開；上方搜尋框會即時篩選三個 App 的所有功能項目並自動展開命中分類。</p>
+<div class="controls">
+<div class="search">🔎 <input id="q" type="search" placeholder="搜尋功能，例如：Kaomoji、OpenCC、浮動、快速短语、主题诊断、SAF…"></div>
+<button class="btn" id="expandAll">展開全部分類</button>
+<button class="btn" id="collapseAll">收合全部分類</button>
+<button class="btn" id="themeBtn">🌙 深/淺色</button>
+</div>
+<div class="inv" id="invRoot">
+<div class="card fl" data-app="floris">
+<div class="apphead"><div><h3>🌸 FlorisBoard</h3><p>純 Kotlin / Compose 鍵盤與主題平台 · 原始碼分支 main（0.6.0-alpha02，穩定版 v0.5.2）</p></div><span class="chip" style="white-space:nowrap">10 大類 · 60 個功能項</span></div>
+<div class="chips"><span class="chip">1002 條字串資源</span><span class="chip">159 個偏好設定鍵（AppPrefs）</span><span class="chip">161 條 Snygg 主題字串</span><span class="chip">136 個版面檔</span><span class="chip">57 個彈出映射</span><span class="chip">27 種快捷動作</span><span class="chip">29 種滑動動作</span></div>
+<details class="cat" open><summary>語言、Subtype 與內建版面<span class="cnt">9 項</span></summary><ul class="feat">
+<li data-s="subtype 管理器 新增／編輯／刪除 subtype；建議的 subtype 預設、全部預設瀏覽、語言搜尋；每個 subtype 可獨立指定主要語言、彈出映射、字元版面、符號主／副版面、數字／進階數字／數字列版面、電話主／副版面、composer、貨幣集、建議引擎"><b>Subtype 管理器</b><span>新增／編輯／刪除 Subtype；建議的 Subtype 預設、全部預設瀏覽、語言搜尋；每個 Subtype 可獨立指定主要語言、彈出映射、字元版面、符號主／副版面、數字／進階數字／數字列版面、電話主／副版面、composer、貨幣集、建議引擎</span></li>
+<li data-s="136 個內建版面檔案 分 11 類：characters、charactersmod、numeric、numericadvanced、numericrow、phone、phone2、symbols、symbols2、symbolsmod、symbols2mod（assets/ime/keyboard/org.florisboard.layouts）"><b>136 個內建版面檔案</b><span>分 11 類：characters、charactersMod、numeric、numericAdvanced、numericRow、phone、phone2、symbols、symbols2、symbolsMod、symbols2Mod（assets/ime/keyboard/org.florisboard.layouts）</span></li>
+<li data-s="57 個 popup mapping 依語言決定的長按彈出字元映射（org.florisboard.localization/popupmappings）"><b>57 個 Popup Mapping</b><span>依語言決定的長按彈出字元映射（org.florisboard.localization/popupMappings）</span></li>
+<li data-s="24 組貨幣符號集 dollar／euro／yen／pound／bitcoin／rupee／won／baht／ruble／lira／hryvnia／shekel／tenge／kip／tugrik／naira／peso／colón／guaraní／lari／dong／rial 等（org.florisboard.currencysets）"><b>24 組貨幣符號集</b><span>Dollar／Euro／Yen／Pound／Bitcoin／Rupee／Won／Baht／Ruble／Lira／Hryvnia／Shekel／Tenge／Kip／Tugrik／Naira／Peso／Colón／Guaraní／Lari／Dong／Rial 等（org.florisboard.currencysets）</span></li>
+<li data-s="4 種 composer appender、hangul-unicode（諺文）、kana-unicode（假名）、telex（越南語聲調規則；org.florisboard.composers）"><b>4 種 Composer</b><span>appender、hangul-unicode（諺文）、kana-unicode（假名）、telex（越南語聲調規則；org.florisboard.composers）</span></li>
+<li data-s="語言顯示設定 語言名稱顯示語言（displaylanguagenamesin）、鍵盤標籤是否用 subtype 語言顯示"><b>語言顯示設定</b><span>語言名稱顯示語言（displayLanguageNamesIn）、鍵盤標籤是否用 Subtype 語言顯示</span></li>
+<li data-s="語言包管理（實驗性） languagepackmanagerscreen：管理擴充式語言包；內建基本中文形碼包（han.sqlite3）"><b>語言包管理（實驗性）</b><span>LanguagePackManagerScreen：管理擴充式語言包；內建基本中文形碼包（han.sqlite3）</span></li>
+<li data-s="中文形碼語言包 完整包源自 fcitx5-table-extra（gpl-3.0）：五筆98／大字庫／單字、倉頡3／5／大字庫、速成3／5／經典、行列30／大字庫、嘸蝦米、鄭碼／大字庫、筆順五碼、t9 筆畫、快倉六、輕鬆大字庫；官方明確警告缺乏音碼演算法，拼音／粵拼／注音不推薦日常使用"><b>中文形碼語言包</b><span>完整包源自 fcitx5-table-extra（GPL-3.0）：五筆98／大字庫／單字、倉頡3／5／大字庫、速成3／5／經典、行列30／大字庫、嘸蝦米、鄭碼／大字庫、筆順五碼、T9 筆畫、快倉六、輕鬆大字庫；官方明確警告缺乏音碼演算法，拼音／粵拼／注音不推薦日常使用</span></li>
+<li data-s="k3lp 新版版面引擎 ime/keyboard3（imecontroller／imestate／imelayerids／touchmodel）、lib.k3lp.core，朝向 unicode keyboard v3 標準、平板／橫屏最佳化與圖形化版面編輯器"><b>k3lp 新版版面引擎</b><span>ime/keyboard3（ImeController／ImeState／ImeLayerIds／TouchModel）、lib.k3lp.core，朝向 Unicode Keyboard v3 標準、平板／橫屏最佳化與圖形化版面編輯器</span></li>
+</ul></details>
+<details class="cat" open><summary>鍵盤、按鍵與回饋<span class="cnt">12 項</span></summary><ul class="feat">
+<li data-s="數字列 numberrow：在字元版面之上顯示數字列，可選數字列版面"><b>數字列</b><span>numberRow：在字元版面之上顯示數字列，可選數字列版面</span></li>
+<li data-s="空格鍵設定 spacebarmode（標籤模式）、spacebarswitchestocharacters（符號／數字模式下自動切回字元）"><b>空格鍵設定</b><span>spaceBarMode（標籤模式）、spaceBarSwitchesToCharacters（符號／數字模式下自動切回字元）</span></li>
+<li data-s="字型與間距 fontsizemultiplierportrait／landscape、keyspacinghorizontal／vertical（按鍵間距係數）"><b>字型與間距</b><span>fontSizeMultiplierPortrait／Landscape、keySpacingHorizontal／Vertical（按鍵間距係數）</span></li>
+<li data-s="橫屏全螢幕輸入 landscapeinputuimode + extractedinputrootview（抽出式輸入框）"><b>橫屏全螢幕輸入</b><span>landscapeInputUiMode + ExtractedInputRootView（抽出式輸入框）</span></li>
+<li data-s="按鍵預覽與長按 popupenabled（按鍵彈出預覽）、longpresstimeout（可用系統值）、longpresskeyhintenabled／placement（長按提示與位置）"><b>按鍵預覽與長按</b><span>popupEnabled（按鍵彈出預覽）、longPressTimeout（可用系統值）、longPressKeyHintEnabled／Placement（長按提示與位置）</span></li>
+<li data-s="多點觸控與 flick multitaphighlightenabled／timeout（multi-tap 高亮與超時）、flickkeyhintenabled／placement"><b>多點觸控與 Flick</b><span>multiTapHighlightEnabled／Timeout（multi-tap 高亮與超時）、flickKeyHintEnabled／Placement</span></li>
+<li data-s="fn 鍵與動作 fnkeyscreen：跨版面顯示通用 fn 鍵、短按動作、可新增多個長按動作"><b>Fn 鍵與動作</b><span>FnKeyScreen：跨版面顯示通用 Fn 鍵、短按動作、可新增多個長按動作</span></li>
+<li data-s="shift／大小寫 shiftkeybehavior（shift 行為）、remembercapslockstate、autocapitalization、incognitoindicator"><b>Shift／大小寫</b><span>shiftKeyBehavior（Shift 行為）、rememberCapsLockState、autoCapitalization、incognitoIndicator</span></li>
+<li data-s="聲音回饋 audioenabled／volume，細分 5 類事件：keypress、keylongpress、keyrepeatedaction、gestureswipe、gesturemovingswipe（後兩項標註 not implemented）"><b>聲音回饋</b><span>audioEnabled／Volume，細分 5 類事件：keyPress、keyLongPress、keyRepeatedAction、gestureSwipe、gestureMovingSwipe（後兩項標註 not implemented）</span></li>
+<li data-s="震動回饋 hapticenabled，細分同樣 5 類事件的開關"><b>震動回饋</b><span>hapticEnabled，細分同樣 5 類事件的開關</span></li>
+<li data-s="浮動／縮放／單手視窗（0.6 alpha） imewindowmode（fixed／floating）、imewindowconfig、拖曳把手／縮放把手／resize overlay／dock 指示器；smartbar resize 動作取代舊單手與高度設定"><b>浮動／縮放／單手視窗（0.6 alpha）</b><span>ImeWindowMode（fixed／floating）、ImeWindowConfig、拖曳把手／縮放把手／resize overlay／dock 指示器；Smartbar resize 動作取代舊單手與高度設定</span></li>
+<li data-s="觸控筆／spen 0.6.0-alpha01 修復 spen/stylus 文字鍵輸入；showkeytouchboundaries 除錯"><b>觸控筆／SPen</b><span>0.6.0-alpha01 修復 SPen/Stylus 文字鍵輸入；showKeyTouchBoundaries 除錯</span></li>
+</ul></details>
+<details class="cat" ><summary>Smartbar 智慧欄與快捷動作<span class="cnt">6 項</span></summary><ul class="feat">
+<li data-s="智慧欄設定 啟用／關閉、版面配置、extendedactionsplacement（動作列位置）、sharedactionsautoexpandcollapse、sharedactionsexpandwithanimation、fliptoggles"><b>智慧欄設定</b><span>啟用／關閉、版面配置、extendedActionsPlacement（動作列位置）、sharedActionsAutoExpandCollapse、sharedActionsExpandWithAnimation、flipToggles</span></li>
+<li data-s="候選列 candidatesdisplaymode、suggestioncandidatemaxcount、suggestioncandidateshowname"><b>候選列</b><span>CandidatesDisplayMode、suggestionCandidateMaxCount、suggestionCandidateShowName</span></li>
+<li data-s="27 種快捷動作（quickaction） delete、arrowup/down/left/right、clipboardcopy/cut/paste/clearprimaryclip/selectall、share、settings、showmediapanel、showclipboardpanel、hideimewindow、switchtonextsubtype、toggleactionsoverflow、toggleautocorrect、togglecompactlayout、togglefloatingwindow、togglepersonalizedlearning、toggleresizemode、undo、redo、externalvoiceinput、noopdragmarker、noopspacer"><b>27 種快捷動作（QuickAction）</b><span>Delete、ArrowUp/Down/Left/Right、ClipboardCopy/Cut/Paste/ClearPrimaryClip/SelectAll、Share、Settings、ShowMediaPanel、ShowClipboardPanel、HideImeWindow、SwitchToNextSubtype、ToggleActionsOverflow、ToggleAutocorrect、ToggleCompactLayout、ToggleFloatingWindow、TogglePersonalizedLearning、ToggleResizeMode、Undo、Redo、ExternalVoiceInput、NoopDragMarker、NoopSpacer</span></li>
+<li data-s="快捷動作自訂排序 quickactionseditorpanel：sticky／dynamic／hidden 分組重新排序、重設為預設"><b>快捷動作自訂排序</b><span>QuickActionsEditorPanel：sticky／dynamic／hidden 分組重新排序、重設為預設</span></li>
+<li data-s="無痕與自動糾正 incognitomode／incognitodisplaymode／forceincognitomodefromdynamic、toggleautocorrect 動作"><b>無痕與自動糾正</b><span>incognitoMode／incognitoDisplayMode／forceIncognitoModeFromDynamic、ToggleAutocorrect 動作</span></li>
+<li data-s="inline autofill ui android 11+ 系統自動填入建議 chip 顯示（api30inlinesuggestionsenabled、inlinesuggestionsui）"><b>Inline Autofill UI</b><span>Android 11+ 系統自動填入建議 Chip 顯示（api30InlineSuggestionsEnabled、InlineSuggestionsUi）</span></li>
+</ul></details>
+<details class="cat" ><summary>手勢與滑行輸入<span class="cnt">3 項</span></summary><ul class="feat">
+<li data-s="29 種滑動動作（swipeaction） no_action、cycle_to_previous/next_keyboard_mode、delete_character／precisely、delete_word／precisely、hide_keyboard、insert_space、move_cursor（上下左右／行首行尾／頁首頁尾）、undo、redo、select_characters/words_precisely、shift、show_input_method_picker、show_subtype_picker、switch_to_prev/next_subtype、switch_to_clipboard/media_context、switch_to_prev_keyboard、toggle_compact_layout、toggle_smartbar_visibility"><b>29 種滑動動作（SwipeAction）</b><span>NO_ACTION、CYCLE_TO_PREVIOUS/NEXT_KEYBOARD_MODE、DELETE_CHARACTER／PRECISELY、DELETE_WORD／PRECISELY、HIDE_KEYBOARD、INSERT_SPACE、MOVE_CURSOR（上下左右／行首行尾／頁首頁尾）、UNDO、REDO、SELECT_CHARACTERS/WORDS_PRECISELY、SHIFT、SHOW_INPUT_METHOD_PICKER、SHOW_SUBTYPE_PICKER、SWITCH_TO_PREV/NEXT_SUBTYPE、SWITCH_TO_CLIPBOARD/MEDIA_CONTEXT、SWITCH_TO_PREV_KEYBOARD、TOGGLE_COMPACT_LAYOUT、TOGGLE_SMARTBAR_VISIBILITY</span></li>
+<li data-s="手勢綁定 swipeup／down／left／right（一般）、spacebarswipeup／left／right／longpress、deletekeyswipeleft／longpress；swipevelocitythreshold／distancethreshold"><b>手勢綁定</b><span>swipeUp／Down／Left／Right（一般）、spaceBarSwipeUp／Left／Right／LongPress、deleteKeySwipeLeft／LongPress；swipeVelocityThreshold／DistanceThreshold</span></li>
+<li data-s="滑行輸入（glide） glide.enabled、showtrail、trailfadeduration、showpreview、previewrefreshdelay、immediatebackspacedeletesword；statisticalglidetypingclassifier 統計分類器"><b>滑行輸入（Glide）</b><span>glide.enabled、showTrail、trailFadeDuration、showPreview、previewRefreshDelay、immediateBackspaceDeletesWord；StatisticalGlideTypingClassifier 統計分類器</span></li>
+</ul></details>
+<details class="cat" ><summary>打字、建議、拼字與詞典<span class="cnt">5 項</span></summary><ul class="feat">
+<li data-s="自動修正 autospacepunctuation（標點後自動空格，標為 experimental）、doublespaceperiod（雙擊空格句點）"><b>自動修正</b><span>autoSpacePunctuation（標點後自動空格，標為 experimental）、doubleSpacePeriod（雙擊空格句點）</span></li>
+<li data-s="建議（設定項已存在，此版未啟用） suggestion.enabled／displaymode／blockpossiblyoffensive／queryminlength／timeout／updatehistory／api30inlinesuggestionsenabled；0.6 alpha 介面明確提示「suggestions (except system autofill) and spell checking are not available in this release」"><b>建議（設定項已存在，此版未啟用）</b><span>suggestion.enabled／displayMode／blockPossiblyOffensive／queryMinLength／timeout／updateHistory／api30InlineSuggestionsEnabled；0.6 alpha 介面明確提示「Suggestions (except system autofill) and spell checking are not available in this release」</span></li>
+<li data-s="拼字檢查 florisspellcheckerservice + spellcheckerserviceselector（選擇系統拼字檢查服務）、spelling.languagemode、usecontacts／useudmentries（原始碼中暫註解）"><b>拼字檢查</b><span>FlorisSpellCheckerService + SpellCheckerServiceSelector（選擇系統拼字檢查服務）、spelling.languageMode、useContacts／useUdmEntries（原始碼中暫註解）</span></li>
+<li data-s="雙用戶詞典 enablesystemuserdictionary／managesystemuserdictionary、enableflorisuserdictionary／manageflorisuserdictionary；新增／編輯／匯入／匯出词條（詞頻、快捷輸入、語言碼）"><b>雙用戶詞典</b><span>enableSystemUserDictionary／manageSystemUserDictionary、enableFlorisUserDictionary／manageFlorisUserDictionary；新增／編輯／匯入／匯出词條（詞頻、快捷輸入、語言碼）</span></li>
+<li data-s="nlp 子系統 nlpmanager／nlpproviders／nlpinlineautofill／breakiteratorgroup／punctuationrule；hanshapebasedlanguageprovider（形碼）、latinlanguageprovider（拉丁語）"><b>NLP 子系統</b><span>NlpManager／NlpProviders／NlpInlineAutofill／BreakIteratorGroup／PunctuationRule；HanShapeBasedLanguageProvider（形碼）、LatinLanguageProvider（拉丁語）</span></li>
+</ul></details>
+<details class="cat" ><summary>剪貼板（文字／圖片／影片）<span class="cnt">6 項</span></summary><ul class="feat">
+<li data-s="內部剪貼板與系統同步 useinternalclipboard、syncfromsystemclipboard、synctofloris／synctosystem、clipboardmediaprovider、floriscopytoclipboardactivity（接收 image/*）"><b>內部剪貼板與系統同步</b><span>useInternalClipboard、syncFromSystemClipboard、syncToFloris／syncToSystem、ClipboardMediaProvider、FlorisCopyToClipboardActivity（接收 image/*）</span></li>
+<li data-s="歷史管理 historyenabled、historydata、historysizelimit／enabled、historyrecentmaxsize／updatestrategy、historypinnedmaxsize／pinnedupdatestrategy"><b>歷史管理</b><span>historyEnabled、historyData、historySizeLimit／Enabled、historyRecentMaxSize／UpdateStrategy、historyPinnedMaxSize／PinnedUpdateStrategy</span></li>
+<li data-s="自動清理與敏感內容 historyautocleanoldenabled／after、historyautocleansensitiveenabled／after、historyshowsensitiveenabled（螢幕分享風險提示）"><b>自動清理與敏感內容</b><span>historyAutoCleanOldEnabled／After、historyAutoCleanSensitiveEnabled／After、historyShowSensitiveEnabled（螢幕分享風險提示）</span></li>
+<li data-s="剪貼板建議 suggestionenabled／timeout、numgridcolumnsportrait／landscape、鎖定狀態提示、email／url／phone 類型辨識"><b>剪貼板建議</b><span>suggestionEnabled／Timeout、numGridColumnsPortrait／Landscape、鎖定狀態提示、Email／URL／Phone 類型辨識</span></li>
+<li data-s="行为习惯 historyhideonpaste、historyhideonnexttextfield、clearprimaryclipaffectshistoryifunpinned、清空過濾／全部歷史（保留釘選）"><b>行为习惯</b><span>historyHideOnPaste、historyHideOnNextTextField、clearPrimaryClipAffectsHistoryIfUnpinned、清空過濾／全部歷史（保留釘選）</span></li>
+<li data-s="備份支援類型 備份档案明确包含 clipboard text items、image items、video items（比 readme 所述更完整）"><b>備份支援類型</b><span>備份档案明确包含 clipboard text items、image items、video items（比 README 所述更完整）</span></li>
+</ul></details>
+<details class="cat" ><summary>媒體、Emoji、Emoticon 與 Kaomoji<span class="cnt">4 項</span></summary><ul class="feat">
+<li data-s="emoji 面板 9 大分類（smileys &amp; emotion／people &amp; body／animals &amp; nature／food &amp; drink／travel &amp; places／activities／objects／symbols／flags）、emoji 歷史（recent／pinned、長按釘選或移除）、experimentalemojisearchenabled"><b>Emoji 面板</b><span>9 大分類（Smileys &amp; Emotion／People &amp; Body／Animals &amp; Nature／Food &amp; Drink／Travel &amp; Places／Activities／Objects／Symbols／Flags）、Emoji 歷史（recent／pinned、長按釘選或移除）、experimentalEmojiSearchEnabled</span></li>
+<li data-s="emoji 外觀偏好 preferredskintone、preferredhairstyle、blockpossiblyoffensive；0.6 alpha 升級 cldr 48 / emoji 17"><b>Emoji 外觀偏好</b><span>preferredSkinTone、preferredHairStyle、blockPossiblyOffensive；0.6 alpha 升級 CLDR 48 / Emoji 17</span></li>
+<li data-s="emoticon 與 kaomoji mediascreen 三大分頁：emojis／emoticons／kaomoji（assets/ime/media/emoticon/emoticons.json，根目錄含多語 emoji 標籤）"><b>Emoticon 與 Kaomoji</b><span>MediaScreen 三大分頁：Emojis／Emoticons／Kaomoji（assets/ime/media/emoticon/emoticons.json，根目錄含多語 Emoji 標籤）</span></li>
+<li data-s="媒體底部列 mediainputlayout、media_bottom_row／button，snygg 可單獨客製"><b>媒體底部列</b><span>MediaInputLayout、media_bottom_row／button，Snygg 可單獨客製</span></li>
+</ul></details>
+<details class="cat" ><summary>Snygg v2 主題系統<span class="cnt">6 項</span></summary><ul class="feat">
+<li data-s="日夜與 material you displaymode、daythemeid／nightthemeid、sunrisetime／sunsettime、theme_accent_color、任意 material you 色彩、settingstheme（system default／light／dark／amoled dark）、settingslanguage"><b>日夜與 Material You</b><span>displayMode、dayThemeId／nightThemeId、sunriseTime／sunsetTime、theme_accent_color、任意 Material You 色彩、settingsTheme（system default／light／dark／AMOLED dark）、settingsLanguage</span></li>
+<li data-s="內建樣式表 org.florisboard.themes 與 .my 系列各 6 款：floris_day／night／pure_night × normal／borderless"><b>內建樣式表</b><span>org.florisboard.themes 與 .my 系列各 6 款：floris_day／night／pure_night × normal／borderless</span></li>
+<li data-s="23 種 snygg 屬性 background、background_image、border_color／style／width、clip、content_scale、font_family／style／weight／size、foreground、letter_spacing、line_height、margin、padding、shadow_color／elevation、shape、src、text_align／decoration_line／max_lines／overflow，以及 12 個 var_* 色彩／形狀變數"><b>23 種 Snygg 屬性</b><span>background、background_image、border_color／style／width、clip、content_scale、font_family／style／weight／size、foreground、letter_spacing、line_height、margin、padding、shadow_color／elevation、shape、src、text_align／decoration_line／max_lines／overflow，以及 12 個 var_* 色彩／形狀變數</span></li>
+<li data-s="選擇器與註解 4 種狀態選擇器（disabled／focus／hover／pressed）、defines 變數註解、font 字型註解；形狀支援 circle／rectangle／rounded-corner／cut-corner（dp 或百分比）"><b>選擇器與註解</b><span>4 種狀態選擇器（disabled／focus／hover／pressed）、defines 變數註解、font 字型註解；形狀支援 circle／rectangle／rounded-corner／cut-corner（dp 或百分比）</span></li>
+<li data-s="內建主題編輯器 新增／編輯規則、目標 shift 狀態、selectors、屬性值（色彩字串／dp／sp／百分比／uri）、按鍵輸出錄製器、寬鬆載入與錯誤修復、material you palettestyle／contrastlevel／specversion"><b>內建主題編輯器</b><span>新增／編輯規則、目標 shift 狀態、selectors、屬性值（色彩字串／dp／sp／百分比／URI）、按鍵輸出錄製器、寬鬆載入與錯誤修復、Material You paletteStyle／contrastLevel／specVersion</span></li>
+<li data-s="snygg 可樣式化元素 161 條 snygg 字串涵蓋 window／window_inner／resize 系列、key／hint／popup、clipboard 全元件（含篩選 chip、對話框）、media、glide_trail、incognito、inline_autofill_chip、one_handed_panel、extracted_landscape_input 等"><b>Snygg 可樣式化元素</b><span>161 條 snygg 字串涵蓋 window／window_inner／resize 系列、key／hint／popup、clipboard 全元件（含篩選 Chip、對話框）、media、glide_trail、incognito、inline_autofill_chip、one_handed_panel、extracted_landscape_input 等</span></li>
+</ul></details>
+<details class="cat" ><summary>擴充、備份與還原<span class="cnt">4 項</span></summary><ul class="feat">
+<li data-s="擴充系統 extensiontype：theme／keyboard3；另有 language pack 資源；zip + extension.json（id／版本／ maintainers／license／keywords／dependencies）"><b>擴充系統</b><span>ExtensionType：THEME／KEYBOARD3；另有 Language Pack 資源；Zip + extension.json（ID／版本／ maintainers／license／keywords／dependencies）</span></li>
+<li data-s="擴充管理 建立／編輯／匯入／匯出、管理相依套件、字型與圖片檔案、核心擴充防覆寫保護、格式與錯誤驗證、手動檢查更新（無網路權限）"><b>擴充管理</b><span>建立／編輯／匯入／匯出、管理相依套件、字型與圖片檔案、核心擴充防覆寫保護、格式與錯誤驗證、手動檢查更新（無網路權限）</span></li>
+<li data-s="addons 商店 beta.addons.florisboard.org（初期僅收主題擴充）"><b>Addons 商店</b><span>beta.addons.florisboard.org（初期僅收主題擴充）</span></li>
+<li data-s="備份與還原 選擇目的地（本機檔案系統／第三方分享）、勾選元件（偏好設定、鍵盤／拼字／主題擴充、剪貼板歷史-文字／圖片／影片）、版本中繼資料與第三方備份警告、還原模式（合併／清除覆寫）"><b>備份與還原</b><span>選擇目的地（本機檔案系統／第三方分享）、勾選元件（偏好設定、鍵盤／拼字／主題擴充、剪貼板歷史-文字／圖片／影片）、版本中繼資料與第三方備份警告、還原模式（合併／清除覆寫）</span></li>
+</ul></details>
+<details class="cat" ><summary>進階、精靈與開發者工具<span class="cnt">5 項</span></summary><ul class="feat">
+<li data-s="實體鍵盤 physicalkeyboardscreen：顯示螢幕鍵盤開關、系統實體鍵盤設定入口；完整實體鍵盤支援仍在 0.6 里程碑"><b>實體鍵盤</b><span>PhysicalKeyboardScreen：顯示螢幕鍵盤開關、系統實體鍵盤設定入口；完整實體鍵盤支援仍在 0.6 里程碑</span></li>
+<li data-s="外觀與啟動器 showappicon（android 10+ 強制顯示）、crash report 通知權限、deep link ui://florisboard/..."><b>外觀與啟動器</b><span>showAppIcon（Android 10+ 強制顯示）、crash report 通知權限、Deep link ui://florisboard/...</span></li>
+<li data-s="初始化精靈 4 步驟：歡迎／還原備份、啟用 ime、設為預設、通知權限、完成"><b>初始化精靈</b><span>4 步驟：歡迎／還原備份、啟用 IME、設為預設、通知權限、完成</span></li>
+<li data-s="8 種除錯疊層 primary clip、input state、spelling、inline autofill、key touch boundaries、drag &amp; drop helpers、window resize handle boundaries"><b>8 種除錯疊層</b><span>primary clip、input state、spelling、inline autofill、key touch boundaries、drag &amp; drop helpers、window resize handle boundaries</span></li>
+<li data-s="開發者工具 清除內部用戶詞典、重設快捷動作／視窗設定／設定 flag、測試崩潰畫面、android global/secure/system 設定檢視、系統 locale 清單、複製 debug log（含 github 格式）"><b>開發者工具</b><span>清除內部用戶詞典、重設快捷動作／視窗設定／設定 flag、測試崩潰畫面、Android global/secure/system 設定檢視、系統 locale 清單、複製 debug log（含 GitHub 格式）</span></li>
+</ul></details>
+</div>
+<div class="card fc" data-app="fcitx">
+<div class="apphead"><div><h3>🐧 小企鹅（Fcitx5 for Android）</h3><p>Kotlin 前端 + Fcitx 5 C++ 引擎 · master 分支（v0.1.3，2026-07-26）</p></div><span class="chip" style="white-space:nowrap">6 大類 · 35 個功能項</span></div>
+<div class="chips"><span class="chip">321 條字串資源</span><span class="chip">50+ 偏好設定鍵</span><span class="chip">9 個官方插件 APK</span><span class="chip">20+ C++ 模組</span><span class="chip">10 組 OpenCC 配置</span><span class="chip">70+ UI 原始碼檔</span></div>
+<details class="cat" open><summary>引擎、輸入法與詞庫<span class="cnt">11 項</span></summary><ul class="feat">
+<li data-s="fcitx 5 c++ 核心 fcitx5（core／config／utils／module）與 libime（pinyin／table）以 prefab 靜態庫連結；native-lib.cpp jni 橋接"><b>Fcitx 5 C++ 核心</b><span>fcitx5（Core／Config／Utils／Module）與 libime（Pinyin／Table）以 prefab 靜態庫連結；native-lib.cpp JNI 橋接</span></li>
+<li data-s="內建中文 addons fcitx5-chinese-addons：拼音（全拼／雙拼／糾錯）、碼表（table）、chttrans 簡繁、fullwidth 全形、punctuation、pinyinhelper、chaizi、quickphrase、unicode、clipboard、spell、imselector"><b>內建中文 addons</b><span>fcitx5-chinese-addons：拼音（全拼／雙拼／糾錯）、碼表（table）、chttrans 簡繁、fullwidth 全形、punctuation、pinyinhelper、chaizi、QuickPhrase、Unicode、Clipboard、Spell、IMSelector</span></li>
+<li data-s="拼音詞典與自訂短語 pinyindictionaryfragment（匯入 .scel 搜狗／.txt libime／.dict 二進位，自動轉換）、pinyincustomphrasefragment（自訂短語）、用戶詞典與輸入歷史（data/pinyin/user.dict、user.history）"><b>拼音詞典與自訂短語</b><span>PinyinDictionaryFragment（匯入 .scel 搜狗／.txt libime／.dict 二進位，自動轉換）、PinyinCustomPhraseFragment（自訂短語）、用戶詞典與輸入歷史（data/pinyin/user.dict、user.history）</span></li>
+<li data-s="碼表輸入法管理 tableinputmethodfragment：zip 整包或分離 .conf/.conf.in + .dict/.txt 匯入、更新碼表、排序／多選刪除，資料位於 data/table/"><b>碼表輸入法管理</b><span>TableInputMethodFragment：Zip 整包或分離 .conf/.conf.in + .dict/.txt 匯入、更新碼表、排序／多選刪除，資料位於 data/table/</span></li>
+<li data-s="標點映射編輯器 punctuationeditorfragment：自訂標點對應"><b>標點映射編輯器</b><span>PunctuationEditorFragment：自訂標點對應</span></li>
+<li data-s="quick phrase 編輯器 quickphraselistfragment／quickphraseeditfragment：關鍵字／詞條新增、編輯、匯入"><b>Quick Phrase 編輯器</b><span>QuickPhraseListFragment／QuickPhraseEditFragment：關鍵字／詞條新增、編輯、匯入</span></li>
+<li data-s="opencc 簡繁轉換 附加元件「簡繁轉換」：s2t／s2tw／s2twp／s2hk／t2s／t2jp／t2hk／tw2s／tw2sp／tw2t／hk2s／hk2t／jp2t 等配置可自訂"><b>OpenCC 簡繁轉換</b><span>附加元件「簡繁轉換」：s2t／s2tw／s2twp／s2hk／t2s／t2jp／t2hk／tw2s／tw2sp／tw2t／hk2s／hk2t／jp2t 等配置可自訂</span></li>
+<li data-s="附加元件管理 addonlistfragment／addonconfigfragment：啟用／停用（含相依與可選相依警告）、載入狀態、重新載入、fcitxrawconfigstore 原始設定"><b>附加元件管理</b><span>AddonListFragment／AddonConfigFragment：啟用／停用（含相依與可選相依警告）、載入狀態、重新載入、FcitxRawConfigStore 原始設定</span></li>
+<li data-s="插件 apk ⑨ anthy（日）、chewing（注音）、clipboard-filter（clearurls）、hangul（韓）、jyutping（粵拼，libime-jyutping）、rime（fcitx5-rime + rime schema）、sayura（僧伽羅）、thai（泰）、unikey（越：telex／vni／viqr）"><b>插件 APK ⑨</b><span>anthy（日）、chewing（注音）、clipboard-filter（ClearURLs）、hangul（韓）、jyutping（粵拼，libime-jyutping）、rime（fcitx5-rime + Rime Schema）、sayura（僧伽羅）、thai（泰）、unikey（越：Telex／VNI／VIQR）</span></li>
+<li data-s="lua 附加元件 fcitx5-lua + luaaddonloader，可執行 lua 腳本擴充"><b>Lua 附加元件</b><span>fcitx5-lua + luaaddonloader，可執行 Lua 腳本擴充</span></li>
+<li data-s="英文拼字檢查 spell 模組 + en_dict.fscd 預建詞典"><b>英文拼字檢查</b><span>spell 模組 + en_dict.fscd 預建詞典</span></li>
+</ul></details>
+<details class="cat" open><summary>鍵盤、按鍵與工具列<span class="cnt">9 項</span></summary><ul class="feat">
+<li data-s="虛擬鍵盤 textkeyboard／numberkeyboard／keydefpreset；26 鍵與 t9 版型；官方 readme 註明版面尚不可自訂（planned）"><b>虛擬鍵盤</b><span>TextKeyboard／NumberKeyboard／KeyDefPreset；26 鍵與 T9 版型；官方 README 註明版面尚不可自訂（Planned）</span></li>
+<li data-s="高度與邊距 keyboardheightpercent／landscape、heightpercentbase（displaymetrics／realsize）、keyboardsidepadding／bottompadding（含橫向）"><b>高度與邊距</b><span>keyboardHeightPercent／Landscape、heightPercentBase（DisplayMetrics／RealSize）、keyboardSidePadding／BottomPadding（含橫向）</span></li>
+<li data-s="觸覺與音效 hapticonkeypress／keyup／repeat、buttonvibrationmilliseconds／amplitude；soundonkeypress 與音量；按鍵波紋、按鍵邊框與描邊、圓角、水平／垂直邊距"><b>觸覺與音效</b><span>hapticOnKeyPress／KeyUp／Repeat、buttonVibrationMilliseconds／Amplitude；soundOnKeyPress 與音量；按鍵波紋、按鍵邊框與描邊、圓角、水平／垂直邊距</span></li>
+<li data-s="按鍵行為 popuponkeypress、keyboardlongpressdelay、keepkeyboardlettersuppercase、expandkeypressarea、vivokeypressworkaround、ignoresystemwindowinsets"><b>按鍵行為</b><span>popupOnKeyPress、keyboardLongPressDelay、keepKeyboardLettersUppercase、expandKeypressArea、vivoKeypressWorkaround、ignoreSystemWindowInsets</span></li>
+<li data-s="空格鍵 spacekeylongpressbehavior（無／列舉輸入法／切換啟用狀態／顯示選擇器）、spaceswipemovecursor、swipesymbolbehavior（划動輸入標點與數字，swipesymboldirection）"><b>空格鍵</b><span>spaceKeyLongPressBehavior（無／列舉輸入法／切換啟用狀態／顯示選擇器）、spaceSwipeMoveCursor、swipeSymbolBehavior（划動輸入標點與數字，SwipeSymbolDirection）</span></li>
+<li data-s="語言切換鍵 showlangswitchkey、langswitchkeybehavior（切換到下一個輸入法 app）、showvoiceinputbutton、preferredvoiceinput"><b>語言切換鍵</b><span>showLangSwitchKey、langSwitchKeyBehavior（切換到下一個輸入法 App）、showVoiceInputButton、preferredVoiceInput</span></li>
+<li data-s="工具列（kawaiibar） expandtoolbarbydefault、toolbarnumrowonpassword（密碼欄數字列，右滑收合／左滑喚回）、inlinesuggestions、private mode（點按切換工具列）、隱藏／展開工具列、返回鍵圖示隨 editorinfo 變化"><b>工具列（KawaiiBar）</b><span>expandToolbarByDefault、toolbarNumRowOnPassword（密碼欄數字列，右滑收合／左滑喚回）、inlineSuggestions、Private mode（點按切換工具列）、隱藏／展開工具列、返回鍵圖示隨 EditorInfo 變化</span></li>
+<li data-s="編輯與檢查視窗 texteditingwindow（全選／剪下／複製／貼上／復原／重做／分享）、editorinfowindow + editorinfo inspector、edittext playground"><b>編輯與檢查視窗</b><span>TextEditingWindow（全選／剪下／複製／貼上／復原／重做／分享）、EditorInfoWindow + EditorInfo Inspector、EditText Playground</span></li>
+<li data-s="狀態列與通知 實體鍵盤啟用時顯示狀態欄圖示、長時間操作通知權限提示"><b>狀態列與通知</b><span>實體鍵盤啟用時顯示狀態欄圖示、長時間操作通知權限提示</span></li>
+</ul></details>
+<details class="cat" ><summary>候選、預編輯與實體鍵盤<span class="cnt">5 項</span></summary><ul class="feat">
+<li data-s="橫向候選列 horizontalcandidatestyle（never fill／auto fill／always fill）、horizontalcandidatecomponent、candidatesitempadding"><b>橫向候選列</b><span>horizontalCandidateStyle（Never Fill／Auto Fill／Always Fill）、HorizontalCandidateComponent、candidatesItemPadding</span></li>
+<li data-s="展開候選視窗 grid／flexbox 樣式、expandedcandidategridspancount（直／橫）、candidateswindowfontsize／padding、candidatepagingsource 分頁載入、長按動作選單、拼音糾錯／單字／筆畫篩選 tab"><b>展開候選視窗</b><span>Grid／Flexbox 樣式、expandedCandidateGridSpanCount（直／橫）、candidatesWindowFontSize／Padding、CandidatePagingSource 分頁載入、長按動作選單、拼音糾錯／單字／筆畫篩選 Tab</span></li>
+<li data-s="實體鍵盤浮動候選窗 floatingcandidatesmode／orientation（自動／水平／垂直）、windowminwidth／padding／radius／fontsize、分頁 ui、組合鍵選候選與數字標點、快捷鍵切換時自動彈出、狀態欄圖示"><b>實體鍵盤浮動候選窗</b><span>FloatingCandidatesMode／Orientation（自動／水平／垂直）、windowMinWidth／Padding／Radius／FontSize、分頁 UI、組合鍵選候選與數字標點、快捷鍵切換時自動彈出、狀態欄圖示</span></li>
+<li data-s="預編輯 preeditcomponent／preeditui：ignoresystemcursor、滑動空格移動 preedit 游標、退格左滑重置輸入、還原 composing range、候選「忘記詞」"><b>預編輯</b><span>PreeditComponent／PreeditUi：ignoreSystemCursor、滑動空格移動 preedit 游標、退格左滑重置輸入、還原 composing range、候選「忘記詞」</span></li>
+<li data-s="焦點與重設 focuschangeresetkeyboard（切換文本框時切回鍵盤）、returnkeydrawablecomponent、preeditemptystatecomponent"><b>焦點與重設</b><span>focusChangeResetKeyboard（切換文本框時切回鍵盤）、ReturnKeyDrawableComponent、PreeditEmptyStateComponent</span></li>
+</ul></details>
+<details class="cat" ><summary>剪貼板、符號與 Emoji<span class="cnt">3 項</span></summary><ul class="feat">
+<li data-s="剪貼板歷史 clipboardlistening、clipboardhistorylimit、clipboardsuggestion／timeout、clipboardreturnafterpaste、clipboardmasksensitive（密碼等敏感資料遮罩）、釘選／取消釘選、清除全部／僅未釘選、clearurls 過濾插件（純文字）"><b>剪貼板歷史</b><span>clipboardListening、clipboardHistoryLimit、clipboardSuggestion／Timeout、clipboardReturnAfterPaste、clipboardMaskSensitive（密碼等敏感資料遮罩）、釘選／取消釘選、清除全部／僅未釘選、ClearURLs 過濾插件（純文字）</span></li>
+<li data-s="emoji 與符號選擇器 pickerwindow（emoji／symbol／emoticon 等分頁、分頁与分欄）、defaultemojiskintone（6 種膚色修飾）、hideunsupportedemojis"><b>Emoji 與符號選擇器</b><span>PickerWindow（Emoji／Symbol／Emoticon 等分頁、分頁与分欄）、defaultEmojiSkinTone（6 種膚色修飾）、hideUnsupportedEmojis</span></li>
+<li data-s="popup 弹出键盘 popupkeyboardui／popupmenuui／popuppreset（長按按鍵彈出符號與選單）"><b>Popup 弹出键盘</b><span>PopupKeyboardUi／PopupMenuUi／PopupPreset（長按按鍵彈出符號與選單）</span></li>
+</ul></details>
+<details class="cat" ><summary>主題系統<span class="cnt">3 項</span></summary><ul class="feat">
+<li data-s="內建／自訂主題 themefragment／themesettingsfragment／customthemeactivity／themelistfragment：配色方案、鍵盤背景圖（選圖／裁剪／旋轉／翻轉）、複製內建主題、從檔案匯入"><b>內建／自訂主題</b><span>ThemeFragment／ThemeSettingsFragment／CustomThemeActivity／ThemeListFragment：配色方案、鍵盤背景圖（選圖／裁剪／旋轉／翻轉）、複製內建主題、從檔案匯入</span></li>
+<li data-s="細部樣式 按鍵圓角／邊框／波紋／水平與垂直邊距、文字編輯按鈕圓角、剪貼板條目圓角、導覽列背景（無／跟隨鍵盤色／背景圖）、候選視窗圓角／字號／內邊距、鍵盤預覽"><b>細部樣式</b><span>按鍵圓角／邊框／波紋／水平與垂直邊距、文字編輯按鈕圓角、剪貼板條目圓角、導覽列背景（無／跟隨鍵盤色／背景圖）、候選視窗圓角／字號／內邊距、鍵盤預覽</span></li>
+<li data-s="日夜模式 followsystemdaynighttheme、lightmodetheme／darkmodetheme、android 12+ monet 動態配色、0.1.2 emoji 膚色"><b>日夜模式</b><span>followSystemDayNightTheme、lightModeTheme／darkModeTheme、Android 12+ Monet 動態配色、0.1.2 Emoji 膚色</span></li>
+</ul></details>
+<details class="cat" ><summary>插件、資料與除錯<span class="cnt">4 項</span></summary><ul class="feat">
+<li data-s="插件 apk 系統 contentprovider + 自訂 &lt;code&gt;plugin&lt;/code&gt; 權限動態載入；plugindescriptor 檢查 api 相容性、路徑衝突、缺少描述檔、載入失敗原因與重載"><b>插件 APK 系統</b><span>ContentProvider + 自訂 &lt;code&gt;PLUGIN&lt;/code&gt; 權限動態載入；PluginDescriptor 檢查 API 相容性、路徑衝突、缺少描述檔、載入失敗原因與重載</span></li>
+<li data-s="資料目錄與備份 fcitxdataprovider；/sdcard/android/data/org.fcitx.fcitx5.android/files/ 可直接用 documentsui 管理；使用者資料匯入／匯出 zip（metadata／包名比對／覆蓋確認／重啟生效）、刪除並同步執行時資料"><b>資料目錄與備份</b><span>FcitxDataProvider；/sdcard/Android/data/org.fcitx.fcitx5.android/files/ 可直接用 DocumentsUI 管理；使用者資料匯入／匯出 Zip（metadata／包名比對／覆蓋確認／重啟生效）、刪除並同步執行時資料</span></li>
+<li data-s="日誌與診斷 即時日誌、崩潰日誌、verboselog、擷取 heap dump、重啟 fcitx daemon／實例、建置資訊（版本／時間／git hash／開源授權）"><b>日誌與診斷</b><span>即時日誌、崩潰日誌、verboseLog、擷取 heap dump、重啟 Fcitx daemon／實例、建置資訊（版本／時間／Git hash／開源授權）</span></li>
+<li data-s="設定精靈 啟用 ime、設為預設、通知權限、完成設定"><b>設定精靈</b><span>啟用 IME、設為預設、通知權限、完成設定</span></li>
+</ul></details>
+</div>
+<div class="card tr" data-app="trime">
+<div class="apphead"><div><h3>📜 同文（Trime / Tongwen RIME）</h3><p>Kotlin 前端 + librime C++ 引擎 · develop 分支（v3.3.13，nightly 持續更新）</p></div><span class="chip" style="white-space:nowrap">7 大類 · 31 個功能項</span></div>
+<div class="chips"><span class="chip">248 條字串資源</span><span class="chip">55+ 偏好設定鍵</span><span class="chip">46 組預設配色</span><span class="chip">50 組預設鍵盤</span><span class="chip">192 種預設按鍵</span><span class="chip">396 個 YAML 預設段</span><span class="chip">23 個 Kotlin 主題類</span></div>
+<details class="cat" open><summary>Rime 核心、方案與詞典<span class="cnt">6 項</span></summary><ul class="feat">
+<li data-s="librime c++ 引擎 jni 呼叫 rime session／context／commit／candidate；rime 部署（deploy）、同步用戶資料、更新設定（update config）、重啟 rime daemon"><b>librime C++ 引擎</b><span>JNI 呼叫 Rime session／context／commit／candidate；Rime 部署（Deploy）、同步用戶資料、更新設定（Update Config）、重啟 Rime daemon</span></li>
+<li data-s="scheme 管理 schemalistfragment：啟用／停用方案、選擇當前方案；內建 pinyin_simp.schema.yaml、rime-prelude（default.yaml／key_bindings.yaml／punctuation.yaml／symbols.yaml）"><b>Scheme 管理</b><span>SchemaListFragment：啟用／停用方案、選擇當前方案；內建 pinyin_simp.schema.yaml、rime-prelude（default.yaml／key_bindings.yaml／punctuation.yaml／symbols.yaml）</span></li>
+<li data-s="rime 插件 librime-lua（lua 腳本）、librime-octagram（語言模型）、librime-predict（聯想／預測）"><b>Rime 插件</b><span>librime-lua（Lua 腳本）、librime-octagram（語言模型）、librime-predict（聯想／預測）</span></li>
+<li data-s="opencc 簡繁 openccdictmanager + librime 捆綁 opencc 1.4.2（含 t2s 等字典），部署時安裝／更新字典"><b>OpenCC 簡繁</b><span>OpenCCDictManager + librime 捆綁 OpenCC 1.4.2（含 t2s 等字典），部署時安裝／更新字典</span></li>
+<li data-s="用戶詞典 userdictmanager／userdictionaryfragment：檢視、記住／忘記詞、匯入詞典、背景同步"><b>用戶詞典</b><span>UserDictManager／UserDictionaryFragment：檢視、記住／忘記詞、匯入詞典、背景同步</span></li>
+<li data-s="輸入方案資源 支援音碼、形碼、方言（泰如／吳語等）自訂 yaml 方案與碼表，可沿用桌面 rime 生態"><b>輸入方案資源</b><span>支援音碼、形碼、方言（泰如／吳語等）自訂 YAML 方案與碼表，可沿用桌面 Rime 生態</span></li>
+</ul></details>
+<details class="cat" open><summary>鍵盤、液態鍵盤與按鍵<span class="cnt">7 項</span></summary><ul class="feat">
+<li data-s="液態鍵盤（liquidkeyboard） liquidlayout／liquidpage／liquidtabsui：yaml 自訂鍵盤；浮動卡片／停靠／拖曳／縮放／收合／展開；分頁含 emoji／emoji_full／math／cn／symbol／unit／history 等"><b>液態鍵盤（LiquidKeyboard）</b><span>LiquidLayout／LiquidPage／LiquidTabsUi：YAML 自訂鍵盤；浮動卡片／停靠／拖曳／縮放／收合／展開；分頁含 emoji／emoji_full／math／cn／symbol／unit／history 等</span></li>
+<li data-s="50 組預設鍵盤 tongwenfeng.trime.yaml preset_keyboards：default／letter／number／editor／symbols + bqrw／bqqt／bqqz／bqpt／bqhd／bqhc／bqlx／bqkj／bqfh 系列 + 表情鍵盤"><b>50 組預設鍵盤</b><span>tongwenfeng.trime.yaml preset_keyboards：default／letter／number／editor／symbols + bqrw／bqqt／bqqz／bqpt／bqhd／bqhc／bqlx／bqkj／bqfh 系列 + 表情鍵盤</span></li>
+<li data-s="192 種預設按鍵動作 preset_keys：系統音量／亮度／電源／搜尋／計算器／日曆／相簿／聯絡人／分享／剪貼板／部署／同步／主題與配色切換／方案切換／ime 切換／語音／單手／液態鍵盤／字典網站等"><b>192 種預設按鍵動作</b><span>preset_keys：系統音量／亮度／電源／搜尋／計算器／日曆／相簿／聯絡人／分享／剪貼板／部署／同步／主題與配色切換／方案切換／IME 切換／語音／單手／液態鍵盤／字典網站等</span></li>
+<li data-s="按鍵時序與手勢 longpresstimeout、doubletaptimeout、repeatinterval、swipetravel／velocity、slidestepsize、slide_xxx 按鍵滑動、gestureframe、shift 雙擊鎖定大寫"><b>按鍵時序與手勢</b><span>longPressTimeout、doubleTapTimeout、repeatInterval、swipeTravel／Velocity、slideStepSize、slide_xxx 按鍵滑動、GestureFrame、shift 雙擊鎖定大寫</span></li>
+<li data-s="shift／ctrl 快捷鍵 hookctrla、hookctrlcv、hookctrllr、hookctrlzy、hookshiftspace／num／symbol／arrow（實體鍵盤快捷鍵攔截與 shift 鎖行為）"><b>Shift／Ctrl 快捷鍵</b><span>hookCtrlA、hookCtrlCV、hookCtrlLR、hookCtrlZY、hookShiftSpace／Num／Symbol／Arrow（實體鍵盤快捷鍵攔截與 Shift 鎖行為）</span></li>
+<li data-s="版面與橫屏 landscapemode、splitspacepercent（自動分割間隙比例）、expandkeypressarea、ignoresystemgestureinsets、usesoftcursor、asciiswitchtips"><b>版面與橫屏</b><span>landscapeMode、splitSpacePercent（自動分割間隙比例）、expandKeypressArea、ignoreSystemGestureInsets、useSoftCursor、asciiSwitchTips</span></li>
+<li data-s="回饋與語音 soundonkeypress／volume、usecustomsoundeffect、vibrateonkeypress／release／repeat、vibrationduration／amplitude、popuponkeypress、speakonkeypress／commit、preferredvoiceinput"><b>回饋與語音</b><span>soundOnKeyPress／Volume、useCustomSoundEffect、vibrateOnKeyPress／Release／Repeat、vibrationDuration／Amplitude、popupOnKeyPress、speakOnKeyPress／Commit、preferredVoiceInput</span></li>
+</ul></details>
+<details class="cat" ><summary>候選、預編輯與工具列<span class="cnt">4 項</span></summary><ul class="feat">
+<li data-s="候選視窗 showcandidateswindow、candidateswindowposition（bottom_left／bottom_right／top_left／top_right／follow_cursor）、candidateslayout（自動／水平／垂直／垂直反向）、maxspancount／landscape、horizontalcandidatemode、展開候選（unrolled，含分頁與裝飾）、候選摺疊／退格／上下頁"><b>候選視窗</b><span>showCandidatesWindow、candidatesWindowPosition（bottom_left／bottom_right／top_left／top_right／follow_cursor）、candidatesLayout（自動／水平／垂直／垂直反向）、maxSpanCount／Landscape、horizontalCandidateMode、展開候選（unrolled，含分頁與裝飾）、候選摺疊／退格／上下頁</span></li>
+<li data-s="預編輯 inlinepreeditmode、committextpreview、soft cursor、preedit 獨立視窗與註釋位置 top／right／overlay"><b>預編輯</b><span>inlinePreeditMode、commitTextPreview、soft cursor、preedit 獨立視窗與註釋位置 TOP／RIGHT／OVERLAY</span></li>
+<li data-s="工具列（tool_bar） 按鈕大小和背景、primary／hide／emoji／clipboard／edit／ascii_mode／full_shape 按鈕自訂、.toolbar 主題診斷"><b>工具列（tool_bar）</b><span>按鈕大小和背景、primary／hide／emoji／clipboard／edit／ascii_mode／full_shape 按鈕自訂、.toolbar 主題診斷</span></li>
+<li data-s="共用狀態與建議 sharedinputstate（全局／逐 app）、inlinesuggestions、剪貼板建議"><b>共用狀態與建議</b><span>sharedInputState（全局／逐 App）、inlineSuggestions、剪貼板建議</span></li>
+</ul></details>
+<details class="cat" ><summary>剪貼板與收藏<span class="cnt">3 項</span></summary><ul class="feat">
+<li data-s="剪貼板歷史 clipboardlistening、clipboardlimit、clipboardsuggestion／timeout、clipboardreturnafterpaste、clipboardmasksensitive（密碼遮罩）"><b>剪貼板歷史</b><span>clipboardListening、clipboardLimit、clipboardSuggestion／Timeout、clipboardReturnAfterPaste、clipboardMaskSensitive（密碼遮罩）</span></li>
+<li data-s="正規表示式規則 clipboardcomparerules（去重規則）、clipboardoutputrules（過濾規則），每行一條正規表示式"><b>正規表示式規則</b><span>clipboardCompareRules（去重規則）、clipboardOutputRules（過濾規則），每行一條正規表示式</span></li>
+<li data-s="收藏與操作 room db（clipdatabase／clipboardentity／favoriteentity）、收藏／取消收藏、分詞、文字分享、編輯、一鍵清除"><b>收藏與操作</b><span>Room DB（ClipDatabase／ClipboardEntity／FavoriteEntity）、收藏／取消收藏、分詞、文字分享、編輯、一鍵清除</span></li>
+</ul></details>
+<details class="cat" ><summary>主題與外觀<span class="cnt">4 項</span></summary><ul class="feat">
+<li data-s="46 組預設配色 preset_color_schemes：default／aqua／azure／luna／ink／lost_temple／dark_temple／starcraft／google／solarized_rock／tintin／doraemon／dota_2／brasil／espagna 等"><b>46 組預設配色</b><span>preset_color_schemes：default／aqua／azure／luna／ink／lost_temple／dark_temple／starcraft／google／solarized_rock／tintin／doraemon／dota_2／brasil／espagna 等</span></li>
+<li data-s="yaml 主題系統 themeloader／themeyaml／themescope／thememanager／colorschemeresolver：色彩表、背景圖、字型（candidate／comment／hanb／key／label／latin／preview／symbol／text）、尺寸（key_height／key_width／round_corner／shadow_radius／各方向 keyboard_padding／candidate_view_height）、enter_labels、enter_label_mode"><b>YAML 主題系統</b><span>ThemeLoader／ThemeYaml／ThemeScope／ThemeManager／ColorSchemeResolver：色彩表、背景圖、字型（candidate／comment／hanb／key／label／latin／preview／symbol／text）、尺寸（key_height／key_width／round_corner／shadow_radius／各方向 keyboard_padding／candidate_view_height）、enter_labels、enter_label_mode</span></li>
+<li data-s="日夜與診斷 followsystemdaynightcolor；themediagnosticsactivity 靜態檢查忽略／無法解析設定，可複製與分享診斷報告、不可用主題自動回退"><b>日夜與診斷</b><span>followSystemDayNightColor；ThemeDiagnosticsActivity 靜態檢查忽略／無法解析設定，可複製與分享診斷報告、不可用主題自動回退</span></li>
+<li data-s="iconics 圖示字型 -theme_editor 與按鍵可使用 community material iconics 字型"><b>Iconics 圖示字型</b><span>-theme_editor 與按鍵可使用 Community Material Iconics 字型</span></li>
+</ul></details>
+<details class="cat" ><summary>資料、同步與維護<span class="cnt">4 項</span></summary><ul class="feat">
+<li data-s="雙儲存模式 app 專用儲存／saf 外部目錄（datastoragemode），setup 精靈第 3 步選擇資料目錄"><b>雙儲存模式</b><span>App 專用儲存／SAF 外部目錄（dataStorageMode），setup 精靈第 3 步選擇資料目錄</span></li>
+<li data-s="外部同步 sync_dir from installation.yaml；每次部署／同步前從 saf 外部目錄導入、完成後導出；workmanager 週期背景同步（periodicbackgroundsync／interval、上次狀態與時間）、saf 權限撤銷提示"><b>外部同步</b><span>sync_dir from installation.yaml；每次部署／同步前從 SAF 外部目錄導入、完成後導出；WorkManager 週期背景同步（periodicBackgroundSync／Interval、上次狀態與時間）、SAF 權限撤銷提示</span></li>
+<li data-s="維護操作 deploy（部署）、sync（同步）、updateconfig、reset（以內建預設覆寫 shared 資料夾）、test input 面板（文字／數字／密碼）"><b>維護操作</b><span>Deploy（部署）、Sync（同步）、UpdateConfig、Reset（以內建預設覆寫 shared 資料夾）、Test input 面板（文字／數字／密碼）</span></li>
+<li data-s="直接啟動與通知 directbootaware、receive_boot_completed、通知權限（長時間操作完成提醒）"><b>直接啟動與通知</b><span>directBootAware、RECEIVE_BOOT_COMPLETED、通知權限（長時間操作完成提醒）</span></li>
+</ul></details>
+<details class="cat" ><summary>設定、日誌與開發資訊<span class="cnt">3 項</span></summary><ul class="feat">
+<li data-s="偏好設定分頁 general／keyboard／candidates／advanced／theme／profile／clipboard／schema／userdict 設定頁，55+ 偏好鍵"><b>偏好設定分頁</b><span>General／Keyboard／Candidates／Advanced／Theme／Profile／Clipboard／Schema／UserDict 設定頁，55+ 偏好鍵</span></li>
+<li data-s="日誌與崩潰 即時日誌、崩潰日誌、清除／匯出、建置資訊（librime／opencc 版本、git commit、建置時間）、開源授權清單"><b>日誌與崩潰</b><span>即時日誌、崩潰日誌、清除／匯出、建置資訊（librime／OpenCC 版本、Git commit、建置時間）、開源授權清單</span></li>
+<li data-s="初始化精靈 啟用 ime → 設為預設 → 選擇資料路徑 → 完成"><b>初始化精靈</b><span>啟用 IME → 設為預設 → 選擇資料路徑 → 完成</span></li>
+</ul></details>
+</div>
+<p class="desc" id="noHit" style="display:none">沒有符合的功能項。</p></div></section>
+<section id="matrix"><h2 class="sec"><span class="num">03</span>橫向對比矩陣（20 個關鍵維度）</h2><p class="desc">對應上方逐項清單的總結對照；所有細項請見「功能全清單」。</p><div class="tablewrap"><table><thead><tr><th>維度</th><th class="c1">🌸 FlorisBoard</th><th class="c2">🐧 小企鹅</th><th class="c3">📜 同文</th></tr></thead><tbody>
+<tr><td>輸入引擎</td><td>自研 Kotlin框架；無第三方 IME 核心</td><td>Fcitx 5 C++ + libime（JNI）</td><td>librime C++ + Rime 插件（JNI）</td></tr>
+<tr><td>中文拼音／音碼</td><td>無成熟音碼算法；官方不推薦</td><td>全拼／雙拼／糾錯／篩選 Tab，開箱即用</td><td>依 Rime Schema（luna-pinyin／pinyin_simp 等）</td></tr>
+<tr><td>中文形碼</td><td>五筆／倉頡／速成／行列／嘸蝦米／鄭碼／筆畫（fcitx5-table-extra）</td><td>五筆／倉頡／速成／鄭碼等 table + 自訂碼表管理</td><td>所有 Rime 形碼／方言方案，自由度最高</td></tr>
+<tr><td>多語種</td><td>136 版面 + 57 映射 + 24 貨幣集 + 4 composer（含越南 Telex／諺文／假名）</td><td>9 個官方插件 APK：日／韓／越／泰／僧伽羅／注音／粵拼／Rime／剪貼板過濾</td><td>取決於 Rime 方案與外部 IME</td></tr>
+<tr><td>OpenCC 簡繁</td><td>無</td><td>10+ 組 OpenCC 配置可選</td><td>librime 內建 OpenCC 1.4.2 + t2s 等字典</td></tr>
+<tr><td>詞庫匯入</td><td>語言包／擴充（Zip）</td><td>.scel／.txt／.dict 直接開啟；自訂短語；標點映射；Quick Phrase；碼表 Zip/分離檔</td><td>YAML 詞典／方案 + Rime 部署 + SAF 導入導出</td></tr>
+<tr><td>用戶詞典</td><td>系統 + 內部雙詞典（新增／編輯／匯入／匯出／詞頻／快捷輸入）</td><td>拼音與碼表用戶詞典／輸入歷史；檔案可直接備份</td><td>UserDictManager：記住／忘記詞、匯入、同步</td></tr>
+<tr><td>拼字檢查／預測</td><td>系統拼字服務選擇器；建議與拼字檢查此版未啟用</td><td>英文拼字檢查（en_dict.fscd）；無通用聯想</td><td>librime-predict + librime-octagram（依方案）</td></tr>
+<tr><td>鍵盤版面自訂</td><td>JSON／k3lp 版面 + 136 內建檔；Smartbar 縮放／浮動／緊湊</td><td>尚不可自訂（官方 Planned）</td><td>液態鍵盤 YAML + 50 組預設鍵盤</td></tr>
+<tr><td>預設按鍵動作</td><td>27 快捷動作 + 29 滑動動作 + Fn 鍵自訂</td><td>按鍵動作與空白鍵／語言鍵行為可配</td><td>192 種 preset_keys</td></tr>
+<tr><td>實體鍵盤</td><td>顯示螢幕鍵盤 + 系統設定入口；完整支援仍在開發</td><td>浮動候選窗、組合鍵、狀態欄圖示、快捷鍵自動彈出（0.1.3 強化）</td><td>實體鍵盤快捷鍵攔截、mini keyboard</td></tr>
+<tr><td>主題引擎</td><td>Snygg v2：23 屬性／4 選擇器／var 變數／Material You／內建編輯器</td><td>配色／背景圖裁剪／Monet／圓角邊框／預覽</td><td>YAML 46 組配色／字型／尺寸／Iconics／主題診斷</td></tr>
+<tr><td>剪貼板</td><td>文字＋圖片＋影片；內部／系統同步；建議；敏感清理；釘選</td><td>純文字；建議；敏感遮罩；ClearURLs 插件</td><td>文字；歷史／收藏／建議／正規表示式去重過濾／敏感遮罩</td></tr>
+<tr><td>Emoji／符號</td><td>9 分類 Emoji + 歷史/搜尋/膚色 + Emoticons + Kaomoji</td><td>Emoji/符號/顏文字 + 6 種膚色 + 長按逗號快捷 + Quick Phrase</td><td>液態鍵盤符號／Emoji 分頁 + symbols.yaml</td></tr>
+<tr><td>語音輸入</td><td>QuickAction ExternalVoiceInput（呼叫外部語音 IME）</td><td>語音輸入按鈕 + 偏好語音 IME</td><td>語音助理／偏好語音 IME</td></tr>
+<tr><td>備份／同步</td><td>選擇性 Zip 備份／還原（合併或覆寫）</td><td>App 資料目錄可見 + 使用者資料 Zip 導入導出</td><td>SAF 外部同步 + sync_dir + WorkManager 週期背景同步</td></tr>
+<tr><td>擴充機制</td><td>THEME／KEYBOARD3／語言包 Zip + Addons 商店</td><td>獨立插件 APK + Lua + Fcitx 附加元件</td><td>Rime Schema／Lua／YAML 主題／音效包</td></tr>
+<tr><td>開發者工具</td><td>8 種除錯疊層＋Android 設定瀏覽＋debug log</td><td>即時日誌／崩潰日誌／verbose／heap dump／EditorInfo Inspector</td><td>即時日誌／崩潰日誌／主題診斷／測試輸入面板</td></tr>
+<tr><td>權限與網路</td><td>VIBRATE + POST_NOTIFICATIONS；無網路</td><td>VIBRATE + POST_NOTIFICATIONS + PLUGIN；無網路</td><td>RECEIVE_BOOT_COMPLETED + VIBRATE + POST_NOTIFICATIONS；無網路</td></tr>
+<tr><td>最低 Android / 授權</td><td>API 26 / Apache-2.0（中文包 GPL-3.0）</td><td>API 23 / LGPL-2.1</td><td>API 26 / GPL-3.0-or-later</td></tr>
+</tbody></table></div></section>
+<section id="arch"><h2 class="sec"><span class="num">04</span>原始碼層級架構</h2>
+<p class="desc">依實際目錄結構、<code>build.gradle.kts</code>、<code>CMakeLists.txt</code>、<code>.gitmodules</code> 與 <code>AndroidManifest.xml</code> 繪製。</p>
+<div class="arch">
+<div class="card fl"><h3>🌸 FlorisBoard（純 Kotlin / Compose）</h3>
+<div class="layer"><b>UI / 設定（app/）</b>Compose Material3 · Routes.kt 40+ 畫面 · settings/* 22 個 Screen · lib.snygg · lib.compose</div><div class="arrow">↓</div>
+<div class="layer"><b>IME 核心（ime/）</b>FlorisImeService · keyboard3（k3lp）· smartbar · clipboard · media（emoji/emoticon/Kaomoji）· window（浮動）· nlp（han/latin）· extension · landscapeinput · text/gestures</div><div class="arrow">↓</div>
+<div class="layer"><b>狀態與儲存</b>AppPrefs / NoBackupAppPrefs（JetPref DataStore）· Room（剪貼板歷史／用戶詞典）· Cache4K · Okio</div><div class="arrow">↓</div>
+<div class="layer native"><b>原生層（極薄）</b>lib/native：C + Rust 靜態庫（jni 0.21），目前僅 <code>dummyAdd</code> 測試函式；無 C++ 輸入引擎</div>
+<p class="desc" style="margin:10px 0 0">AGP 9.2 / Kotlin 2.4 / KSP 2.3 · minSdk 26 · compileSdk 37 · 無 NDK 輸入核心</p>
+</div>
+<div class="card fc"><h3>🐧 小企鹅（Kotlin + Fcitx 5 C++）</h3>
+<div class="layer"><b>UI / 設定（ui/main/）</b>XML + ViewBinding + Material · settings/behavior|global|im|theme|addon · 自訂 ManagedPreference DSL</div><div class="arrow">↓</div>
+<div class="layer"><b>前端（input/）</b>FcitxInputMethodService · keyboard · bar（KawaiiBar）· candidates（horizontal/expanded/floating）· clipboard · picker · popup · preedit · editorinfo · status · wm</div><div class="arrow">↓</div>
+<div class="layer"><b>JNI 與插件載入</b>native-lib.cpp + androidaddonloader.cpp · CMake 3.31 / NDK 28 · FcitxDataProvider（插件 APK 發現）</div><div class="arrow">↓</div>
+<div class="layer native"><b>C++ 核心（.gitmodules / prefab）</b>fcitx5 · libime · fcitx5-chinese-addons · fcitx5-lua · lua · Boost · libuv · zstd · OpenCC · libintl-lite；androidfrontend／androidkeyboard／androidnotification</div>
+<p class="desc" style="margin:10px 0 0">minSdk 23 · compileSdk 36 · 4 ABI 分包（armeabi-v7a / arm64-v8a / x86 / x86_64）</p>
+</div>
+<div class="card tr"><h3>📜 同文（Kotlin + librime C++）</h3>
+<div class="layer"><b>UI / 設定（ui/main/）</b>XML + ViewBinding + Splitties DSL · General/Keyboard/Candidates/Advanced/Theme/Profile/Clipboard/Schema/UserDict</div><div class="arrow">↓</div>
+<div class="layer"><b>前端（ime/ + data/）</b>KeyboardView · GestureFrame · FloatingKeyboardDelegate · LiquidLayout · Candidates(compact/unrolled/popup) · Clipboard · feedback · switches · data/theme（23 個主題類）· data/clip · data/opencc</div><div class="arrow">↓</div>
+<div class="layer"><b>JNI</b>librime_jni（C++ 合併單庫）→ Rime API；Kodein DI · kaml／kotlinx.serialization · Room · StorageAccess(SAF) · WorkManager</div><div class="arrow">↓</div>
+<div class="layer native"><b>C++ 核心（.gitmodules）</b>librime · librime-lua(+lua) · librime-octagram · librime-predict · OpenCC · Boost · LevelDB · snappy · marisa-trie · darts-clone · yaml-cpp · spdlog · fmt · utfcpp · libiconv</div>
+<p class="desc" style="margin:10px 0 0">minSdk 26 · compileSdk 37 · YAML 資產 1726 + 4234 行 · directBootAware</p>
+</div>
+</div>
+<div class="callout"><b>生態交會點</b>同文直接建構 <code>librime</code>；小企鹅透過 <code>plugin.rime → fcitx5-rime</code> 間接使用 librime 與 rime-prelude／essay／luna-pinyin／stroke；FlorisBoard 的中文形碼語言包則源自 <code>fcitx5-table-extra</code>。三者形成一個互相引用的開源輸入法生態。</div>
+</section>
+
+<section id="deps"><h2 class="sec"><span class="num">05</span>使用的開源項目與依賴</h2>
+<p class="desc">依各專案 <code>gradle/libs.versions.toml</code>、<code>.gitmodules</code>、<code>CMakeLists.txt</code>、<code>app/licenses/libraries/*.json</code> 與 README 核對。</p>
+<div class="cols3">
+<div class="card fl"><h3>🌸 FlorisBoard</h3>
+<p class="desc" style="margin:6px 0"><b>Kotlin / Compose</b>：Kotlin 2.4、Jetpack Compose + Material3、Compose Multiplatform、KotlinX Coroutines、KotlinX Serialization、k3lp-core（Unicode Keyboard v3）、Snygg v2（自研）</p>
+<p class="desc" style="margin:6px 0"><b>作者／社群庫</b>：JetPref（DataStore）、compose-tooltip、MaterialKolor（Material You）、Coil 3、Cache4K、Okio、AboutLibraries、Google Material Icons</p>
+<p class="desc" style="margin:6px 0"><b>AndroidX</b>：Activity、Core、Room(KSP)、Autofill、Emoji2、Navigation、ExifInterface、Window、ProfileInstaller、SplashScreen</p>
+<p class="desc" style="margin:6px 0"><b>內容／測試</b>：CLDR 48 / Emoji 17、fcitx5-table-extra（中文包 GPL-3.0）、Rust <code>jni</code> 0.21（測試用）、Kotest、Turbine、Kover</p>
+</div>
+<div class="card fc"><h3>🐧 小企鹅</h3>
+<p class="desc" style="margin:6px 0"><b>C++ 核心</b>：fcitx/fcitx5、fcitx/libime、fcitx/fcitx5-chinese-addons、fcitx/fcitx5-lua、lua/lua、BYVoid/OpenCC、libuv、Boost 1.86、zstd、libintl-lite</p>
+<p class="desc" style="margin:6px 0"><b>引擎插件</b>：fcitx5-anthy、fcitx5-chewing、fcitx5-hangul、fcitx5-unikey、fcitx5-sayura、fcitx5-libthai、libime-jyutping、fcitx5-rime + rime-prelude/essay/luna-pinyin/stroke、ClearURLs/Rules</p>
+<p class="desc" style="margin:6px 0"><b>Kotlin 層</b>：Kotlin 2.4、Arrow Core/Functions、Splitties、Flexbox、Timber、Material Components、android-image-cropper、org.mechdancer:dependency、AboutLibraries、AndroidX（Room/Lifecycle/Navigation/Paging/Startup/Autofill）</p>
+<p class="desc" style="margin:6px 0"><b>工具鏈</b>：KDE extra-cmake-modules、GNU gettext、NDK 28、CMake 3.31、fcitx5-android/prebuilder</p>
+</div>
+<div class="card tr"><h3>📜 同文</h3>
+<p class="desc" style="margin:6px 0"><b>Rime / C++</b>：rime/librime、librime-lua、librime-octagram、librime-predict、OpenCC 1.4.2、Boost 1.92、LevelDB、snappy、marisa-trie、darts-clone、yaml-cpp、spdlog、fmt、utfcpp、libiconv</p>
+<p class="desc" style="margin:6px 0"><b>方案資料</b>：rime-prelude、rime-pinyin-simp、注音倉頡輸入法（歷史淵源 Apache-2.0）</p>
+<p class="desc" style="margin:6px 0"><b>Kotlin 層</b>：Kotlin 2.5、Kodein DI、kaml（YAML）、StorageAccess(SAF)、Splitties、Flexbox、BaseRecyclerViewAdapterHelper4、Iconics + Community Material Typeface、XXPermissions、Timber、AboutLibraries、AndroidX（Room/Work/Paging/Navigation/Autofill）</p>
+<p class="desc" style="margin:6px 0"><b>工具鏈</b>：AGP 9.5 / Gradle 9.8 / CMake 4.1 / JDK 17+ / Python 3（OpenCC 詞典）· Spotless / ktlint / clang-format / Kotest</p>
+</div>
+</div>
+<div class="callout"><b>三者共同</b> AndroidX Jetpack、KotlinX Coroutines、KotlinX Serialization、KSP、MikePenz AboutLibraries、Android <code>InputMethodService</code>，且三者皆無任何網路權限。<b>小企鹅 ∩ 同文</b>：C++/JNI/CMake/NDK、Boost、OpenCC、Splitties、Flexbox、Timber、ViewBinding、Rime 方案相容。</div>
+</section>
+
+<section id="keys"><h2 class="sec"><span class="num">05b</span>附錄：原始碼全量設定鍵索引</h2>
+<p class="desc">直接從三個專案的 <code>AppPrefs.kt</code> / <code>strings.xml</code> 擷取，逐鍵列出（沒有任何簡略或抽樣），可與上方搜尋框共用篩選。</p>
+<div class="inv" id="keysRoot">
+<details class="cat"><summary>🌸 FlorisBoard — pref__* 偏好標籤（strings.xml）<span class="cnt">159 鍵</span></summary><p class="desc" style="margin:6px 15px 0">來源：app/src/main/res/values/strings.xml，對應 AppPrefs.kt / JetPref DataStore 偏好鍵</p><ul class="feat">
+<li data-s="pref__theme__mode__label theme mode"><b><code>pref__theme__mode__label</code></b><span>Theme mode</span></li>
+<li data-s="pref__theme__sunrise_time__label sunrise time"><b><code>pref__theme__sunrise_time__label</code></b><span>Sunrise time</span></li>
+<li data-s="pref__theme__sunset_time__label sunset time"><b><code>pref__theme__sunset_time__label</code></b><span>Sunset time</span></li>
+<li data-s="pref__theme__day day theme"><b><code>pref__theme__day</code></b><span>Day theme</span></li>
+<li data-s="pref__theme__night night theme"><b><code>pref__theme__night</code></b><span>Night theme</span></li>
+<li data-s="pref__theme__theme_accent_color__label accent color (material you themes)"><b><code>pref__theme__theme_accent_color__label</code></b><span>Accent color (Material You themes)</span></li>
+<li data-s="pref__theme__source_assets florisboard app assets"><b><code>pref__theme__source_assets</code></b><span>FlorisBoard App Assets</span></li>
+<li data-s="pref__theme__source_internal internal storage"><b><code>pref__theme__source_internal</code></b><span>Internal Storage</span></li>
+<li data-s="pref__theme__source_external external provider"><b><code>pref__theme__source_external</code></b><span>External Provider</span></li>
+<li data-s="pref__input_feedback__group_audio__label audio feedback / sounds"><b><code>pref__input_feedback__group_audio__label</code></b><span>Audio feedback / sounds</span></li>
+<li data-s="pref__input_feedback__audio_enabled__label enable audio feedback"><b><code>pref__input_feedback__audio_enabled__label</code></b><span>Enable audio feedback</span></li>
+<li data-s="pref__input_feedback__audio_enabled__summary_disabled never play sounds for input events, regardless of system settings"><b><code>pref__input_feedback__audio_enabled__summary_disabled</code></b><span>Never play sounds for input events, regardless of system settings</span></li>
+<li data-s="pref__input_feedback__audio_volume__label sound volume for input events"><b><code>pref__input_feedback__audio_volume__label</code></b><span>Sound volume for input events</span></li>
+<li data-s="pref__input_feedback__audio_feat_key_press__label key press sounds"><b><code>pref__input_feedback__audio_feat_key_press__label</code></b><span>Key press sounds</span></li>
+<li data-s="pref__input_feedback__audio_feat_key_long_press__label key long press sounds"><b><code>pref__input_feedback__audio_feat_key_long_press__label</code></b><span>Key long press sounds</span></li>
+<li data-s="pref__input_feedback__audio_feat_key_repeated_action__label key repeated action sounds"><b><code>pref__input_feedback__audio_feat_key_repeated_action__label</code></b><span>Key repeated action sounds</span></li>
+<li data-s="pref__input_feedback__audio_feat_gesture_swipe__label gesture swipe sounds"><b><code>pref__input_feedback__audio_feat_gesture_swipe__label</code></b><span>Gesture swipe sounds</span></li>
+<li data-s="pref__input_feedback__audio_feat_gesture_moving_swipe__label gesture moving swipe sounds"><b><code>pref__input_feedback__audio_feat_gesture_moving_swipe__label</code></b><span>Gesture moving swipe sounds</span></li>
+<li data-s="pref__input_feedback__group_haptic__label haptic feedback / vibration"><b><code>pref__input_feedback__group_haptic__label</code></b><span>Haptic feedback / vibration</span></li>
+<li data-s="pref__input_feedback__haptic_enabled__label enable haptic feedback"><b><code>pref__input_feedback__haptic_enabled__label</code></b><span>Enable haptic feedback</span></li>
+<li data-s="pref__input_feedback__haptic_enabled__summary_disabled never vibrate for input events, regardless of system settings"><b><code>pref__input_feedback__haptic_enabled__summary_disabled</code></b><span>Never vibrate for input events, regardless of system settings</span></li>
+<li data-s="pref__input_feedback__haptic_feat_key_press__label key press vibration"><b><code>pref__input_feedback__haptic_feat_key_press__label</code></b><span>Key press vibration</span></li>
+<li data-s="pref__input_feedback__haptic_feat_key_long_press__label key long press vibration"><b><code>pref__input_feedback__haptic_feat_key_long_press__label</code></b><span>Key long press vibration</span></li>
+<li data-s="pref__input_feedback__haptic_feat_key_repeated_action__label key repeated action vibration"><b><code>pref__input_feedback__haptic_feat_key_repeated_action__label</code></b><span>Key repeated action vibration</span></li>
+<li data-s="pref__input_feedback__haptic_feat_gesture_swipe__label gesture swipe vibration"><b><code>pref__input_feedback__haptic_feat_gesture_swipe__label</code></b><span>Gesture swipe vibration</span></li>
+<li data-s="pref__input_feedback__haptic_feat_gesture_moving_swipe__label gesture moving swipe vibration"><b><code>pref__input_feedback__haptic_feat_gesture_moving_swipe__label</code></b><span>Gesture moving swipe vibration</span></li>
+<li data-s="pref__input_feedback__any_feat_key_press__summary e.g. keys, buttons, emoji tabs"><b><code>pref__input_feedback__any_feat_key_press__summary</code></b><span>e.g. keys, buttons, emoji tabs</span></li>
+<li data-s="pref__input_feedback__any_feat_key_long_press__summary e.g. popup menu"><b><code>pref__input_feedback__any_feat_key_long_press__summary</code></b><span>e.g. popup menu</span></li>
+<li data-s="pref__input_feedback__any_feat_key_repeated_action__summary e.g. delete key"><b><code>pref__input_feedback__any_feat_key_repeated_action__summary</code></b><span>e.g. delete key</span></li>
+<li data-s="pref__input_feedback__any_feat_gesture_swipe__summary not implemented"><b><code>pref__input_feedback__any_feat_gesture_swipe__summary</code></b><span>not implemented</span></li>
+<li data-s="pref__input_feedback__any_feat_gesture_moving_swipe__summary e.g. cursor control swipe"><b><code>pref__input_feedback__any_feat_gesture_moving_swipe__summary</code></b><span>e.g. cursor control swipe</span></li>
+<li data-s="pref__keyboard__number_row__label number row"><b><code>pref__keyboard__number_row__label</code></b><span>Number row</span></li>
+<li data-s="pref__keyboard__number_row__summary show a number row above the character layout"><b><code>pref__keyboard__number_row__summary</code></b><span>Show a number row above the character layout</span></li>
+<li data-s="pref__keyboard__space_bar_mode__label spacebar label"><b><code>pref__keyboard__space_bar_mode__label</code></b><span>Spacebar label</span></li>
+<li data-s="pref__keyboard__font_size_multiplier__label font size multiplier"><b><code>pref__keyboard__font_size_multiplier__label</code></b><span>Font size multiplier</span></li>
+<li data-s="pref__keyboard__landscape_input_ui_mode__label landscape fullscreen input"><b><code>pref__keyboard__landscape_input_ui_mode__label</code></b><span>Landscape fullscreen input</span></li>
+<li data-s="pref__keyboard__key_spacing__label key spacing factor"><b><code>pref__keyboard__key_spacing__label</code></b><span>Key spacing factor</span></li>
+<li data-s="pref__keyboard__group_keypress__label key press"><b><code>pref__keyboard__group_keypress__label</code></b><span>Key press</span></li>
+<li data-s="pref__keyboard__popup_enabled__label popup visibility"><b><code>pref__keyboard__popup_enabled__label</code></b><span>Popup visibility</span></li>
+<li data-s="pref__keyboard__popup_enabled__summary show popup when you press a key"><b><code>pref__keyboard__popup_enabled__summary</code></b><span>Show popup when you press a key</span></li>
+<li data-s="pref__keyboard__space_bar_switches_to_characters__label space bar switches to characters"><b><code>pref__keyboard__space_bar_switches_to_characters__label</code></b><span>Space bar switches to characters</span></li>
+<li data-s="pref__keyboard__space_bar_switches_to_characters__summary automatically switches back to characters when in symbols or numeric"><b><code>pref__keyboard__space_bar_switches_to_characters__summary</code></b><span>Automatically switches back to characters when in symbols or numeric</span></li>
+<li data-s="pref__keyboard__incognito_indicator__label incognito indicator"><b><code>pref__keyboard__incognito_indicator__label</code></b><span>Incognito indicator</span></li>
+<li data-s="pref__keyboard__timeout_pref_use_system_summary use system ({v} ms)"><b><code>pref__keyboard__timeout_pref_use_system_summary</code></b><span>Use system ({v} ms)</span></li>
+<li data-s="pref__keyboard__timeout_pref_use_system_switch use system"><b><code>pref__keyboard__timeout_pref_use_system_switch</code></b><span>Use system</span></li>
+<li data-s="pref__keyboard__group_long_press__label long press"><b><code>pref__keyboard__group_long_press__label</code></b><span>Long press</span></li>
+<li data-s="pref__keyboard__long_press_timeout__label long press timeout"><b><code>pref__keyboard__long_press_timeout__label</code></b><span>Long press timeout</span></li>
+<li data-s="pref__keyboard__long_press_key_hint_enabled__label show hints"><b><code>pref__keyboard__long_press_key_hint_enabled__label</code></b><span>Show hints</span></li>
+<li data-s="pref__keyboard__long_press_key_hint_enabled__summary displays each key&#x27;s default long press key, if any, as a hint"><b><code>pref__keyboard__long_press_key_hint_enabled__summary</code></b><span>Displays each key&#x27;s default long press key, if any, as a hint</span></li>
+<li data-s="pref__keyboard__long_press_key_hint_placement__label hint placement"><b><code>pref__keyboard__long_press_key_hint_placement__label</code></b><span>Hint placement</span></li>
+<li data-s="pref__keyboard__group_multi_tap__label multi tap"><b><code>pref__keyboard__group_multi_tap__label</code></b><span>Multi tap</span></li>
+<li data-s="pref__keyboard__multi_tap_key_hint_enabled__label show multi tap highlight"><b><code>pref__keyboard__multi_tap_key_hint_enabled__label</code></b><span>Show multi tap highlight</span></li>
+<li data-s="pref__keyboard__multi_tap_key_hint_enabled__summary highlight pending output while multi tap gesture is active"><b><code>pref__keyboard__multi_tap_key_hint_enabled__summary</code></b><span>Highlight pending output while multi tap gesture is active</span></li>
+<li data-s="pref__keyboard__multi_tap_timeout__label multi tap timeout"><b><code>pref__keyboard__multi_tap_timeout__label</code></b><span>Multi tap timeout</span></li>
+<li data-s="pref__keyboard__group_flicks__label flicks"><b><code>pref__keyboard__group_flicks__label</code></b><span>Flicks</span></li>
+<li data-s="pref__smartbar__enabled__label enable smartbar"><b><code>pref__smartbar__enabled__label</code></b><span>Enable smartbar</span></li>
+<li data-s="pref__smartbar__enabled__summary will show on top of the keyboard"><b><code>pref__smartbar__enabled__summary</code></b><span>Will show on top of the keyboard</span></li>
+<li data-s="pref__smartbar__layout__label layout"><b><code>pref__smartbar__layout__label</code></b><span>Layout</span></li>
+<li data-s="pref__smartbar__group_layout_specific__label layout-specific options"><b><code>pref__smartbar__group_layout_specific__label</code></b><span>Layout-specific options</span></li>
+<li data-s="pref__smartbar__flip_toggles__label flip toggle buttons"><b><code>pref__smartbar__flip_toggles__label</code></b><span>Flip toggle buttons</span></li>
+<li data-s="pref__smartbar__flip_toggles__summary flips action row toggles"><b><code>pref__smartbar__flip_toggles__summary</code></b><span>Flips action row toggles</span></li>
+<li data-s="pref__smartbar__shared_actions_auto_expand_collapse__label auto-expand/collapse"><b><code>pref__smartbar__shared_actions_auto_expand_collapse__label</code></b><span>Auto-expand/collapse</span></li>
+<li data-s="pref__smartbar__shared_actions_auto_expand_collapse__summary auto-expands/collapses the shared action row based on current state"><b><code>pref__smartbar__shared_actions_auto_expand_collapse__summary</code></b><span>Auto-expands/collapses the shared action row based on current state</span></li>
+<li data-s="pref__smartbar__extended_actions_placement__label action row placement"><b><code>pref__smartbar__extended_actions_placement__label</code></b><span>Action row placement</span></li>
+<li data-s="pref__typing_caps_group__title caps group&quot;&gt;capitalization"><b><code>pref__typing_caps_group__title</code></b><span>Caps group&quot;&gt;Capitalization</span></li>
+<li data-s="pref__correction__auto_capitalization__label auto-capitalization"><b><code>pref__correction__auto_capitalization__label</code></b><span>Auto-capitalization</span></li>
+<li data-s="pref__correction__auto_capitalization__summary capitalize words based on the current input context"><b><code>pref__correction__auto_capitalization__summary</code></b><span>Capitalize words based on the current input context</span></li>
+<li data-s="pref__correction__remember_caps_lock_state__label remember caps lock state"><b><code>pref__correction__remember_caps_lock_state__label</code></b><span>Remember caps lock state</span></li>
+<li data-s="pref__correction__remember_caps_lock_state__summary caps lock will stay on when moving to another text field"><b><code>pref__correction__remember_caps_lock_state__summary</code></b><span>Caps lock will stay on when moving to another text field</span></li>
+<li data-s="pref__typing__shift_key_behavior__label shift key behavior"><b><code>pref__typing__shift_key_behavior__label</code></b><span>Shift key behavior</span></li>
+<li data-s="pref__suggestion__title suggestions"><b><code>pref__suggestion__title</code></b><span>Suggestions</span></li>
+<li data-s="pref__suggestion__enabled__label display suggestions"><b><code>pref__suggestion__enabled__label</code></b><span>Display suggestions</span></li>
+<li data-s="pref__suggestion__enabled__summary provides suggestions while you type"><b><code>pref__suggestion__enabled__summary</code></b><span>Provides suggestions while you type</span></li>
+<li data-s="pref__suggestion__display_mode__label suggestions display mode"><b><code>pref__suggestion__display_mode__label</code></b><span>Suggestions display mode</span></li>
+<li data-s="pref__suggestion__block_possibly_offensive__label block possibly offensive words"><b><code>pref__suggestion__block_possibly_offensive__label</code></b><span>Block possibly offensive words</span></li>
+<li data-s="pref__suggestion__block_possibly_offensive__summary prevents possibly offensive words from being suggested while you type"><b><code>pref__suggestion__block_possibly_offensive__summary</code></b><span>Prevents possibly offensive words from being suggested while you type</span></li>
+<li data-s="pref__suggestion__api30_inline_suggestions_enabled__label system autofill suggestions"><b><code>pref__suggestion__api30_inline_suggestions_enabled__label</code></b><span>System autofill suggestions</span></li>
+<li data-s="pref__suggestion__api30_inline_suggestions_enabled__summary show inline suggestions provided by autofill services"><b><code>pref__suggestion__api30_inline_suggestions_enabled__summary</code></b><span>Show inline suggestions provided by autofill services</span></li>
+<li data-s="pref__suggestion__incognito_mode__label incognito mode"><b><code>pref__suggestion__incognito_mode__label</code></b><span>Incognito mode</span></li>
+<li data-s="pref__correction__title corrections"><b><code>pref__correction__title</code></b><span>Corrections</span></li>
+<li data-s="pref__correction__auto_space_punctuation__label auto-space after punctuation"><b><code>pref__correction__auto_space_punctuation__label</code></b><span>Auto-space after punctuation</span></li>
+<li data-s="pref__correction__auto_space_punctuation__summary automatically insert a space after a punctuation"><b><code>pref__correction__auto_space_punctuation__summary</code></b><span>Automatically insert a space after a punctuation</span></li>
+<li data-s="pref__correction__double_space_period__label double-space period"><b><code>pref__correction__double_space_period__label</code></b><span>Double-space period</span></li>
+<li data-s="pref__correction__double_space_period__summary tapping twice on spacebar inserts a period followed by a space"><b><code>pref__correction__double_space_period__summary</code></b><span>Tapping twice on spacebar inserts a period followed by a space</span></li>
+<li data-s="pref__spelling__title spelling"><b><code>pref__spelling__title</code></b><span>Spelling</span></li>
+<li data-s="pref__spelling__active_spellchecker__summary_disabled disabled system-wide. no red lines will appear in text fields for incorrect words. tap to change."><b><code>pref__spelling__active_spellchecker__summary_disabled</code></b><span>Disabled system-wide. No red lines will appear in text fields for incorrect words. Tap to change.</span></li>
+<li data-s="pref__spelling__active_spellchecker__summary_none no inline text spell checker service set. tap to change."><b><code>pref__spelling__active_spellchecker__summary_none</code></b><span>No inline text spell checker service set. Tap to change.</span></li>
+<li data-s="pref__spelling__language_mode__label languages"><b><code>pref__spelling__language_mode__label</code></b><span>Languages</span></li>
+<li data-s="pref__spelling__use_contacts__label use names from contacts"><b><code>pref__spelling__use_contacts__label</code></b><span>Use names from contacts</span></li>
+<li data-s="pref__spelling__use_contacts__summary look up names from your contact list"><b><code>pref__spelling__use_contacts__summary</code></b><span>Look up names from your contact list</span></li>
+<li data-s="pref__spelling__use_udm_entries__label use user dictionary entries"><b><code>pref__spelling__use_udm_entries__label</code></b><span>Use user dictionary entries</span></li>
+<li data-s="pref__spelling__use_udm_entries__summary look up entries from the user dictionaries"><b><code>pref__spelling__use_udm_entries__summary</code></b><span>Look up entries from the user dictionaries</span></li>
+<li data-s="pref__dictionary__enable_system_user_dictionary__label enable system user dictionary"><b><code>pref__dictionary__enable_system_user_dictionary__label</code></b><span>Enable system user dictionary</span></li>
+<li data-s="pref__dictionary__enable_system_user_dictionary__summary suggest words stored in the system user dictionary"><b><code>pref__dictionary__enable_system_user_dictionary__summary</code></b><span>Suggest words stored in the system user dictionary</span></li>
+<li data-s="pref__dictionary__manage_system_user_dictionary__label manage system user dictionary"><b><code>pref__dictionary__manage_system_user_dictionary__label</code></b><span>Manage system user dictionary</span></li>
+<li data-s="pref__dictionary__manage_system_user_dictionary__summary add, view, and remove entries for the system user dictionary"><b><code>pref__dictionary__manage_system_user_dictionary__summary</code></b><span>Add, view, and remove entries for the system user dictionary</span></li>
+<li data-s="pref__dictionary__enable_internal_user_dictionary__label enable internal user dictionary"><b><code>pref__dictionary__enable_internal_user_dictionary__label</code></b><span>Enable internal user dictionary</span></li>
+<li data-s="pref__dictionary__enable_internal_user_dictionary__summary suggest words stored in the internal user dictionary"><b><code>pref__dictionary__enable_internal_user_dictionary__summary</code></b><span>Suggest words stored in the internal user dictionary</span></li>
+<li data-s="pref__dictionary__manage_floris_user_dictionary__label manage internal user dictionary"><b><code>pref__dictionary__manage_floris_user_dictionary__label</code></b><span>Manage internal user dictionary</span></li>
+<li data-s="pref__dictionary__manage_floris_user_dictionary__summary add, view, and remove entries for the internal user dictionary"><b><code>pref__dictionary__manage_floris_user_dictionary__summary</code></b><span>Add, view, and remove entries for the internal user dictionary</span></li>
+<li data-s="pref__glide__title glide typing"><b><code>pref__glide__title</code></b><span>Glide typing</span></li>
+<li data-s="pref__glide__enabled__label enable glide typing"><b><code>pref__glide__enabled__label</code></b><span>Enable glide typing</span></li>
+<li data-s="pref__glide__enabled__summary type in a word by sliding your finger through its letters"><b><code>pref__glide__enabled__summary</code></b><span>Type in a word by sliding your finger through its letters</span></li>
+<li data-s="pref__glide__show_trail__label show glide trail"><b><code>pref__glide__show_trail__label</code></b><span>Show glide trail</span></li>
+<li data-s="pref__glide__show_trail__summary will disappear after each word"><b><code>pref__glide__show_trail__summary</code></b><span>Will disappear after each word</span></li>
+<li data-s="pref__glide_trail_fade_duration glide trail fade time"><b><code>pref__glide_trail_fade_duration</code></b><span>Glide trail fade time</span></li>
+<li data-s="pref__glide_preview_refresh_delay preview refresh delay"><b><code>pref__glide_preview_refresh_delay</code></b><span>Preview refresh delay</span></li>
+<li data-s="pref__glide__show_preview show preview while glide typing"><b><code>pref__glide__show_preview</code></b><span>Show preview while glide typing</span></li>
+<li data-s="pref__glide__immediate_backspace_deletes_word__label always delete word"><b><code>pref__glide__immediate_backspace_deletes_word__label</code></b><span>Always delete word</span></li>
+<li data-s="pref__glide__immediate_backspace_deletes_word__summary pressing delete right after a glide deletes the whole word"><b><code>pref__glide__immediate_backspace_deletes_word__summary</code></b><span>Pressing delete right after a glide deletes the whole word</span></li>
+<li data-s="pref__gestures__general_title general gestures"><b><code>pref__gestures__general_title</code></b><span>General gestures</span></li>
+<li data-s="pref__gestures__space_bar_title space bar gestures"><b><code>pref__gestures__space_bar_title</code></b><span>Space bar gestures</span></li>
+<li data-s="pref__gestures__other_title other gestures / gesture thresholds"><b><code>pref__gestures__other_title</code></b><span>Other gestures / gesture thresholds</span></li>
+<li data-s="pref__gestures__swipe_up__label swipe up"><b><code>pref__gestures__swipe_up__label</code></b><span>Swipe up</span></li>
+<li data-s="pref__gestures__swipe_down__label swipe down"><b><code>pref__gestures__swipe_down__label</code></b><span>Swipe down</span></li>
+<li data-s="pref__gestures__swipe_left__label swipe left"><b><code>pref__gestures__swipe_left__label</code></b><span>Swipe left</span></li>
+<li data-s="pref__gestures__swipe_right__label swipe right"><b><code>pref__gestures__swipe_right__label</code></b><span>Swipe right</span></li>
+<li data-s="pref__gestures__space_bar_swipe_up__label space bar swipe up"><b><code>pref__gestures__space_bar_swipe_up__label</code></b><span>Space bar swipe up</span></li>
+<li data-s="pref__gestures__space_bar_swipe_left__label space bar swipe left"><b><code>pref__gestures__space_bar_swipe_left__label</code></b><span>Space bar swipe left</span></li>
+<li data-s="pref__gestures__space_bar_swipe_right__label space bar swipe right"><b><code>pref__gestures__space_bar_swipe_right__label</code></b><span>Space bar swipe right</span></li>
+<li data-s="pref__gestures__space_bar_long_press__label space bar long press"><b><code>pref__gestures__space_bar_long_press__label</code></b><span>Space bar long press</span></li>
+<li data-s="pref__gestures__delete_key_swipe_left__label delete key swipe left"><b><code>pref__gestures__delete_key_swipe_left__label</code></b><span>Delete key swipe left</span></li>
+<li data-s="pref__gestures__delete_key_long_press__label delete key long press"><b><code>pref__gestures__delete_key_long_press__label</code></b><span>Delete key long press</span></li>
+<li data-s="pref__gestures__swipe_velocity_threshold__label swipe velocity threshold"><b><code>pref__gestures__swipe_velocity_threshold__label</code></b><span>Swipe velocity threshold</span></li>
+<li data-s="pref__gestures__swipe_distance_threshold__label swipe distance threshold"><b><code>pref__gestures__swipe_distance_threshold__label</code></b><span>Swipe distance threshold</span></li>
+<li data-s="pref__other__settings_theme__label settings theme"><b><code>pref__other__settings_theme__label</code></b><span>Settings theme</span></li>
+<li data-s="pref__other__settings_theme__auto_amoled system default (amoled)"><b><code>pref__other__settings_theme__auto_amoled</code></b><span>System default (AMOLED)</span></li>
+<li data-s="pref__other__settings_theme__light light"><b><code>pref__other__settings_theme__light</code></b><span>Light</span></li>
+<li data-s="pref__other__settings_theme__dark dark"><b><code>pref__other__settings_theme__dark</code></b><span>Dark</span></li>
+<li data-s="pref__other__settings_theme__amoled_dark amoled dark"><b><code>pref__other__settings_theme__amoled_dark</code></b><span>AMOLED dark</span></li>
+<li data-s="pref__other__settings_accent_color__label settings accent color"><b><code>pref__other__settings_accent_color__label</code></b><span>Settings accent color</span></li>
+<li data-s="pref__other__settings_language__label settings language"><b><code>pref__other__settings_language__label</code></b><span>Settings language</span></li>
+<li data-s="pref__other__show_app_icon__label show app icon in launcher"><b><code>pref__other__show_app_icon__label</code></b><span>Show app icon in launcher</span></li>
+<li data-s="pref__other__show_app_icon__summary_atleast_q always enabled on android 10+ due to restrictions of the system"><b><code>pref__other__show_app_icon__summary_atleast_q</code></b><span>Always enabled on Android 10+ due to restrictions of the system</span></li>
+<li data-s="pref__clipboard__use_internal_clipboard__label use internal clipboard"><b><code>pref__clipboard__use_internal_clipboard__label</code></b><span>Use internal clipboard</span></li>
+<li data-s="pref__clipboard__use_internal_clipboard__summary use an internal clipboard instead of the system clipboard"><b><code>pref__clipboard__use_internal_clipboard__summary</code></b><span>Use an internal clipboard instead of the system clipboard</span></li>
+<li data-s="pref__clipboard__sync_from_system_clipboard__label sync from system clipboard"><b><code>pref__clipboard__sync_from_system_clipboard__label</code></b><span>Sync from system clipboard</span></li>
+<li data-s="pref__clipboard__sync_to_system_clipboard__label sync to system clipboard"><b><code>pref__clipboard__sync_to_system_clipboard__label</code></b><span>Sync to system clipboard</span></li>
+<li data-s="pref__clipboard__group_clipboard_suggestion__label clipboard suggestions"><b><code>pref__clipboard__group_clipboard_suggestion__label</code></b><span>Clipboard suggestions</span></li>
+<li data-s="pref__clipboard__suggestion_enabled__label clipboard content suggestions"><b><code>pref__clipboard__suggestion_enabled__label</code></b><span>Clipboard content suggestions</span></li>
+<li data-s="pref__clipboard__suggestion_enabled__summary suggest previously copied clipboard content"><b><code>pref__clipboard__suggestion_enabled__summary</code></b><span>Suggest previously copied clipboard content</span></li>
+<li data-s="pref__clipboard__num_history_grid_columns__label number of grid columns"><b><code>pref__clipboard__num_history_grid_columns__label</code></b><span>Number of grid columns</span></li>
+<li data-s="pref__clipboard__suggestion_timeout__label limit clipboard suggestions to"><b><code>pref__clipboard__suggestion_timeout__label</code></b><span>Limit clipboard suggestions to</span></li>
+<li data-s="pref__clipboard__suggestion_timeout__summary items copied within the last {v} s"><b><code>pref__clipboard__suggestion_timeout__summary</code></b><span>Items copied within the last {v} s</span></li>
+<li data-s="pref__clipboard__group_clipboard_history__label clipboard history"><b><code>pref__clipboard__group_clipboard_history__label</code></b><span>Clipboard history</span></li>
+<li data-s="pref__clipboard__enable_clipboard_history__label enable clipboard history"><b><code>pref__clipboard__enable_clipboard_history__label</code></b><span>Enable clipboard history</span></li>
+<li data-s="pref__clipboard__enable_clipboard_history__summary retain clipboard items for quick access"><b><code>pref__clipboard__enable_clipboard_history__summary</code></b><span>Retain clipboard items for quick access</span></li>
+<li data-s="pref__clipboard__clean_up_old__label clean up old items"><b><code>pref__clipboard__clean_up_old__label</code></b><span>Clean up old items</span></li>
+<li data-s="pref__clipboard__clean_up_after__label clean up old items after"><b><code>pref__clipboard__clean_up_after__label</code></b><span>Clean up old items after</span></li>
+<li data-s="pref__clipboard__auto_clean_sensitive__label auto clean sensitive items"><b><code>pref__clipboard__auto_clean_sensitive__label</code></b><span>Auto clean sensitive items</span></li>
+<li data-s="pref__clipboard__auto_clean_sensitive_after__label auto clean sensitive items after"><b><code>pref__clipboard__auto_clean_sensitive_after__label</code></b><span>Auto clean sensitive items after</span></li>
+<li data-s="pref__clipboard__show_sensitive__label show sensitive clipboard items"><b><code>pref__clipboard__show_sensitive__label</code></b><span>Show sensitive clipboard items</span></li>
+<li data-s="pref__clipboard__show_sensitive__summary always display sensitive clipboard contents (unsafe for screenshare)"><b><code>pref__clipboard__show_sensitive__summary</code></b><span>Always display sensitive clipboard contents (unsafe for screenshare)</span></li>
+<li data-s="pref__clipboard__limit_history_size__label limit history size"><b><code>pref__clipboard__limit_history_size__label</code></b><span>Limit history size</span></li>
+<li data-s="pref__clipboard__max_history_size__label max history size"><b><code>pref__clipboard__max_history_size__label</code></b><span>Max history size</span></li>
+<li data-s="pref__clipboard__history_hide_on_paste__label hide history on paste"><b><code>pref__clipboard__history_hide_on_paste__label</code></b><span>Hide history on paste</span></li>
+<li data-s="pref__clipboard__history_hide_on_next_text_field__label hide history on next text field"><b><code>pref__clipboard__history_hide_on_next_text_field__label</code></b><span>Hide history on next text field</span></li>
+<li data-s="pref__clipboard__clear_primary_clip_affects_history_if_unpinned__label clear primary clip affects history"><b><code>pref__clipboard__clear_primary_clip_affects_history_if_unpinned__label</code></b><span>Clear primary clip affects history</span></li>
+<li data-s="pref__clipboard__clear_primary_clip_affects_history_if_unpinned__summary clearing the primary clip also removes it from the history, if not pinned"><b><code>pref__clipboard__clear_primary_clip_affects_history_if_unpinned__summary</code></b><span>Clearing the primary clip also removes it from the history, if not pinned</span></li>
+</ul></details>
+<details class="cat"><summary>🐧 小企鹅 — AppPrefs 設定鍵<span class="cnt">63 鍵</span></summary><p class="desc" style="margin:6px 15px 0">來源：app/src/main/java/org/fcitx/fcitx5/android/data/prefs/AppPrefs.kt，標籤取自 strings.xml</p><ul class="feat">
+<li data-s="button_sound_volume keypress sound volume"><b><code>button_sound_volume</code></b><span>Keypress sound volume</span></li>
+<li data-s="button_vibration_long_press_amplitude （原始碼設定鍵，見 appprefs.kt）"><b><code>button_vibration_long_press_amplitude</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="button_vibration_long_press_milliseconds （原始碼設定鍵，見 appprefs.kt）"><b><code>button_vibration_long_press_milliseconds</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="button_vibration_press_amplitude （原始碼設定鍵，見 appprefs.kt）"><b><code>button_vibration_press_amplitude</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="button_vibration_press_milliseconds （原始碼設定鍵，見 appprefs.kt）"><b><code>button_vibration_press_milliseconds</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="candidates_item_padding_horizontal （原始碼設定鍵，見 appprefs.kt）"><b><code>candidates_item_padding_horizontal</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="candidates_item_padding_vertical （原始碼設定鍵，見 appprefs.kt）"><b><code>candidates_item_padding_vertical</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="candidates_window_font_size （原始碼設定鍵，見 appprefs.kt）"><b><code>candidates_window_font_size</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="candidates_window_min_width candidate window minimum width"><b><code>candidates_window_min_width</code></b><span>Candidate window minimum width</span></li>
+<li data-s="candidates_window_orientation （原始碼設定鍵，見 appprefs.kt）"><b><code>candidates_window_orientation</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="candidates_window_padding candidate window padding"><b><code>candidates_window_padding</code></b><span>Candidate window padding</span></li>
+<li data-s="candidates_window_radius candidates window radius"><b><code>candidates_window_radius</code></b><span>Candidates window radius</span></li>
+<li data-s="clipboard_enable enable clipboard"><b><code>clipboard_enable</code></b><span>Enable Clipboard</span></li>
+<li data-s="clipboard_item_timeout （原始碼設定鍵，見 appprefs.kt）"><b><code>clipboard_item_timeout</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="clipboard_limit clipboard history limit"><b><code>clipboard_limit</code></b><span>Clipboard history limit</span></li>
+<li data-s="clipboard_mask_sensitive mask sensitive data (such as passwords)"><b><code>clipboard_mask_sensitive</code></b><span>Mask sensitive data (such as passwords)</span></li>
+<li data-s="clipboard_return_after_paste return after pasting"><b><code>clipboard_return_after_paste</code></b><span>Return after pasting</span></li>
+<li data-s="clipboard_suggestion show clipboard suggestions"><b><code>clipboard_suggestion</code></b><span>Show clipboard suggestions</span></li>
+<li data-s="default_emoji_skin_tone default emoji skin tone modifier"><b><code>default_emoji_skin_tone</code></b><span>Default emoji skin tone modifier</span></li>
+<li data-s="disable_animation disable animation"><b><code>disable_animation</code></b><span>Disable animation</span></li>
+<li data-s="editor_info_inspector editorinfo inspector"><b><code>editor_info_inspector</code></b><span>EditorInfo Inspector</span></li>
+<li data-s="expand_keypress_area expand keypress area to the edge"><b><code>expand_keypress_area</code></b><span>Expand keypress area to the edge</span></li>
+<li data-s="expand_toolbar_by_default expand toolbar by default"><b><code>expand_toolbar_by_default</code></b><span>Expand toolbar by default</span></li>
+<li data-s="expanded_candidate_grid_span_count_landscape （原始碼設定鍵，見 appprefs.kt）"><b><code>expanded_candidate_grid_span_count_landscape</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="expanded_candidate_grid_span_count_portrait （原始碼設定鍵，見 appprefs.kt）"><b><code>expanded_candidate_grid_span_count_portrait</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="expanded_candidate_style expanded candidate style"><b><code>expanded_candidate_style</code></b><span>Expanded candidate style</span></li>
+<li data-s="first_run （原始碼設定鍵，見 appprefs.kt）"><b><code>first_run</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="haptic_on_keypress （原始碼設定鍵，見 appprefs.kt）"><b><code>haptic_on_keypress</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="haptic_on_keyup （原始碼設定鍵，見 appprefs.kt）"><b><code>haptic_on_keyup</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="haptic_on_repeat haptic feedback on key repeat"><b><code>haptic_on_repeat</code></b><span>Haptic feedback on key repeat</span></li>
+<li data-s="hide_key_config hide hotkey configurations"><b><code>hide_key_config</code></b><span>Hide hotkey configurations</span></li>
+<li data-s="hide_unsupported_emojis hide unsupported emojis"><b><code>hide_unsupported_emojis</code></b><span>Hide unsupported Emojis</span></li>
+<li data-s="horizontal_candidate_style horizontal candidate style"><b><code>horizontal_candidate_style</code></b><span>Horizontal candidate style</span></li>
+<li data-s="ignore_system_cursor （原始碼設定鍵，見 appprefs.kt）"><b><code>ignore_system_cursor</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="ignore_system_window_insets ignore system windowinsets"><b><code>ignore_system_window_insets</code></b><span>Ignore system WindowInsets</span></li>
+<li data-s="inline_suggestions show inline autofill suggestions"><b><code>inline_suggestions</code></b><span>Show inline autofill suggestions</span></li>
+<li data-s="keep_keyboard_letters_uppercase keep keyboard letters uppercase"><b><code>keep_keyboard_letters_uppercase</code></b><span>Keep keyboard letters uppercase</span></li>
+<li data-s="keyboard_bottom_padding keyboard bottom padding"><b><code>keyboard_bottom_padding</code></b><span>Keyboard bottom padding</span></li>
+<li data-s="keyboard_bottom_padding_landscape （原始碼設定鍵，見 appprefs.kt）"><b><code>keyboard_bottom_padding_landscape</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="keyboard_height_percent （原始碼設定鍵，見 appprefs.kt）"><b><code>keyboard_height_percent</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="keyboard_height_percent_base keyboard height percent base"><b><code>keyboard_height_percent_base</code></b><span>Keyboard height percent base</span></li>
+<li data-s="keyboard_height_percent_landscape （原始碼設定鍵，見 appprefs.kt）"><b><code>keyboard_height_percent_landscape</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="keyboard_long_press_delay key long press delay"><b><code>keyboard_long_press_delay</code></b><span>Key long press delay</span></li>
+<li data-s="keyboard_side_padding keyboard side padding"><b><code>keyboard_side_padding</code></b><span>Keyboard side padding</span></li>
+<li data-s="keyboard_side_padding_landscape （原始碼設定鍵，見 appprefs.kt）"><b><code>keyboard_side_padding_landscape</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="lang_switch_key_behavior language switch key behavior"><b><code>lang_switch_key_behavior</code></b><span>Language switch key behavior</span></li>
+<li data-s="last_picker_type （原始碼設定鍵，見 appprefs.kt）"><b><code>last_picker_type</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="last_symbol_layout （原始碼設定鍵，見 appprefs.kt）"><b><code>last_symbol_layout</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="need_notifications （原始碼設定鍵，見 appprefs.kt）"><b><code>need_notifications</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="pid （原始碼設定鍵，見 appprefs.kt）"><b><code>pid</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="popup_on_key_press popup on key press"><b><code>popup_on_key_press</code></b><span>Popup on key press</span></li>
+<li data-s="preferred_voice_input preferred voice input"><b><code>preferred_voice_input</code></b><span>Preferred voice input</span></li>
+<li data-s="reset_keyboard_on_focus_change switch back to keyboard when the focus changes"><b><code>reset_keyboard_on_focus_change</code></b><span>Switch back to keyboard when the focus changes</span></li>
+<li data-s="show_candidates_window show candidates window"><b><code>show_candidates_window</code></b><span>Show candidates window</span></li>
+<li data-s="show_lang_switch_key show language switch key"><b><code>show_lang_switch_key</code></b><span>Show language switch key</span></li>
+<li data-s="show_voice_input_button show voice input button"><b><code>show_voice_input_button</code></b><span>Show voice input button</span></li>
+<li data-s="sound_on_keypress （原始碼設定鍵，見 appprefs.kt）"><b><code>sound_on_keypress</code></b><span>（原始碼設定鍵，見 AppPrefs.kt）</span></li>
+<li data-s="space_long_press_behavior space key long press behavior"><b><code>space_long_press_behavior</code></b><span>Space key long press behavior</span></li>
+<li data-s="space_swipe_move_cursor swipe on space key to move cursor"><b><code>space_swipe_move_cursor</code></b><span>Swipe on space key to move cursor</span></li>
+<li data-s="swipe_symbol_behavior swipe to input punctuations and digits"><b><code>swipe_symbol_behavior</code></b><span>Swipe to input punctuations and digits</span></li>
+<li data-s="toolbar_num_row_on_password show number row on toolbar when inputting password"><b><code>toolbar_num_row_on_password</code></b><span>Show number row on toolbar when inputting password</span></li>
+<li data-s="verbose_log verbose logging"><b><code>verbose_log</code></b><span>Verbose logging</span></li>
+<li data-s="vivo_keypress_workaround vivo origin os keypress workaround"><b><code>vivo_keypress_workaround</code></b><span>vivo Origin OS keypress workaround</span></li>
+</ul></details>
+<details class="cat"><summary>📜 同文 — AppPrefs 偏好常數<span class="cnt">63 鍵</span></summary><p class="desc" style="margin:6px 15px 0">來源：app/src/main/java/com/osfans/trime/data/prefs/AppPrefs.kt，標籤取自 strings.xml；此外 YAML 主題另有 46 配色／50 鍵盤／192 按鍵</p><ul class="feat">
+<li data-s="ascii_switch_tips show tips when switching ascii mode"><b><code>ASCII_SWITCH_TIPS</code></b><span>Show tips when switching ASCII mode</span></li>
+<li data-s="clipboard_compare_rules clipboard deduplication rules"><b><code>CLIPBOARD_COMPARE_RULES</code></b><span>Clipboard deduplication rules</span></li>
+<li data-s="clipboard_limit clipboard history limit"><b><code>CLIPBOARD_LIMIT</code></b><span>Clipboard history limit</span></li>
+<li data-s="clipboard_listening record clipboard history"><b><code>CLIPBOARD_LISTENING</code></b><span>Record clipboard history</span></li>
+<li data-s="clipboard_mask_sensitive mask sensitive data (such as passwords)"><b><code>CLIPBOARD_MASK_SENSITIVE</code></b><span>Mask sensitive data (such as passwords)</span></li>
+<li data-s="clipboard_output_rules clipboard filtering rules"><b><code>CLIPBOARD_OUTPUT_RULES</code></b><span>Clipboard filtering rules</span></li>
+<li data-s="clipboard_return_after_paste return after pasting"><b><code>CLIPBOARD_RETURN_AFTER_PASTE</code></b><span>Return after pasting</span></li>
+<li data-s="clipboard_suggestion show clipboard suggestions"><b><code>CLIPBOARD_SUGGESTION</code></b><span>Show clipboard suggestions</span></li>
+<li data-s="clipboard_suggestion_timeout clipboard suggestion timeout"><b><code>CLIPBOARD_SUGGESTION_TIMEOUT</code></b><span>Clipboard suggestion timeout</span></li>
+<li data-s="custom_sound_effect （yaml／偏好鍵，見 appprefs.kt）"><b><code>CUSTOM_SOUND_EFFECT</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="data_storage_mode data storage mode"><b><code>DATA_STORAGE_MODE</code></b><span>Data storage mode</span></li>
+<li data-s="double_tap_timeout （yaml／偏好鍵，見 appprefs.kt）"><b><code>DOUBLE_TAP_TIMEOUT</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="expand_keypress_area （yaml／偏好鍵，見 appprefs.kt）"><b><code>EXPAND_KEYPRESS_AREA</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="external_rime_display_name （yaml／偏好鍵，見 appprefs.kt）"><b><code>EXTERNAL_RIME_DISPLAY_NAME</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="external_rime_tree_uri （yaml／偏好鍵，見 appprefs.kt）"><b><code>EXTERNAL_RIME_TREE_URI</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="hide_input_bar hide input bar"><b><code>HIDE_INPUT_BAR</code></b><span>Hide input bar</span></li>
+<li data-s="hide_key_hint hide key hints"><b><code>HIDE_KEY_HINT</code></b><span>Hide key hints</span></li>
+<li data-s="hide_key_symbol hide key symbols"><b><code>HIDE_KEY_SYMBOL</code></b><span>Hide key symbols</span></li>
+<li data-s="hook_ctrl_a intercept ctrl+a"><b><code>HOOK_CTRL_A</code></b><span>Intercept Ctrl+A</span></li>
+<li data-s="hook_ctrl_cv intercept ctrl+c/v/x"><b><code>HOOK_CTRL_CV</code></b><span>Intercept Ctrl+C/V/X</span></li>
+<li data-s="hook_ctrl_lr intercept ctrl+left/right"><b><code>HOOK_CTRL_LR</code></b><span>Intercept Ctrl+Left/Right</span></li>
+<li data-s="hook_ctrl_zy intercept ctrl+z/y"><b><code>HOOK_CTRL_ZY</code></b><span>Intercept Ctrl+Z/Y</span></li>
+<li data-s="hook_shift_arrow keep shift lock for arrow keys"><b><code>HOOK_SHIFT_ARROW</code></b><span>Keep Shift lock for arrow keys</span></li>
+<li data-s="hook_shift_num ignore shift lock for 0–9"><b><code>HOOK_SHIFT_NUM</code></b><span>Ignore Shift lock for 0–9</span></li>
+<li data-s="hook_shift_space ignore shift lock for space"><b><code>HOOK_SHIFT_SPACE</code></b><span>Ignore Shift lock for Space</span></li>
+<li data-s="hook_shift_symbol ignore shift lock for symbol keys"><b><code>HOOK_SHIFT_SYMBOL</code></b><span>Ignore Shift lock for symbol keys</span></li>
+<li data-s="horizontal_candidate_mode （yaml／偏好鍵，見 appprefs.kt）"><b><code>HORIZONTAL_CANDIDATE_MODE</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="ignore_system_gesture_insets ignore system gesture insets"><b><code>IGNORE_SYSTEM_GESTURE_INSETS</code></b><span>Ignore system gesture insets</span></li>
+<li data-s="inline_preedit_mode inline preedit mode"><b><code>INLINE_PREEDIT_MODE</code></b><span>Inline preedit mode</span></li>
+<li data-s="inline_suggestions show inline autofill suggestions"><b><code>INLINE_SUGGESTIONS</code></b><span>Show inline autofill suggestions</span></li>
+<li data-s="key_sound_volume （yaml／偏好鍵，見 appprefs.kt）"><b><code>KEY_SOUND_VOLUME</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="landscape_mode （yaml／偏好鍵，見 appprefs.kt）"><b><code>LANDSCAPE_MODE</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="last_background_sync_status （yaml／偏好鍵，見 appprefs.kt）"><b><code>LAST_BACKGROUND_SYNC_STATUS</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="last_background_sync_time （yaml／偏好鍵，見 appprefs.kt）"><b><code>LAST_BACKGROUND_SYNC_TIME</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="layout （yaml／偏好鍵，見 appprefs.kt）"><b><code>LAYOUT</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="long_press_timeout （yaml／偏好鍵，見 appprefs.kt）"><b><code>LONG_PRESS_TIMEOUT</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="max_span_count maximum candidates per row"><b><code>MAX_SPAN_COUNT</code></b><span>Maximum candidates per row</span></li>
+<li data-s="max_span_count_landscape maximum candidates per row (landscape)"><b><code>MAX_SPAN_COUNT_LANDSCAPE</code></b><span>Maximum candidates per row (landscape)</span></li>
+<li data-s="mode （yaml／偏好鍵，見 appprefs.kt）"><b><code>MODE</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="periodic_background_sync periodic background sync"><b><code>PERIODIC_BACKGROUND_SYNC</code></b><span>Periodic background sync</span></li>
+<li data-s="periodic_background_sync_interval background sync interval (minutes)"><b><code>PERIODIC_BACKGROUND_SYNC_INTERVAL</code></b><span>Background sync interval (minutes)</span></li>
+<li data-s="pid （yaml／偏好鍵，見 appprefs.kt）"><b><code>PID</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="popup_on_key_press popup on key press"><b><code>POPUP_ON_KEY_PRESS</code></b><span>Popup on key press</span></li>
+<li data-s="position （yaml／偏好鍵，見 appprefs.kt）"><b><code>POSITION</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="preferred_voice_input preferred voice input method"><b><code>PREFERRED_VOICE_INPUT</code></b><span>Preferred voice input method</span></li>
+<li data-s="repeat_interval （yaml／偏好鍵，見 appprefs.kt）"><b><code>REPEAT_INTERVAL</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="shared_input_state input state per app"><b><code>SHARED_INPUT_STATE</code></b><span>Input state per app</span></li>
+<li data-s="show_app_icon show app icon in launcher"><b><code>SHOW_APP_ICON</code></b><span>Show app icon in launcher</span></li>
+<li data-s="slide_step_size （yaml／偏好鍵，見 appprefs.kt）"><b><code>SLIDE_STEP_SIZE</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="sound_on_keypress sound on key press"><b><code>SOUND_ON_KEYPRESS</code></b><span>Sound on key press</span></li>
+<li data-s="speak_on_commit speak on commit"><b><code>SPEAK_ON_COMMIT</code></b><span>Speak on commit</span></li>
+<li data-s="speak_on_keypress speak on key press"><b><code>SPEAK_ON_KEYPRESS</code></b><span>Speak on key press</span></li>
+<li data-s="split_space_percent auto-split keyboard gap ratio"><b><code>SPLIT_SPACE_PERCENT</code></b><span>Auto-split keyboard gap ratio</span></li>
+<li data-s="swipe_travel （yaml／偏好鍵，見 appprefs.kt）"><b><code>SWIPE_TRAVEL</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="swipe_velocity （yaml／偏好鍵，見 appprefs.kt）"><b><code>SWIPE_VELOCITY</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="ui_mode ui mode"><b><code>UI_MODE</code></b><span>UI mode</span></li>
+<li data-s="use_custom_sound_effect （yaml／偏好鍵，見 appprefs.kt）"><b><code>USE_CUSTOM_SOUND_EFFECT</code></b><span>（YAML／偏好鍵，見 AppPrefs.kt）</span></li>
+<li data-s="use_soft_cursor use a soft cursor (^) in the preedit text"><b><code>USE_SOFT_CURSOR</code></b><span>Use a soft cursor (^) in the preedit text</span></li>
+<li data-s="vibrate_on_key_press vibrate on key press"><b><code>VIBRATE_ON_KEY_PRESS</code></b><span>Vibrate on key press</span></li>
+<li data-s="vibrate_on_key_release vibrate on key release"><b><code>VIBRATE_ON_KEY_RELEASE</code></b><span>Vibrate on key release</span></li>
+<li data-s="vibrate_on_key_repeat vibrate on key repeat"><b><code>VIBRATE_ON_KEY_REPEAT</code></b><span>Vibrate on key repeat</span></li>
+<li data-s="vibration_amplitude vibration amplitude"><b><code>VIBRATION_AMPLITUDE</code></b><span>Vibration amplitude</span></li>
+<li data-s="vibration_duration vibration duration"><b><code>VIBRATION_DURATION</code></b><span>Vibration duration</span></li>
+</ul></details>
+</div></section>
+
+<section id="advice"><h2 class="sec"><span class="num">06</span>選型建議</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>情境</th><th>首選</th><th>依原始碼的依據</th></tr></thead><tbody>
+<tr><td>開箱即用打拼音／雙拼，要糾錯與詞庫匯入</td><td><b>🐧 小企鹅</b></td><td>libime + fcitx5-chinese-addons、.scel/.txt/.dict 匯入、拼音糾錯／單字／筆畫篩選 Tab</td></tr>
+<tr><td>倉頡／嘸蝦米／行列／方言，或已有 Rime 方案</td><td><b>📜 同文</b></td><td>librime + 50 預設鍵盤 + 192 預設按鍵 + Lua + 液態鍵盤 + SAF 同步</td></tr>
+<tr><td>重視介面主題、剪貼板（含圖片／影片）、英文</td><td><b>🌸 FlorisBoard</b></td><td>Snygg v2（23 屬性）、內建主題編輯器、剪貼板文字／圖片／影片、27 快捷動作</td></tr>
+<tr><td>常接實體／藍牙鍵盤（組合鍵選字）</td><td><b>🐧 小企鹅</b> ＞ 同文</td><td>0.1.3 浮動候選視窗、組合鍵、狀態欄圖示、快捷鍵自動彈出</td></tr>
+<tr><td>多語種（日韓越泰粵僧伽羅）</td><td><b>🐧 小企鹅</b></td><td>9 個官方插件 APK 各自封裝對應 C++ 引擎</td></tr>
+<tr><td>想深度折騰配置／自動備份同步</td><td><b>📜 同文</b></td><td>YAML 主題與方案、OpenCC、正規表示式剪貼板規則、WorkManager 週期背景同步</td></tr>
+<tr><td>最少權限、最輕、完全離線</td><td><b>🌸 FlorisBoard</b></td><td>僅 VIBRATE + POST_NOTIFICATIONS；無 C++ 輸入引擎與 JNI 詞典計算</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="sources"><h2 class="sec"><span class="num">07</span>實際查閱的原始碼與官方來源</h2>
+<ul class="cite">""")
+    for label, url in SOURCES:
+        A(f'<li><a href="{url}">{E(label)}</a></li>')
+</ul></section>
+<footer>本報告為 2026-12-23 直接讀取三個官方倉庫原始碼所得之靜態盤點；功能隨分支演進變動，細項以各官方 repo 為準。</footer>
+</div>
+<script>
+(function(){
+ var q=document.getElementById('q'), root=document.getElementById('invRoot'), keysRoot=document.getElementById('keysRoot'), noHit=document.getElementById('noHit');
+ var cats=Array.prototype.slice.call(document.querySelectorAll('details.cat'));
+ var items=Array.prototype.slice.call(document.querySelectorAll('ul.feat li'));
+ function filter(){
+  var s=q.value.trim().toLowerCase(), hits=0;
+  items.forEach(function(li){var ok=!s||li.getAttribute('data-s').indexOf(s)>=0;li.style.display=ok?'':'none';if(ok)hits++;});
+  cats.forEach(function(d){var vis=Array.prototype.slice.call(d.querySelectorAll('li')).filter(function(li){return li.style.display!=='none';}).length;
+   d.style.display=vis?'':'none'; if(s&&vis)d.open=true;});
+  Array.prototype.slice.call(root.querySelectorAll('[data-app]')).forEach(function(c){
+   c.style.display=c.querySelector('details.cat:not([style*="display: none"])')?'':'none';});
+  if(keysRoot) Array.prototype.slice.call(keysRoot.querySelectorAll('[data-app]')).forEach(function(c){c.style.display='';});
+  noHit.style.display=(s&&hits===0)?'block':'none';
+ }
+ q.addEventListener('input',filter);
+ document.getElementById('expandAll').onclick=function(){cats.forEach(function(d){d.open=true;});};
+ document.getElementById('collapseAll').onclick=function(){cats.forEach(function(d){d.open=false;});};
+ var btn=document.getElementById('themeBtn');
+ btn.onclick=function(){var cur=document.documentElement.getAttribute('data-theme');var next=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);btn.textContent=next==='dark'?'☀️ 深/淺色':'🌙 深/淺色';};
+ var links=Array.prototype.slice.call(document.querySelectorAll('nav a'));
+ var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+ function sync(){var y=window.scrollY+120,i=0;secs.forEach(function(s,j){if(s&&s.offsetTop<=y)i=j;});
+  links.forEach(function(a,j){a.classList.toggle('active',i===j);});}
+ window.addEventListener('scroll',sync,{passive:true});sync();
+})();
+</script>
+</body></html>
