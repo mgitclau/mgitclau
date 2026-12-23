@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>六張主畫面</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#8b8d90;color:#111;font:500 15px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;display:grid;grid-template-rows:1fr auto;height:100dvh;overflow:hidden}
+main{min-height:0;position:relative}
+main img{position:absolute;inset:12px 14px;width:calc(100% - 28px);height:calc(100% - 24px);object-fit:contain;display:block;cursor:zoom-in}
+body.full{overflow:auto;display:block;height:auto}body.full main img{position:static;width:100%;height:auto;cursor:zoom-out}body.full nav{display:none}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,150px)) minmax(180px,1fr);gap:12px;padding:0 14px 14px;align-items:center}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;text-align:left;border-radius:6px;outline-offset:3px}
+button img{width:100%;aspect-ratio:1.6;display:block;border-radius:6px;opacity:.72}
+button:hover img{opacity:1}button[aria-pressed=true] img{opacity:1;box-shadow:0 0 0 3px #fff}
+button span{display:block;margin-top:4px;font-weight:600}
+p{margin:0;font-size:17px;text-wrap:balance}
+@media(max-width:900px){nav{grid-template-columns:repeat(3,1fr);gap:8px}p{grid-column:1/-1;grid-row:1}}
+</style></head><body>
+<main><img id="big" alt=""></main>
+<nav><button data-i="0"><img src="laptop-styles3/b1-s.webp" alt=""><span>磁鐵</span></button><button data-i="1"><img src="laptop-styles3/b2-s.webp" alt=""><span>布尺</span></button><button data-i="2"><img src="laptop-styles3/c1-s.webp" alt=""><span>骨牌</span></button><button data-i="3"><img src="laptop-styles3/c2-s.webp" alt=""><span>X 光</span></button><button data-i="4"><img src="laptop-styles3/a1-s.webp" alt=""><span>泳池</span></button><button data-i="5"><img src="laptop-styles3/a2-s.webp" alt=""><span>枯山水</span></button><p id="t"></p></nav>
+<script>
+const D=[["b1","磁鐵","你說的話是一塊大磁鐵，把對的那幾台吸過來","laptop-styles3/b1.webp"],["b2","布尺","一條布尺從你的話拉出去，照你的需求量身","laptop-styles3/b2.webp"],["c1","骨牌","你一句話推倒第一張，一路推到最適合你的那台","laptop-styles3/c1.webp"],["c2","X 光","看穿你要什麼，也讓你看穿機器裡有什麼","laptop-styles3/c2.webp"],["a1","泳池","你站在池邊說話，合適的筆電朝你漂過來","laptop-styles3/a1.webp"],["a2","枯山水","每說一句，沙紋就繞著合適的筆電多長一圈","laptop-styles3/a2.webp"]],big=document.getElementById('big'),t=document.getElementById('t'),bs=[...document.querySelectorAll('nav button')];
+let i=Math.max(0,D.findIndex(d=>'#'+d[0]===location.hash));
+const go=n=>{i=(n+D.length)%D.length;big.src=D[i][3];big.alt=D[i][1]+'：主畫面';t.textContent=D[i][2];bs.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));history.replaceState(null,'','#'+D[i][0])};
+bs.forEach((b,k)=>b.onclick=()=>go(k));big.onclick=()=>document.body.classList.toggle('full');
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);if(e.key==='Escape')document.body.classList.remove('full')});
+go(i);onload=()=>D.forEach(d=>{new Image().src=d[3]});
+</script></body></html>
