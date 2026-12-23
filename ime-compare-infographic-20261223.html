@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三大 Android 開源輸入法 · 圖解對比（獨立版）</title>
+<style>
+:root{
+  --bg:#f3f5fa; --card:#ffffff; --card2:#f7f9fd; --ink:#172033; --sub:#5d6b85; --line:#e3e8f2;
+  --fl:#ef4f7f; --fl-soft:#fff0f5; --fl-ink:#b82957;
+  --fc:#2478e8; --fc-soft:#ecf4ff; --fc-ink:#1457b5;
+  --tr:#e58a1e; --tr-soft:#fff5e8; --tr-ink:#a85e08;
+  --ok:#159c6b; --ok-bg:#e4f7ef; --mid:#d68b14; --mid-bg:#fff4de; --no:#b9c2d4; --no-bg:#eff2f8;
+  --shadow:0 10px 30px rgba(23,32,51,.06);
+}
+html[data-theme=dark]{
+  --bg:#0e1320; --card:#181f30; --card2:#1f283c; --ink:#edf1fa; --sub:#9aa8c2; --line:#2b364e;
+  --fl:#ff6d9b; --fl-soft:#3a1e2b; --fl-ink:#ff9fc0;
+  --fc:#59a6ff; --fc-soft:#182c47; --fc-ink:#9acbff;
+  --tr:#f2a947; --tr-soft:#382814; --tr-ink:#ffca80;
+  --ok:#45d39d; --ok-bg:#14352a; --mid:#f0b654; --mid-bg:#382b16; --no:#58657e; --no-bg:#222b3d;
+  --shadow:0 10px 30px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--fc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+.hero{background:radial-gradient(1100px 380px at 12% -10%,#3b2d63,transparent 60%),linear-gradient(135deg,#14213d,#1e3462 55%,#2a2350);color:#fff;padding:32px 0 26px}
+.hero h1{margin:0;font-size:clamp(24px,4.5vw,38px);line-height:1.25;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:#c5d2ee;font-size:14.5px}
+.hero .meta{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.hero .meta span{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}
+nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .row{display:flex;gap:6px;overflow:auto;padding:9px 16px;scrollbar-width:none}
+nav .row::-webkit-scrollbar{display:none}
+nav a{flex:none;padding:7px 13px;border-radius:99px;font-size:13.5px;font-weight:700;color:var(--sub)}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav a:hover{text-decoration:none;color:var(--ink)}
+h2{font-size:clamp(19px,3vw,24px);margin:0 0 4px;display:flex;align-items:center;gap:9px}
+h2 .n{font-size:11px;font-weight:900;padding:3px 8px;border-radius:7px;background:var(--card2);color:var(--sub);border:1px solid var(--line)}
+.lead{color:var(--sub);font-size:13.5px;margin:0 0 16px}
+section{padding:30px 0 6px}
+/* identity cards */
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pcard{background:var(--card);border-radius:20px;padding:18px 17px;box-shadow:var(--shadow);border:1px solid var(--line);position:relative;overflow:hidden}
+.pcard:before{content:"";position:absolute;inset:0 0 auto;height:5px}
+.pcard.fl:before{background:var(--fl)}.pcard.fc:before{background:var(--fc)}.pcard.tr:before{background:var(--tr)}
+.phead{display:flex;align-items:center;gap:11px;margin-bottom:8px}
+.avatar{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:26px;flex:none}
+.fl .avatar{background:var(--fl-soft)}.fc .avatar{background:var(--fc-soft)}.tr .avatar{background:var(--tr-soft)}
+.pcard h3{margin:0;font-size:18px;line-height:1.2}
+.pcard .en{font-size:11.5px;color:var(--sub);display:block;margin-top:2px}
+.slogan{font-size:13.5px;font-weight:600;margin:8px 0 12px;min-height:44px}
+.pros{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.pros div{display:flex;gap:7px;align-items:flex-start;line-height:1.45}
+.pros b{flex:none;font-size:11px;font-weight:900;padding:1px 6px;border-radius:5px;margin-top:1px}
+.good{background:var(--ok-bg);color:var(--ok)}.weak{background:var(--mid-bg);color:var(--mid)}
+.pcard .foot{margin-top:13px;padding-top:10px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub)}
+.pcard .foot strong{color:var(--ink)}
+/* scoreboard */
+.board{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700;margin-bottom:16px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px}
+.dim{margin-bottom:15px}
+.dim:last-child{margin-bottom:0}
+.dim .t{font-size:13.5px;font-weight:800;margin-bottom:7px;display:flex;justify-content:space-between;gap:8px}
+.dim .t small{font-weight:500;color:var(--sub);font-size:11.5px}
+.bar{display:grid;grid-template-columns:74px 1fr 34px;align-items:center;gap:8px;margin:4px 0;font-size:11.5px;font-weight:700}
+.bar .track{height:11px;border-radius:99px;background:var(--card2);overflow:hidden;border:1px solid var(--line)}
+.bar .fill{height:100%;border-radius:99px}
+.bar.fl .fill{background:linear-gradient(90deg,var(--fl),color-mix(in srgb,var(--fl) 65%,#fff))}
+.bar.fc .fill{background:linear-gradient(90deg,var(--fc),color-mix(in srgb,var(--fc) 65%,#fff))}
+.bar.tr .fill{background:linear-gradient(90deg,var(--tr),color-mix(in srgb,var(--tr) 65%,#fff))}
+.bar .v{text-align:right;color:var(--sub)}
+/* tabs + feature strips */
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:99px;padding:8px 15px;font-size:13.5px;font-weight:800;cursor:pointer}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sw{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sub);cursor:pointer;margin-bottom:12px;user-select:none}
+.sw input{accent-color:var(--fc);width:15px;height:15px}
+.flist{display:flex;flex-direction:column;gap:10px}
+.fitem{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow)}
+.fitem h4{margin:0 0 9px;font-size:14px;display:flex;align-items:center;gap:7px}
+.fitem h4 .q{width:22px;height:22px;border-radius:7px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--sub)}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fcell{border-radius:12px;padding:9px 10px;border:1px solid var(--line);background:var(--card2);min-height:58px}
+.fcell.fl{border-top:3px solid var(--fl)}.fcell.fc{border-top:3px solid var(--fc)}.fcell.tr{border-top:3px solid var(--tr)}
+.fcell .who{font-size:10.5px;font-weight:800;color:var(--sub);margin-bottom:3px}
+.fcell .st{font-size:13px;font-weight:800;display:flex;align-items:center;gap:5px;line-height:1.35}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.dot.y{background:var(--ok)}.dot.p{background:var(--mid)}.dot.n{background:var(--no)}
+.fcell .det{display:none;margin-top:5px;font-size:11.5px;color:var(--sub);line-height:1.5}
+body.details .fcell .det{display:block}
+/* architecture */
+.arch{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.acard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:var(--shadow)}
+.acard h3{margin:0 0 10px;font-size:15.5px;display:flex;gap:7px;align-items:center}
+.layer{border-radius:10px;padding:8px 10px;margin:0;text-align:center;font-size:12px;line-height:1.45;border:1px solid var(--line);background:var(--card2)}
+.layer b{display:block;font-size:10.5px;letter-spacing:.04em;color:var(--sub);margin-bottom:2px}
+.layer.cpp{background:color-mix(in srgb,var(--fc) 8%,var(--card));border-color:color-mix(in srgb,var(--fc) 30%,var(--line))}
+.layer.kt{background:color-mix(in srgb,var(--ok) 7%,var(--card));border-color:color-mix(in srgb,var(--ok) 25%,var(--line))}
+.layer.jni{background:var(--mid-bg);border-color:color-mix(in srgb,var(--mid) 35%,var(--line))}
+.down{text-align:center;font-size:13px;color:var(--sub);line-height:1.1;margin:4px 0}
+.pillrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.pill{font-size:11px;padding:3px 7px;border-radius:6px;background:var(--card2);border:1px solid var(--line);font-weight:600}
+.shared{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;box-shadow:var(--shadow)}
+.shared h4{margin:0 0 8px;font-size:13.5px}
+.linkline{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px;align-items:center;margin:5px 0}
+.linkline .tag{font-weight:800;padding:2px 8px;border-radius:6px;font-size:11.5px}
+.tag.fl{background:var(--fl-soft);color:var(--fl-ink)}.tag.fc{background:var(--fc-soft);color:var(--fc-ink)}.tag.tr{background:var(--tr-soft);color:var(--tr-ink)}
+/* decision */
+.picker{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.opt{border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer}
+.opt:hover{border-color:var(--fc)}
+.opt.on{border-color:var(--fc);background:var(--fc-soft);color:var(--fc-ink)}
+.result{border-radius:16px;padding:16px 18px;border:1px solid var(--line);background:var(--card2)}
+.result.fl{background:var(--fl-soft);border-color:color-mix(in srgb,var(--fl) 35%,var(--line))}
+.result.fc{background:var(--fc-soft);border-color:color-mix(in srgb,var(--fc) 35%,var(--line))}
+.result.tr{background:var(--tr-soft);border-color:color-mix(in srgb,var(--tr) 35%,var(--line))}
+.result .lbl{font-size:11.5px;font-weight:800;opacity:.75}
+.result .big{font-size:22px;font-weight:900;margin:2px 0 6px}
+.result p{margin:0;font-size:13.5px}
+.result .alt{margin-top:9px;font-size:12px;opacity:.85}
+/* sources */
+details.src{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 15px;margin-top:12px}
+details.src summary{cursor:pointer;font-weight:800;font-size:13.5px}
+details.src ul{margin:10px 0 4px;padding-left:18px;font-size:12.5px;color:var(--sub)}
+details.src li{margin:4px 0}
+/* open-source tool comparison */
+.ossnav{display:flex;gap:7px;overflow:auto;margin:12px 0 16px;scrollbar-width:none}
+.ossnav::-webkit-scrollbar{display:none}
+.ossnav a{flex:none;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--sub)}
+.ossnav a:hover{text-decoration:none;color:var(--ink);border-color:var(--fc)}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+.cat>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:11px;font-weight:900;font-size:15px}
+.cat>summary::-webkit-details-marker{display:none}
+.cat>summary .ci{width:34px;height:34px;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;flex:none}
+.cat>summary .cs{font-weight:500;font-size:12px;color:var(--sub);display:block;margin-top:1px}
+.cat>summary .caret{margin-left:auto;color:var(--sub);font-size:13px;transition:transform .2s}
+.cat[open]>summary .caret{transform:rotate(90deg)}
+.cat .in{padding:0 14px 14px}
+.ot{width:100%;min-width:0;border-collapse:collapse;font-size:12.8px}
+.ot th,.ot td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ot thead th{background:var(--card2);font-size:11.5px;color:var(--sub);letter-spacing:.03em}
+.ot tr:last-child td{border-bottom:0}
+.ot td:first-child{width:102px;background:transparent;font-weight:700}
+.ot td:nth-child(2){width:46%}
+.ot code{font-size:11.5px;background:var(--card2);padding:1px 5px;border-radius:5px}
+.repo{display:inline-block;font:11.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;margin:2px 4px 0 0;word-break:break-all}
+.role{color:var(--sub);font-size:11.8px;display:block;margin-top:2px}
+.verdict{margin-top:10px;border-radius:11px;padding:10px 12px;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--fc);font-size:12.5px;line-height:1.6}
+.verdict b{display:block;font-size:12px;margin-bottom:3px;color:var(--ink)}
+.verdict .win{font-weight:800;color:var(--fc-ink)}
+.ossfoot{display:flex;gap:8px;margin:-6px 0 12px}
+footer{padding:26px 0 40px;color:var(--sub);font-size:12px;text-align:center}
+@media(max-width:860px){.people,.arch{grid-template-columns:1fr}.slogan{min-height:0}}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr}.bar{grid-template-columns:66px 1fr 30px}.hero h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <h1>三個開源輸入法，<br>到底差在哪？</h1>
+  <p>FlorisBoard · 小企鹅（Fcitx5）· 同文（Trime）｜圖解版對比</p>
+  <div class="meta"><span>2026-12-23 查證</span><span>官方 repo / 文件 / Release Notes</span><span>三者皆完全離線、無網路權限</span><span>圖解＋10 類開源工具對比（獨立副本）</span></div>
+</div></header>
+
+<nav><div class="row">
+  <a href="#who">① 是誰</a><a href="#score">② 六維對決</a><a href="#quick">③ 功能速查</a><a href="#arch">④ 架構圖</a><a href="#oss">⑤ 開源工具對比</a><a href="#pick">⑥ 我該選誰</a>
+</div></nav>
+
+<div class="wrap">
+
+<section id="who">
+  <h2><span class="n">01</span>先認清三個角色</h2>
+  <p class="lead">同樣是開源、離線、隱私優先，但出發點完全不同。</p>
+  <div class="people">
+    <div class="pcard fl">
+      <div class="phead"><div class="avatar">🌸</div><div><h3>FlorisBoard</h3><span class="en">現代化鍵盤 · Apache-2.0</span></div></div>
+      <div class="slogan">「把鍵盤做得好看又好用」<br>純 Kotlin／Compose，沒有第三方輸入引擎</div>
+      <div class="pros">
+        <div><b class="good">強</b><span>Snygg v2 主題編輯器、Material You、剪貼板含圖片、浮動鍵盤</span></div>
+        <div><b class="weak">弱</b><span>缺乏拼音等音碼算法，中文以形碼包為主；預測文字還在 0.6 開發</span></div>
+      </div>
+      <div class="foot"><span>穩定 <strong>v0.5.2</strong></span><span>Android <strong>8.0+</strong></span><span>★ <strong>8.9k</strong></span></div>
+    </div>
+    <div class="pcard fc">
+      <div class="phead"><div class="avatar">🐧</div><div><h3>小企鹅</h3><span class="en">Fcitx5 for Android · LGPL-2.1</span></div></div>
+      <div class="slogan">「桌面級 Fcitx 5 搬進手機」<br>C++ 核心 + libime，多語種最齊全</div>
+      <div class="pros">
+        <div><b class="good">強</b><span>拼音／雙拼／五筆／注音／粵拼開箱即用，實體鍵盤最強，9 個插件</span></div>
+        <div><b class="weak">弱</b><span>虛擬鍵盤版面<b>目前不可自訂</b>，剪貼板僅純文字</span></div>
+      </div>
+      <div class="foot"><span>穩定 <strong>0.1.3</strong></span><span>Android <strong>6.0+</strong></span><span>★ <strong>6.1k</strong></span></div>
+    </div>
+    <div class="pcard tr">
+      <div class="phead"><div class="avatar">📜</div><div><h3>同文 Trime</h3><span class="en">Tongwen RIME · GPL-3.0</span></div></div>
+      <div class="slogan">「Rime 生態的手機前端」<br>YAML + Lua + 液態鍵盤，自由度天花板</div>
+      <div class="pros">
+        <div><b class="good">強</b><span>中文／方言／形碼方案最全、OpenCC、液態鍵盤、SAF 同步、主題最細膩</span></div>
+        <div><b class="weak">弱</b><span>需學 YAML／部署／同步流程，上手門檻最高</span></div>
+      </div>
+      <div class="foot"><span>穩定 <strong>v3.3.13</strong></span><span>Android <strong>8.0+</strong></span><span>★ <strong>4.9k</strong></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="score">
+  <h2><span class="n">02</span>六維對決，一眼看高低</h2>
+  <p class="lead">依官方功能現況的主觀評分（滿分 5，越高越好）；不看文字也能秒懂三者性格。</p>
+  <div class="board">
+    <div class="legend">
+      <span><i style="background:var(--fl)"></i>FlorisBoard</span>
+      <span><i style="background:var(--fc)"></i>小企鹅</span>
+      <span><i style="background:var(--tr)"></i>同文</span>
+    </div>
+    <div id="scores"></div>
+  </div>
+</section>
+
+<section id="quick">
+  <h2><span class="n">03</span>功能速查燈號</h2>
+  <p class="lead">● 完整　◐ 部分／有限　○ 無。點開「顯示說明」可看每格細節。</p>
+  <div class="tabs" id="tabs"></div>
+  <label class="sw"><input type="checkbox" id="detailToggle"> 顯示每格詳細說明</label>
+  <div class="flist" id="flist"></div>
+</section>
+
+<section id="arch">
+  <h2><span class="n">04</span>技術架構，三張堆疊圖</h2>
+  <p class="lead">由上而下：UI → 前端 → JNI 邊界 → 原生引擎。差距就在「有沒有 C++ 輸入引擎」。</p>
+  <div class="arch">
+    <div class="acard">
+      <h3>🌸 FlorisBoard <span class="pill">純 Kotlin</span></h3>
+      <div class="layer kt"><b>Kotlin / Compose UI</b>Material3 · Snygg v2 主題引擎</div>
+      <div class="down">↓</div>
+      <div class="layer kt"><b>Android 服務與狀態</b>InputMethodService · Flow · JetPref · Room · k3lp</div>
+      <div class="down">↓</div>
+      <div class="layer"><b>擴充與輸入資料</b>Zip Extension · Smartbar · Clipboard · Nlp</div>
+      <div class="down">↓</div>
+      <div class="layer"><b>原生層（極薄）</b>C + Rust 僅 <code>dummyAdd</code> 測試，無引擎</div>
+      <div class="pillrow"><span class="pill">無 NDK 輸入核心</span><span class="pill">建置最快</span></div>
+    </div>
+    <div class="acard">
+      <h3>🐧 小企鹅 <span class="pill">Kotlin + C++</span></h3>
+      <div class="layer kt"><b>Kotlin / View UI</b>ViewBinding · Material · Splitties</div>
+      <div class="down">↓</div>
+      <div class="layer kt"><b>前端與插件框架</b>Daemon · Room · APK Plugin Loader · Lua</div>
+      <div class="down">↓</div>
+      <div class="layer jni"><b>JNI：native-lib.cpp</b>CMake 3.31 · NDK 28 · Prefab</div>
+      <div class="down">↓</div>
+      <div class="layer cpp"><b>C++ 核心</b>fcitx5 · libime · chinese-addons · Boost · libuv · OpenCC · zstd</div>
+      <div class="pillrow"><span class="pill">androidfrontend</span><span class="pill">androidkeyboard</span><span class="pill">9 插件 APK</span></div>
+    </div>
+    <div class="acard">
+      <h3>📜 同文 <span class="pill">Kotlin + C++</span></h3>
+      <div class="layer kt"><b>Kotlin / View UI</b>ViewBinding · Splitties · Iconics</div>
+      <div class="down">↓</div>
+      <div class="layer kt"><b>前端與配置</b>ThemeScope · Kodein · kaml · SAF · Room</div>
+      <div class="down">↓</div>
+      <div class="layer jni"><b>JNI：librime_jni</b>呼叫 Rime session / candidate / commit</div>
+      <div class="down">↓</div>
+      <div class="layer cpp"><b>C++ 核心</b>librime · lua · octagram · predict · Boost · LevelDB · OpenCC · yaml-cpp</div>
+      <div class="pillrow"><span class="pill">液態鍵盤 YAML</span><span class="pill">Rime 方案</span><span class="pill">Lua</span></div>
+    </div>
+  </div>
+  <div class="shared">
+    <h4>🔗 三者其實共用同一個開源生態</h4>
+    <div class="linkline"><span class="tag fl">FlorisBoard 中文包</span> ← 源自 → <span class="tag fc">fcitx5-table-extra</span><span style="color:var(--sub)">（五筆／倉頡／行列／嘸蝦米）</span></div>
+    <div class="linkline"><span class="tag fc">小企鹅 plugin.rime</span> ← 使用 → <span class="tag tr">librime / rime-prelude</span><span style="color:var(--sub)">（同文的核心）</span></div>
+    <div class="linkline"><span class="tag fc">小企鹅</span> ＋ <span class="tag tr">同文</span> ← 共用 → <span class="pill">Boost</span><span class="pill">OpenCC 簡繁</span><span class="pill">Splitties</span><span class="pill">Timber</span><span class="pill">Flexbox</span></div>
+    <div class="linkline"><span class="tag fl">三者</span> ← 共用 → <span class="pill">AndroidX Jetpack</span><span class="pill">KotlinX Coroutines / Serialization</span><span class="pill">Room + KSP</span><span class="pill">AboutLibraries</span></div>
+  </div>
+</section>
+
+<section id="oss">
+  <h2><span class="n">05</span>開源工具逐類對比（含倉庫與優劣）</h2>
+  <p class="lead">把三者用到的開源項目按「用途」分成 10 類，每一類一張表：A / B / C 各用什麼、出自哪個倉庫、負責什麼，最後給出優劣點評。點標題可收合。</p>
+  <div class="ossnav">
+    <a href="#c1">① 引擎核心</a><a href="#c2">② 方案詞典</a><a href="#c3">③ 簡繁處理</a><a href="#c4">④ 腳本插件</a><a href="#c5">⑤ C++ 基建</a>
+    <a href="#c6">⑥ UI 框架</a><a href="#c7">⑦ 資料與DI</a><a href="#c8">⑧ Kotlin 共用</a><a href="#c9">⑨ Emoji圖示</a><a href="#c10">⑩ 建置CI</a>
+  </div>
+  <div class="ossfoot"><button class="opt" id="openAll">全部展開</button><button class="opt" id="closeAll">全部收合</button></div>
+
+  <details class="cat" id="c1" open><summary><span class="ci">🧠</span><span>1. 輸入引擎核心<span class="cs">決定「按鍵如何變成文字」的最底層</span></span><span class="caret">▶</span></summary><div class="in">
+  <table class="ot"><thead><tr><th>輸入法</th><th>使用的開源工具／倉庫</th><th>扮演角色</th></tr></thead><tbody>
+    <tr><td><span class="tag fl">FlorisBoard</span></td><td>自研 Kotlin IME 框架<br><a class="repo" href="https://github.com/florisboard/florisboard">florisboard/florisboard</a></td><td><span class="role">InputMethodService + SpellCheckerService；<b>不依赖任何第三方輸入引擎</b>，無 C++ 組字核心</span></td></tr>
+    <tr><td><span class="tag fc">小企鹅</span></td><td><a class="repo" href="https://github.com/fcitx/fcitx5">fcitx/fcitx5</a> <a class="repo" href="https://github.com/fcitx/libime">fcitx/libime</a></td><td><span class="role">Fcitx 5 Core/Config/Utils + libime 拼音與碼表模型（含語言模型與糾錯）</span></td></tr>
+    <tr><td><span class="tag tr">同文</span></td><td><a class="repo" href="https://github.com/rime/librime">rime/librime</a>（BSD）</td><td><span class="role">Rime 核心引擎；所有組字、候選、 filters 均由 librime 透過 JNI 處理</span></td></tr>
+  </tbody></table>
+  <div class="verdict"><b>⚖️ 哪個更好？各自優勢</b>拼音／多語模型成熟度 <span class="win">🏆 小企鹅</span>（libime 有成熟語言模型、糾錯與雙拼）；方案可編程性與方言自由 <span class="win">🏆 同文</span>（librime + YAML/Lua）；架構輕量與介面現代化 <span class="win">🏆 FlorisBoard</span>，但中文音碼明顯最弱。</div>
+  </div></details>
+
+  <details class="cat" id="c2" open><summary><span class="ci">📖</span><span>2. 中文方案、碼表與詞典資料<span class="cs">拼音表、五筆/倉頡碼表、詞庫從哪來</span></span><span class="caret">▶</span></summary><div class="in">
+  <table class="ot"><thead><tr><th>輸入法</th><th>使用的開源工具／倉庫</th><th>扮演角色</th></tr></thead><tbody>
+    <tr><td><span class="tag fl">FlorisBoard</span></td><td><a class="repo" href="https://github.com/fcitx/fcitx5-table-extra">fcitx/fcitx5-table-extra</a>（GPL-3.0）</td><td><span class="role">完整中文形碼語言包：五筆98/大字庫、倉頡3/5、速成、行列30、嘸蝦米、鄭碼、T9筆畫</span></td></tr>
+    <tr><td><span class="tag fc">小企鹅</span></td><td><a class="repo" href="https://github.com/fcitx/fcitx5-chinese-addons">fcitx/fcitx5-chinese-addons</a><br><a class="repo" href="https://github.com/fcitx/libime">fcitx/libime</a><br><a class="repo" href="https://github.com/rime/rime-luna-pinyin">rime/rime-luna-pinyin</a>（Rime 插件）</td><td><span class="role">拼音/雙拼/碼表引擎、全形/標點/簡繁、emoji 詞典；支援直接匯入 .scel / .txt / .dict</span></td></tr>
+    <tr><td><span class="tag tr">同文</span></td><td><a class="repo" href="https://github.com/rime/rime-prelude">rime/rime-prelude</a><br><a class="repo" href="https://github.com/rime/rime-pinyin-simp">rime/rime-pinyin-simp</a></td><td><span class="role">預設方案與詞典基底；可再加入全網 Rime 社群方案（雙拼、倉頡、方言、碼表）</span></td></tr>
+  </tbody></table>
+  <div class="verdict"><b>⚖️ 哪個更好？各自優勢</b>開箱即打拼音 <span class="win">🏆 小企鹅</span>（詞庫與第三方 .scel 支援最省事）；形碼與方言生態 <span class="win">🏆 同文</span>（方案數量與可塑性最高）；<span class="tag fl">FlorisBoard</span> 只建議用於形碼，官方明確不推薦其拼音/粵拼/注音。</div>
+  </div></details>
+
+  <details class="cat" id="c3" open><summary><span class="ci">🔁</span><span>3. 簡繁轉換與文字處理<span class="cs">簡轉繁、港台用字、標點與斷詞</span></span><span class="caret">▶</span></summary><div class="in">
+  <table class="ot"><thead><tr><th>輸入法</th><th>使用的開源工具／倉庫</th><th>扮演角色</th></tr></thead><tbody>
+    <tr><td><span class="tag fl">FlorisBoard</span></td><td><a class="repo" href="https://github.com/florisboard/florisboard">florisboard/florisboard</a>（ime/nlp/han、BreakIteratorGroup）</td><td><span class="role">只有斷詞、標點規則與文字區段處理，<b>沒有 OpenCC 簡繁轉換</b></span></td></tr>
+    <tr><td><span class="tag fc">小企鹅</span></td><td><a class="repo" href="https://github.com/BYVoid/OpenCC">BYVoid/OpenCC</a>（Apache-2.0，經 chttrans 模組）</td><td><span class="role">附加元件「簡繁轉換」，可在設定選 s2t / s2tw / s2twp / s2hk / t2s / tw2sp 等 10+ 組配置</span></td></tr>
+    <tr><td><span class="tag tr">同文</span></td><td><a class="repo" href="https://github.com/BYVoid/OpenCC">BYVoid/OpenCC</a> 1.4.2（librime 捆綁）</td><td><span class="role">Rime filter，可直接寫進 schema（含 t2s 字典），跟組字流程無縫整合</span></td></tr>
+  </tbody></table>
+  <div class="verdict"><b>⚖️ 哪個更好？各自優勢</b> converter 同源都是 <span class="win">🏆 OpenCC</span>，轉換品質一致；<span class="tag fc">小企鹅</span> 勝在「不需要寫設定，下拉選配置」；<span class="tag tr">同文</span> 勝在「能寫進方案、按應用或場合切換」；<span class="tag fl">FlorisBoard</span> 無此能力。</div>
+  </div></details>
+
+  <details class="cat" id="c4" open><summary><span class="ci">🧩</span><span>4. 腳本與插件擴充機制<span class="cs">能不能自己加功能、加語言、寫腳本</span></span><span class="caret">▶</span></summary><div class="in">
+  <table class="ot"><thead><tr><th>輸入法</th><th>使用的開源工具／倉庫</th><th>扮演角色</th></tr></thead><tbody>
+    <tr><td><span class="tag fl">FlorisBoard</span></td><td><a class="repo" href="https://github.com/florisboard/florisboard">florisboard/florisboard</a>（ime/extension）<br><a class="repo" href="https://github.com/florisboard/addons-backend">florisboard/addons-backend</a><br><a class="repo" href="https://github.com/florisboard/addons-frontend">florisboard/addons-frontend</a></td><td><span class="role">Zip 擴充（extension.json + Snygg 樣式表）+ beta.addons.florisboard.org 商店；<b>目前僅主題擴充</b></span></td></tr>
+    <tr><td><span class="tag fc">小企鹅</span></td><td><a class="repo" href="https://github.com/fcitx/fcitx5-lua">fcitx/fcitx5-lua</a> + <a class="repo" href="https://github.com/lua/lua">lua/lua</a><br><a class="repo" href="https://github.com/ClearURLs/Rules">ClearURLs/Rules</a><br>9 個官方插件 APK</td><td><span class="role">Lua 附加元件 + 獨立 APK 插件（ContentProvider + PLUGIN 權限）＋剪貼板 URL 追蹤參數過濾</span></td></tr>
+    <tr><td><span class="tag tr">同文</span></td><td><a class="repo" href="https://github.com/hchunhui/librime-lua">hchunhui/librime-lua</a><br><a class="repo" href="https://github.com/rime/librime-predict">rime/librime-predict</a><br><a class="repo" href="https://github.com/lotem/librime-octagram">lotem/librime-octagram</a></td><td><span class="role">Lua 腳本、聯想與語言模型插件，全在 Rime 配置/YAML 中啟用</span></td></tr>
+  </tbody></table>
+  <div class="verdict"><b>⚖️ 哪個更好？各自優勢</b>模組隔離與獨立升級 <span class="win">🏆 小企鹅</span>（引擎插件是獨立 APK）；中文腳本自由度 <span class="win">🏆 同文</span>（librime-lua 可直接改寫候選/Transform）；<span class="tag fl">FlorisBoard</span> 擴充最安全但僅限主題，語言包/鍵盤擴充尚未開放給第三方。</div>
+  </div></details>
+
+  <details class="cat" id="c5" open><summary><span class="ci">⚙️</span><span>5. C++／原生基礎設施<span class="cs">詞典索引、壓縮、異步 I/O、日誌等底層庫</span></span><span class="caret">▶</span></summary><div class="in">
+  <table class="ot"><thead><tr><th>輸入法</th><th>使用的開源工具／倉庫</th><th>扮演角色</th></tr></thead><tbody>
+    <tr><td><span class="tag fl">FlorisBoard</span></td><td><code>lib/native</code>（C + Rust <code>dummyAdd</code>）<br><a class="repo" href="https://github.com/jni-rs/jni-rs">jni-rs/jni-rs</a>（jni 0.21）</td><td><span class="role">僅 JNI 建置腳手架與加法測試函式，<b>未承載任何輸入邏輯</b></span></td></tr>
+    <tr><td><span class="tag fc">小企鹅</span></td><td><a class="repo" href="https://github.com/boostorg/boost">boostorg/boost</a> 1.86<br><a class="repo" href="https://github.com/libuv/libuv">libuv/libuv</a><br><a class="repo" href="https://github.com/facebook/zstd">facebook/zstd</a><br><a class="repo" href="https://github.com/j-jorge/libintl-lite">j-jorge/libintl-lite</a></td><td><span class="role">Boost iostreams、libuv 異步 I/O、zstd 壓縮、gettext 輕量替代；搭配 prebuilt 靜態庫</span></td></tr>
+    <tr><td><span class="tag tr">同文</span></td><td><a class="repo" href="https://github.com/boostorg/boost">boostorg/boost</a> 1.92<br><a class="repo" href="https://github.com/google/leveldb">google/leveldb</a> · <a class="repo" href="https://github.com/google/snappy">google/snappy</a><br><a class="repo" href="https://github.com/s-yata/marisa-trie">s-yata/marisa-trie</a> · <a class="repo" href="https://github.com/s-yata/darts-clone">s-yata/darts-clone</a><br><a class="repo" href="https://github.com/jbeder/yaml-cpp">jbeder/yaml-cpp</a><br><a class="repo" href="https://github.com/gabime/spdlog">gabime/spdlog</a> · <a class="repo" href="https://github.com/fmtlib/fmt">fmtlib/fmt</a><br><a class="repo" href="https://github.com/nemtrif/utfcpp">nemtrif/utfcpp</a> · libiconv</td><td><span class="role">使用者詞典 LevelDB 儲存、marisa-trie/darts-clone 前綴樹索引、YAML 解析、日誌與 UTF 轉換</span></td></tr>
+  </tbody></table>
+  <div class="verdict"><b>⚖️ 哪個更好？各自優勢</b>大詞庫索引與配置解析底層 <span class="win">🏆 同文</span>（LevelDB + 雙種 trie + yaml-cpp 專為 Rime 詞典設計）；異步 I/O 與打包效率 <span class="win">🏆 小企鹅</span>（libuv + prebuilder）；<span class="tag fl">FlorisBoard</span> 沒有這層，所以最輕、編譯最快。</div>
+  </div></details>
+
+  <details class="cat" id="c6" open><summary><span class="ci">🎨</span><span>6. UI 框架與視圖元件<span class="cs">介面用什麼寫、主題與圖片怎麼 render</span></span><span class="caret">▶</span></summary><div class="in">
+  <table class="ot"><thead><tr><th>輸入法</th><th>使用的開源工具／倉庫</th><th>扮演角色</th></tr></thead><tbody>
+    <tr><td><span class="tag fl">FlorisBoard</span></td><td><a class="repo" href="https://github.com/androidx/androidx">androidx/androidx</a>（Compose / Navigation / Core）<br><a class="repo" href="https://github.com/JetBrains/compose-multiplatform">JetBrains/compose-multiplatform</a><br><a class="repo" href="https://github.com/material-components/material-components-android">Material3</a><br><a class="repo" href="https://github.com/coil-kt/coil">coil-kt/coil</a> 3<br><a class="repo" href="https://github.com/jordond/MaterialKolor">jordond/MaterialKolor</a><br><a class="repo" href="https://github.com/patrickgold/compose-tooltip">patrickgold/compose-tooltip</a></td><td><span class="role">全 Compose 聲明式 UI、Material You 任意取色、Coil 載入背景圖/剪貼板媒體</span></td></tr>
+    <tr><td><span class="tag fc">小企鹅</span></td><td><a class="repo" href="https://github.com/androidx/androidx">androidx/androidx</a>（ViewBinding / AppCompat）<br><a class="repo" href="https://github.com/material-components/material-components-android">material-components-android</a><br><a class="repo" href="https://github.com/LouisCAD/Splitties">LouisCAD/Splitties</a><br><a class="repo" href="https://github.com/google/flexbox-layout">google/flexbox-layout</a><br><a class="repo" href="https://github.com/vanniktech/android-image-cropper">vanniktech/android-image-cropper</a></td><td><span class="role">XML + ViewBinding + Splitties DSL；Flexbox 排候選/按鍵、自訂背景裁切</span></td></tr>
+    <tr><td><span class="tag tr">同文</span></td><td><a class="repo" href="https://github.com/androidx/androidx">androidx/androidx</a><br><a class="repo" href="https://github.com/LouisCAD/Splitties">LouisCAD/Splitties</a><br><a class="repo" href="https://github.com/google/flexbox-layout">google/flexbox-layout</a><br><a class="repo" href="https://github.com/mikepenz/Android-Iconics">mikepenz/Android-Iconics</a><br><a class="repo" href="https://github.com/CymChad/BaseRecyclerViewAdapterHelper">CymChad/BaseRecyclerViewAdapterHelper</a></td><td><span class="role">XML + Splitties DSL、Iconics 圖示字型（按鍵標籤可用圖示）、高效列表適配</span></td></tr>
+  </tbody></table>
+  <div class="verdict"><b>⚖️ 哪個更好？各自優勢</b>現代化與即時主題預覽 <span class="win">🏆 FlorisBoard</span>（Compose + MaterialKolor）；執行期穩定、記憶體較省、除錯容易 → 小企鹅與同文的 XML/ViewBinding 陣營；<span class="tag tr">同文</span> 另有 Iconics，讓按鍵圖示能跟著主題換色。</div>
+  </div></details>
+
+  <details class="cat" id="c7" open><summary><span class="ci">💾</span><span>7. 設定、資料庫與依賴注入<span class="cs">偏好設定、剪貼板歷史、檔案同步怎麼管</span></span><span class="caret">▶</span></summary><div class="in">
+  <table class="ot"><thead><tr><th>輸入法</th><th>使用的開源工具／倉庫</th><th>扮演角色</th></tr></thead><tbody>
+    <tr><td><span class="tag fl">FlorisBoard</span></td><td><a class="repo" href="https://github.com/patrickgold/jetpref">patrickgold/jetpref</a><br><a class="repo" href="https://github.com/androidx/androidx">androidx/androidx</a>（Room）<br><a class="repo" href="https://github.com/ReactiveCircus/cache4k">ReactiveCircus/cache4k</a><br><a class="repo" href="https://github.com/square/okio">square/okio</a></td><td><span class="role">JetPref DataStore 型別安全設定（KSP 生成 UI）、Room 存剪貼板歷史/檔案/用戶詞典</span></td></tr>
+    <tr><td><span class="tag fc">小企鹅</span></td><td><a class="repo" href="https://github.com/androidx/androidx">androidx/androidx</a>（Preference / Room / Lifecycle）<br><a class="repo" href="https://github.com/arrow-kt/arrow">arrow-kt/arrow</a><br><a class="repo" href="https://github.com/JakeWharton/timber">JakeWharton/timber</a></td><td><span class="role">偏好頁 + Room 剪貼板 DB + Arrow 函數式型別；資料直接放在可見資料夾方便備份</span></td></tr>
+    <tr><td><span class="tag tr">同文</span></td><td><a class="repo" href="https://github.com/androidx/androidx">androidx/androidx</a>（Preference / Room / WorkManager）<br><a class="repo" href="https://github.com/Kodein-Framework/Kodein-DI">kosi-libs/Kodein</a><br><a class="repo" href="https://github.com/charleskorn/kaml">charleskorn/kaml</a><br><a class="repo" href="https://github.com/WhiredPlanck/StorageAccess">WhiredPlanck/StorageAccess</a><br><a class="repo" href="https://github.com/getActivity/XXPermissions">getActivity/XXPermissions</a></td><td><span class="role">Kodein DI、kaml 解析 YAML 主題、StorageAccess 以 SAF 同步外部目錄、WorkManager 背景同步</span></td></tr>
+  </tbody></table>
+  <div class="verdict"><b>⚖️ 哪個更好？各自優勢</b>設定架構最現代 <span class="win">🏆 FlorisBoard</span>（JetPref + DataStore + Flow）；外部資料同步最完整 <span class="win">🏆 同文</span>（SAF + sync_dir + WorkManager）；<span class="tag fc">小企鹅</span> 最直觀（DocumentsUI 直接改設定/詞典檔，最容易手工備份）。</div>
+  </div></details>
+
+  <details class="cat" id="c8" open><summary><span class="ci">🧵</span><span>8. Kotlin 共用基礎與測試工具<span class="cs">三者都用到的共同底座，以及測試/碼規差異</span></span><span class="caret">▶</span></summary><div class="in">
+  <table class="ot"><thead><tr><th>範圍</th><th>使用的開源工具／倉庫</th><th>扮演角色</th></tr></thead><tbody>
+    <tr><td><b>三者共用</b></td><td><a class="repo" href="https://github.com/Kotlin/kotlinx.coroutines">Kotlin/kotlinx.coroutines</a><br><a class="repo" href="https://github.com/Kotlin/kotlinx.serialization">Kotlin/kotlinx.serialization</a><br><a class="repo" href="https://github.com/mikepenz/AboutLibraries">mikepenz/AboutLibraries</a><br><a class="repo" href="https://github.com/google/ksp">google/ksp</a></td><td><span class="role">協程、JSON 序列化、App 內「.open source 授權清單」畫面、KSP 程式碼生成</span></td></tr>
+    <tr><td><span class="tag fl">FlorisBoard 測試</span></td><td><a class="repo" href="https://github.com/kotest/kotest">kotest/kotest</a><br><a class="repo" href="https://github.com/cashapp/turbine">cashapp/turbine</a><br><a class="repo" href="https://github.com/Kotlin/kotlinx-kover">Kotlin/kotlinx-kover</a></td><td><span class="role">Kotest 屬性測試、Flow 非同步測試、JaCoCo 覆蓋率</span></td></tr>
+    <tr><td><span class="tag fc">小企鹅 測試</span></td><td><a class="repo" href="https://github.com/androidx/androidx">androidx.test</a> · JUnit<br><a class="repo" href="https://github.com/JakeWharton/timber">JakeWharton/timber</a></td><td><span class="role">儀器測試 + 日誌；依賴最精簡</span></td></tr>
+    <tr><td><span class="tag tr">同文 測試/碼規</span></td><td><a class="repo" href="https://github.com/kotest/kotest">kotest/kotest</a><br><a class="repo" href="https://github.com/diffplug/spotless">diffplug/spotless</a><br><a class="repo" href="https://github.com/pinterest/ktlint">pinterest/ktlint</a> · clang-format</td><td><span class="role">Kotlin + C++ 全鏈路格式與靜態檢查，CI 強制 gate</span></td></tr>
+  </tbody></table>
+  <div class="verdict"><b>⚖️ 哪個更好？各自優勢</b>共同基礎完全一致，不是差異點；測試與程式碼品質工具 <span class="win">🏆 同文</span>（Kotlin + C++ 都做 lint）與 <span class="win">🏆 FlorisBoard</span>（Kotest + Turbine + Kover 很完整）；<span class="tag fc">小企鹅</span> 最輕量。</div>
+  </div></details>
+
+  <details class="cat" id="c9" open><summary><span class="ci">🔤</span><span>9. Emoji、圖示與字型資源<span class="cs">表情、符號、Unicode、按鍵圖示從哪來</span></span><span class="caret">▶</span></summary><div class="in">
+  <table class="ot"><thead><tr><th>輸入法</th><th>使用的開源工具／倉庫</th><th>扮演角色</th></tr></thead><tbody>
+    <tr><td><span class="tag fl">FlorisBoard</span></td><td><a class="repo" href="https://github.com/androidx/androidx">androidx.emoji2</a><br>Unicode CLDR 48 / Emoji 17<br><a class="repo" href="https://github.com/google/material-design-icons">google/material-design-icons</a></td><td><span class="role">Emoji 鍵盤/歷史/聯想，跟隨系統 Emoji 版本；Material 圖示</span></td></tr>
+    <tr><td><span class="tag fc">小企鹅</span></td><td><a class="repo" href="https://github.com/fcitx/fcitx5">fcitx5 unicode / emoji 模組</a><br><a class="repo" href="https://github.com/ClearURLs/Rules">ClearURLs/Rules</a></td><td><span class="role">Unicode 碼位/描述搜尋、Emoji 膚色（0.1.2）、顏文字、快速輸入與剪貼板連結清理</span></td></tr>
+    <tr><td><span class="tag tr">同文</span></td><td><a class="repo" href="https://github.com/mikepenz/Android-Iconics">mikepenz/Android-Iconics</a> + Community Material Typeface<br><a class="repo" href="https://github.com/BYVoid/OpenCC">BYVoid/OpenCC</a></td><td><span class="role">圖示字型（按鍵/工具列/彈出選單可換色），OpenCC 詞典資料</span></td></tr>
+  </tbody></table>
+  <div class="verdict"><b>⚖️ 哪個更好？各自優勢</b>與 Android 系統 Emoji 同步 <span class="win">🏆 FlorisBoard</span>（emoji2 + CLDR 48）；符號／Unicode／顏文字搜尋 <span class="win">🏆 小企鹅</span>；按鍵圖示可主題化 <span class="win">🏆 同文</span>（Iconics）。</div>
+  </div></details>
+
+  <details class="cat" id="c10" open><summary><span class="ci">🛠️</span><span>10. 建置工具鏈與 CI/CD<span class="cs">自己編譯的難易度、發行與翻譯流程</span></span><span class="caret">▶</span></summary><div class="in">
+  <table class="ot"><thead><tr><th>輸入法</th><th>使用的工具／倉庫</th><th>扮演角色</th></tr></thead><tbody>
+    <tr><td><span class="tag fl">FlorisBoard</span></td><td>AGP 9.2.1 · Kotlin 2.4.20 · Gradle version catalog<br>GitHub Actions · Crowdin（翻譯）</td><td><span class="role">純 JVM/Compose 建置，不需要 NDK 輸入引擎，門檻最低；Crowdin 社群翻譯</span></td></tr>
+    <tr><td><span class="tag fc">小企鹅</span></td><td>AGP 9.5.3 · Kotlin 2.4.21 · NDK 28 · CMake 3.31.6<br><a class="repo" href="https://github.com/KDE/extra-cmake-modules">KDE/extra-cmake-modules</a><br>GNU gettext（msgfmt）<br><a class="repo" href="https://github.com/fcitx5-android/prebuilder">fcitx5-android/prebuilder</a><br>Jenkins CI · Nix</td><td><span class="role">編譯 4 大 C++ 子模組 + 9 個插件 APK × 4 ABI；prebuilt 靜態庫加速</span></td></tr>
+    <tr><td><span class="tag tr">同文</span></td><td>AGP 9.5.3 · Kotlin 2.5.0 · CMake 4.1.2 · JDK 17+<br>Python 3（OpenCC 詞典生成）<br><a class="repo" href="https://github.com/diffplug/spotless">diffplug/spotless</a> · Make · GitHub Actions</td><td><span class="role">librime + Lua/octagram/predict 原生編譯，多 ABI 與 nightly/canary 自動发布</span></td></tr>
+  </tbody></table>
+  <div class="verdict"><b>⚖️ 哪個更好？各自優勢</b>最容易自行編譯 <span class="win">🏆 FlorisBoard</span>（無需 NDK 引擎）；原生建置自動化與重現性 <span class="win">🏆 小企鹅</span>（prebuilder + Jenkins + Nix）與 <span class="win">🏆 同文</span>（Make + GitHub Actions + 每次 CI 強制 style/lint/test）。三者皆有 F-Droid 通道。</div>
+  </div></details>
+</section>
+
+<section id="pick">
+  <h2><span class="n">06</span>我該裝哪一個？點一下就給答案</h2>
+  <p class="lead">選一個最貼近你的情境（三者可同時安裝，隨時切換）。</p>
+  <div class="picker">
+    <div class="opts" id="opts"></div>
+    <div class="result fc" id="result"></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">07</span>補充</h2>
+  <details class="src">
+    <summary>關鍵事實與官方來源（點開）</summary>
+    <ul>
+      <li>FlorisBoard：<a href="https://github.com/florisboard/florisboard">repo</a> · <a href="https://docs.florisboard.org/">docs</a> · <a href="https://florisboard.org/legal/privacy/">privacy</a> · <a href="https://github.com/florisboard/florisboard/blob/main/LANGUAGEPACKS-CHINESE.md">中文語言包說明（明確指出缺乏音碼算法）</a> · <a href="https://github.com/florisboard/florisboard/blob/main/ROADMAP.md">ROADMAP</a> · <a href="https://github.com/florisboard/florisboard/releases/tag/v0.5.2">v0.5.2</a></li>
+      <li>小企鹅：<a href="https://github.com/fcitx5-android/fcitx5-android">repo</a> · <a href="https://fcitx5-android.github.io/">文件站</a> · <a href="https://github.com/fcitx5-android/fcitx5-android/releases/tag/0.1.3">0.1.3</a> · <a href="https://github.com/fcitx5-android/fcitx5-android/blob/master/.gitmodules">.gitmodules</a></li>
+      <li>同文：<a href="https://github.com/osfans/trime">repo</a> · <a href="https://github.com/osfans/trime/blob/develop/README_sc.md">README_sc</a> · <a href="https://github.com/osfans/trime/blob/develop/CHANGELOG.md">CHANGELOG</a> · <a href="https://github.com/osfans/trime/releases/tag/v3.3.13">v3.3.13</a> · <a href="https://github.com/osfans/trime/blob/develop/PRIVACY.md">PRIVACY</a></li>
+      <li>權限：FlorisBoard 僅 VIBRATE + POST_NOTIFICATIONS；小企鹅無網路權限（另有自訂 PLUGIN 權限）；同文無網路權限，另有 RECEIVE_BOOT_COMPLETED。</li>
+    </ul>
+  </details>
+</section>
+
+<footer>2026-12-23 靜態調研 · 分數為依官方功能現況之主觀視覺化，非效能實測 · 功能以各官方倉庫為準</footer>
+</div>
+
+<script>
+const IME=['fl','fc','tr'], NAME={fl:'FlorisBoard',fc:'小企鹅',tr:'同文'};
+const SCORES=[
+ {t:'中文輸入「開箱即用」',s:'不必寫設定就能打拼音/注音',v:{fl:1.5,fc:5,tr:3.5}},
+ {t:'主題與視覺客製',s:'配色、背景、字型、編輯器',v:{fl:5,fc:3.5,tr:4.5}},
+ {t:'鍵盤版面自由',s:'自己改按鍵與行列',v:{fl:4,fc:1,tr:5}},
+ {t:'剪貼板',s:'歷史、圖片、收藏、建議',v:{fl:5,fc:2.5,tr:4}},
+ {t:'實體／藍牙鍵盤',s:'候選視窗、組合鍵',v:{fl:1.5,fc:5,tr:4}},
+ {t:'上手容易度',s:'安裝後立即順利使用',v:{fl:4,fc:4,tr:1.5}}
+];
+document.getElementById('scores').innerHTML=SCORES.map(d=>`
+ <div class="dim"><div class="t">${d.t}<small>${d.s}</small></div>
+ ${IME.map(k=>`<div class="bar ${k}"><span>${NAME[k]}</span><div class="track"><div class="fill" style="width:${d.v[k]/5*100}%"></div></div><span class="v">${d.v[k]}/5</span></div>`).join('')}
+ </div>`).join('');
+
+const GROUPS=[
+ {name:'⚡ 輸入能力',items:[
+  ['中文音碼（拼音／雙拼／注音／粵拼）','n','無音碼算法','官方警告拼音/粵拼/注音體驗不佳，不建議日常用','y','完整','libime 拼音糾錯、自然碼雙拼；注音/粵拼插件','p','看方案','內建 luna-pinyin / 簡拼；可加裝雙拼/注音方案'],
+  ['形碼（五筆／倉頡／嘸蝦米／行列）','y','形碼語言包','源自 fcitx5-table-extra，含五筆98、倉頡、速成、行列30、嘸蝦米','y','完整','內建 table 引擎，可自行導入 .conf + .dict 碼表','y','最齊全','Rime 形碼/方言碼表生態最大（泰如、吳語等）'],
+  ['多語種','y','廣泛 CLDR 佈局','數十種語言，0.6 alpha 升至 CLDR 48 / Emoji 17','y','9 個插件','英/中/日/韓/越/泰/僧伽羅/注音/粵拼 + Rime','p','中文為主','靠 Rime 自訂方案或其他 IME 補足'],
+  ['簡繁轉換','n','無','—','y','OpenCC','s2t/s2tw/s2twp/s2hk/t2s… 10+ 組可選','y','OpenCC','librime 內建 1.4.2 + Rime 簡繁 filter'],
+  ['詞庫／碼表匯入','p','語言包','Zip 形式安裝，無圖形碼表編輯器','y','最方便','直接開 .scel / .txt / .dict 匯入','y','YAML/詞典','放方案與詞典，部署或 SAF 同步'],
+  ['預測／拼字檢查','p','0.6 目標','0.5.2 尚未納入詞頻預測','p','英文拼字','spell 模組 + en_dict.fscd','y','插件支援','捆綁 librime-predict / octagram']]},
+ {name:'🎨 介面與體驗',items:[
+  ['鍵盤版面自訂','y','JSON + 浮動','Smartbar 縮放；0.6 alpha 浮動鍵盤','n','尚未','官方明言 layout not customizable yet','y','液態鍵盤','YAML 自訂按鍵、行列、浮動視窗'],
+  ['主題／Material You','y','最現代','Snygg v2、內建編輯器、自訂背景/字型、Material You','y','良好','配色、背景圖、Monet 動態色','y','最細膩','YAML 主題、音效包、lint 診斷、Iconics'],
+  ['剪貼板','y','最強','文字＋圖片/媒體、去重、敏感標記','p','純文字','另有 ClearURLs 過濾插件','y','完整','歷史＋收藏＋建議＋分詞'],
+  ['Emoji／符號','y','Emoji 17','歷史與聯想','y','完整','符號/Emoji/顏文字/Unicode 搜尋','y','完整','符號頁 + Iconics 圖示'],
+  ['實體鍵盤','p','規劃中','0.6 里程碑','y','最強','0.1.3 浮動候選、組合鍵、狀態欄圖示','y','良好','mini keyboard 與快捷鍵'],
+  ['語音輸入','n','無','Backlog 構想','p','轉接','呼叫系統語音 IME（Sayboard 等）','p','轉接','語音助理／系統語音 IME']]},
+ {name:'🧩 擴充與資料',items:[
+  ['擴充機制','p','Zip 主題','beta.addons.florisboard.org，目前僅收主題','y','APK 插件','獨立 APK + ContentProvider + Lua','y','Rime 生態','Schema / YAML / Lua 全文字檔'],
+  ['備份與同步','p','本機','私密目錄 + Android 備份規則','y','檔案可見','DocumentsUI 直接管理資料目錄','y','SAF 同步','sync_dir 雙向同步 + 背景 WorkManager'],
+  ['權限與隱私','y','2 個權限','震動 + 通知，不離機','y','無網路','不收集任何個人資訊','y','無網路','PRIVACY.md 明確承諾不上傳'],
+  ['成熟度','p','Beta 0.5.2','介面成熟、中文音碼待補','y','0.1.3','引擎成熟、介面客製待補','y','3.3.13','功能最全、更新最活躍']]}
+];
+const cellAt=(it,j)=>[it[1+j*3],it[2+j*3],it[3+j*3]];
+let cur=0;
+function renderTabs(){
+ document.getElementById('tabs').innerHTML=GROUPS.map((g,i)=>`<button class="tab ${i===cur?'on':''}" data-i="${i}">${g.name}</button>`).join('');
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;renderTabs();renderList();});
+}
+function renderList(){
+ const q=GROUPS[cur].label;
+ document.getElementById('flist').innerHTML=GROUPS[cur].items.map((it,idx)=>`
+  <div class="fitem"><h4><span class="q">${idx+1}</span>${it[0]}</h4>
+   <div class="fgrid">${IME.map((k,j)=>{
+     const c=cellAt(it,j);
+     return `<div class="fcell ${k}"><div class="who">${NAME[k]}</div>
+       <div class="st"><span class="dot ${c[0]}"></span>${c[1]}</div>
+       <div class="det">${c[2]}</div></div>`;
+   }).join('')}</div></div>`).join('');
+}
+renderTabs();renderList();
+document.getElementById('detailToggle').onchange=e=>document.body.classList.toggle('details',e.target.checked);
+
+const PICKS=[
+ {t:'我要直接打拼音／雙拼',w:'fc',big:'🐧 小企鹅',r:'libime 拼音引擎成熟，支援糾錯、搜狗 .scel 詞庫與候選分頁篩選，裝好就能打，不必寫 YAML。',alt:'次選：同文（需先挑選並部署 Rime 拼音方案）'},
+ {t:'我要打注音／倉頡／嘸蝦米／方言',w:'tr',big:'📜 同文',r:'Rime 方案生態最完整，液態鍵盤可完全照自己的習慣排，還能寫 Lua 擴充與 OpenCC 簡繁轉換。',alt:'次選：小企鹅（注音/粵拼有插件，倉頡/嘸蝦米需自備碼表）'},
+ {t:'我要漂亮主題＋剪貼板圖片',w:'fl',big:'🌸 FlorisBoard',r:'Snygg v2 主題編輯器＋Material You 任意取色，剪貼板支援圖片/媒體，介面最現代、權限最少。',alt:'注意：中文拼音體驗不佳，適合以英文或形碼為主'},
+ {t:'我常用藍牙／實體鍵盤',w:'fc',big:'🐧 小企鹅',r:'0.1.3 專門強化硬體鍵盤：浮動候選視窗、組合鍵選字、快捷鍵自動彈出與狀態欄圖示。',alt:'次選：同文（有 mini keyboard 與組合鍵支援）'},
+ {t:'我愛折騰，想自訂一切',w:'tr',big:'📜 同文',r:'Rime YAML 方案＋Lua 腳本＋液態鍵盤＋YAML 主題＋SAF 外部目錄同步，可玩性無上限。',alt:'次選：小企鹅（插件 APK + Lua，介面自由度較低）'}
+];
+let cp=0;
+function renderPick(){
+ document.getElementById('opts').innerHTML=PICKS.map((p,i)=>`<button class="opt ${i===cp?'on':''}" data-i="${i}">${p.t}</button>`).join('');
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{cp=+b.dataset.i;renderPick();});
+ const p=PICKS[cp];
+ document.getElementById('result').className='result '+p.w;
+ document.getElementById('result').innerHTML=`<div class="lbl">🎯 為你推薦</div><div class="big">${p.big}</div><p>${p.r}</p><div class="alt">${p.alt}</div>`;
+}
+renderPick();
+function setCats(open){document.querySelectorAll('.cat').forEach(d=>d.open=open);}
+document.getElementById('openAll').onclick=()=>setCats(true);
+document.getElementById('closeAll').onclick=()=>setCats(false);
+
+const links=[...document.querySelectorAll('nav a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+function nav(){let y=scrollY+130,i=0;secs.forEach((s,k)=>{if(s&&s.offsetTop<=y)i=k;});links.forEach((a,k)=>a.classList.toggle('on',k===i));}
+addEventListener('scroll',nav,{passive:true});nav();
+</script>
+</body>
+</html>
