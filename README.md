@@ -6,6 +6,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
+| AI 筆電選購助手 · 回覆捲動 Demo（回覆時大卡片冒出來、畫面 0.2 秒往上衝一整屏：左邊現在、右邊五種新做法同步播——慢慢滑上去／一段一段端上來／停在卡片開頭／只帶最後一行走／畫面不動往下寫；可放慢、可拖時間軸、可切推薦卡或比重卡＋選項卡、電腦或手機） | https://mgitclau.github.io/mgitclau/laptop-reply-scroll-demo.html | 2026-12-24 |
 | AI 筆電選購助手 · 動畫工作台 Demo 第二版・整則回覆（把用戶畫面上的動畫集中在一處調：上面真畫面循環播、下面時間軸拖長條改快慢和先後、飛行軌跡點看速度、三種快慢並排同時播用眼睛選、不會播的 8 段另外列出原因、可複製改了哪些值；左邊整則回覆也能調：12 種回覆可換、往下滾自己一條軌道、卡片還在播就滾會標紅、三種滾法並排比） | https://mgitclau.github.io/mgitclau/laptop-motion-studio.html | 2026-12-23 |
 | AI 筆電選購助手 · 動畫工作台 Demo 第一版・GSAP 動畫（把用戶畫面上的動畫集中在一處調：上面真畫面循環播、下面時間軸拖長條改快慢和先後、飛行軌跡點看速度、三種快慢並排同時播用眼睛選、不會播的 8 段另外列出原因、可複製改了哪些值） | https://mgitclau.github.io/mgitclau/laptop-motion-studio-gsap.html | 2026-12-23 |
 | 声音花园（点空地种花，种得越高音越高；风吹过时花依次响起，有声音才有颜色；五种花五种声音；内置四首曲子：茉莉花、友谊地久天长、奇异恩典、江湖小调；可以把花园用链接送人） | https://mgitclau.github.io/mgitclau/sound-garden.html | 2026-12-22 |
