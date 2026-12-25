@@ -6,6 +6,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
+| Claude Code 右側欄 · Context 監看欄 Demo 第二版（主代理和所有子代理在同一屏、共用一條時間軸：同一條直線就是同一個時刻，看得出何時派出、何時結束、交回多少；沒人工作的時間折起來；可切 1／3／6／12 個子代理和兩種視窗大小；圖照這台 Mac 的 Terminal.app 實測畫；對話和數字是編的） | https://mgitclau.github.io/mgitclau/claude-context-monitor-demo-2.html | 2026-12-26 |
 | Claude Code 右側欄 · Context 監看欄 Demo（平常看誰占了多少：固定的一段加上工具結果、對話、附件；變少的那一刻在圖上畫缺口，寫誰拿走多少：自動壓縮、手動壓縮、清掉工具結果、滑動視窗、工具卸載、原因不明；每個子代理一張小圖、可放大；可播放、可跳段；照終端機做得到的畫法，對話和數字是編的） | https://mgitclau.github.io/mgitclau/claude-context-monitor-demo.html | 2026-12-25 |
 | AI 筆電選購助手 · 代理 2.0／3.1 現在怎麼蓋的、3.2 打算怎麼蓋（第一部分：三個版本 21 列逐項對照表，每列列出可選做法與好壞、各版本選了哪個，含說明書怎麼給、意圖怎麼分流、工具怎麼叫、三個核心理由、風險與驗證順序；第二部分：三張節點圖加文件分布，點文件亮出誰在什麼時候讀；3.2 是計畫、數字是推算） | https://mgitclau.github.io/mgitclau/laptop-agent-32-plan.html | 2026-12-25 |
 | AI 筆電選購助手 · 會接東西的輸入框 Demo 第三版（調「流光」：亮度、不透明度、漸層長度、淡入淡出、跑一圈幾秒、外面的光暈六條滑桿，更細的五條收起來；四組起點：柔和／很淡／一條細線／第二版；三種光的顏色；不用一直拖也會亮著、按住可對照第二版、可存可複製參數；其他選項同第二版） | https://mgitclau.github.io/mgitclau/laptop-composer-demo-3.html | 2026-12-25 |

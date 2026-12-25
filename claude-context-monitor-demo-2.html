@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context 監看欄 Demo 第二版</title>
+<style>
+:root{
+  --bg:#f3f3f0;--ink:#1d2025;--mute:#5d636d;--line:#d5d5ce;--card:#fff;--accent:#1f6fd0;--accent-ink:#fff;
+  --t-bg:#212735;--t-ink:#eceef2;--t-mute:#a9b1bf;--t-line:#3d4759;--t-btn:#3d4759;
+  --cw:8px;--rh:17px;--fs:13px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c0d10;--ink:#e6e8ec;--mute:#a0a7b3;--line:#2b2f38;--card:#181b21;--accent:#5aa4f5;--accent-ink:#0b1420;color-scheme:dark}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Segoe UI",sans-serif}
+main{margin:0 auto;padding:14px 16px 64px}
+.wrap{max-width:1560px;margin-inline:auto}
+.notes.wrap{max-width:1000px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;margin-bottom:10px}
+h1{font-size:22px;line-height:1.3;margin:0}
+.sub{margin:0;color:var(--mute)}
+h2{font-size:18px;margin:36px 0 10px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+#play{flex:none;min-width:84px;height:36px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:600}
+#seek{flex:1;min-width:0;accent-color:var(--accent);height:24px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 26px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.grp>span{color:var(--mute);font-size:13px;margin-right:2px}
+.grp button{height:32px;padding:0 11px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font-size:14px}
+.grp button:hover{border-color:var(--accent)}
+.grp button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.say{margin:8px 0;min-height:1.6em;text-wrap:pretty}
+
+.term{display:flex;width:max-content;max-width:100%;margin-inline:auto;background:var(--t-bg);color:var(--t-ink);border:1px solid var(--t-line);border-radius:10px;overflow:hidden;color-scheme:dark;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang TC","Noto Sans TC",monospace;font-size:var(--fs);line-height:var(--rh)}
+.chat{flex:none;padding:var(--rh) calc(var(--cw)*2);min-width:0;display:flex;flex-direction:column;overflow:hidden}
+#log{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:calc(var(--rh)*.5);overflow:hidden}
+#log p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--t-mute)}
+#log p.u{color:var(--t-ink);background:#313a4b;padding:2px var(--cw);margin-inline:calc(var(--cw)*-1)}
+#log p.a{color:var(--t-ink)}
+#log p.k{color:#e2c178}
+.prompt{flex:none;margin-top:12px;border-block:1px solid var(--t-line);padding:4px 2px;color:var(--t-mute)}
+.pane{flex:none;border-left:1px solid var(--t-line);position:relative;overflow:hidden}
+#screen{position:relative}
+#screen canvas{position:absolute;left:0;top:0;display:block}
+#screen .r,#screen button{position:absolute;white-space:pre;height:var(--rh)}
+#screen .r{pointer-events:none}
+#screen button{all:unset;box-sizing:border-box;position:absolute;white-space:pre;height:var(--rh);cursor:pointer}
+#screen i{display:inline-block;font-style:normal;text-align:center;letter-spacing:0;overflow:hidden;height:var(--rh);vertical-align:top}
+#screen button.chip{background:var(--t-btn)}
+#screen button.on{background:#dfe3ea}
+#screen button:not(.on):hover{background:#5a667c}
+#screen button:focus-visible{outline:1px solid #8fc0ff}
+
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:14px}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+.notes p,.notes li{max-width:78ch}
+.notes p{margin:0 0 10px}
+.notes ul{margin:0;padding-left:1.2em}
+.notes a{color:var(--accent)}
+@media (max-width:980px){
+  .term{flex-direction:column;width:100%}
+  .chat{height:190px;border-bottom:1px solid var(--t-line)}
+  .pane{border-left:0}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="wrap">
+    <header>
+      <h1>Context 監看欄 Demo 第二版</h1>
+      <p class="sub">主代理和所有子代理在同一屏、共用一條時間軸。對話和數字都是編的。</p>
+    </header>
+    <div class="bar">
+      <button id="play" type="button">暫停</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="播放位置">
+    </div>
+    <div class="opts">
+      <div class="grp" id="gN"><span>子代理</span></div>
+      <div class="grp" id="gR"><span>Terminal 視窗</span></div>
+      <div class="grp" id="gJ"><span>跳到</span></div>
+    </div>
+    <p class="say" id="say" aria-live="polite"></p>
+  </div>
+
+  <div class="term" id="term">
+    <div class="chat" id="chat"><div id="log"></div><div class="prompt">&gt; </div></div>
+    <div class="pane" id="pane"><div id="screen"></div></div>
+  </div>
+
+  <section class="notes wrap">
+    <h2>怎麼讀這條時間軸</h2>
+    <ul>
+      <li><b>同一條直線就是同一個時刻。</b>子代理從哪裡開始、到哪裡結束，直接往上對就看得到主代理那時多大。</li>
+      <li><b>▽ 派出，△ 交回。</b>△ 後面的數字是主代理因此變大多少，通常遠比子代理自己用掉的少。</li>
+      <li><b>淡色的部分正在被壓縮或已被拿走</b>，上面的 ▼ 可以點，看誰拿的、拿走什麼。</li>
+      <li><b>沒人工作的時間會折起來</b>，只留一小格，寫停了多久。</li>
+      <li>有子代理在跑時只看這一批；都結束就看整場，也可以自己切。</li>
+    </ul>
+
+    <h2>清晰度：照這台 Mac 實測</h2>
+    <ul>
+      <li>Terminal.app 一格直向可以分 9 段，橫向不能再切，切了會露出橫縫。Demo 就照這個畫。</li>
+      <li>一格已經用滿，要更清楚只能靠更多格：空著的行全部給圖。三個子代理以內時，每張圖從第一版的兩行變成三行以上。</li>
+      <li>視窗放到全螢幕，格子再多約五成。右欄會自己用滿。</li>
+    </ul>
+
+    <h2>裝上去會和 Demo 不同的地方</h2>
+    <ul>
+      <li>子代理的總量是準的；分顏色要讀它的對話來估。</li>
+      <li>壓完剩多少，要等下一次請求回來才知道，所以會晚一點才掉下去。</li>
+      <li>右欄能用幾行是估的，裝的時候會讀真正的大小。</li>
+      <li>第一版在<a href="claude-context-monitor-demo.html">這裡</a>，裡面有更多「變少」的原因。</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+'use strict'
+/* ───────── 顏色 ───────── */
+const BG = '#212735', INK = '#eceef2', MUTE = '#a9b1bf', TRACK = '#141922', WARN = '#ffc24d', GRID = '#424c5e', LIMIT = '#7d8798', BREAK = '#171c27'
+const CAT = [
+  { k: 'f', name: '固定', hex: '#8792a6' },
+  { k: 'r', name: '工具結果', hex: '#338ced' },
+  { k: 'c', name: '對話', hex: '#e76624' },
+  { k: 'a', name: '附件', hex: '#00a888' },
+]
+const mix = (hex, t) => {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), a = p(hex), b = p(BG)
+  return '#' + a.map((v, i) => Math.round(v * t + b[i] * (1 - t)).toString(16).padStart(2, '0')).join('')
+}
+for (const c of CAT) c.faint = mix(c.hex, .42)
+const PLAIN = '#b4bccb', PLAIN_FAINT = mix(PLAIN, .36)
+const MODEL = { Opus: '#ff9d5c', Sonnet: '#8fc0ff', Haiku: '#3fd8c6' }
+const STATE = {
+  think: ['思考中', '#62adff'], tool: ['呼叫工具', '#4fd98f'], wait: ['等子代理', WARN], perm: ['等你允許', '#c49bff'],
+  compact: ['正在壓縮', WARN], done: ['已完成', '#4fd98f'], fail: ['失敗', '#ff6f68'], idle: ['等你說話', '#8691a2'],
+}
+
+/* ───────── 劇本：時間用「14:00 起的秒數」，畫面只是「現在幾點」的函數 ───────── */
+const M = (h, m, s = 0) => ((h - 14) * 60 + m) * 60 + s
+const FIX = [['系統工具', 16.4], ['記憶檔案', 11.8], ['MCP 工具', 9.6], ['技能', 8.9], ['系統提示', 5.1], ['MCP 說明', 2.7], ['代理類型', .9]]
+const LINE = { Opus: 567, Sonnet: 367, Haiku: 167 }
+const T0 = M(14, 2), IDLE = [[M(14, 24), M(15, 6)]], BATCH = M(15, 8), END = M(15, 44)
+const TOOLS = ['Read checkout.ts', 'Grep createOrder', 'Bash npm test', 'Read orders.log', 'Edit payment.ts']
+const size = p => p.f + p.r + p.c + p.a
+const cats = p => ({ f: p.f, r: p.r, c: p.c, a: p.a })
+/* 名稱、要做的事、模型、幾分後開始、跑幾分、結束時多大、交回多少 */
+const TEAM = [
+  ['Explore', '找出訂單入口', 'Sonnet', .2, 8, 152, 4],
+  ['general-purpose', '補防重複扣款', 'Opus', .8, 21, 210, 5],
+  ['code-reviewer', '檢查付款錯誤', 'Sonnet', 3, 12, 96, 3],
+  ['Explore', '找出退款流程', 'Sonnet', 1, 6, 118, 3],
+  ['general-purpose', '補單元測試', 'Opus', 4, 14, 240, 4],
+  ['Explore', '查舊訂單資料', 'Haiku', 6, 7, 88, 2],
+  ['test-runner', '跑結帳測試', 'Sonnet', 2, 10, 74, 2],
+  ['general-purpose', '改錯誤訊息', 'Sonnet', 7, 9, 131, 3],
+  ['Explore', '找金流設定', 'Haiku', 1.5, 7, 93, 2],
+  ['code-reviewer', '檢查這次改動', 'Opus', 10, 10, 160, 4],
+  ['general-purpose', '更新說明文件', 'Sonnet', 9, 9, 102, 0],
+  ['Explore', '查通知寄送', 'Haiku', 8, 7, 71, 2],
+]
+const PICK = { 1: [1], 3: [0, 1, 2], 6: [0, 1, 2, 3, 4, 5], 12: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }
+
+function build(n) {
+  let seed = 11
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const cuts = [], chat = [], links = []
+  const mk = (id, name, desc, model, f, t0, t1) => ({ id, name, desc, model, line: LINE[model], t0, t1, pts: [{ t: t0, f, r: .5, c: 1.2, a: .5 }], holds: [], end: 'done', back: 0 })
+  const last = a => a.pts[a.pts.length - 1]
+  const add = (a, t, d) => a.pts.push({ t, ...Object.fromEntries(CAT.map(c => [c.k, last(a)[c.k] + (d[c.k] || 0)])) })
+  /* 從現在的大小長到 to，每 every 秒左右一次請求 */
+  const grow = (a, from, till, to, every = 24) => {
+    const ts = []
+    for (let t = from + every * rnd(); t < till; t += every * (.6 + rnd() * .8)) ts.push(t)
+    const w = ts.map(() => .3 + rnd() * 1.4), sum = w.reduce((s, v) => s + v, 0), gain = to - size(last(a))
+    ts.forEach((t, i) => { const g = gain * w[i] / sum; add(a, t, { r: g * .76, c: g * .17, a: g * .07 }) })
+  }
+  const cut = (a, s, secs, to, why, note, guess) => {
+    const before = cats(last(a)), after = { ...before, ...to }
+    a.pts.push({ t: s + secs, ...after })
+    cuts.push({ who: a, s, e: s + secs, before, after, why, note, guess })
+  }
+  const talk = (t, cls, text) => chat.push({ t, cls, text })
+
+  const main = mk('main', '主代理', '', 'Opus', 55.4, T0, Infinity)
+  main.fix = FIX
+  talk(T0, 'u', '> 結帳頁送出後偶爾會重複扣款，幫我找原因並修好')
+  talk(T0 + 20, 'a', '⏺ 我先看結帳流程的程式。')
+  grow(main, T0, M(14, 20), 566, 26)
+  for (let i = 0; i < 7; i++) talk(T0 + 60 + i * 140, 't', `⏺ ${TOOLS[i % 5].replace(' ', '(')})\n  ⎿  ${i % 5 === 2 ? '42 passed, 3 failed' : `讀了 ${300 + Math.round(rnd() * 900)} 行`}`)
+  talk(M(14, 20), 'k', '✻ 對話太長，自動壓縮中…')
+  cut(main, M(14, 20), 68, { r: 2.1, c: 13.6, a: 1.8 }, '自動壓縮', '換來 12k 摘要，留下最後 3 則訊息')
+  grow(main, M(14, 21, 20), M(14, 24), 84, 24)
+  talk(M(14, 23, 50), 'a', '⏺ 使用者連點兩下時會送出兩張訂單。要我直接修嗎？')
+  talk(M(15, 6), 'u', '> 修，順便把付款端也檢查一遍')
+  grow(main, M(15, 6), BATCH, 92, 24)
+  talk(BATCH - 10, 'a', '⏺ 分頭同時做。')
+
+  const subs = PICK[n].map((k, i) => {
+    const [name, desc, model, off, dur, to, back] = TEAM[k]
+    const t0 = BATCH + off * 60, t1 = t0 + dur * 60
+    const a = mk('s' + k, name, desc, model, model === 'Haiku' ? 31 : 38, t0, t1)
+    a.back = back
+    if (k === 1) {
+      const s = t0 + 11 * 60
+      grow(a, t0, s, 565, 20)
+      cut(a, s, 84, { r: 2.4, c: 13.9, a: 1.2 }, '自動壓縮', '換來 12k 摘要，留下最後 2 則訊息')
+      grow(a, s + 90, t1, to, 22)
+    } else if (k === 2) {
+      const s = t0 + 4 * 60
+      grow(a, t0, s, 66, 22); a.holds.push([s, s + 100, 'Bash npm run e2e']); grow(a, s + 100, t1, to, 22)
+    } else grow(a, t0, t1, to, 22)
+    if (k === 10) a.end = 'fail'
+    talk(t0, 't', `⏺ Agent(${name})  ${desc}`)
+    talk(t1, 't', a.end === 'fail' ? `⏺ ${desc}：失敗\n  ⎿  找不到說明文件的資料夾` : `⏺ ${desc}：完成`)
+    links.push({ t: t0, out: 1 }, { t: t1, in: back })
+    return a
+  })
+  const over = Math.max(...subs.map(a => a.t1))
+  /* 主代理在這一批期間照樣工作；子代理交回時跳一下 */
+  const backs = subs.filter(a => a.back).map(a => [a.t1, a.back]).sort((x, y) => x[0] - y[0])
+  let t = BATCH, level = 92, cleared = false
+  const plan = [...backs.map(([bt, b]) => ({ t: bt, b })), { t: M(15, 19), clear: 1 }, { t: over + 5 * 60, stop: 1 }].sort((x, y) => x.t - y.t)
+  for (const p of plan) {
+    level = size(last(main)) + (p.t - t) / 60 * (cleared ? 3.6 : 7.5)
+    grow(main, t, p.t - 1, level, 30)
+    if (p.b) add(main, p.t, { r: p.b * .9, c: p.b * .1 })
+    if (p.clear) { cut(main, p.t, 0, { r: last(main).r * .3 }, '清掉舊工具結果', '訊息一則都沒少，只有舊的輸出被清空', true); cleared = true }
+    t = p.t
+  }
+  const fin = over + 5 * 60
+  talk(over + 30, 'a', '⏺ 都回來了，我合併結果再跑一次測試。')
+  talk(fin, 'u', '> /compact 保留結帳流程的決定')
+  cut(main, fin, 47, { r: 1.8, c: 11.2, a: 1.4 }, '手動壓縮', '你交代：保留結帳流程的決定')
+  grow(main, fin + 50, fin + 180, 88, 24)
+  talk(fin + 180, 'a', '⏺ 修好了：連點兩下只會送出一張訂單，測試全過。')
+  cuts.sort((x, y) => x.e - y.e).forEach((c, i) => { c.id = i + 1 })
+  chat.sort((x, y) => x.t - y.t)
+  return { main, subs, cuts, chat, links: links.sort((x, y) => x.t - y.t), over, end: fin + 200, waitFrom: BATCH }
+}
+
+/* ───────── 某個時刻的樣子 ───────── */
+const at = (a, t) => {
+  let lo = 0, hi = a.pts.length - 1
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; a.pts[m].t <= t ? lo = m : hi = m - 1 }
+  return a.pts[lo]
+}
+const cutAt = (a, t) => D.cuts.find(c => c.who === a && t >= c.s && t < c.e)
+const idleAt = t => IDLE.find(([a, b]) => t >= a && t < b)
+function stateOf(a, t) {
+  if (t >= a.t1) return [a.end, '']
+  if (cutAt(a, t)) return ['compact', '']
+  const h = a.holds.find(([x, y]) => t >= x && t < y)
+  if (h) return ['perm', h[2]]
+  if (a.id === 'main' && (idleAt(t) || t > D.end - 25)) return ['idle', '']
+  const i = a.pts.indexOf(at(a, t)) + a.id.length * 3
+  return i % 4 === 3 ? ['think', ''] : ['tool', TOOLS[i % 5]]
+}
+
+/* ───────── 終端機格子 ───────── */
+let CW = 8, RH = 17, C = 70, R = 35, G = 20, gap = 0
+const isWide = c => (c >= 0x1100 && c <= 0x115f) || (c >= 0x2e80 && c <= 0xa4cf) || (c >= 0xac00 && c <= 0xd7a3) || (c >= 0xf900 && c <= 0xfaff) || (c >= 0xfe30 && c <= 0xfe6f) || (c >= 0xff00 && c <= 0xff60)
+const widthOf = s => [...s].reduce((n, ch) => n + (isWide(ch.codePointAt(0)) ? 2 : 1), 0)
+const fit = (s, max) => {
+  if (widthOf(s) <= max) return s
+  let out = ''
+  for (const ch of s) { if (widthOf(out + ch) > max - 1) break; out += ch }
+  return out + '…'
+}
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+const glyphs = s => [...s].map(ch => { const c = ch.codePointAt(0); return c < 127 ? esc(ch) : `<i style="width:${isWide(c) ? CW * 2 : CW}px">${ch}</i>` }).join('')
+const k = n => n >= 1000 ? `${(n / 1000).toFixed(2)}M` : n > 0 && n < 10 ? `${n.toFixed(1)}k` : `${Math.round(n)}k`
+const clockOf = t => `${14 + Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}`
+const mins = s => s < 60 ? `${Math.round(s)} 秒` : `${Math.round(s / 60)} 分`
+
+let html = '', marks = []
+const css = o => `left:${(o.x + 1) * CW}px;top:${o.y * RH}px;color:${o.c || INK};${o.b ? 'font-weight:700;' : ''}letter-spacing:${gap}px`
+const text = (y, x, s, c, b) => { html += `<div class="r" style="${css({ y, x, c, b })}">${glyphs(s)}</div>`; return x + widthOf(s) }
+const right = (y, s, c, b) => text(y, C - widthOf(s), s, c, b)
+const press = (y, x, s, act, c, m = {}) => {
+  html += `<button type="button" class="${m.on ? 'chip on' : m.chip ? 'chip' : ''}" data-act="${act}"${m.label ? ` aria-label="${m.label}"` : ''}${m.open === undefined ? '' : ` aria-expanded="${m.open}"`}${m.on === undefined ? '' : ` aria-pressed="${m.on}"`} style="${css({ y, x, c: m.on ? '#14161c' : c, b: m.b })};width:${(m.w || widthOf(s)) * CW}px">${glyphs(s)}</button>`
+}
+const box = (x, y, w, h, c) => { if (w > 0 && h > 0) marks.push([x, y, w, h, c]) }
+
+/* 照 2026-12-26 在這台 Mac 的 Terminal.app 實測：方塊字只有一格的 78% 高、貼著底部，
+   所以碰到格子上緣的字（█▌▐▀▙…）會露出橫縫。沒有縫的只有：整格填底色、▁▂▃▄▅▆▇█ 疊在底色上。
+   一格切成上下 VS 個點來比，挑誤差最小的那個字；一格最多兩種顏色。 */
+const VS = 20, INKED = .785
+const mode = a => { const n = new Map(); for (const c of a) n.set(c, (n.get(c) || 0) + 1); let top = null, m = 0; for (const [c, v] of n) if (v > m || (v === m && c)) { m = v; top = c } return top }
+const FORMS = [{ n: 0 }]
+for (let i = 1; i <= 8; i++) FORMS.push({ n: i / 8 * INKED })
+for (const f of FORMS) f.from = Math.round(VS * (1 - f.n))
+function cell(x, y, sub) {
+  if (sub.every(c => c === sub[0])) { if (sub[0]) box(x, y, 1, 1, sub[0]); return }
+  let best = null
+  for (const f of FORMS) {
+    const low = mode(sub.slice(f.from)), up = mode(sub.slice(0, f.from))
+    const miss = sub.reduce((n, c, j) => n + (c !== (j >= f.from ? low : up)), 0)
+    if (!best || miss < best.miss) best = { miss, low, up, n: f.n }
+  }
+  if (best.up) box(x, y, 1, 1, best.up)
+  if (best.n && best.low !== best.up) box(x, y + 1 - best.n, 1, best.n, best.low || BG)
+}
+
+/* 橫條：整條的長度＝壓縮線 */
+function hbar(y, x, w, h, a, p, fade) {
+  box(x, y, w, h, TRACK)
+  let v = 0, end = 0
+  for (const c of CAT) {
+    v += p[c.k]
+    const to = Math.min(w, Math.max(end + (p[c.k] >= 1 ? 1 : 0), Math.round(v / a.line * w)))
+    box(x + end, y, to - end, h, fade && c.k !== 'f' ? mix(c.hex, .55) : c.hex)
+    end = to
+  }
+}
+const thin = (x, y, w, c) => box(x, y + 1 - INKED, Math.max(1, Math.round(w)), INKED, c)
+
+/* ───────── 時間軸：所有代理共用 ───────── */
+const STEPS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480]
+function axis(range, now, W) {
+  const from0 = range === 'batch' ? BATCH : T0
+  const inside = IDLE.filter(([a, b]) => b > from0 && a < now)
+  const act = now - from0 - inside.reduce((s, [a, b]) => s + Math.min(b, now) - a, 0)
+  /* 長度用固定幾檔，放滿才跳下一檔，免得每一刻都在縮放 */
+  const len = (STEPS.find(m => m * 60 * .92 >= act) || 720) * 60
+  const from = range === 'batch' ? from0 - len * .06 : from0
+  const segs = [], BR = 2
+  let x = 0, t = from, leftT = len
+  const u = (W - inside.length * BR) / len, snap = Math.round
+  for (const [a, b] of inside) { const xe = snap(x + (a - t) * u); segs.push({ t0: t, t1: a, x0: x, x1: xe }); leftT -= a - t; x = xe; segs.push({ t0: a, t1: b, x0: x, x1: x + BR, br: true }); x += BR; t = b }
+  segs.push({ t0: t, t1: t + leftT, x0: x, x1: W })
+  return {
+    segs, len, from, W, now, to: t + leftT,
+    x: tt => { const s = segs.find(q => tt < q.t1) || segs[segs.length - 1]; return s.x0 + (tt - s.t0) / (s.t1 - s.t0) * (s.x1 - s.x0) },
+    t: xx => { const s = segs.find(q => xx < q.x1) || segs[segs.length - 1]; return s.t0 + (xx - s.x0) / (s.x1 - s.x0) * (s.t1 - s.t0) },
+    br: xx => segs.some(q => q.br && xx >= q.x0 && xx < q.x1),
+  }
+}
+/* 一小段時間裡，這個代理的實心和淡色各有多少 */
+function slice(a, ta, tb, now) {
+  if (ta > now || tb <= a.t0 || ta >= a.t1) return null
+  const te = Math.min(tb, now, a.t1)
+  const c = D.cuts.find(q => q.who === a && q.s < tb && (q.e > ta || (q.s === q.e && q.s >= ta)) && q.s <= now)
+  if (!c) return { on: at(a, te - .01) }
+  const done = now >= c.e && c.e <= tb, on = {}, off = {}
+  for (const { k: kk } of CAT) { on[kk] = done ? Math.min(c.before[kk], c.after[kk]) : kk === 'f' ? c.before.f : 0; off[kk] = c.before[kk] - on[kk] }
+  return { on, off }
+}
+function strip(y, x0, rows, a, ax, ticks, color, now, limit) {
+  const paint = (sl, H, put) => {
+    let v = 0
+    const seg = (n, c) => { if (n > 0) { put(Math.max(0, H - (v + n) / a.line * H), H - v / a.line * H, c); v += n } }
+    for (const c of CAT) seg(sl.on[c.k], color ? c.hex : PLAIN)
+    if (sl.off) for (const c of CAT) seg(sl.off[c.k], color ? c.faint : PLAIN_FAINT)
+    return v
+  }
+  const H = rows * VS, grid = new Set(ticks.map(t => Math.floor(ax.x(t)))), nowC = Math.floor(ax.x(now))
+  /* 壓縮線：畫在上一行的底部（▁），剛好貼著圖頂 */
+  if (limit) for (let i = 0; i < ax.W; i += 2) if (!ax.br(i + .5)) box(x0 + i, y - .1, 1, .1, LIMIT)
+  for (let i = 0; i < ax.W; i++) {
+    if (ax.br(i + .5)) { box(x0 + i, y, 1, rows, BREAK); continue }
+    const sub = Array(H).fill(null), sl = slice(a, ax.t(i), ax.t(i + 1), now)
+    if (sl) paint(sl, H, (y0, y1, c) => { for (let j = Math.round(y0); j < Math.round(y1); j++) sub[j] = c })
+    for (let q = 0; q < rows; q++) {
+      const part = sub.slice(q * VS, q * VS + VS)
+      if (part.some(Boolean)) cell(x0 + i, y + q, part)
+      else if (i === nowC + 1) box(x0 + i, y + q + 1 - INKED, .125, INKED, '#c3cad6')
+      else if (grid.has(i)) box(x0 + i, y + q + 1 - INKED, .125, INKED, GRID)
+    }
+  }
+}
+
+/* ───────── 整欄 ───────── */
+let D = build(3), N = 3, now = 0, big = 'main', range = '', detail = null, sel = 0, picked = false, playing = true
+
+function draw() {
+  html = ''; marks = []
+  const all = [D.main, ...D.subs].filter(a => now >= a.t0)
+  if (!all.some(a => a.id === big)) big = 'main'
+  const B = all.find(a => a.id === big), P = at(B, now), used = size(P), W = C - G
+  const others = all.filter(a => a !== B)
+  const subs = all.filter(a => a !== D.main), live = subs.filter(a => now < a.t1)
+  const cuts = D.cuts.filter(c => now >= c.e)
+  if (!cuts.some(c => c.id === sel)) { sel = 0; picked = false }
+  if (!picked) { const c = cuts[cuts.length - 1]; sel = c && now - c.e < 150 && !live.length ? c.id : 0 }
+  const open = cuts.find(c => c.id === sel)
+  const rg = !subs.length ? 'all' : range || (now < D.over + 40 ? 'batch' : 'all')
+  const need = all.filter(a => stateOf(a, now)[0] === 'perm')
+
+  /* 排版：先給每個子代理位置，剩下的才給上面的大圖 */
+  const openRows = open ? CAT.filter(c => open.before[c.k] - open.after[c.k] >= 1).length + 1 : 0
+  const legendRows = C >= 60 ? 1 : 2
+  const order = a => { const s = stateOf(a, now)[0]; return a === D.main ? -1 : s === 'perm' ? 0 : now < a.t1 ? 1 : 2 }
+  let list = [...others].sort((a, b) => order(a) - order(b) || a.t0 - b.t0)
+  const running = list.filter(a => now < a.t1).length
+  const tier = running <= 3 ? 3 : running <= 6 ? 2 : 1
+  const wantDetail = detail === null ? !live.length : detail
+  const tries = []
+  for (const dt of wantDetail ? (detail ? [1] : [1, 0]) : [0]) {
+    const hs = []
+    for (let h = dt && live.length ? 1 : tier; h >= 1; h--) hs.push(h)
+    for (const h of hs) for (const s of live.length ? [6, 5, 4] : [7, 6, 5, 4]) for (const sep of h === 3 ? [1, 0] : [0]) tries.push({ dt, h, s, sep, bar: s > 4 ? 2 : 1 })
+  }
+  tries.push({ dt: detail ? 1 : 0, h: 1, s: 3, sep: 0, bar: 1 }, { dt: detail ? 1 : 0, h: 1, s: 2, sep: 0, bar: 1 }, { dt: 0, h: 1, s: 3, sep: 0, bar: 1 }, { dt: 0, h: 1, s: 2, sep: 0, bar: 1 })
+  const hOf = (a, f) => now < a.t1 ? f.h : 1
+  const cost = f => (need.length ? 1 : 0) + 2 + f.bar + legendRows + (f.dt ? 6 : 0) + 1 + 2 + f.s + 1
+    + list.reduce((n, a, i) => n + hOf(a, f) + (f.sep && now < a.t1 && i < list.length - 1 ? 1 : 0), 0)
+    + (cuts.length ? 2 + Math.max(1, openRows + (open ? 1 : 0)) : 0)
+  const F = tries.find(f => cost(f) <= R) || tries[tries.length - 1]
+  let spare = R - cost(F), merged = 0
+  while (spare < 0 && list.length && now >= list[list.length - 1].t1) { list = list.slice(0, -1); merged++; spare += merged === 1 ? 0 : 1 }
+
+  /* 行數就是清晰度：清單留三條，其餘空行全部分給圖，大圖先拿 */
+  const listed = Math.max(0, Math.min(2, cuts.length - 1, spare))
+  let give = spare - listed
+  const rowsLive = list.filter(a => now < a.t1).length
+  while (give > 0) {
+    let took = false
+    if (F.s < 12) { F.s++; give--; took = true }
+    if (rowsLive && F.h > 1 && F.h < 7 && give >= rowsLive) { F.h++; give -= rowsLive; took = true }
+    if (!took) break
+  }
+  spare = listed + Math.max(0, give)
+
+  let y = 0
+  if (need.length) {
+    box(0, y, C, 1, STATE.perm[1])
+    text(y, 1, fit(`${need[0].desc} 在等你允許：${stateOf(need[0], now)[1]}`, C - 2), '#16101f', true)
+    y += 1
+  }
+  const [sk, tool] = stateOf(B, now), hold = cutAt(B, now)
+  let x = text(y, 0, B.id === 'main' ? B.name : fit(B.desc, 14), INK, true)
+  x = text(y, x + 1, B.model, MODEL[B.model])
+  if (B.id !== 'main') { press(y, x + 2, ' 回主代理 ', 'big:main', INK, { chip: true }); x += 12 }
+  const st = fit(STATE[sk][0] + (hold ? ` ${mins(now - hold.s)}` : tool ? ` ${tool}` : ''), Math.max(8, C - x - 4))
+  right(y, st, INK); text(y, C - widthOf(st) - 2, '●', STATE[sk][1])
+  y += 1
+  text(y, 0, `用了 ${k(used)}`, INK, true)
+  if (hold) right(y, '正在把淡色的部分濃縮成摘要', WARN)
+  else if (now >= B.t1) right(y, '已結束', MUTE)
+  else right(y, `再 ${k(Math.max(0, B.line - used))} 就自動壓縮`, B.line - used < 60 ? WARN : INK)
+  y += 1
+  hbar(y, 0, C, F.bar, B, P, hold && Math.floor(now / 12) % 2 === 0)
+  y += F.bar
+  x = 0
+  CAT.forEach((c, i) => {
+    if (legendRows === 2 && i === 2) { x = 0; y += 1 }
+    text(y, x, '■', c.hex); text(y, x + 2, c.name, MUTE)
+    x = text(y, x + 3 + widthOf(c.name), k(P[c.k]), INK) + 3
+  })
+  if (B.fix) press(y, C - 8, F.dt ? ' 收起來 ' : ' 看細項 ', 'detail:' + (F.dt ? 0 : 1), INK, { chip: true, label: F.dt ? '收起固定的細項' : '看固定的細項' })
+  y += 1
+  if (F.dt) {
+    y += 1
+    text(y, 0, `固定的 ${k(P.f)} 是什麼`, MUTE); y += 1
+    if (B.fix) {
+      const half = Math.floor((C - 2) / 2), room = half - 16
+      B.fix.forEach(([n, v], i) => {
+        const bx = (i % 2) * (half + 2), by = y + Math.floor(i / 2)
+        text(by, bx, n, INK); thin(bx + 9, by, v / 18 * room, CAT[0].hex)
+        text(by, bx + half - 6, `${v.toFixed(1)}k`.padStart(6), INK)
+      })
+    } else text(y, 0, '子代理只拿得到一整塊，沒有細項', INK)
+    y += 4
+  }
+  y += 1
+
+  /* 時間列 */
+  const ax = axis(rg, now, W), segsBr = ax.segs.filter(s => s.br)
+  if (subs.length) {
+    press(y, 0, ' 這一批 ', 'range:batch', INK, { chip: true, on: rg === 'batch' })
+    if (G >= 15) press(y, 9, ' 整場 ', 'range:all', INK, { chip: true, on: rg === 'all' })
+  } else text(y, 0, '一路上的大小', MUTE)
+  const every = [1, 2, 5, 10, 15, 20, 30, 60, 120].find(m => m * 60 / ax.len * W >= 9) * 60 || 7200
+  const ticks = [], busy = []
+  const free = (a, b) => a >= 0 && b <= W && !busy.some(([p, q]) => a < q + 1 && b > p - 1)
+  for (const s of segsBr) {
+    const l = `停 ${mins(Math.min(s.t1, now) - s.t0)}`, w = widthOf(l), px = Math.max(0, Math.min(W - w, Math.round((s.x0 + s.x1) / 2 - w / 2)))
+    text(y, G + px, l, WARN); busy.push([px, px + w])
+  }
+  for (let t = Math.ceil(ax.from / every) * every; t < ax.to; t += every) {
+    const px = Math.floor(ax.x(t))
+    if (idleAt(t)) continue
+    ticks.push(t)
+    if (free(px, px + 5)) { text(y, G + px, clockOf(t), MUTE); busy.push([px, px + 5]) }
+  }
+  y += 1
+
+  /* 大圖 */
+  for (const c of cuts.filter(q => q.who === B && q.e >= ax.from)) press(y, G + Math.min(W - 2, Math.floor(ax.x(Math.max(c.s, c.e - 1)))), `▼${c.id}`, `cut:${c.id}`, sel === c.id ? INK : WARN, { b: true, label: `看第 ${c.id} 次變少` })
+  y += 1
+  strip(y, G, F.s, B, ax, ticks, true, now, true)
+  text(y, 0, `${k(B.line)} 壓縮線`, MUTE)
+  if (F.s > 2) text(y + F.s - 1, 0, B.id === 'main' ? '主代理' : fit(B.desc, G - 2), INK, true)
+  y += F.s
+
+  /* 派出、交回 */
+  if (subs.length) {
+    text(y, 0, G < 20 ? (live.length ? `在跑 ${live.length}/${subs.length}` : '都結束了') : live.length ? `子代理 ${subs.length}，在跑 ${live.length}` : `子代理 ${subs.length}，都結束`, MUTE)
+    const put = []
+    for (const l of D.links.filter(q => q.t <= now)) {
+      const px = Math.floor(ax.x(l.t)), p = put.find(q => !!q.out === !!l.out && Math.abs(q.x - px) < 7)
+      if (p) { p.out = (p.out || 0) + (l.out || 0); p.in = (p.in || 0) + (l.in || 0) } else put.push({ x: px, ...l })
+    }
+    let edge = 0
+    for (const p of put) {
+      if (!p.out && !p.in) continue
+      const s = p.out ? `▽派出 ${p.out}` : `△+${Math.round(p.in)}k`, w = widthOf(s), px = Math.min(Math.max(p.x, edge), W - w)
+      if (px < edge || px - p.x > 6) continue
+      text(y, G + px, s, p.out ? INK : '#7fd6b0'); edge = px + w + 1
+    }
+  }
+  y += 1
+
+  /* 每個代理一條，和上面對齊 */
+  list.forEach((a, i) => {
+    const h = hOf(a, F), p = at(a, now), [s, tl] = stateOf(a, now), done = now >= a.t1
+    press(y, 0, ' '.repeat(G - 1), `big:${a.id}`, INK, { w: G - 1, label: `放大 ${a.desc || a.name}` })
+    text(y, 0, s === 'done' ? '✓' : s === 'fail' ? '✕' : '●', STATE[s][1])
+    const num = k(size(p)), title = a.desc || a.name
+    text(y, 2, fit(title, G - 4 - widthOf(num)), s === 'perm' ? STATE.perm[1] : done ? MUTE : INK, !done)
+    text(y, G - 1 - widthOf(num), num, a.line - size(p) < 40 && !done ? WARN : done ? MUTE : INK)
+    if (h > 1) text(y + 1, 2, fit(STATE[s][0] + (tl ? ` ${tl}` : ''), G - 3), s === 'perm' || s === 'compact' ? STATE[s][1] : MUTE)
+    if (h > 2 && y + 2 < R) { const nx = text(y + 2, 2, fit(a.name, G - 4 - a.model.length), MUTE); text(y + 2, nx + 1, a.model, MODEL[a.model]) }
+    strip(y, G, h, a, ax, ticks, false, now, F.sep && h > 1 && i > 0)
+    for (const c of cuts.filter(q => q.who === a && q.e >= ax.from)) if (h > 1) { const px = Math.floor(ax.x(c.e)) + 1; if (px + 2 < W) box(G + px, y, 2, 1, BG), press(y, G + px, `▼${c.id}`, `cut:${c.id}`, sel === c.id ? INK : WARN, { b: true, label: `看第 ${c.id} 次變少` }) }
+    if (done && a !== D.main) {
+      const px = Math.floor(ax.x(a.t1)) + 2, l = a.end === 'fail' ? `失敗，跑了 ${mins(a.t1 - a.t0)}` : `${mins(a.t1 - a.t0)}，交回 ${a.back}k`
+      if (px + widthOf(l) <= W) box(G + px, y, widthOf(l), 1, BG), text(y, G + px, l, a.end === 'fail' ? STATE.fail[1] : MUTE)
+    }
+    y += h + (F.sep && !done && i < list.length - 1 ? 1 : 0)
+  })
+  if (merged) { text(y, 0, `✓ 另外 ${merged} 個已結束`, MUTE); y += 1 }
+
+  /* 變少的清單：位置有多少就列多少，最少一條 */
+  if (cuts.length) {
+    y += 1
+    const took = c => CAT.reduce((s, q) => s + Math.max(0, c.before[q.k] - c.after[q.k]), 0)
+    text(y, 0, `變少過 ${cuts.length} 次`, MUTE); right(y, `共拿走 ${k(cuts.reduce((s, c) => s + took(c), 0))}`, MUTE)
+    y += 1
+    const room = 1 + Math.max(0, spare), rev = [...cuts].reverse()
+    let show = rev.slice(0, room)
+    if (open && !show.includes(open)) show = [...show.slice(0, room - 1), open]
+    for (const c of show) {
+      const o = c === open, tail = `拿走 ${k(took(c))}`
+      press(y, 0, ' '.repeat(C), `cut:${c.id}`, INK, { w: C, open: o, label: `${c.why}，${tail}` })
+      let gx = text(y, 0, o ? '▾ ' : '▸ ', MUTE)
+      gx = text(y, gx, `▼${c.id} `, WARN, true)
+      gx = text(y, gx, `${clockOf(c.e)} `, MUTE)
+      gx = text(y, gx, c.why, INK, o)
+      if (c.guess) gx = text(y, gx + 1, '推測', MUTE)
+      const rm = C - gx - 4 - widthOf(tail)
+      if (subs.length && rm >= 6) text(y, gx + 2, fit(c.who.desc || c.who.name, rm), MUTE)
+      right(y, tail, INK)
+      y += 1
+      if (o) {
+        const top = Math.max(...CAT.map(q => c.before[q.k])), len = C - 4 - 9 - 15
+        for (const q of CAT) {
+          const b = c.before[q.k], af = c.after[q.k]
+          if (b - af < 1) continue
+          text(y, 4, q.name, INK)
+          thin(13, y, Math.max(2, b / top * len), q.faint); thin(13, y, af / top * len, q.hex)
+          right(y, `${k(b)} → ${k(af)}`, INK); y += 1
+        }
+        text(y, 4, fit(c.note + (c.e - c.s ? `，花了 ${Math.round(c.e - c.s)} 秒` : ''), C - 4), MUTE); y += 1
+      }
+    }
+  }
+  used_rows = y
+  paint()
+}
+let used_rows = 0
+
+const $ = id => document.getElementById(id)
+const screen = $('screen'), pane = $('pane'), log = $('log'), seek = $('seek'), playB = $('play'), say = $('say')
+function paint() {
+  const act = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.act : ''
+  const w = (C + 2) * CW, h = R * RH, d = Math.min(3, window.devicePixelRatio || 1)
+  screen.style.width = w + 'px'; screen.style.height = h + 'px'
+  screen.innerHTML = '<canvas aria-hidden="true"></canvas>' + html
+  const cv = screen.firstChild, g = cv.getContext('2d'), r = v => Math.round(v * d)
+  cv.width = r(w); cv.height = r(h); cv.style.width = w + 'px'; cv.style.height = h + 'px'
+  for (const [x, y, bw, bh, c] of marks) {
+    const x0 = r((x + 1) * CW), y0 = r(y * RH)
+    g.fillStyle = c; g.fillRect(x0, y0, Math.max(1, r((x + 1 + bw) * CW) - x0), Math.max(1, r((y + bh) * RH) - y0))
+  }
+  if (act) { const b = [...screen.querySelectorAll('button')].find(e => e.dataset.act === act); if (b) b.focus({ preventScroll: true }) }
+}
+
+/* ───────── 頁面 ───────── */
+const idleLen = IDLE.reduce((s, [a, b]) => s + b - a, 0)
+const toBar = t => { const i = IDLE.reduce((s, [a, b]) => s + Math.max(0, Math.min(t, b) - a), 0); return Math.round((t - T0 - i) / (D.end - T0 - idleLen) * 1000) }
+const fromBar = v => { let t = T0 + v / 1000 * (D.end - T0 - idleLen); for (const [a, b] of IDLE) if (t >= a) t += b - a; return t }
+const JUMPS = [
+  ['派出', () => BATCH + 100, '▽ 是派出的時刻。每個子代理從自己開始的地方畫起，前面留白。'],
+  ['等你允許', () => BATCH + 8 * 60, '需要你處理的排到最上面，並出現紫色橫幅。', () => N > 1],
+  ['子代理壓縮', () => BATCH + 13.6 * 60, '「補防重複扣款」碰到壓縮線後掉下來；往上對，主代理完全沒受影響。'],
+  ['陸續交回', () => BATCH + (N > 1 ? 16 : 21.9) * 60, '結束的縮成一行，寫跑了多久、交回多少。△ 是主代理因此變大多少。'],
+  ['全部結束', () => D.over + 70, '自動換成看整場：14:24 到 15:06 沒人工作，折成一小格。'],
+  ['播到最後', () => D.end - 5, '主代理恢復大圖，子代理留著各一行，之後還能回頭看。'],
+]
+const RESN = [
+  ['cell', '你現在的 160×39', '照你現在的視窗畫。圖的行數已經用滿。'],
+  ['full', '放到全螢幕，約 188×50', '字不用變小，按視窗左上角的綠色鈕就好：多出來的行全部給圖，每張圖都變高、變細。'],
+]
+$('gN').insertAdjacentHTML('beforeend', [1, 3, 6, 12].map(n => `<button type="button" data-n="${n}">${n} 個</button>`).join(''))
+$('gR').insertAdjacentHTML('beforeend', RESN.map(([v, l]) => `<button type="button" data-r="${v}">${l}</button>`).join(''))
+$('gJ').insertAdjacentHTML('beforeend', JUMPS.map(([l], i) => `<button type="button" data-j="${i}">${l}</button>`).join(''))
+let resName = 'cell', line = '每個子代理一條，和主代理共用時間軸：同一條直線就是同一個時刻。', chatKey = ''
+function page() {
+  seek.value = toBar(now)
+  playB.textContent = playing ? '暫停' : now >= D.end ? '重播' : '播放'
+  document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === N)))
+  document.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === resName)))
+  document.querySelectorAll('[data-j]').forEach((b, i) => { b.hidden = !!JUMPS[i][3] && !JUMPS[i][3]() })
+  if (say.textContent !== line) say.textContent = line
+  const items = D.chat.filter(c => c.t <= now), key = N + ':' + items.length
+  if (key !== chatKey) {
+    chatKey = key
+    log.replaceChildren(...items.slice(-26).map(c => { const e = document.createElement('p'); e.className = c.cls; e.textContent = c.text; return e }))
+  }
+}
+const show = () => { draw(); page() }
+
+function measure() {
+  const one = matchMedia('(max-width:980px)').matches, term = $('term')
+  const full = resName === 'full', cols = full ? 188 : 160, rows = full ? 50 : 39
+  const vw = document.documentElement.clientWidth - 34
+  if (one) { CW = 8; RH = 17; C = Math.max(38, Math.min(70, Math.floor(vw / CW) - 2)); R = 35 }
+  else {
+    /* 照 160×39 的視窗等比例放進頁面 */
+    const base = Math.max(6.5, Math.min(12, vw / 160, (innerHeight - 176) / 39 / 2.02))
+    CW = Math.floor(Math.min(base, vw / cols) * 4) / 4; RH = Math.round(CW * 2.02)
+    C = Math.floor(cols * .45) - 2; R = rows - 4
+  }
+  G = C >= 80 ? 25 : C >= 60 ? 20 : 15
+  const root = document.documentElement.style
+  root.setProperty('--cw', CW + 'px'); root.setProperty('--rh', RH + 'px'); root.setProperty('--fs', (CW / .615).toFixed(2) + 'px')
+  $('chat').style.width = one ? '' : (cols - C - 2) * CW + 'px'
+  const H = one ? 'auto' : rows * RH + 'px'
+  $('chat').style.height = one ? '' : H; pane.style.height = one ? 'auto' : H
+  screen.style.marginBlock = one ? '10px' : RH * 2 + 'px'
+  const s = document.createElement('span')
+  s.textContent = 'M'.repeat(100); s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'
+  pane.append(s); gap = CW - s.getBoundingClientRect().width / 100; s.remove()
+}
+
+const SPEED = 75
+let last = 0
+function loop(ts) {
+  if (ts - last >= 100) {
+    const dt = Math.min(200, ts - last) / 1000
+    last = ts
+    if (playing) {
+      now += dt * SPEED
+      const i = idleAt(now); if (i) now = i[1]
+      if (now >= D.end) { now = D.end; playing = false }
+      show()
+    }
+  }
+  requestAnimationFrame(loop)
+}
+const go = (t, run) => { now = t; playing = run; picked = false; show() }
+playB.onclick = () => { if (playing) playing = false; else { if (now >= D.end) now = BATCH - 40; playing = true } page() }
+seek.oninput = () => go(fromBar(+seek.value), false)
+document.querySelector('.opts').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return
+  if (b.dataset.n) {
+    N = +b.dataset.n; D = build(N); big = 'main'; sel = 0; picked = false; range = ''; detail = null; chatKey = ''
+    now = Math.min(now, D.end)
+    line = { 1: '只有一個：三行高，看得到狀態、名稱和模型。', 3: '標準版面：每個子代理三行。', 6: '四到六個：每個兩行，少掉類型和模型。', 12: '七個以上：每個一行，剩下名稱、用量和時間；狀態看圓點顏色。' }[N]
+  } else if (b.dataset.r) { resName = b.dataset.r; line = RESN.find(r => r[0] === resName)[2]; measure() }
+  else { const j = JUMPS[+b.dataset.j]; range = ''; detail = null; now = j[1](); picked = false; playing = false; line = j[2] }
+  show()
+}
+screen.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return
+  const [what, v] = b.dataset.act.split(':')
+  playing = false
+  if (what === 'cut') { sel = sel === +v ? 0 : +v; picked = true }
+  if (what === 'big') big = v
+  if (what === 'range') range = v
+  if (what === 'detail') detail = v === '1'
+  show()
+}
+addEventListener('resize', () => { measure(); draw() })
+now = BATCH - 40
+if (matchMedia('(prefers-reduced-motion:reduce)').matches) { playing = false; now = BATCH + 13.6 * 60 }
+measure(); show(); requestAnimationFrame(loop)
+</script>
+</body>
+</html>
