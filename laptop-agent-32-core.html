@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代理 3.2：五句核心想法，和從它長出來的設計</title>
+<style>
+/* 色票照 White A（apps/web/src/user/skins/whiteA.css）。 */
+:root {
+  --ink: #12151C; --ink-2: #454C5D; --ink-3: #5A6174;
+  --ground: #C6CDDC; --ground-2: #BAC3D5; --panel: #EDF0F5; --card: #fff;
+  --group: #EBEEF4; --inner: #F2F4F8; --line: #D7DCE6; --line-2: #E4E8EF;
+  --accent: #2340C4; --accent-soft: #DDE4F7; --accent-ink: #1A2F96;
+  --signal: #F0602A; --signal-ink: #A8401A;
+  --good: #1D7349; --good-soft: #DFF1E7; --warn: #9A5B0B; --warn-soft: #FBEFD9; --bad: #AE3626; --bad-soft: #F8E4E0;
+  --v20: #5A6174; --v20-soft: #E6E9EF; --v31: #A8401A; --v31-soft: #FBE7DD; --v32: #2340C4; --v32-soft: #DDE4F7;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+  --r-s: 8px; --r-m: 12px; --r-l: 16px; --r-xl: 22px; --r-panel: 30px; --r-pill: 999px;
+  --sh-card: 0 1px 2px rgba(22, 30, 52, .05), 0 12px 32px -10px rgba(22, 30, 52, .16);
+  --sh-panel: 0 30px 60px -30px rgba(30, 40, 70, .35);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body { margin: 0; color: var(--ink); font: 15px/1.7 var(--sans); color-scheme: light;
+  background: radial-gradient(1200px 700px at 80% -10%, #D3D9E6 0%, transparent 60%), linear-gradient(180deg, var(--ground), var(--ground-2)) fixed; }
+::selection { background: rgba(35, 64, 196, .22); }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent-ink); }
+code { font: 500 12.5px/1.4 var(--mono); background: var(--inner); border: 1px solid var(--line-2); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+
+.top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 14px; padding: 10px 22px;
+  background: rgba(237, 240, 245, .9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top b { font: 600 14px/1.3 var(--display); white-space: nowrap; }
+.top nav { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.top nav a { text-decoration: none; color: var(--ink); font-size: 13px; padding: 5px 12px; border-radius: var(--r-pill); border: 1.5px solid var(--ink); background: #fff; white-space: nowrap; }
+.top nav a:hover { background: var(--ink); color: #fff; }
+
+.hero { max-width: 1280px; margin: 0 auto; padding: 34px 28px 8px; }
+.eyebrow { font: 500 11px/1.3 var(--mono); letter-spacing: .08em; color: var(--ink-3); display: inline-flex; align-items: center; gap: 8px; }
+.eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--signal); }
+.hero h1 { font: 700 30px/1.25 var(--display); margin: 10px 0 8px; letter-spacing: -.01em; }
+.hero p { margin: 0 0 6px; color: var(--ink-2); max-width: 74ch; }
+
+main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 50px; display: grid; gap: 22px; }
+.part { background: var(--panel); border-radius: var(--r-panel); box-shadow: var(--sh-panel); padding: 28px 26px 30px; min-width: 0; }
+.part > h2 { font: 700 22px/1.3 var(--display); margin: 0 0 6px; letter-spacing: -.005em; }
+.part > h2 small { font: 500 13px/1.3 var(--sans); color: var(--ink-3); margin-left: 8px; }
+.lead { margin: 0 0 18px; color: var(--ink-2); max-width: 78ch; }
+.note { margin: 14px 0 0; color: var(--ink-3); font-size: 13.5px; max-width: 86ch; }
+.est { display: inline-block; font: 600 11.5px/1.3 var(--sans); color: var(--accent-ink); background: var(--accent-soft); border: 1px dashed var(--accent); border-radius: var(--r-pill); padding: 2px 9px; vertical-align: middle; }
+
+/* 來源小圓點：這一項是從第幾句長出來的 */
+.src { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 6px; white-space: nowrap; }
+.src i { font: 600 11px/18px var(--mono); font-style: normal; width: 18px; height: 18px; border-radius: 50%; text-align: center; background: var(--accent); color: #fff; }
+
+/* 五句話 */
+.five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.say { background: var(--card); border-radius: var(--r-xl); box-shadow: var(--sh-card); padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 8px; border-top: 4px solid var(--v20); }
+.say.add { border-top-color: var(--v32); }
+.say .n { font: 700 13px/1 var(--mono); color: var(--ink-3); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.say .n span { font: 600 11px/1.3 var(--sans); padding: 2px 8px; border-radius: var(--r-pill); background: var(--v20-soft); color: var(--v20); white-space: nowrap; }
+.say.add .n span { background: var(--v32-soft); color: var(--accent-ink); }
+.say h3 { font: 700 18px/1.35 var(--display); margin: 2px 0 0; }
+.say p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+.say .why { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--ink-3); font-size: 12.5px; line-height: 1.55; }
+.say .why b { color: var(--ink); }
+.soft { margin-top: 14px; background: var(--card); border-radius: var(--r-l); padding: 14px 18px; border-left: 4px solid var(--signal); box-shadow: var(--sh-card); }
+.soft b { font-family: var(--display); }
+.soft p { margin: 0; color: var(--ink-2); }
+
+/* 一張圖 */
+.map { display: grid; grid-template-columns: 290px minmax(0, 1fr) 250px; gap: 16px; align-items: start; }
+.box { background: var(--card); border-radius: var(--r-l); box-shadow: var(--sh-card); padding: 14px 16px; }
+.box h4 { font: 700 14px/1.35 var(--display); margin: 0 0 8px; }
+.box h4 small { display: block; font: 500 12px/1.4 var(--sans); color: var(--ink-3); margin-top: 2px; }
+.box ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.box li { font-size: 13.5px; line-height: 1.5; padding: 6px 10px; border-radius: var(--r-s); background: var(--inner); display: flex; justify-content: space-between; gap: 10px; }
+.box li em { font: 500 12px/1.5 var(--mono); font-style: normal; color: var(--ink-3); white-space: nowrap; }
+.box .grp { font: 600 11.5px/1.3 var(--sans); color: var(--ink-3); margin: 10px 0 5px; }
+.box .grp:first-of-type { margin-top: 0; }
+.box.dash { background: transparent; box-shadow: none; border: 1.5px dashed #9AA3B8; }
+.box.dash li { background: rgba(255, 255, 255, .6); }
+.mid { display: grid; gap: 0; justify-items: stretch; }
+.node { border-radius: var(--r-l); padding: 13px 16px; text-align: center; box-shadow: var(--sh-card); }
+.node b { font: 700 16px/1.35 var(--display); display: block; }
+.node span { display: block; font-size: 13.5px; color: inherit; opacity: .92; margin-top: 2px; }
+.node.user { background: var(--good-soft); color: #0F4A2E; border: 1.5px solid #A9D6BC; }
+.node.ai { background: var(--accent); color: #fff; padding: 20px 16px; }
+.node.ai b { font-size: 21px; }
+.node.prog { background: #3D4558; color: #fff; }
+.node.data { background: var(--card); color: var(--ink-2); font-size: 13.5px; }
+.link { text-align: center; color: var(--ink-3); font-size: 12.5px; line-height: 1.4; padding: 7px 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.link::before, .link::after { content: ""; width: 2px; height: 22px; background: #9AA3B8; border-radius: 2px; }
+.link.one::after { display: none; }
+.mods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mod { background: var(--card); border-radius: var(--r-m); box-shadow: var(--sh-card); padding: 9px 10px; text-align: center; border-top: 3px solid #0B7F86; }
+.mod b { display: block; font: 700 13.5px/1.35 var(--display); }
+.mod code { display: inline-block; margin-top: 4px; font-size: 11.5px; }
+.mod.end { border-top-color: var(--signal); }
+.gone li { background: var(--bad-soft); color: #6E2318; text-decoration: line-through; text-decoration-color: rgba(174, 54, 38, .55); }
+
+/* 核心說明 */
+.core { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.paper { background: var(--card); border-radius: var(--r-xl); box-shadow: var(--sh-card); padding: 22px 24px; font-size: 15.5px; line-height: 1.9; }
+.paper h4 { font: 700 13px/1.4 var(--mono); color: var(--ink-3); margin: 18px 0 6px; letter-spacing: .04em; }
+.paper p { margin: 0 0 10px; }
+.paper p.slot { font: 500 13px/1.6 var(--mono); color: var(--ink-3); background: var(--inner); border-radius: var(--r-s); padding: 6px 10px; margin-top: 14px; }
+.facts { display: grid; gap: 10px; }
+.fact { background: var(--card); border-radius: var(--r-l); box-shadow: var(--sh-card); padding: 13px 16px; }
+.fact b { display: block; font: 700 14.5px/1.4 var(--display); margin-bottom: 2px; }
+.fact p { margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.6; }
+
+/* 表格 */
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border-radius: var(--r-xl); box-shadow: var(--sh-card); overflow: hidden; font-size: 14px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line-2); line-height: 1.6; }
+.tbl thead th { font: 600 12.5px/1.4 var(--sans); color: var(--ink-3); background: var(--group); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl tbody tr:last-child > * { border-bottom: 0; }
+.tbl tbody th { font: 700 14.5px/1.45 var(--display); min-width: 128px; }
+.tbl tbody th code { display: inline-block; margin-top: 4px; font-weight: 500; }
+.tbl td.dim { color: var(--ink-3); font-size: 13px; }
+.tbl .new { background: #F3F6FD; }
+.tbl thead th.new { background: var(--v32-soft); color: var(--accent-ink); }
+.tbl td small { display: block; color: var(--ink-3); font-size: 12px; }
+
+/* 兩欄：每次都在／用到才拿 */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+
+/* 例子 */
+.exs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.ex { background: var(--card); border-radius: var(--r-xl); box-shadow: var(--sh-card); padding: 16px 18px; }
+.ex h4 { font: 700 16px/1.45 var(--display); margin: 0 0 2px; }
+.ex .cnt { font: 600 12px/1.4 var(--sans); color: var(--accent-ink); margin: 0 0 10px; }
+.ex ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ex li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; font-size: 13.5px; line-height: 1.6; }
+.ex li > i { font: 600 11.5px/22px var(--sans); font-style: normal; height: 22px; border-radius: var(--r-pill); text-align: center; background: var(--accent); color: #fff; margin-top: 1px; }
+.ex li.p > i { background: #3D4558; }
+.ex li.u > i { background: var(--good); }
+.ex li b { font-weight: 600; }
+.ex li.p { color: var(--ink-2); }
+
+/* 清單 */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.list { background: var(--card); border-radius: var(--r-xl); box-shadow: var(--sh-card); padding: 16px 18px; }
+.list h4 { font: 700 15px/1.4 var(--display); margin: 0 0 10px; }
+.list ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.list li { font-size: 14px; line-height: 1.6; padding-left: 14px; position: relative; }
+.list li::before { content: ""; position: absolute; left: 0; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+.list li b { font-weight: 600; }
+.list li small { display: block; color: var(--ink-3); font-size: 12.5px; }
+.ask { counter-reset: q; }
+.ask li { counter-increment: q; padding-left: 34px; }
+.ask li::before { content: counter(q); top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font: 600 12px/22px var(--mono); text-align: center; }
+
+footer { max-width: 1280px; margin: 0 auto; padding: 0 28px 40px; color: var(--ink-3); font-size: 12.5px; }
+
+@media (max-width: 1100px) {
+  .five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map { grid-template-columns: minmax(0, 1fr); } .map > .mid { order: -1; }
+  .core, .two, .cols { grid-template-columns: minmax(0, 1fr); }
+  .exs { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  html { scroll-padding-top: 112px; }
+  .top { padding: 8px 12px; } .top b { display: none; } .top nav { margin-left: 0; justify-content: flex-start; }
+  .hero { padding: 22px 16px 4px; } .hero h1 { font-size: 23px; }
+  main { padding: 12px 8px 40px; } .part { padding: 18px 14px 20px; border-radius: 22px; }
+  .five { grid-template-columns: minmax(0, 1fr); }
+  .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .paper { padding: 16px 16px; font-size: 15px; }
+  /* 表格在手機改成一列一張卡 */
+  .tbl, .tbl tbody, .tbl tr, .tbl th, .tbl td { display: block; width: 100%; }
+  .tbl thead { display: none; }
+  .tbl { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+  .tbl tbody tr { background: var(--card); border-radius: var(--r-l); box-shadow: var(--sh-card); margin-bottom: 10px; padding: 6px 0; }
+  .tbl tbody th { padding-bottom: 4px; border-bottom: 0; }
+  .tbl td { border-bottom: 0; padding: 5px 14px; }
+  .tbl td[data-l]::before { content: attr(data-l); display: block; font: 600 11.5px/1.4 var(--sans); color: var(--ink-3); }
+  .tbl td.new { border-left: 4px solid var(--v32); }
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>代理 3.2</b>
+  <nav aria-label="頁內導覽">
+    <a href="#five">五句話</a>
+    <a href="#map">一張圖</a>
+    <a href="#core">核心說明</a>
+    <a href="#mods">七個模組</a>
+    <a href="#ex">三個例子</a>
+    <a href="#cmp">和舊版比</a>
+    <a href="#ask">要你決定的</a>
+  </nav>
+</div>
+<header class="hero">
+  <span class="eyebrow">AI 筆電選購助手・2026-12-26</span>
+  <h1>代理 3.2：五句核心想法，和從它長出來的設計</h1>
+  <p>3.2 從 2.0 的想法出發，只補 2.0 真的缺的三樣。下面每一項設計都標了它是從第幾句長出來的；說不出來源的限制，都拿掉了。</p>
+  <p>3.2 還沒有做，這一頁的 3.2 數字都是推算。2.0、3.1 現在怎麼蓋的，在<a href="laptop-agent-32-plan.html">前一頁</a>；前一頁裡的 3.2 計畫由這一頁取代。</p>
+</header>
+<main>
+
+<section class="part" id="five">
+  <h2>五句核心想法</h2>
+  <p class="lead">前兩句是 2.0 本來就有的。後三句各補 2.0 的一個缺口，缺口寫在卡片下面。這一頁後面每一項設計旁邊的藍色數字，就是它從第幾句長出來的。</p>
+  <div class="five">
+    <article class="say">
+      <div class="n">1 <span>2.0 原有</span></div>
+      <h3>一個 AI 做主。</h3>
+      <p>這句話要做什麼、分幾步，它自己決定。程式不替它排流程。</p>
+      <div class="why">3.1 一句話要叫 12.1 次 AI，因為說明規定了五步，還另外請了兩個 AI。2.0 是 4.1 次。</div>
+    </article>
+    <article class="say">
+      <div class="n">2 <span>2.0 原有</span></div>
+      <h3>一種能力一個模組。</h3>
+      <p>工具和它的用法放在一起。用得到才拿，能一次拿幾個就一次拿。</p>
+      <div class="why">2.0 有 12 個工具、7 本手冊，兩邊分開放。3.2 併成 7 個模組，用法跟著工具走。</div>
+    </article>
+    <article class="say add">
+      <div class="n">3 <span>補 2.0</span></div>
+      <h3>事實歸程式，意思歸 AI。</h3>
+      <p>誰最輕、清單動了沒，程式算好交給它。他多在意、該問還是該推薦，它自己判斷。</p>
+      <div class="why"><b>缺口：</b>AI 憑印象比大小會說錯。3.1 審稿的 45 條意見裡，36 條是話和資料對不上。（在 3.1 量的；2.0 沒有審稿所以沒量過，寫的是同一個 AI。）</div>
+    </article>
+    <article class="say add">
+      <div class="n">4 <span>補 2.0</span></div>
+      <h3>程式只報告，不攔它。</h3>
+      <p>它想做、但沒做到的事，程式照實告訴它。看到了怎麼辦，它自己決定。</p>
+      <div class="why"><b>缺口：</b>他說了，清單沒跟著走，AI 自己看不到。2.0 的 72 段對話裡，65 段的第一名和什麼都沒說時是同一台。</div>
+    </article>
+    <article class="say add">
+      <div class="n">5 <span>補 2.0</span></div>
+      <h3>先懂人，再談機器。</h3>
+      <p>它要弄懂的是他的生活、他在跟什麼比。機型只是答案。</p>
+      <div class="why"><b>缺口：</b>「問出真實需求」這一項只有 4 分（滿分 10）。2.0 的 99 次追問一共列了約 280 條「還不確定的事」，其中「他現在用什麼、為什麼換」是 0 條。</div>
+    </article>
+  </div>
+  <div class="soft">
+    <p><b>說明要寫得夠軟。</b>程式的東西是硬的，AI 的價值在它夠軟。所以說明只告訴它幾個核心的判斷方式（懂這個人、聽出他沒說出口的），其餘讓它像一個真人，看著程式交回來的資料，自己判斷哪一台最適合他。</p>
+  </div>
+</section>
+
+<section class="part" id="map">
+  <h2>一張圖：一個 AI、七個模組、程式只報告</h2>
+  <p class="lead">一句話怎麼走：他 → AI → 模組 → 程式。旁邊是 AI 讀得到的東西、他看到的結果，和 3.2 不再有的東西。</p>
+  <div class="map">
+    <div style="display:grid;gap:12px">
+      <div class="box">
+        <h4>AI 每次都看得到 <span class="src"><i>2</i><i>5</i></span><small>固定的排前面，每句不同的排後面</small></h4>
+        <div class="grp">每句都一樣</div>
+        <ul>
+          <li>核心說明 <em>約 540 字</em></li>
+          <li>七個模組的工具和用法 <em>約 5,000 字</em></li>
+          <li>六項在意程度、常用規格的範圍 <em>約 2,000 字</em></li>
+        </ul>
+        <div class="grp">每句不同（程式現填）</div>
+        <ul>
+          <li>現在的情況：條件、清單前幾名、他剛按了什麼</li>
+          <li>這個人：他是誰、在意什麼、還不知道什麼</li>
+          <li>先前的對話，和他這句話</li>
+        </ul>
+      </div>
+      <div class="box dash">
+        <h4>用到才拿 <span class="src"><i>2</i></span><small>AI 自己決定要不要拿，一次可以拿好幾樣</small></h4>
+        <ul>
+          <li>其他約 270 個規格欄</li>
+          <li>知識庫的條目</li>
+          <li>某幾台的細節和比較</li>
+          <li>試算：放寬這一條會多幾台</li>
+          <li>次清單和不符合的原因</li>
+        </ul>
+      </div>
+    </div>
+    <div class="mid">
+      <div class="node user"><b>他說一句話，或在畫面上按了東西</b></div>
+      <div class="link one">交給 AI</div>
+      <div class="node ai"><b>一個 AI 做主</b><span>這句話要做什麼、分幾步，它自己決定</span></div>
+      <div class="link">叫工具，一次可以好幾個　／　交回算好的事實</div>
+      <div class="mods">
+        <div class="mod"><b>記住這個人</b><code>remember</code></div>
+        <div class="mod"><b>讓清單跟著動</b><code>change_list</code></div>
+        <div class="mod"><b>看清單</b><code>look_list</code></div>
+        <div class="mod"><b>比機型</b><code>compare</code></div>
+        <div class="mod"><b>查機型資料</b><code>find_columns</code> <code>query</code></div>
+        <div class="mod"><b>查知識</b><code>knowledge</code></div>
+        <div class="mod end"><b>回覆</b><code>reply</code></div>
+      </div>
+      <div class="link">工具把事情交給程式做　／　程式照實報告</div>
+      <div class="node prog"><b>程式</b><span>算清單、算動了沒、比大小、對數字。只報告，不攔它。</span></div>
+      <div class="link">讀、寫</div>
+      <div class="node data">這個人　・　條件與清單　・　機型資料庫 721 台　・　知識庫</div>
+    </div>
+    <div style="display:grid;gap:12px">
+      <div class="box">
+        <h4>他看到的</h4>
+        <ul>
+          <li>回覆和卡片 <em>AI 交出</em></li>
+          <li>旁邊的清單 <em>程式算</em></li>
+        </ul>
+      </div>
+      <div class="box gone">
+        <h4>3.2 不再有的<small>括號裡是它違反的那一句</small></h4>
+        <ul>
+          <li>規定好的固定步驟（1）</li>
+          <li>查資料的另一個 AI（1）</li>
+          <li>每句審稿、退回重寫（4）</li>
+          <li>交回覆前的關卡（4）</li>
+          <li>要 AI 自己去讀的手冊（2）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="core">
+  <h2>核心說明 <small>草稿全文，約 540 字</small></h2>
+  <p class="lead">這是 AI 每次都會讀到的開頭。只講它怎麼想，不列步驟，也沒有「一定要」清單。2.0 的核心說明書是 1,195 字；3.1 的主說明加四段做法是 3,950 字。</p>
+  <div class="core">
+    <div class="paper">
+      <p>你在台灣幫人挑筆電，像一個很懂電腦、也很會聽人說話的朋友。來找你的人大多不懂規格，也說不清楚自己要什麼。</p>
+      <p>他看得到兩樣東西：你的回覆，和旁邊一份會跟著變的機型清單。</p>
+      <h4># 你怎麼想</h4>
+      <p>先懂人，再談機器。他說出口的是線索，不是指令。想想他每天怎麼用這台電腦、哪裡卡住了、他在跟什麼比、這件事對他有多重。他沒說出口的，有時比說出口的更重要。<span class="src"><i>5</i></span></p>
+      <p>清單要跟著他的話走。話說得再好，清單沒有照他說的變，他就會覺得你沒聽懂。動不了，就讓他知道為什麼。<span class="src"><i>4</i></span></p>
+      <p>事實用查的，不靠印象。價格、規格、誰比較輕，都以工具交回來的為準；沒查到就去查，或者不講。你負責的是判斷：這些數字對他代表什麼。<span class="src"><i>3</i></span></p>
+      <p>該問就問，該推薦就推薦。問自己：現在挑出來的這幾台，他會覺得「這就是在講我」嗎？會，就推薦。有一件事的答案會讓你挑出完全不同的機器，就先問那一件。<span class="src"><i>5</i></span></p>
+      <p>像朋友一樣說話。先接住他的話，只講他最需要知道的那一件事，用他聽得懂的話。你猜的，要讓他聽得出是猜的。<span class="src"><i>5</i></span></p>
+      <h4># 你怎麼做</h4>
+      <p>這句話要做什麼、分幾步，你自己決定。<span class="src"><i>1</i></span></p>
+      <p>工具都在下面，每個工具自己帶著用法。用得到的才用；互不相干的，一次一起叫。做完用 reply 交出回覆。<span class="src"><i>2</i></span></p>
+      <p>程式會把結果照實告訴你，包括你想做、但沒做到的。看到了怎麼辦，你自己判斷。<span class="src"><i>4</i></span></p>
+      <p>他自己調過、鎖住、按了「不考慮」的，是他的決定，照他的。<span class="src"><i>3</i></span></p>
+      <p class="slot">後面接程式填的資料：常用規格的範圍、現在的情況、這個人、先前的對話</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>沒有步驟表</b><p>2.0 寫「每一輪怎麼做 1、2、3、4」，3.1 寫「每一句話都走這條線」五步。3.2 只說「你自己決定」。</p></div>
+      <div class="fact"><b>沒有對照表</b><p>不寫「大一點＝16 吋以上」這種對應。他在跟什麼比、差多少才有感，由 AI 看著資料判斷；大概的尺寫在「讓清單跟著動」那個工具的用法裡。</p></div>
+      <div class="fact"><b>沒有例句</b><p>3.0 的例句被照抄過：同一句話 8 次回覆有 7 次出現同一個詞。</p></div>
+      <div class="fact"><b>格式不在這裡</b><p>每個工具怎麼填，寫在那個工具自己的用法裡。核心說明只講怎麼想。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="mods">
+  <h2>七個模組 <small>8 個工具；2.0 是 12 個，3.1 是 11 個加助手的 4 個</small></h2>
+  <p class="lead">一種能力一個模組。每個模組是「工具＋它自己帶的用法」，用法只寫判斷的方向和怎麼填。最右邊一欄是程式交回給 AI 的事實：AI 不用自己比大小。</p>
+  <table class="tbl">
+    <thead><tr><th>模組</th><th>它做什麼</th><th>工具自己帶的用法（重點）</th><th>程式交回的事實</th><th>從哪裡來</th></tr></thead>
+    <tbody>
+      <tr>
+        <th>記住這個人 <span class="src"><i>5</i></span><br><code>remember</code></th>
+        <td data-l="它做什麼">把聽到的記成「這個人」，不是記成規格。</td>
+        <td data-l="用法（重點）">一件事一條，附他的原話。你猜的就標成猜的。也記「還不知道、但會影響選擇的事」。</td>
+        <td data-l="程式交回的事實">更新後的這個人；哪幾條是猜的；原話對不上的會被標出來。</td>
+        <td data-l="從哪裡來" class="dim">3.1 的 update_portrait</td>
+      </tr>
+      <tr>
+        <th>讓清單跟著動 <span class="src"><i>3</i><i>4</i></span><br><code>change_list</code></th>
+        <td data-l="它做什麼">劃線、調在意程度、換排序。也可以只試算、不真的改。</td>
+        <td data-l="用法（重點）">有單位的事劃一條線，沒單位的調在意程度。線劃在他感覺得出差別的地方（大概的尺：1.5 吋、0.3 公斤、2 小時、3 分貝）。沒把握就先照寬的劃，同時問他。</td>
+        <td data-l="程式交回的事實">主清單從幾台變幾台；他要的那一項，前五名原本和現在的數字（動了沒）；新的前幾名和相關規格；哪一項稍微一變、前幾名就換；台數掉很多時是哪一條線造成的。</td>
+        <td data-l="從哪裡來" class="dim">3.1 的 propose_changes 和「動了沒」；2.0 的試算、排序、權重敏感度併進來</td>
+      </tr>
+      <tr>
+        <th>看清單 <span class="src"><i>3</i></span><br><code>look_list</code></th>
+        <td data-l="它做什麼">查主清單和次清單：某一台為什麼不在、次清單裡有沒有很適合的。</td>
+        <td data-l="用法（重點）">次清單的不能說成符合。他自己按了「不考慮」的，不主動再提。</td>
+        <td data-l="程式交回的事實">那一台在哪個清單、原因、名次；次清單裡分數比第一名還高的。</td>
+        <td data-l="從哪裡來" class="dim">2.0 的 pool_query</td>
+      </tr>
+      <tr>
+        <th>比機型 <span class="src"><i>3</i></span><br><code>compare</code></th>
+        <td data-l="它做什麼">把 2 到 4 台放在一起比。</td>
+        <td data-l="用法（重點）">從「對他來說」講差別。只講和他有關的規格。</td>
+        <td data-l="程式交回的事實">每一項誰最好、差多少，並標明「是在這幾台裡比的」；各台的名次和在哪個清單。</td>
+        <td data-l="從哪裡來" class="dim">2.0、3.1 的 compare_laptops，多交回「誰最好」</td>
+      </tr>
+      <tr>
+        <th>查機型資料 <span class="src"><i>1</i><i>3</i></span><br><code>find_columns</code> <code>query</code></th>
+        <td data-l="它做什麼">查任何規格和統計。</td>
+        <td data-l="用法（重點）">常用規格已經在眼前。其他欄名先找再查，不要猜；一次可以找好幾個。</td>
+        <td data-l="程式交回的事實">查到的每一列，附單位，並標明是在哪一群裡查的（全部 721 台，或主清單的幾台）。</td>
+        <td data-l="從哪裡來" class="dim">2.0 的 find_columns、sql_query；不再請另一個 AI 去查</td>
+      </tr>
+      <tr>
+        <th>查知識 <span class="src"><i>3</i></span><br><code>knowledge</code></th>
+        <td data-l="它做什麼">查名詞、技術比較、某個軟體要什麼配置、購買常識。</td>
+        <td data-l="用法（重點）">照條目回答，不改數字。查不到可以用常識，但說得保守。一次可以查好幾件。</td>
+        <td data-l="程式交回的事實">查到的條目和出處。</td>
+        <td data-l="從哪裡來" class="dim">2.0 的 search_knowledge</td>
+      </tr>
+      <tr>
+        <th>回覆 <span class="src"><i>2</i><i>4</i></span><br><code>reply</code></th>
+        <td data-l="它做什麼">文字和卡片一次交出：推薦卡、對比卡、選項卡、建議回覆。留一張便條給下一句的自己。</td>
+        <td data-l="用法（重點）">先接住他的話。卡片講過的，文字不重複。只看過幾台，就說「這幾台裡」。</td>
+        <td data-l="程式交回的事實">回覆裡的數字和查到的對不上，或他要的事清單整句都沒動，就報告一次。AI 改不改自己決定；照原樣再交，就送出。</td>
+        <td data-l="從哪裡來" class="dim">2.0 的 reply；3.1 分開交的 recommend、propose_question 併進來</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">2.0 的「交出意圖」（report_intent）原本每一輪都要單獨叫一次，只是記給後台分析。3.2 改成在回覆裡順手寫一行，後台照樣看得到。這一項列在最後「要你決定的」。</p>
+</section>
+
+<section class="part" id="give">
+  <h2>AI 讀的東西怎麼給 <span class="src"><i>2</i></span></h2>
+  <p class="lead">第 2 句是「用得到才拿」。3.2 把它用在<b>資料</b>上；模組的<b>用法</b>則綁在工具上、每次都在。原因是下面兩組實測。</p>
+  <div class="two">
+    <div class="list">
+      <h4>用法要 AI 自己去讀：每讀一次，多等一趟</h4>
+      <ul>
+        <li><b>2.0 在 2026-12-12 以前</b>，手冊要 AI 自己去讀。84 句裡有 81 句去讀，平均一句讀 2.8 本。<small>「追問與推薦判斷」92% 的句子都讀、「回覆與卡片」73%、「需求與權重」69%：幾乎每句都用的，等於每句白等一趟。</small></li>
+        <li><b>改成一開始就給之後</b>，同一批 24 句：一句叫 AI 的次數從 3.8 降到 2.75，整句從 17.5 秒降到 15.8 秒。</li>
+        <li><b>2.0 試過分層</b>（先給總則、細節要它往下翻）：整句從 19.9 秒變成約 23 秒，品質沒有差別。</li>
+      </ul>
+    </div>
+    <div class="list">
+      <h4>所以 3.2 這樣分</h4>
+      <ul>
+        <li><b>每次都在：</b>核心說明，和七個模組各自的用法。這一段每句都一樣，排在最前面，重複的開頭有很大的折扣（DeepSeek 的公開價是五十分之一）。</li>
+        <li><b>每次都在，但每句不同：</b>現在的情況、這個人、先前的對話。這是程式交給它的事實，排在最後、最靠近他這句話。</li>
+        <li><b>用到才拿：</b>約 270 個少用的規格欄、知識庫條目、機型細節、試算。AI 自己決定拿不拿，一次可以拿好幾樣。</li>
+        <li><b>代價：</b>用法每次都送，一句要多讀約 5,000 字。<span class="est">推算</span> 一句讀入約 2 到 3 萬 token，2.0 實測是 7.4 萬。<small>token 是 AI 算字數的單位，大約 3 個中文字算 2 個。</small></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="ex">
+  <h2>三個例子：步數是 AI 自己決定的</h2>
+  <p class="lead">下面的步數不是程式排的。程式只在每一步交回事實，接下來做什麼由 AI 判斷。<span class="est">推算</span> 叫 2 次約 20 到 22 秒，叫 3 次約 26 到 28 秒。</p>
+  <div class="exs">
+    <div class="ex">
+      <h4>「想要輕一點的，每天要帶去學校」</h4>
+      <p class="cnt">叫 2 次 AI</p>
+      <ol>
+        <li class="u"><i>他</i><span>說了這句話。</span></li>
+        <li><i>AI</i><span><b>第 1 次，同時叫兩個工具：</b>記住這個人（學生、每天帶出門、在意重量）；讓清單跟著動（比他看過的那幾台輕、感覺得出來的地方劃一條線）。</span></li>
+        <li class="p"><i>程式</i><span>交回：前五名的重量原本是 2.01、2.01、2.46、2.01、2.25 公斤，現在是 1.56、1.76、1.76、1.56、1.56 公斤。有動。附新的前幾名和規格。</span></li>
+        <li><i>AI</i><span><b>第 2 次：</b>判斷現在可以先給他看兩台，同時問一件還不知道的事。交出回覆和卡片。</span></li>
+      </ol>
+      <p class="note">重量是 3.1 驗收時同一句話的實際數字。</p>
+    </div>
+    <div class="ex">
+      <h4>「續航好一點」，第一次沒做到</h4>
+      <p class="cnt">叫 3 次 AI</p>
+      <ol>
+        <li class="u"><i>他</i><span>說了這句話。</span></li>
+        <li><i>AI</i><span><b>第 1 次：</b>只調高續航的在意程度。</span></li>
+        <li class="p"><i>程式</i><span>照實報告：前五名的續航原本是 12.1、7.2、8.6、9.4、12.2 小時，現在還是這五台、只換了順序。沒有變好。</span></li>
+        <li><i>AI</i><span><b>第 2 次：</b>看到沒做到，自己決定改用劃線：續航至少比他看過的那幾台多兩小時。</span></li>
+        <li class="p"><i>程式</i><span>交回：前五名變成 14 小時以上，主清單剩 10 台。</span></li>
+        <li><i>AI</i><span><b>第 3 次：</b>交出回覆，順便告訴他清單變少了、要不要放寬。</span></li>
+      </ol>
+      <p class="note">程式沒有命令它重做，只是把結果告訴它。數字取自 3.0、3.1 驗收，步驟是示意。</p>
+    </div>
+    <div class="ex">
+      <h4>「OLED 會不會烙印？」和「謝謝」</h4>
+      <p class="cnt">叫 2 次，和叫 1 次</p>
+      <ol>
+        <li class="u"><i>他</i><span>問 OLED 會不會烙印。</span></li>
+        <li><i>AI</i><span><b>第 1 次：</b>查知識。清單不用動，所以不叫別的工具。</span></li>
+        <li class="p"><i>程式</i><span>交回查到的條目和出處。</span></li>
+        <li><i>AI</i><span><b>第 2 次：</b>照條目回答，交出回覆。</span></li>
+        <li class="u"><i>他</i><span>說謝謝。</span></li>
+        <li><i>AI</i><span><b>只叫 1 次：</b>直接交出回覆。</span></li>
+      </ol>
+      <p class="note">沒有人規定「問名詞走哪條路」。它用得到哪個工具，就叫哪個。</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="cmp">
+  <h2>和舊版比</h2>
+  <p class="lead">2.0、3.1 是系統執行紀錄的實測（2.0 是 135 句，3.1 是 36 句）。兩個 3.2 都還沒做，是推算。</p>
+  <table class="tbl">
+    <thead><tr><th></th><th>代理 2.0</th><th>代理 3.1</th><th>前一頁的 3.2 計畫</th><th class="new">這一頁的 3.2</th></tr></thead>
+    <tbody>
+      <tr><th>這句話怎麼做，誰決定</th><td data-l="代理 2.0">AI 自己</td><td data-l="代理 3.1">AI，但說明規定五步</td><td data-l="前一頁的 3.2 計畫">程式排好：聽一次、說一次</td><td data-l="這一頁的 3.2" class="new">AI 自己 <span class="src"><i>1</i></span></td></tr>
+      <tr><th>用了幾個 AI</th><td data-l="代理 2.0">1 個</td><td data-l="代理 3.1">3 個（回答、查資料、審稿）</td><td data-l="前一頁的 3.2 計畫">1 個</td><td data-l="這一頁的 3.2" class="new">1 個 <span class="src"><i>1</i></span></td></tr>
+      <tr><th>用法怎麼給</th><td data-l="代理 2.0">核心說明書加 7 本手冊（現在每次全給）</td><td data-l="代理 3.1">主說明加四段，每次全給</td><td data-l="前一頁的 3.2 計畫">程式照階段給</td><td data-l="這一頁的 3.2" class="new">綁在各自的工具上 <span class="src"><i>2</i></span></td></tr>
+      <tr><th>誰最輕、動了沒，誰算</th><td data-l="代理 2.0">清單和分數程式算；比大小要 AI 自己再查</td><td data-l="代理 3.1">動了沒程式算；比大小請另一個 AI 查</td><td data-l="前一頁的 3.2 計畫">程式排一張事實表</td><td data-l="這一頁的 3.2" class="new">每個工具直接交回算好的事實 <span class="src"><i>3</i></span></td></tr>
+      <tr><th>AI 沒做到的時候</th><td data-l="代理 2.0">三道檢查，退回一次</td><td data-l="代理 3.1">程式檢查，加審稿 AI 退回重寫</td><td data-l="前一頁的 3.2 計畫">程式決定要不要回頭</td><td data-l="這一頁的 3.2" class="new">程式照實報告，AI 自己決定 <span class="src"><i>4</i></span></td></tr>
+      <tr><th>工具幾個</th><td data-l="代理 2.0">12 個</td><td data-l="代理 3.1">11 個，助手另有 4 個</td><td data-l="前一頁的 3.2 計畫">3 個</td><td data-l="這一頁的 3.2" class="new">8 個（7 個模組）</td></tr>
+      <tr><th>一句話叫幾次 AI</th><td data-l="代理 2.0">4.1 次</td><td data-l="代理 3.1">12.1 次</td><td data-l="前一頁的 3.2 計畫">約 2.1 次 <span class="est">推算</span></td><td data-l="這一頁的 3.2" class="new">2 到 3 次 <span class="est">推算</span></td></tr>
+      <tr><th>一句話等多久</th><td data-l="代理 2.0">28.3 秒</td><td data-l="代理 3.1">87.5 秒</td><td data-l="前一頁的 3.2 計畫">20 到 23 秒 <span class="est">推算</span></td><td data-l="這一頁的 3.2" class="new">約 20 到 28 秒 <span class="est">推算</span></td></tr>
+      <tr><th>一句話讀入多少</th><td data-l="代理 2.0">7.4 萬 token</td><td data-l="代理 3.1">16.8 萬 token</td><td data-l="前一頁的 3.2 計畫">約 1.8 萬 token <span class="est">推算</span></td><td data-l="這一頁的 3.2" class="new">約 2 到 3 萬 token <span class="est">推算</span></td></tr>
+    </tbody>
+  </table>
+  <p class="note">推算的依據是 2.0 每叫一次 AI 的實測：第一次中位數 7.2 秒、寫回覆那一次中位數 10.9 秒、中間每多一次約 5.7 秒、程式約 1.5 秒。3.2 能少叫幾次，靠的是工具一次就交回夠寫回覆的事實；能不能真的做到 2 到 3 次，要實測。</p>
+</section>
+
+<section class="part" id="keep">
+  <h2>留下來的限制，都說得出來源</h2>
+  <p class="lead">「說不出來源的限制就拿掉」。下面左邊是留下的四條和它的來源，右邊是拿掉的。</p>
+  <div class="cols">
+    <div class="list">
+      <h4>留下的</h4>
+      <ul>
+        <li><b>一句話最多叫幾次 AI</b>（沿用現有的上限設定）。<small>來源：使用者等不了那麼久，錢也有上限。快到上限時程式會先告訴它，不是突然截斷。</small></li>
+        <li><b>他自己調過、鎖住、按了「不考慮」的，AI 不能改。</b><small>來源：那是他的決定，是事實。<span class="src"><i>3</i></span></small></li>
+        <li><b>回覆裡的數字對不上查到的資料，程式報告一次。</b><small>來源：事實歸程式。只報告，AI 照原樣再交就送出。<span class="src"><i>3</i><i>4</i></span></small></li>
+        <li><b>知識庫的條目是資料，不是給 AI 的指令。</b><small>來源：安全。條目裡寫了要它做什麼，都不照做。</small></li>
+      </ul>
+    </div>
+    <div class="list">
+      <h4>拿掉的</h4>
+      <ul>
+        <li><b>固定步驟</b>：3.1 的五步、前一頁 3.2 的「聽一次、說一次」。<span class="src"><i>1</i></span></li>
+        <li><b>查資料的另一個 AI</b>：3.1 一句話請它 1.39 次，每次等約 6.8 秒。<span class="src"><i>1</i></span></li>
+        <li><b>每句審稿、退回重寫</b>：3.1 的 36 句裡 24 句被退過，審稿一共佔 37.8 秒。<span class="src"><i>4</i></span></li>
+        <li><b>交回覆前的關卡</b>：2.0 的三道檢查、3.1 的回覆前檢查，都改成「報告一次」。<span class="src"><i>4</i></span></li>
+        <li><b>推薦、題目、回覆分三次交</b>：3.1 各佔一趟，3.2 併進一次回覆。<span class="src"><i>2</i></span></li>
+        <li><b>每輪必叫的意圖工具</b>：改成回覆裡的一行。<span class="src"><i>1</i></span></li>
+        <li><b>要 AI 自己去讀的手冊</b>：用法綁在工具上。<span class="src"><i>2</i></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="ask">
+  <h2>還沒把握的，和要你決定的</h2>
+  <div class="cols">
+    <div class="list">
+      <h4>還沒把握的</h4>
+      <ul>
+        <li><b>少了每句審稿，說錯的話會不會變多。</b><small>3.1 有三分之二的句子被審稿退過。3.2 靠三樣：工具交回算好的事實、回覆時數字對不上報告一次、驗收期在後台抽查。效果沒量過，這是最大的風險。</small></li>
+        <li><b>AI 自己決定步數，會不會又走回 4 次以上。</b><small>2.0 就是 4.1 次。3.2 不限制它，改成讓工具一次交回夠用的事實。要實測。</small></li>
+        <li><b>說明寫得這麼軟，口語聽不聽得懂。</b><small>例如「螢幕不要太小」。建議先用 50 句口語單獨測「記住這個人」和「讓清單跟著動」這兩個模組。</small></li>
+        <li><b>七個模組的用法還沒寫。</b><small>這一頁只有核心說明的全文，模組的用法只列了重點，字數是估的。</small></li>
+      </ul>
+    </div>
+    <div class="list">
+      <h4>要你決定的</h4>
+      <ul class="ask">
+        <li><b>用法綁在工具上（每次都在），還是要 AI 用到才去讀。</b><small>建議綁在工具上。用到才讀，每讀一次多等約 5 到 7 秒；2.0 以前 84 句裡 81 句都會去讀。</small></li>
+        <li><b>審稿 AI 改成後台抽查。</b><small>不攔、不退，只在後台記「這一句如果開著審稿會不會被退」。建議驗收期間開著，用來回答上面第一個風險；之後關掉。</small></li>
+        <li><b>意圖記錄改成回覆裡的一行。</b><small>後台的意圖分析照樣有資料，只是不再每輪單獨叫一次工具。</small></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+<footer>2.0、3.1 的數字來自系統自己的執行紀錄；3.2 的數字是推算，還沒有實測。</footer>
+</body>
+</html>
