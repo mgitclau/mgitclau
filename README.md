@@ -6,6 +6,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
+| AI 筆電選購助手 · 代理 3.2 做進系統了：AI 每次讀到的全文（核心說明 537 字、七個模組八份工具用法全文與每一格怎麼填、程式每句現填的四段實際長什麼樣、各幾個字；現在的狀態、怎麼打開與退回、和設計頁不一樣的地方、已知限制、真模型驗收的估計用量；文字是從 v3.2.0 攔下來的一次請求，還沒有用真模型跑過） | https://mgitclau.github.io/mgitclau/laptop-agent-32-docs.html | 2026-12-27 |
 | AI 筆電選購助手 · 代理 3.2：五句核心想法，和從它長出來的設計（一個 AI 做主、一種能力一個模組、事實歸程式意思歸 AI、程式只報告不攔、先懂人再談機器；含一張圖、核心說明草稿全文、七個模組、三個例子、和 2.0／3.1 對照、留下與拿掉的限制；3.2 還沒做、數字是推算） | https://mgitclau.github.io/mgitclau/laptop-agent-32-core.html | 2026-12-26 |
 | Claude Code 右側欄 · Context 監看欄 Demo 第二版（主代理和所有子代理在同一屏、共用一條時間軸：同一條直線就是同一個時刻，看得出何時派出、何時結束、交回多少；沒人工作的時間折起來；可切 1／3／6／12 個子代理和兩種視窗大小；圖照這台 Mac 的 Terminal.app 實測畫；對話和數字是編的） | https://mgitclau.github.io/mgitclau/claude-context-monitor-demo-2.html | 2026-12-26 |
 | Claude Code 右側欄 · Context 監看欄 Demo（平常看誰占了多少：固定的一段加上工具結果、對話、附件；變少的那一刻在圖上畫缺口，寫誰拿走多少：自動壓縮、手動壓縮、清掉工具結果、滑動視窗、工具卸載、原因不明；每個子代理一張小圖、可放大；可播放、可跳段；照終端機做得到的畫法，對話和數字是編的） | https://mgitclau.github.io/mgitclau/claude-context-monitor-demo.html | 2026-12-25 |
