@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系統架構八張圖</title>
+<style>
+/* 色票照 White A（apps/web/src/user/skins/whiteA.css）。圖的資料全在下面的 FIGS，改架構時改那裡就好。 */
+:root {
+  --ink: #12151C; --ink-2: #454C5D; --ink-3: #5A6174;
+  --ground: #C6CDDC; --ground-2: #BAC3D5; --panel: #EDF0F5; --card: #fff; --inner: #F2F4F8; --group: #E2E7F0; --line: #D7DCE6;
+  --accent: #2340C4; --accent-soft: #DDE4F7; --signal: #F0602A;
+  --data: #8A5208; --data-soft: #FBEFD9;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); font: 15px/1.65 var(--sans); color-scheme: light;
+  background: radial-gradient(1200px 700px at 80% -10%, #D3D9E6 0%, transparent 60%), linear-gradient(180deg, var(--ground), var(--ground-2)) fixed; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.hero { max-width: 1500px; margin: 0 auto; padding: 28px 24px 14px; display: flex; flex-wrap: wrap; align-items: end; gap: 10px 32px; }
+.hero h1 { font-size: 28px; line-height: 1.25; margin: 0; letter-spacing: -.01em; }
+.hero p { margin: 4px 0 0; color: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-left: auto; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 20px; height: 14px; border-radius: 4px; border: 1.5px solid var(--ink); background: #fff; }
+.legend .person { background: var(--ink); } .legend .ai { background: var(--accent-soft); border-color: var(--accent); } .legend .data { background: var(--data-soft); border-color: var(--data); }
+
+.tabs { position: sticky; top: 0; z-index: 20; background: rgba(237, 240, 245, .92); backdrop-filter: blur(10px); border-block: 1px solid var(--line); }
+.tabs div { max-width: 1500px; margin: 0 auto; padding: 9px 24px; display: flex; gap: 8px; overflow-x: auto; }
+.tabs button { flex: none; padding: 7px 15px; border-radius: 999px; border: 1.4px solid var(--ink); background: #fff; font-size: 14px; font-weight: 500; white-space: nowrap; transition: background .15s; }
+.tabs button:hover { background: var(--group); }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; font-weight: 600; }
+
+main { max-width: 1500px; margin: 0 auto; padding: 18px 16px 50px; }
+.view { background: var(--panel); border-radius: 28px; padding: 24px; box-shadow: 0 30px 60px -30px rgba(30, 40, 70, .35); }
+.view h2 { font-size: 21px; line-height: 1.4; margin: 0 0 2px; text-wrap: balance; }
+.view .q { margin: 0 0 16px; color: var(--ink-3); font-size: 14px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.fig { background: var(--card); border-radius: 20px; padding: 14px; overflow-x: auto; box-shadow: 0 12px 32px -14px rgba(22, 30, 52, .2); }
+.fig svg { display: block; width: 100%; min-width: 820px; height: auto; }
+aside { position: sticky; top: 72px; display: grid; gap: 14px; }
+.box { background: var(--card); border-radius: 18px; padding: 16px 18px; box-shadow: 0 12px 32px -14px rgba(22, 30, 52, .2); }
+.box h3 { margin: 0 0 6px; font-size: 16px; line-height: 1.4; }
+.box p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.box .tech { margin-top: 10px; font: 12px/1.55 var(--mono); color: var(--ink-3); overflow-wrap: anywhere; }
+.detail { min-height: 168px; border: 1.5px solid var(--accent); }
+.keys ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); display: grid; gap: 8px; }
+
+/* 圖 */
+svg text { font-family: var(--sans); fill: var(--ink); }
+.band { fill: var(--inner); stroke: var(--line); } .band.dash { stroke-dasharray: 5 5; stroke: #A9B2C4; }
+.bt { font-size: 15px; font-weight: 700; } .bs { font-size: 12.5px; fill: var(--ink-3); }
+.zoom { fill: rgba(35, 64, 196, .07); }
+.n { cursor: pointer; outline: none; }
+.n rect { fill: #fff; stroke: var(--ink); stroke-width: 1.4; transition: stroke-width .12s; }
+.n .t { font-size: 15px; font-weight: 650; } .n .s { font-size: 12.5px; fill: var(--ink-2); } .n .m { font: 11.5px var(--mono); fill: var(--ink-3); }
+.n.person rect { fill: var(--ink); } .n.person .t { fill: #fff; } .n.person .s { fill: #D7DCE6; }
+.n.ai rect { fill: var(--accent-soft); stroke: var(--accent); }
+.n.data rect { fill: var(--data-soft); stroke: var(--data); }
+.n.off rect { fill: var(--inner); stroke: #8A92A5; stroke-dasharray: 5 4; } .n.off .t { fill: var(--ink-2); }
+.n.hot rect { stroke-width: 2.6; }
+.n:hover rect, .n.on rect, .n:focus-visible rect { stroke-width: 3; }
+.e { cursor: pointer; }
+.e .l { fill: none; stroke: var(--ink-3); stroke-width: 1.6; } .e.dash .l { stroke-dasharray: 6 5; }
+.e .hit { fill: none; stroke: transparent; stroke-width: 18; }
+.e text { font-size: 12.5px; fill: var(--ink-2); paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.e.inband text { stroke: var(--inner); }
+.e:hover .l, .e.on .l { stroke: var(--accent); } .e:hover text, .e.on text { fill: var(--accent); font-weight: 600; }
+svg.focus .n:not(.on), svg.focus .e:not(.on) { opacity: .28; }
+.n, .e { transition: opacity .15s; }
+.life { stroke: #A9B2C4; stroke-dasharray: 4 5; }
+
+/* arc42 */
+.arc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.arc section { background: var(--card); border-radius: 18px; padding: 16px 18px; box-shadow: 0 12px 32px -14px rgba(22, 30, 52, .2); }
+.arc .wide { grid-column: span 3; } .arc .two { grid-column: span 2; }
+.arc h3 { margin: 0 0 6px; font-size: 16px; } .arc h3 small { font: 500 11.5px var(--mono); color: var(--ink-3); margin-left: 6px; }
+.arc p, .arc li { font-size: 14px; color: var(--ink-2); } .arc p { margin: 0; }
+.arc ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; } .arc .wide ul { grid-template-columns: 1fr 1fr; column-gap: 40px; }
+.arc li b { color: var(--ink); }
+.go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.go button { padding: 5px 13px; border-radius: 999px; border: 1.3px solid var(--ink); background: #fff; font-size: 13px; font-weight: 500; } .go button:hover { background: var(--group); }
+
+@media (max-width: 1080px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  aside { position: static; display: contents; }
+  .detail { position: sticky; bottom: 10px; min-height: 0; z-index: 5; order: 2; } .keys { order: 3; }
+  .arc { grid-template-columns: minmax(0, 1fr); } .arc .wide, .arc .two { grid-column: auto; } .arc .wide ul { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) { .hero { padding: 18px 16px 10px; } .hero h1 { font-size: 23px; } .legend { margin-left: 0; } main { padding: 12px 8px 30px; } .view { padding: 16px 10px; border-radius: 20px; } .tabs div { padding: 8px 12px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div>
+    <h1>AI 筆電選購助手：系統架構八張圖</h1>
+    <p>照 v3.2.1 現在的程式和資料庫畫的，2026-12-28 核對。</p>
+  </div>
+  <div class="legend" aria-label="顏色的意思">
+    <span><i class="person"></i>人</span><span><i></i>我們寫的程式</span><span><i class="ai"></i>AI 模型</span><span><i class="data"></i>存起來的資料</span>
+  </div>
+</header>
+<nav class="tabs"><div role="tablist" id="tabs"></div></nav>
+<main id="main"></main>
+
+<script>
+/* 節點 N(id, x, y, w, h, 標題, 小字, 種類, 說明, 技術名)；線 E(從, 到, 字, {a, b, via, l, d, dash, w})
+   a、b＝從哪一邊出去、進來：t 上 b 下 l 左 r 右，後面接 @座標；via＝中間轉彎的點；l＝字的位置 [x, y, 對齊]。 */
+const N = (id, x, y, w, h, t, s, k = "", d = "", m = "", o = {}) => ({ id, x, y, w, h, t, s, k, d, m, ...o });
+const E = (from, to, label, o = {}) => ({ from, to, label, ...o });
+
+const FIGS = [
+/* ---------------- 1 C4 ---------------- */
+{ key: "c4", tab: "C4 模型", q: "C4 Model：整個系統由什麼組成？一層一層往裡放大。",
+  h: "往裡放大四次：最外面只有人、我們的系統，和一家 AI 模型服務。",
+  keys: ["上一層粗框的那一塊，就是下一層放大的東西。", "第 3 層的代理有四個版本，一次只跑一個。後台選好，重新啟動才換。", "第 4 層是真正懂人的地方：AI 決定做什麼，程式負責算，交回事實。"],
+  W: 1100, H: 1290,
+  zooms: [[440, 660, 188, 270], [440, 660, 450, 540], [560, 740, 875, 940]],
+  bands: [
+    { x: 20, y: 20, w: 1060, h: 210, t: "第 1 層　系統和外面的人", s: "Context" }, { x: 20, y: 270, w: 1060, h: 230, t: "第 2 層　分成幾個程式在跑", s: "Containers" },
+    { x: 20, y: 540, w: 1060, h: 360, t: "第 3 層　後端程式裡面", s: "Components" }, { x: 20, y: 940, w: 1060, h: 330, t: "第 4 層　代理 3.2 裡面", s: "代理內部" },
+    { x: 640, y: 985, w: 420, h: 262, t: "", s: "", sub: true },
+  ],
+  nodes: [
+    N("u", 60, 70, 200, 58, "用戶", "想買筆電的人", "person", "他用平常的話說需求，看旁邊的清單跟著變。不用登入也能走完。"),
+    N("m", 60, 152, 200, 58, "管理者", "調設定、看紀錄", "person", "在後台改說明、規則、外觀，也看每一句話 AI 是怎麼想的。"),
+    N("sys", 440, 92, 220, 96, "AI 筆電選購助手", "聽懂需求，推薦筆電", "hot", "整個系統。下一層把它打開。"),
+    N("ai1", 850, 110, 190, 60, "AI 模型服務", "外面的公司提供", "ai", "唯一不在我們手上的部分。它只負責理解和表達，不負責價格、規格、名次。"),
+    N("web", 60, 325, 200, 60, "用戶端網頁", "對話＋機型清單", "", "用戶看到的畫面：左右兩欄，一邊對話、一邊清單。所有動畫也在這裡播。", "apps/web/src/user（React）"),
+    N("adm", 60, 420, 200, 60, "後台網頁", "設定、紀錄、預覽", "", "和用戶端是同一個網頁程式，網址多了 /admin。", "apps/web/src/admin"),
+    N("api", 440, 350, 220, 100, "後端程式", "事實都在這裡算", "hot", "收到一句話後，讀資料、叫 AI、算清單、存檔，全由它安排。下一層把它打開。", "apps/api（Fastify）"),
+    N("db", 850, 325, 190, 60, "資料庫", "機型、對話、設定", "data", "721 台機型、每一段對話、每一輪紀錄和後台設定都在裡面。", "PostgreSQL 16，23 張表"),
+    N("ai2", 850, 420, 190, 60, "AI 模型服務", "現在是 DeepSeek V4.1", "ai", "經過 OpenRouter 連過去。換哪家、用哪條線路，在後台「AI 模型」選。", "OpenAI 或 Anthropic 格式都能接"),
+    N("ru", 60, 595, 180, 60, "用戶接口", "送話、篩選、收藏", "", "用戶端網頁能叫的入口，約 30 個。先認出是誰，再交給主機。", "routes-user.ts"),
+    N("ra", 60, 815, 180, 60, "後台接口", "改設定、看每一輪", "", "後台能叫的入口，約 115 個，都要管理員才能進。", "routes-admin.ts 等 19 個檔案"),
+    N("turn", 310, 595, 180, 60, "一輪主機", "一句話從頭管到尾", "", "上鎖、讀設定、選代理、存檔、回傳都歸它。它不管 AI 怎麼想，所以換代理時主機不用改。", "turn.ts"),
+    N("dba", 310, 815, 180, 60, "資料存取", "讀寫資料庫", "", "資料表長什麼樣、怎麼讀寫，都寫在這裡。", "packages/db"),
+    N("old", 560, 595, 180, 60, "代理 2.0／3.0／3.1", "備用，可以切回", "off", "舊的三個版本還在。後台側欄最上面可以切，重新啟動後生效。", "schemes/index.ts"),
+    N("ag", 560, 815, 180, 60, "代理 3.2", "一個 AI 加八個工具", "hot", "現在在跑的版本。下一層把它打開。", "schemes/agent32.ts、agent32/"),
+    N("eng", 850, 595, 180, 60, "算分引擎", "篩選、加權、排名", "", "只會算，不碰資料庫也不叫 AI。同樣的輸入，永遠算出同樣的名次。", "packages/engine"),
+    N("kb", 850, 705, 180, 60, "知識庫", "名詞、軟體、常識", "", "70 條知識。同時用「意思像不像」和「字一不一樣」兩種方法找，再合起來排。", "packages/knowledge"),
+    N("nlu", 850, 815, 180, 60, "呼叫模型", "送出去、收回來", "", "唯一會連到外面 AI 的程式：管格式、逾時、錯誤，和記下花了多少 token。", "packages/nlu"),
+    N("doc", 60, 1000, 180, 84, "每次先讀的說明", "怎麼想、現在的情況、|這個人、先前的對話", "", "怎麼想的部分只有 537 字，後台可以改；其他是程式每一句現填的。", "agent32/docs.ts、situation.ts"),
+    N("think", 340, 1000, 200, 84, "AI 自己決定", "這句話做什麼、分幾步", "ai", "程式不排流程。它可以一次叫好幾個工具，看到結果再決定下一步。"),
+    N("t1", 660, 1020, 180, 42, "記住這個人", "", "", "把聽到的記成「這個人」，不是記成規格；猜的會標明是猜的。", "remember"),
+    N("t2", 860, 1020, 180, 42, "讓清單跟著動", "", "", "加條件、調在意程度、換排序。交回前五名原本和現在的數字。", "change_list"),
+    N("t3", 660, 1076, 180, 42, "看清單", "", "", "查某一台為什麼不在、次清單裡有沒有更強的。", "look_list"),
+    N("t4", 860, 1076, 180, 42, "比機型", "", "", "2 到 4 台放在一起，每一項誰最好、差多少，由程式算。", "compare"),
+    N("t5", 660, 1132, 180, 42, "找欄位", "", "", "把「吵」「燙」這種話，對到資料裡的哪一欄。", "find_columns"),
+    N("t6", 860, 1132, 180, 42, "照條件查", "", "", "查有哪些、有幾台；查到 0 台時，寫出是哪個條件擋的。", "query"),
+    N("t7", 660, 1188, 180, 42, "回覆", "", "", "文字和卡片一次交出，並留一張便條給下一句的自己。", "reply"),
+    N("t8", 860, 1188, 180, 42, "查知識", "", "", "到知識庫找條目，附出處。", "knowledge"),
+    N("chk", 340, 1179, 200, 60, "程式核對一次", "數字、名次、卡片", "", "對不上就照實報告一次，改不改由 AI 決定；再交一定送出。程式不刪它的句子。", "agent32/policy.ts"),
+    N("out", 60, 1179, 180, 60, "用戶看到回覆", "定稿才送", "person", "被報告的那一份草稿，他不會看到。"),
+  ],
+  edges: [
+    E("u", "sys", "說需求、看推薦", { a: "r@99", b: "l@122", l: [350, 90] }), E("m", "sys", "改設定、看紀錄", { a: "r@181", b: "l@160", l: [350, 200] }), E("sys", "ai1", "送問題、拿回判斷", { a: "r@140", b: "l@140", l: [755, 131], both: 1 }),
+    E("web", "api", "HTTP，一行一行送回", { a: "r@355", b: "l@385", l: [350, 346], both: 1, d: "後端邊做邊送進度，最後一行才是存好的版本。" }), E("adm", "api", "管理用的接口", { a: "r@450", b: "l@415", l: [350, 469], both: 1 }),
+    E("api", "db", "SQL", { a: "r@385", b: "l@355", l: [712, 377], both: 1 }), E("api", "ai2", "HTTPS", { a: "r@415", b: "l@450", l: [712, 433], both: 1 }),
+    E("ru", "turn", "一句話", { a: "r@625", b: "l@625", l: [275, 616] }), E("turn", "dba", "讀狀態、存檔", { a: "b@400", b: "t@400", l: [400, 740], both: 1 }), E("ra", "dba", "改設定", { a: "r@845", b: "l@845", l: [275, 836] }),
+    E("turn", "old", "可切換", { a: "r@615", b: "l@615", l: [525, 606], dash: 1 }), E("turn", "ag", "交給它", { a: "r@640", b: "l@845", via: [[525, 640], [525, 845]], l: [534, 740, "start"] }),
+    E("ag", "eng", "重算", { a: "r@845", b: "l@625", via: [[790, 845], [790, 625]], l: [820, 616] }), E("ag", "kb", "查條目", { a: "r@845", b: "l@735", via: [[790, 845], [790, 735]], l: [820, 726] }), E("ag", "nlu", "問 AI", { a: "r@845", b: "l@845", l: [820, 836] }),
+    E("doc", "think", "先讀", { a: "r@1042", b: "l@1042", l: [290, 1033] }),
+    E("think", "t1", "要用哪幾個", { a: "r@1022", b: "l@1022", to_x: 640, l: [590, 1013] }), E("t1", "think", "算好的事實", { a: "l@1062", b: "r@1062", from_x: 640, l: [590, 1080], dash: 1 }),
+    E("t7", "chk", "交出回覆", { a: "l@1209", b: "r@1209", l: [588, 1200] }), E("chk", "think", "對不上，報告一次", { a: "t@440", b: "b@440", l: [440, 1136], dash: 1 }), E("chk", "out", "沒事就送出", { a: "l@1209", b: "r@1209", l: [290, 1200] }),
+  ] },
+
+/* ---------------- 2 分層 ---------------- */
+{ key: "layers", tab: "分層架構", q: "Layered Architecture：畫面、流程、計算、資料怎麼分開？",
+  h: "分五層，上面叫下面做事；要連到外面的 AI，只有一個出口。",
+  keys: ["有些事會跳過能力層，直接找資料層：一輪主機讀設定、存檔，後台接口改設定。", "後台約 2.5 萬行，比用戶端的 1.9 萬行還大。", "左邊那一條是每一層共用的格式：一個欄位叫什麼、有哪些值，只寫在一個地方。"],
+  W: 1100, H: 730,
+  bands: [
+    { x: 120, y: 20, w: 790, h: 112, t: "畫面層", s: "看得到的" }, { x: 120, y: 164, w: 790, h: 112, t: "接口層", s: "收話和回話" }, { x: 120, y: 308, w: 790, h: 112, t: "流程層", s: "一句話怎麼走" },
+    { x: 120, y: 452, w: 790, h: 112, t: "能力層", s: "會算、會查、會問" }, { x: 120, y: 596, w: 790, h: 112, t: "資料層", s: "記得住的" },
+  ],
+  nodes: [
+    N("c", 20, 20, 80, 688, "共用格式　前後端都照這一份", "", "", "資料長什麼樣、有哪些開關、哪些卡片，全寫在這裡。前端和後端讀同一份，所以不會一邊改了、另一邊不知道。", "packages/contracts，約 1 萬行", { vert: 1 }),
+    N("w1", 270, 40, 196, 72, "用戶端", "對話＋機型清單", "", "約 1.9 萬行。只管顯示和動畫，名次和數字都是後端給的。", "apps/web/src/user"),
+    N("w2", 482, 40, 196, 72, "後台", "設定、說明、紀錄", "", "約 2.5 萬行。直接拿用戶端的元件來預覽，所以改用戶端，後台的預覽也會跟著變。", "apps/web/src/admin"),
+    N("w3", 694, 40, 196, 72, "預覽窗", "改之前先看左右對照", "", "左邊原本、右邊新的值。畫面是真的用戶端錄下來的。", "apps/web/src/preview"),
+    N("r1", 270, 184, 196, 72, "用戶接口", "送話、篩選、收藏", "", "約 30 個入口。送話那一個會一直開著，邊做邊送回。", "routes-user.ts"),
+    N("r2", 482, 184, 196, 72, "後台接口", "改設定、看紀錄", "", "約 115 個入口。改設定會記下是誰改的、改之前和之後的值。", "routes-admin.ts、*-admin.ts"),
+    N("r3", 694, 184, 196, 72, "認人和限流", "登入、訪客、擋太頻繁", "", "沒登入的人發一個訪客編號；登入後把他之前的對話併過去。", "auth.ts、@fastify/rate-limit"),
+    N("f1", 270, 328, 196, 72, "一輪主機", "上鎖、選代理、存檔", "", "一段對話同一時間只處理一句。上一句還沒好，下一句會被擋下。", "turn.ts"),
+    N("f2", 482, 328, 196, 72, "代理", "四個版本，跑其中一個", "", "決定這句話怎麼回應的部分。現在跑 3.2。", "schemes/、agent2、agent3、agent31、agent32"),
+    N("f3", 694, 328, 196, 72, "回覆卡片", "檢查，再補上真的數字", "", "AI 只說要放哪種卡、哪幾台；價格和規格由程式從機型資料補上。", "agent/cards.ts、reply-blocks.ts"),
+    N("p1", 270, 472, 196, 72, "算分引擎", "篩選、加權、排名", "", "純計算，不碰資料庫、不叫 AI。", "packages/engine，約 3,300 行"),
+    N("p2", 482, 472, 196, 72, "知識庫", "找意思相近的條目", "", "算「意思像不像」的模型裝在本機，不用連網。", "packages/knowledge"),
+    N("p3", 694, 472, 196, 72, "呼叫模型", "唯一連到 AI 的出口", "", "換一家模型，只動後台設定，不動上面任何一層。", "packages/nlu"),
+    N("ai", 970, 472, 115, 72, "AI 模型", "外面的服務", "ai", "現在是 OpenRouter 上的 DeepSeek V4.1。"),
+    N("d1", 270, 616, 196, 72, "資料存取", "讀寫資料庫的程式", "", "資料表的樣子和升級步驟都在這裡，到現在升級過 22 次。", "packages/db、migrations/"),
+    N("d2", 482, 616, 196, 72, "資料庫", "23 張表", "data", "關掉程式也不會不見的東西。", "PostgreSQL 16＋pgvector"),
+    N("d3", 694, 616, 196, 72, "記憶體裡的型錄", "721 台，開機時載入", "data", "每一句都要把全部機型算一遍，所以先放在記憶體，不用每次讀資料庫。", "context.ts：buildCatalog"),
+  ],
+  edges: [
+    ...[[132, "HTTP 請求", "邊做邊送回"], [276, "交給主機", "這一輪的結果"], [420, "叫它算、叫它查", "算好的事實"], [564, "讀資料", "機型、條目"]].flatMap(([y, a, b], i) => [
+      E(["w1", "r1", "f1", "p1"][i], ["r1", "f1", "p1", "d1"][i], a, { pts: [[500, y + 1], [500, y + 30]], l: [490, y + 20, "end"], quiet: 1 }), E(["r1", "f1", "p1", "d1"][i], ["w1", "r1", "f1", "p1"][i], b, { pts: [[580, y + 31], [580, y + 2]], l: [590, y + 20, "start"], dash: 1, quiet: 1 })]),
+    E("p3", "ai", "", { a: "r@508", b: "l@508", d: "整個系統只有這一條線連到外面的 AI。", both: 1 }),
+    E("f1", "d2", "讀設定、存檔", { pts: [[910, 364], [934, 364], [934, 652], [912, 652]], l: [942, 600, "start"], d: "一輪做完，主機把對話、訊息、這一輪、模型呼叫、用戶操作一次寫進去；中間失敗就全部不寫。" }),
+  ] },
+
+/* ---------------- 3 資料流 ---------------- */
+{ key: "flow", tab: "資料流", q: "Data Flow Diagram：資料從哪來、經過什麼處理、到哪去？",
+  h: "AI 決定的是條件和在意程度；誰排第一名，是程式算出來的。",
+  keys: ["上排：機型資料怎麼進來。中間兩排：一句話怎麼變成推薦。下排：存起來的東西。", "每一句都重新算全部機型，不是在上一次的結果裡再挑。", "所以推薦不準時有兩個地方要看：AI 聽錯了（藍色），或加權規則不合理（白色）。"],
+  W: 1100, H: 730, bands: [],
+  nodes: [
+    N("a1", 30, 40, 150, 74, "Excel 機型表", "721 台", "data", "機型資料的來源，由管理者提供；後台也能一台一台改。"),
+    N("a2", 245, 40, 150, 74, "整理、檢查", "缺值、重複的款", "", "轉成固定的欄位，檢查有沒有缺價格、同一款重複。", "data/convert-last2.py、db/health.ts"),
+    N("a3", 460, 40, 150, 74, "機型表", "一欄一個規格", "data", "資料庫裡每台約 300 欄。這裡是機型的唯一來源。", "laptops"),
+    N("a4", 675, 40, 150, 74, "換算分數", "每項變成 0～100", "", "公斤、小時、分貝不能直接相加，所以先換成同一把尺。後台按「換算」才重算。", "engine/weight2.ts → laptop_std_scores"),
+    N("a5", 890, 40, 150, 74, "記憶體型錄", "規格＋分數", "data", "開機時載入。在後台改了機型會重新載入。", "context.ts：Catalog"),
+    N("b1", 30, 230, 150, 74, "用戶", "說一句話", "person", "例如「想要輕一點，預算三萬五」。"),
+    N("b2", 245, 230, 150, 74, "AI 聽懂", "他每天怎麼用電腦", "ai", "判斷哪些是一定要的條件，哪些只是比較在意。這一步是 AI 決定的。", "remember、change_list"),
+    N("b3", 460, 230, 150, 74, "條件＋在意程度", "六項加起來 100", "data", "條件會把機型移走；在意程度只改變誰排前面。用戶也能自己拖、自己鎖。", "conversations.state：profile、weights"),
+    N("b4", 675, 230, 150, 74, "篩選", "每台過不過得了", "", "一條一條比。沒過的不會刪掉，放到次清單，並寫明是哪一條沒過。", "engine/filter.ts"),
+    N("b5", 890, 230, 150, 74, "加權排名", "六項分數 × 在意程度", "", "加出來叫「產品力」，不含價格。照它從高排到低。", "engine/rank.ts"),
+    N("c5", 890, 420, 150, 74, "主清單、次清單", "符合的、不符合的", "data", "用戶在旁邊看到的就是這兩份。"),
+    N("c4", 675, 420, 150, 74, "AI 寫回覆", "挑幾台、說為什麼", "ai", "從算好的清單裡挑，講出每一台解決了他說的哪件事。"),
+    N("c3", 460, 420, 150, 74, "程式核對", "數字、名次對不對", "", "回覆裡寫的數字和查到的比一遍。「都是、最便宜」這種概括的話，現在還抓不到。", "agent32/policy.ts"),
+    N("c2", 245, 420, 150, 74, "回覆＋卡片＋清單", "送到畫面", "", "文字是 AI 寫的，卡片上的價格和規格是程式補的。"),
+    N("d2", 245, 616, 150, 74, "對話與紀錄", "每一輪都留底", "data", "存下這一輪的條件、權重、前五名和當時的設定，之後可以原樣重播。", "conversations、messages、runs、llm_calls"),
+    N("d4", 675, 616, 150, 74, "知識庫", "70 條名詞與軟體", "data", "他問名詞、問某套軟體跑不跑得動時才查。", "knowledge、knowledge_vectors"),
+    N("d5", 890, 616, 150, 74, "設定與說明", "後台隨時能改", "data", "475 個開關、加權規則、給 AI 的說明。每一句話開始時現讀，改了下一句就生效；代理版本例外，要重新啟動。", "settings、prompts"),
+  ],
+  edges: [
+    E("a1", "a2", "匯入", { a: "r@77", b: "l@77", l: [212, 68] }), E("a2", "a3", "寫進去", { a: "r@77", b: "l@77", l: [427, 68] }), E("a3", "a4", "讀出來", { a: "r@77", b: "l@77", l: [642, 68] }), E("a4", "a5", "載入", { a: "r@77", b: "l@77", l: [857, 68] }),
+    E("a5", "b4", "全部機型的規格和分數", { a: "b@965", b: "t@750", via: [[965, 172], [750, 172]], l: [857, 163] }),
+    E("b1", "b2", "一句話", { a: "r@255", b: "l@255", l: [212, 246] }), E("b2", "b3", "記下來", { a: "r@267", b: "l@267", l: [427, 258] }), E("b3", "b4", "條件", { a: "r@267", b: "l@267", l: [642, 258] }), E("b4", "b5", "過關的", { a: "r@267", b: "l@267", l: [857, 258] }),
+    E("b3", "b5", "在意程度", { a: "b@535", b: "b@930", via: [[535, 345], [930, 345]], l: [732, 336] }), E("b5", "c5", "排好的", { a: "b@1000", b: "t@1000", l: [1008, 370, "start"] }),
+    E("c5", "c4", "前幾名", { a: "l@457", b: "r@457", l: [857, 448] }), E("c4", "c3", "草稿", { a: "l@457", b: "r@457", l: [642, 448] }), E("c3", "c2", "定稿", { a: "l@457", b: "r@457", l: [427, 448] }),
+    E("c3", "c4", "對不上，報告一次", { a: "b@560", b: "b@715", via: [[560, 530], [715, 530]], l: [637, 549], dash: 1 }), E("c2", "b1", "他看到的", { a: "l@457", b: "b@105", via: [[105, 457]], l: [160, 448] }),
+    E("c2", "d2", "存檔", { a: "b@320", b: "t@320", l: [328, 560, "start"] }), E("d2", "b2", "下一句接著用", { a: "l@653", b: "l@285", via: [[212, 653], [212, 285]], l: [203, 580, "end"], dash: 1 }),
+    E("d4", "c4", "查到的條目", { a: "t@775", b: "b@775", l: [783, 575, "start"] }), E("d5", "b5", "規則、開關", { a: "r@653", b: "r@267", via: [[1072, 653], [1072, 267]], l: [1064, 560, "end"] }),
+  ] },
+
+/* ---------------- 4 時序（另外產生） ---------------- */
+{ key: "seq", tab: "時序", q: "Sequence Diagram：送出一句話之後，誰先叫誰？",
+  h: "AI 平均想 4.5 次才交回覆；程式核對過，用戶才看得到。",
+  keys: ["從上往下讀就是時間順序。實線是「去做」，虛線是「交回來」。", "框起來的那一段會重複，次數由 AI 自己定。", "實測 6 句平均 12.6 秒，九成以上的時間在等 AI 模型。"],
+  seq: {
+    lanes: [["用戶", "", "person", "說話的人。"], ["用戶端網頁", "", "", "收到什麼就先畫什麼，不用等整句做完。"], ["一輪主機", "", "", "從收到到存檔，負責整輪。"], ["代理 3.2", "", "", "把說明和工具準備好、幫 AI 跑工具、核對回覆的程式。"], ["AI 模型", "", "ai", "決定做什麼、寫回覆。"], ["工具", "", "", "算分引擎、機型查詢、知識庫，共八個工具。"], ["資料庫", "", "data", "對話、設定、紀錄。"]],
+    steps: [
+      [0, 1, "打一句話", "按下送出，畫面先把他的話放上去。"], [1, 2, "送出，連線不關", "連線一直開著，後端有進度就送一行。", "POST /api/conversations/:id/messages/stream"], [2, 6, "讀設定、這段對話、最近的操作", "每一句都現讀設定，所以後台改了，下一句就生效。"], [2, 3, "交給代理", "主機把「能用什麼」交給代理，AI 怎麼想它不管。", "scheme.run(sc)"], [3, 5, "先算一次現在的清單", "讓 AI 一開始就看得到旁邊清單現在的樣子。"],
+      "loop",
+      [3, 4, "說明＋情況＋對話", "AI 沒有記憶，所以每次都要把整份情況重新給它。"], [4, 3, "要用哪幾個工具", "可以一次叫好幾個。", "", 1], [3, 1, "「正在查…」", "進度行寫出它正在做的事。"], [3, 5, "去做：改清單、查資料", "真正動手的是程式，不是 AI。"], [5, 3, "算好的事實", "例如前五名續航從幾小時變幾小時。AI 看了再決定下一步。", "", 1],
+      "end",
+      [2, 4, "同時：挑卡片上要顯示的規格", "清單排好就開始，和寫回覆同時進行，不擋回覆；來不及就先用上一次的。", "card-specs.ts"],
+      [4, 3, "交出回覆", "文字和卡片一次交。", "reply", 1], [3, 3, "程式核對；對不上就報告一次，再交一定送出", "只報告、不攔。改不改由 AI 決定。", "agent32/policy.ts"], [3, 1, "定稿：清單、文字、卡片", "先送旁邊清單要怎麼變，再送文字和卡片。"], [3, 2, "這句話的結果", "", "", 1], [2, 6, "一次寫進 5 張表", "對話、訊息、這一輪、模型呼叫、用戶操作。其中一張失敗，就全部不寫。"], [2, 1, "存好的版本", "畫面最後以這一份為準。", "done", 1], [1, 0, "清單重排、打字", "動畫都在網頁上播，後端只說「從哪裡變到哪裡」。"],
+    ] } },
+
+/* ---------------- 5 依賴 ---------------- */
+{ key: "deps", tab: "依賴", q: "Dependency Graph：模組誰靠誰？改一個會動到誰？",
+  h: "六個模組都靠同一份共用格式；3.2 還借著 3.0 的程式，所以 3.0 現在不能直接刪。",
+  keys: ["箭頭指向「被靠的那一個」。數字是有幾個檔案用到它，線越粗越多。", "網頁只靠共用格式，不碰算分和資料庫。所以算法重寫時，只要交出來的格式沒變，網頁就不用動。", "想刪 3.0，要先把 3.2 用到的零件搬出來。"],
+  W: 1100, H: 860,
+  bands: [{ x: 14, y: 14, w: 1072, h: 520, t: "", s: "" }, { x: 14, y: 556, w: 1072, h: 290, t: "放大後端：四個代理互相借程式", s: "" }],
+  nodes: [
+    N("web", 40, 50, 180, 70, "網頁", "用戶端＋後台＋預覽窗", "", "約 5 萬行，是最大的一塊。只認共用格式，其他都透過接口問後端。", "apps/web"),
+    N("api", 290, 50, 770, 70, "後端", "把下面四個組起來用", "", "約 2.4 萬行。唯一用到全部模組的地方。", "apps/api"),
+    N("nlu", 290, 240, 150, 76, "呼叫模型", "約 1,200 行", "", "最獨立的一塊：只靠共用格式。", "packages/nlu"),
+    N("eng", 520, 240, 150, 76, "算分引擎", "約 3,300 行", "hot", "被後端 43 個檔案用到。改算法前最該先跑它的測試（1,239 題）。", "packages/engine"),
+    N("dba", 720, 240, 150, 76, "資料存取", "約 1,400 行", "", "換算分數、檢查機型時要用到引擎。", "packages/db"),
+    N("kb", 920, 240, 140, 76, "知識庫", "約 600 行", "", "條目存在資料庫，所以靠資料存取。", "packages/knowledge"),
+    N("c", 40, 430, 1020, 70, "共用格式", "約 1 萬行；它不靠任何人，所有人都靠它", "hot", "改這裡，前端和後端會一起動到；好處是型別檢查會馬上指出哪裡沒跟上。", "packages/contracts"),
+    N("g32", 40, 680, 150, 70, "代理 3.2", "現在在跑", "hot", "自己只有約 1,800 行，因為主機、核對、查詢都借 3.0 的。", "agent32/"),
+    N("g31", 250, 680, 150, 70, "代理 3.1", "備用", "off", "", "agent31/"),
+    N("g30", 460, 680, 150, 70, "代理 3.0", "備用，但零件有人用", "off", "3.1 和 3.2 都建在它上面。名字像舊版，其實是底座。", "agent3/，約 5,000 行"),
+    N("g20", 670, 680, 150, 70, "代理 2.0", "備用", "off", "", "agent2/"),
+    N("g0", 910, 680, 150, 70, "代理共用零件", "卡片、清單工具", "", "四個版本都在用：做卡片、改清單、回覆分段送出。", "agent/，約 3,000 行"),
+  ],
+  edges: [
+    E("web", "c", "214 個檔案", { a: "b@130", b: "t@130", l: [142, 285, "start"], w: 9 }), E("api", "c", "115", { a: "b@480", b: "t@480", l: [490, 370, "start"], w: 6.6 }),
+    E("api", "nlu", "24", { a: "b@365", b: "t@365", l: [375, 185, "start"], w: 3.2 }), E("api", "eng", "43", { a: "b@595", b: "t@595", l: [605, 185, "start"], w: 4.4 }), E("api", "dba", "34", { a: "b@795", b: "t@795", l: [805, 185, "start"], w: 3.8 }), E("api", "kb", "5", { a: "b@990", b: "t@990", l: [1000, 185, "start"], w: 1.8 }),
+    E("nlu", "c", "3", { a: "b@365", b: "t@365", l: [375, 370, "start"], w: 1.6 }), E("eng", "c", "21", { a: "b@595", b: "t@595", l: [605, 370, "start"], w: 3 }), E("dba", "c", "5", { a: "b@795", b: "t@795", l: [805, 370, "start"], w: 1.8 }), E("kb", "c", "6", { a: "b@990", b: "t@990", l: [1000, 370, "start"], w: 1.8 }),
+    E("dba", "eng", "3", { a: "l@278", b: "r@278", l: [698, 268], w: 1.6 }), E("kb", "dba", "1", { a: "l@278", b: "r@278", l: [898, 268], w: 1.4 }),
+    E("g32", "g30", "17 個檔案", { a: "t@115", b: "t@515", via: [[115, 632], [515, 632]], l: [315, 623], w: 3.4, d: "3.2 有 17 個檔案直接用到 3.0 的程式：整輪怎麼跑、數字核對、機型查詢。" }), E("g30", "g0", "16", { a: "t@555", b: "t@985", via: [[555, 632], [985, 632]], l: [770, 623], w: 3.2 }),
+    E("g32", "g31", "4", { a: "r@715", b: "l@715", l: [222, 705], w: 1.7 }), E("g31", "g30", "6", { a: "r@715", b: "l@715", l: [432, 705], w: 1.9 }), E("g30", "g20", "5", { a: "r@715", b: "l@715", l: [642, 705], w: 1.8 }), E("g20", "g0", "5", { a: "r@715", b: "l@715", l: [866, 705], w: 1.8 }),
+    E("g31", "g0", "4", { a: "b@325", b: "b@960", via: [[325, 782], [960, 782]], l: [640, 774], w: 1.7 }), E("g32", "g0", "7", { a: "b@115", b: "b@1010", via: [[115, 818], [1010, 818]], l: [560, 810], w: 2 }),
+  ] },
+
+/* ---------------- 6 部署 ---------------- */
+{ key: "deploy", tab: "部署", q: "Deployment Diagram：每個服務跑在哪裡、怎麼互相連？",
+  h: "除了 AI 模型，全部跑在這一台 Mac 上；Mac 關機，系統就停。",
+  keys: ["後端和資料庫只收這台 Mac 自己的連線，外面碰不到。", "手機、iPad 要在同一個 Wi‑Fi，才連得到網頁。", "現在用的是開發模式：改程式會馬上生效，但不適合直接給外面的人用。"],
+  W: 1100, H: 620,
+  bands: [{ x: 24, y: 20, w: 730, h: 580, t: "這台 Mac", s: "雙擊「啟動系統」一次全開" }, { x: 800, y: 20, w: 276, h: 160, t: "同一個 Wi‑Fi", s: "" , dash: 1 }, { x: 800, y: 330, w: 276, h: 170, t: "網路上", s: "", dash: 1 }],
+  nodes: [
+    N("br", 60, 85, 190, 76, "瀏覽器", "用戶端、後台", "", "打開 localhost:5173 是用戶端，後面加 /admin 是後台。"),
+    N("vite", 440, 85, 220, 76, "網頁伺服器", "埠 5173", "", "送出網頁、機型照片；看到 /api 開頭的請求，就轉給後端。所以外面只要連一個埠。", "Vite，apps/web/vite.config.ts"),
+    N("pad", 833, 85, 210, 72, "手機、iPad", "用 Mac 的網址打開", "", "網頁伺服器對區域網路開放，所以同一個 Wi‑Fi 就能測。"),
+    N("api", 440, 270, 220, 86, "後端程式", "埠 3100，只收本機", "hot", "只有一個程式在跑。機型型錄和「這段對話正在處理」都記在它的記憶體裡，所以現在不能同時開兩個來分擔。", "Node.js（tsx watch），apps/api"),
+    N("pg", 440, 480, 220, 84, "資料庫", "埠 5432，只收本機", "data", "和版本資料夾分開。所以換一版程式，對話和設定都還在。", "PostgreSQL 16＋pgvector，Homebrew"),
+    N("cr", 60, 270, 190, 86, "看不見的 Chrome", "錄後台的預覽影片", "", "後台按「預覽」時，後端開一個隱藏的 Chrome，把左右兩邊的畫面錄下來再比。", "playwright-core，apps/api/src/preview"),
+    N("vec", 60, 480, 190, 84, "向量模型檔", "算意思像不像", "data", "下載一次後就不用連網。放在版本資料夾外面，所有版本共用。", "模型快取/Xenova/bge-m3"),
+    N("ai", 833, 385, 210, 86, "AI 模型服務", "OpenRouter、DeepSeek V4.1", "ai", "現在只啟用一條線路。它斷線時，用戶會看到連線失敗的說明，清單和篩選照樣能用。"),
+  ],
+  edges: [
+    E("br", "vite", "HTTP", { a: "r@123", b: "l@123", l: [345, 114], both: 1 }), E("pad", "vite", "HTTP", { a: "l@123", b: "r@123", l: [726, 114], both: 1 }), E("vite", "api", "/api 開頭的轉過去", { a: "b@570", b: "t@570", l: [580, 220, "start"], both: 1 }),
+    E("api", "pg", "SQL", { a: "b@550", b: "t@550", l: [560, 422, "start"], both: 1 }), E("api", "ai", "HTTPS", { a: "r@313", b: "l@428", via: [[778, 313], [778, 428]], l: [712, 304], both: 1, d: "唯一離開這台 Mac 的資料：說明、對話和機型數字，會送到模型服務。" }),
+    E("api", "cr", "叫它錄", { a: "l@300", b: "r@300", l: [345, 291] }), E("cr", "vite", "打開預覽畫面", { a: "t@155", b: "b@490", via: [[155, 212], [490, 212]], l: [320, 203] }), E("vec", "api", "載入後端裡面跑", { a: "r@522", b: "l@335", via: [[345, 522], [345, 335]], l: [337, 440, "end"] }),
+  ] },
+
+/* ---------------- 7 ER ---------------- */
+{ key: "er", tab: "資料表", q: "ER Diagram：23 張表之間有什麼關係？",
+  h: "對話是中心：一段對話底下，掛著訊息、每一輪和用戶的操作。",
+  keys: ["實線：資料庫自己會管。刪掉一段對話，底下的訊息和每一輪會一起刪。共 8 條。", "虛線：只有程式知道。資料庫不會擋，也不會一起刪。畫出 10 條。", "「術語表」和「待處理」現在沒有程式在用，是舊方案留下的。"],
+  W: 1100, H: 990,
+  bands: [{ x: 6, y: 14, w: 1088, h: 566, t: "", s: "" }, { x: 6, y: 598, w: 1088, h: 380, t: "各自獨立、不連到對話的表", s: "" }],
+  nodes: [
+    N("users", 40, 50, 190, 84, "帳號", "一列＝一個人", "data", "一般用戶和管理員都在這裡。密碼只存加密後的樣子。", "users"),
+    N("sessions", 40, 190, 190, 84, "登入狀態", "一列＝一次登入", "data", "只存登入憑證的雜湊，資料庫外洩也拿不到能用的登入。", "sessions"),
+    N("audit", 40, 330, 190, 84, "後台修改紀錄", "一列＝改一次設定", "data", "誰改了什麼、改之前和之後的值。", "audit_log"),
+    N("conv", 305, 50, 190, 84, "對話", "一列＝一段對話", "data hot", "條件、在意程度、AI 對這個人的認識，全存在「狀態」這一欄，所以重新整理也接得下去。", "conversations"),
+    N("fav", 305, 330, 190, 84, "收藏", "一列＝誰收藏了哪台", "data", "跨對話共用。會記下收藏當時他在找什麼。", "favorites"),
+    N("lap", 305, 470, 190, 84, "機型", "一列＝一台，約 300 欄", "data hot", "721 台，其中 1 台隱藏。", "laptops"),
+    N("msg", 575, 50, 190, 84, "訊息", "一列＝一則話", "data", "用戶和系統說的話，系統的還附著卡片。", "messages"),
+    N("runs", 575, 190, 190, 84, "每一輪", "一列＝處理一句話", "data hot", "這一輪的前五名、權重、當時的設定、AI 每一步。後台的重播和節點圖都靠它。", "runs"),
+    N("ev", 575, 330, 190, 84, "用戶操作", "一列＝按了一下", "data", "調權重、不考慮這台、看詳情。機型刪了，這筆紀錄仍保留，所以另外存了機型名稱。", "user_events"),
+    N("std", 575, 470, 190, 84, "換算好的分數", "一列＝一台的一項", "data", "每台每一項換成 0～100 的結果。每次換算整批換掉。", "laptop_std_scores"),
+    N("fb", 870, 50, 190, 84, "回饋", "一列＝對一輪的評價", "data", "有沒有幫助、原因。", "feedback"),
+    N("llm", 870, 190, 190, 84, "模型呼叫", "一列＝問 AI 一次", "data", "花幾秒、用多少 token、送出去和收回來的全文。刪了對話，這裡不會跟著刪。", "llm_calls"),
+    N("prov", 870, 330, 190, 84, "模型設定", "一列＝一個可用的模型", "data", "金鑰加密後才存。", "model_providers"),
+    N("stdr", 870, 470, 190, 84, "換算紀錄", "一列＝按一次換算", "data", "記下當時的算法和有幾台，用來判斷分數過期沒有。", "std_score_runs"),
+    N("kb", 40, 640, 190, 84, "知識條目", "一列＝一條知識", "data", "70 條，每條幾十個字。", "knowledge"),
+    N("kbv", 305, 640, 190, 84, "知識的向量", "一列＝一條的「意思」", "data", "把一條知識變成 1,024 個數字，用來找意思相近的。", "knowledge_vectors"),
+    N("int", 575, 640, 190, 84, "意圖類別", "一列＝一種來意", "data", "代理 2.0 用的。被合併的類別會指向合併後的那一個。", "agent2_intents"),
+    N("pr", 870, 640, 190, 84, "給 AI 的說明", "一列＝一份的一個版本", "data", "後台改一次就多一版，隨時能切回舊的。", "prompts"),
+    N("set", 40, 760, 190, 84, "全部設定", "一列＝一組設定", "data", "開關、門檻、加權規則、外觀、現在跑哪個代理。", "settings"),
+    N("sw", 305, 760, 190, 84, "軟體庫", "一列＝一套軟體", "data", "50 套軟體的最低和建議配置。", "software"),
+    N("pc", 575, 760, 190, 84, "首頁與追問卡", "一列＝一張卡", "data", "首頁上可以直接點的題目，和追問用的卡片，後台可以改。", "prompt_cards"),
+    N("term", 40, 880, 190, 84, "術語表", "現在沒有程式用", "off", "舊方案用的，v2.0.0 之後沒有程式讀它；資料保留著。", "terms"),
+    N("pend", 305, 880, 190, 84, "待處理", "現在沒有程式用", "off", "同上，舊方案留下的。", "pending_items"),
+  ],
+  er: true,
+  edges: [
+    E("sessions", "users", "", { a: "t@135", b: "b@135", r: "一個帳號可以有很多次登入。" }), E("audit", "users", "", { a: "l@372", b: "l@92", via: [[14, 372], [14, 92]], dash: 1, r: "一個管理員改過很多次設定。" }),
+    E("conv", "users", "", { a: "l@78", b: "r@78", dash: 1, r: "一個人有很多段對話。擁有者那一欄可能是帳號，也可能是訪客，所以資料庫沒辦法幫忙管。" }), E("fav", "users", "", { a: "l@372", b: "r@110", via: [[268, 372], [268, 110]], dash: 1, r: "一個人收藏很多台，訪客也可以。" }),
+    E("fav", "conv", "", { a: "t@400", b: "b@400", dash: 1, r: "記下是在哪段對話裡收藏的。" }), E("fav", "lap", "", { a: "b@400", b: "t@400", r: "一台可以被很多人收藏。刪掉機型，收藏一起刪。" }),
+    E("msg", "conv", "", { a: "l@78", b: "r@78", r: "一段對話有很多則訊息。" }), E("runs", "conv", "", { a: "l@232", b: "r@110", via: [[536, 232], [536, 110]], r: "一段對話有很多輪。" }), E("ev", "conv", "", { a: "l@372", b: "r@110", via: [[536, 372], [536, 110]], r: "一段對話裡有很多次操作。" }),
+    E("msg", "runs", "", { a: "b@670", b: "t@670", dash: 1, r: "一輪會產生他說的和系統回的兩則訊息。" }), E("fb", "runs", "", { a: "l@92", b: "r@215", via: [[818, 92], [818, 215]], one: 1, r: "一輪最多一個回饋。" }), E("llm", "runs", "", { a: "l@245", b: "r@245", dash: 1, r: "一輪會問 AI 好幾次。" }),
+    E("llm", "prov", "", { a: "b@965", b: "t@965", dash: 1, r: "記下是哪個模型回答的。" }), E("ev", "lap", "", { a: "b@670", b: "t@450", via: [[670, 442], [450, 442]], dash: 1, r: "故意不讓資料庫管：機型刪了，操作紀錄還要留著。" }),
+    E("std", "lap", "", { a: "l@512", b: "r@512", dash: 1, r: "一台有很多項分數。換機型資料時分數先留著，等重新換算。" }), E("std", "stdr", "", { a: "r@512", b: "l@512", dash: 1, r: "這批分數是哪一次換算出來的。" }),
+    E("kbv", "kb", "", { a: "l@682", b: "r@682", r: "一條知識對一個向量模型有一組數字。" }), E("int", "int", "", { a: "r@665", b: "r@700", via: [[800, 665], [800, 700]], r: "被合併的類別，指向合併後的類別。" }),
+  ] },
+
+/* ---------------- 8 arc42 ---------------- */
+{ key: "arc", tab: "arc42 總覽", q: "arc42：一份架構說明書該回答的 12 個問題。",
+  h: "前七張圖回答「長什麼樣」；這一頁補上「為什麼這樣做」和「哪裡有風險」。", arc: true },
+];
+
+const ARC = `<div class="arc">
+<section><h3>1　目標<small>Goals</small></h3><p>用最合理的方式，推薦最適合這個人的筆電，而且讓他覺得系統懂他。</p></section>
+<section><h3>2　限制<small>Constraints</small></h3><p>只在一台 Mac 上跑；介面用繁體中文（台灣用語）；事實由程式決定，AI 只負責理解和表達。</p></section>
+<section><h3>3　和外面的關係<small>Context</small></h3><p>外面只有兩種人和一家 AI 模型服務。</p><div class="go"><button data-go="c4">看 C4 第 1 層</button></div></section>
+<section><h3>4　解法的主軸<small>Strategy</small></h3><p>一個 AI 做主。一種能力一個模組。事實歸程式，意思歸 AI。程式只報告，不攔。先懂人，再談機器。</p></section>
+<section><h3>5　由什麼組成<small>Building Blocks</small></h3><p>七個模組：網頁、後端、共用格式、算分引擎、資料存取、知識庫、呼叫模型。</p><div class="go"><button data-go="c4">C4 模型</button><button data-go="layers">分層架構</button><button data-go="deps">依賴</button><button data-go="er">資料表</button></div></section>
+<section><h3>6　跑起來怎樣<small>Runtime</small></h3><p>一句話進來，AI 邊查邊想，程式核對過才送出，最後一次存檔。</p><div class="go"><button data-go="seq">時序</button><button data-go="flow">資料流</button></div></section>
+<section><h3>7　跑在哪裡<small>Deployment</small></h3><p>網頁、後端、資料庫都在同一台 Mac。</p><div class="go"><button data-go="deploy">部署</button></div></section>
+<section class="two"><h3>8　到處都一樣的做法<small>Crosscutting</small></h3><ul>
+<li><b>開關：</b>用戶看得出差別的做法都能切，現在 475 個。</li>
+<li><b>留底：</b>每一輪存下當時的清單和設定，之後能原樣重播。</li>
+<li><b>說明有版本：</b>給 AI 的文字放在資料庫，後台能改、能切回舊版。</li>
+<li><b>金鑰：</b>加密後才存，呼叫模型的那一刻才解開。</li></ul></section>
+<section class="wide"><h3>9　重要決定<small>Decisions</small></h3><ul>
+<li><b>機型一欄一欄存（v1.0.41）：</b>原本整包塞在一格，不好查，也不好改。</li>
+<li><b>分主、次兩份清單（v1.0.53）：</b>不符合的不刪掉，並寫明原因，他才看得懂少了誰。</li>
+<li><b>流程方案只留一個（v2.0.0）：</b>舊方案全部刪掉，改由 AI 自己決定步驟。</li>
+<li><b>權重換新算法（v2.0.5）：</b>先把每一項換成 0～100，再加權。</li>
+<li><b>權重七項變六項（v2.1.30）：</b>拿掉「擴充」，接口改用條件來篩。</li>
+<li><b>代理可以切換（v3.0.0）：</b>新舊並存，不滿意隨時切回。</li>
+<li><b>三個 AI 變一個（v3.2.0）：</b>3.x 限制太多、太慢，所以拿掉審稿和查資料的助手。</li>
+<li><b>每一版一個資料夾：</b>舊版原封不動，打開就能跑；代價是要自己管哪一版是新的。</li></ul></section>
+<section><h3>10　品質要求<small>Quality</small></h3><ul>
+<li><b>品質第一，速度也算：</b>3.2 實測 6 句，平均 12.6 秒。</li>
+<li><b>都有自動測試：</b>網頁 4,146 題、後端 2,629 題、算分引擎 1,239 題。</li></ul></section>
+<section class="two"><h3>11　風險和欠債<small>Risks</small></h3><ul>
+<li><b>概括的話會說錯：</b>「都是、全是、最便宜」，實測 3 句裡錯 3 處，程式核對抓不到。</li>
+<li><b>3.2 還沒驗收完：</b>20 句劇本只用真模型跑了 3 句。</li>
+<li><b>只啟用一條模型線路：</b>它斷了，就沒有回覆。</li>
+<li><b>還不能給很多人用：</b>用開發模式跑，狀態又放在單一程式的記憶體裡。</li>
+<li><b>舊東西沒清：</b>3.0 是 3.2 的底座、兩張表沒人用、4 題測試和 1 個型別檢查一直是紅的。</li></ul></section>
+<section class="wide"><h3>12　名詞<small>Glossary</small></h3><ul>
+<li><b>代理：</b>決定一句話怎麼回應的那一套（說明＋工具＋AI）。</li>
+<li><b>一輪：</b>從他送出一句話，到系統存檔為止。</li>
+<li><b>條件：</b>不符合就移走，例如預算、重量上限。</li>
+<li><b>在意程度（權重）：</b>六項加起來 100，只影響誰排前面。</li>
+<li><b>產品力：</b>六項分數照在意程度加起來，不含價格。</li>
+<li><b>主清單、次清單：</b>符合的和不符合的；用戶畫面上叫「符合你的需求」「不符合需求」。</li></ul></section>
+</div>`;
+
+/* ---------------- 畫圖 ---------------- */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const at = (n, spec, x) => { const [side, v] = [spec[0], +spec.slice(2)]; return side === "l" ? [x ?? n.x, v] : side === "r" ? [x ?? n.x + n.w, v] : side === "t" ? [v, n.y] : [v, n.y + n.h]; };
+function route(e, byId) {
+  if (e.pts) return e.pts;
+  const p = at(byId[e.from], e.a, e.from_x), q = at(byId[e.to], e.b, e.to_x);
+  if (e.via) return [p, ...e.via, q];
+  if (p[0] === q[0] || p[1] === q[1]) return [p, q];
+  const mx = (p[0] + q[0]) / 2; return [p, [mx, p[1]], [mx, q[1]], q];
+}
+function rounded(pts, r = 9) {
+  let d = `M${pts[0]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], cut = (u) => { const L = Math.hypot(u[0] - b[0], u[1] - b[1]) || 1, k = Math.min(r, L / 2) / L; return [b[0] + (u[0] - b[0]) * k, b[1] + (u[1] - b[1]) * k]; };
+    d += `L${cut(a)}Q${b} ${cut(c)}`;
+  }
+  return d + `L${pts[pts.length - 1]}`;
+}
+const defs = (k) => `<defs>${["", "-r"].map((s) => `<marker id="ar${s}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="${s ? "auto-start-reverse" : "auto"}"><path d="M0 0.5 10 5 0 9.5z" fill="#454C5D"/></marker>`).join("")}<marker id="ar-big-${k}" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" fill="#454C5D"/></marker></defs>`;
+const inBand = (f, x, y) => (f.bands || []).some((b) => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h);
+
+function nodeSvg(n, i, er) {
+  const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
+  let t;
+  if (n.vert) t = `<text class="t" x="${cx}" y="${cy}" text-anchor="middle" style="writing-mode:vertical-rl;letter-spacing:4px" dominant-baseline="central">${esc(n.t)}</text>`;
+  else {
+    const rows = [["t", n.t], ...(er ? [["m", n.m]] : []), ...(n.s ? n.s.split("|").map((s) => ["s", s]) : [])], top = cy - ((rows.length - 1) * 20) / 2 + 5;
+    t = rows.map(([c, s], k) => `<text class="${c}" x="${cx}" y="${top + k * 20}" text-anchor="middle">${esc(s)}</text>`).join("");
+  }
+  return `<g class="n ${n.k}" tabindex="0" role="button" aria-label="${esc(n.t)}" data-n="${i}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12"/>${t}</g>`;
+}
+function edgeSvg(f, e, i, byId) {
+  const pts = route(e, byId).map((p) => [...p]), l = e.l, big = e.w >= 3;
+  if (big) { const q = pts[pts.length - 1], p = pts[pts.length - 2], L = Math.hypot(q[0] - p[0], q[1] - p[1]); q[0] -= (q[0] - p[0]) / L * 15; q[1] -= (q[1] - p[1]) / L * 15; } // 粗線：線先收短，箭頭才看得到
+  const d = rounded(pts);
+  let ends = "";
+  if (f.er) { // 兩端寫「多」「1」
+    const mark = (p, q, s) => { const h = p[1] === q[1], g = h ? Math.sign(q[0] - p[0]) : Math.sign(q[1] - p[1]); return `<text x="${p[0] + (h ? g * 15 : 10)}" y="${p[1] + (h ? -6 : g > 0 ? 18 : -9)}" text-anchor="middle">${s}</text>`; };
+    ends = mark(pts[0], pts[1], e.one ? "1" : "多") + mark(pts[pts.length - 1], pts[pts.length - 2], "1");
+  }
+  const w = e.w ? ` style="stroke-width:${e.w}"` : "";
+  return `<g class="e${e.dash ? " dash" : ""}${l && inBand(f, l[0], l[1]) || (f.er && inBand(f, ...pts[0].map((v) => v + 1))) ? " inband" : ""}" data-e="${i}"><path class="hit" d="${d}"/><path class="l" d="${d}"${w} ${f.er ? "" : `marker-end="url(#ar${big ? "-big" : ""}-${f.key})"`} ${e.both ? `marker-start="url(#ar-r-${f.key})"` : ""}/>${l && e.label ? `<text x="${l[0]}" y="${l[1]}" text-anchor="${l[2] || "middle"}">${esc(e.label)}</text>` : ""}${ends}</g>`;
+}
+function draw(f) {
+  const byId = Object.fromEntries(f.nodes.map((n) => [n.id, n]));
+  const bands = (f.bands || []).map((b) => `<rect class="band${b.dash ? " dash" : ""}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="18"${b.sub ? ' style="fill:#fff"' : ""}/>${b.t ? `<text class="bt" x="${b.x + 18}" y="${b.y + 28}">${esc(b.t)}</text>` : ""}`
+    + (b.s ? (f.key === "layers" ? `<text class="bs" x="${b.x + 18}" y="${b.y + 50}">${esc(b.s)}</text>` : `<text class="bs" x="${b.x + b.w - 18}" y="${b.y + 28}" text-anchor="end">${esc(b.s)}</text>`) : "")).join("");
+  const zooms = (f.zooms || []).map(([x1, x2, y1, y2]) => `<path class="zoom" d="M${x1} ${y1}H${x2}L1080 ${y2 + 18}H20Z"/>`).join("");
+  return `<svg viewBox="0 0 ${f.W} ${f.H}" role="group" aria-label="${esc(f.h)}">${defs(f.key)}${bands}${zooms}${f.edges.map((e, i) => edgeSvg(f, e, i, byId)).join("")}${f.nodes.map((n, i) => nodeSvg(n, i, f.er)).join("")}</svg>`;
+}
+/* 時序圖：照 lanes 和 steps 排，換成同一套節點與線 */
+function seqFig(f) {
+  const xs = [80, 235, 395, 555, 715, 875, 1025], { lanes, steps } = f.seq;
+  f.W = 1100; f.nodes = lanes.map(([t, s, k, d], i) => N("s" + i, xs[i] - 66, 14, 132, 46, t, s, k, d)); f.edges = []; f.bands = []; f.under = "";
+  let y = 104, no = 0, loopY = 0;
+  for (const st of steps) {
+    if (st === "loop") { loopY = y - 14; y += 34; continue; }
+    if (st === "end") { f.bands.push({ x: 150, y: loopY, w: 800, h: y - loopY - 16, t: "重複，直到 AI 交回覆", s: "", dash: 1 }); y += 24; continue; }
+    const [a, b, t, d, m, back] = st; no += 1;
+    const mid = (xs[a] + xs[b]) / 2;
+    if (a === b) { f.edges.push(E("s" + a, "s" + b, `${no}　${t}`, { pts: [[xs[a] + 2, y - 8], [xs[a] + 34, y - 8], [xs[a] + 34, y + 12], [xs[a] + 4, y + 12]], l: [xs[a] + 44, y + 6, "start"], d, m })); y += 48; continue; }
+    f.edges.push(E("s" + a, "s" + b, `${no}　${t}`, { pts: [[xs[a], y], [xs[b] + (b > a ? -2 : 2), y]], l: [mid, y - 9], d, m, dash: back })); y += 48;
+  }
+  f.H = y; f.life = xs.map((x) => `<line class="life" x1="${x}" x2="${x}" y1="60" y2="${y - 20}"/>`).join("");
+  return draw(f).replace('<g class="e', `${f.life}<g class="e`);
+}
+
+/* ---------------- 頁面 ---------------- */
+const main = document.getElementById("main"), tabs = document.getElementById("tabs");
+FIGS.forEach((f, i) => {
+  tabs.insertAdjacentHTML("beforeend", `<button role="tab" id="tab-${f.key}" aria-controls="v-${f.key}" data-go="${f.key}">${i + 1}　${f.tab}</button>`);
+  const body = f.arc ? ARC : `<div class="cols"><div class="fig">${f.seq ? seqFig(f) : draw(f)}</div><aside><div class="box detail" aria-live="polite"><h3>滑過圖上任何一塊</h3><p>方塊和線都有說明，會寫在這裡。手機用點的。</p></div><div class="box keys"><h3>怎麼看這張圖</h3><ul>${f.keys.map((k) => `<li>${k}</li>`).join("")}</ul></div></aside></div>`;
+  main.insertAdjacentHTML("beforeend", `<section class="view" role="tabpanel" id="v-${f.key}" aria-labelledby="tab-${f.key}" hidden><h2>${f.h}</h2><p class="q">${f.q}</p>${body}</section>`);
+  if (f.arc) return;
+  const root = document.getElementById("v-" + f.key), svg = root.querySelector("svg"), box = root.querySelector(".detail"), byId = Object.fromEntries(f.nodes.map((n) => [n.id, n]));
+  const nEls = [...svg.querySelectorAll(".n")], eEls = [...svg.querySelectorAll(".e")], idx = Object.fromEntries(f.nodes.map((n, k) => [n.id, k]));
+  const tell = (h, d, m) => { box.innerHTML = `<h3>${esc(h)}</h3>${d ? `<p>${esc(d)}</p>` : ""}${m ? `<p class="tech">${esc(m)}</p>` : ""}`; };
+  const clear = () => { svg.classList.remove("focus"); svg.querySelectorAll(".on").forEach((x) => x.classList.remove("on")); };
+  const show = (el) => {
+    clear(); svg.classList.add("focus"); el.classList.add("on");
+    if (el.dataset.n) {
+      const n = f.nodes[el.dataset.n];
+      f.edges.forEach((e, k) => { if (e.from === n.id || e.to === n.id) { eEls[k].classList.add("on"); nEls[idx[e.from]].classList.add("on"); nEls[idx[e.to]].classList.add("on"); } });
+      tell(n.t, n.d || n.s.replace("|", ""), n.m);
+    } else {
+      const e = f.edges[el.dataset.e], a = byId[e.from], b = byId[e.to];
+      if (!e.quiet) { nEls[idx[e.from]].classList.add("on"); nEls[idx[e.to]].classList.add("on"); }
+      tell(e.quiet ? e.label : a === b ? a.t : `${a.t} ${e.both ? "↔" : "→"} ${b.t}`, e.r || (e.quiet ? "這一層和下一層之間傳的東西。" : [/^\d+$/.test(e.label) ? `${a.t}有 ${e.label} 個檔案用到${b.t}。` : e.label ? e.label.replace(/^\d+　/, "") + "。" : "", e.d].filter(Boolean).join("")), e.m);
+    }
+  };
+  svg.addEventListener("pointerover", (ev) => { const el = ev.target.closest(".n, .e"); el ? show(el) : clear(); });
+  svg.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") clear(); });
+  svg.addEventListener("click", (ev) => { const el = ev.target.closest(".n, .e"); if (el) show(el); });
+  svg.addEventListener("focusin", (ev) => { const el = ev.target.closest(".n"); if (el && el.matches(":focus-visible")) show(el); });
+  svg.addEventListener("focusout", clear);
+});
+function go(key, push) {
+  if (!FIGS.some((f) => f.key === key)) key = FIGS[0].key;
+  FIGS.forEach((f) => { const on = f.key === key, t = document.getElementById("tab-" + f.key); document.getElementById("v-" + f.key).hidden = !on; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; if (on) t.scrollIntoView({ block: "nearest", inline: "nearest" }); });
+  if (push) { history.replaceState(null, "", "#" + key); if (scrollY > tabs.parentElement.offsetTop) scrollTo(0, tabs.parentElement.offsetTop); }
+}
+document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-go]"); if (b) go(b.dataset.go, true); });
+tabs.addEventListener("keydown", (ev) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!s) return; const i = FIGS.findIndex((f) => "tab-" + f.key === ev.target.id), n = FIGS[(i + s + FIGS.length) % FIGS.length].key; go(n, true); document.getElementById("tab-" + n).focus(); });
+addEventListener("hashchange", () => go(location.hash.slice(1)));
+go(location.hash.slice(1));
+</script>
+</body>
+</html>
