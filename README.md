@@ -6,6 +6,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
+| AI 筆電選購助手 · 代理 4.0 Lite 要寫多細（八樣東西 × 四層深度：每一格標「每句都給／用到才拿／不寫」，可以自己改、上面的總字數跟著變，滑過看寫出來長怎樣和為什麼；4.0 Lite 還沒做，部分字數是估的） | https://mgitclau.github.io/mgitclau/laptop-agent-40-lite-layers.html | 2026-12-28 |
 | AI 筆電選購助手 · 系統架構八張圖（照 v3.2.1 現在的程式畫：C4 四層放大、分層架構、資料流、時序、依賴、部署、23 張資料表的關係、arc42 總覽；八個分頁，滑過方塊或線看白話說明，手機用點的） | https://mgitclau.github.io/mgitclau/laptop-architecture-8-v321.html | 2026-12-28 |
 | AI 筆電選購助手 · 系統架構圖（v3.2.1：7 個模組各做什麼、怎麼連在一起，用一家賣筆電的店來講；左邊完整架構圖，右邊逐一放大前台、後台、主機、AI 代理、知識庫、計算引擎、資料庫；最後可以播放「想要輕一點」這句話走過哪些模組；給新手看） | https://mgitclau.github.io/mgitclau/laptop-architecture-v321.html | 2026-12-28 |
 | AI 筆電選購助手 · 代理 2.0／3.1／3.2 現在各是怎麼蓋的（第一部分：21 列逐項對照，3.2 那一欄照 v3.2.0 現在的程式重寫；第二部分：三張節點圖，3.2 重畫成一個 AI 帶八個工具，可以按步看一句實測怎麼走；2026-12-28 照現在的程式逐格核對過，3.2 的次數和秒數來自 6 句） | https://mgitclau.github.io/mgitclau/laptop-agent-32-actual.html | 2026-12-27 |

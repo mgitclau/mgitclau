@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代理 4.0 Lite：要寫多細</title>
+<style>
+/* 色票照 White A（whiteA.css） */
+:root{--ink:#12151C;--ink-2:#454C5D;--ink-3:#5A6174;--ground:#C6CDDC;--ground-2:#BAC3D5;--panel:#EDF0F5;--card:#fff;--line:#D7DCE6;
+--accent:#2340C4;--accent-soft:#DDE4F7;--accent-ink:#1A2F96;--signal:#F0602A;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+--sh:0 1px 2px rgba(22,30,52,.05),0 12px 32px -10px rgba(22,30,52,.16)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:15px/1.55 var(--sans);color-scheme:light;background:linear-gradient(180deg,var(--ground),var(--ground-2)) fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+header,main{max-width:1480px;margin:0 auto;padding-inline:20px}
+header{padding-top:28px;display:grid;grid-template-columns:1.2fr 1fr;gap:20px 40px;align-items:end}
+h1{font-size:30px;line-height:1.25;margin:0 0 8px;letter-spacing:-.01em}
+header p{margin:0;color:var(--ink-2);max-width:62ch}
+.size{background:var(--card);border-radius:22px;padding:14px 18px;box-shadow:var(--sh)}
+.size div{display:grid;grid-template-columns:76px 1fr 84px;gap:10px;align-items:center;font-size:13.5px;padding:3px 0}
+.size i{display:block;height:16px;border-radius:5px;background:#AEB6C6;transition:width .3s}
+.size .me i{background:var(--accent)}
+.size b{text-align:right;font-variant-numeric:tabular-nums}
+.size small{display:block;color:var(--ink-3);font-size:13px;margin-top:4px}
+main{padding-block:18px 60px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.wrap{background:var(--panel);border-radius:30px;padding:16px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:128px repeat(4,minmax(176px,1fr));gap:6px;min-width:860px}
+.h{padding:4px 10px 8px;font-weight:700;font-size:15px}
+.h span{display:block;font-weight:400;font-size:13px;color:var(--ink-3)}
+.grp{grid-column:1/-1;font-size:13.5px;color:var(--ink-2);padding:12px 6px 2px}
+.grp b{color:var(--ink)}
+.r{display:flex;gap:9px;align-items:center;font-weight:600;padding:0 4px;line-height:1.35}
+.r em{font-style:normal;flex:none;width:28px;height:28px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px}
+.c{border-radius:14px;padding:10px 12px 9px;display:flex;flex-direction:column;gap:3px;border:1.5px solid transparent;cursor:default;font-size:13.5px;line-height:1.45}
+.c b{font-size:14.5px}
+.c .f{margin-top:auto;padding-top:7px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px}
+.c button{border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600;border:1.3px solid currentColor;background:transparent;white-space:nowrap}
+.s1{background:var(--accent);color:#fff}
+.s1 button:hover{background:#fff;color:var(--accent-ink)}
+.s2{background:#fff;border-color:var(--accent);color:var(--accent-ink)}
+.s2 button:hover{background:var(--accent-soft)}
+.s0{border:1.5px dashed #AEB6C6;color:var(--ink-3)}
+.s0 b{font-weight:500;color:var(--ink-3)}
+.s0 button:hover{background:#fff}
+.c.on{box-shadow:0 0 0 3px var(--signal)}
+aside{position:sticky;top:16px;background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--sh)}
+aside h2{font-size:18px;line-height:1.35;margin:0 0 2px}
+aside .p{color:var(--ink-3);font-size:13px;margin:0 0 12px}
+aside h3{font-size:13.5px;margin:12px 0 4px}
+aside blockquote{margin:0;background:var(--panel);border-radius:12px;padding:10px 12px;white-space:pre-line;font-size:14px;overflow-wrap:anywhere}
+aside p{margin:0}
+.key{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;font-size:13px}
+.key span{border-radius:8px;padding:3px 10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btns button{border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;border:1.3px solid var(--ink);background:#fff}
+.btns button:first-child{background:var(--ink);color:#fff}
+.btns button:hover{background:var(--accent-soft);color:var(--ink)}
+@media(max-width:1080px){header,main{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>怎麼想，寫一兩層就夠；<br>只有我們知道的事，才往下寫</h1>
+    <p>一列是一樣東西，越往右寫得越細。藍色的一段有多長，就是 4.0 Lite 要寫到多細。現在標的是 Lumi 的建議，每一格都可以按按鈕改。</p>
+  </div>
+  <div class="size">
+    <div><span>3.2 現在</span><i style="width:100%"></i><b>17,950 字</b></div>
+    <div class="me"><span>4.0 Lite</span><i id="bar"></i><b id="tot"></b></div>
+    <small id="note"></small>
+  </div>
+</header>
+<main>
+  <div class="wrap"><div class="grid" id="g"></div></div>
+  <aside>
+    <div class="key"><span class="s1">每句都給</span><span class="s2">用到才拿</span><span class="s0">不寫</span></div>
+    <div id="d"></div>
+    <div class="btns"><button id="copy">複製我的選擇</button><button id="reset">回到 Lumi 的建議</button></div>
+  </aside>
+</main>
+<script>
+{
+const S = ["不寫", "用到才拿", "每句都給"]; // 狀態 0／1／2
+const CLS = ["s0", "s2", "s1"];
+const LAYERS = [["第一層", "一句話講完"], ["第二層", "幾乎每句都用得到"], ["第三層", "偶爾才用到"], ["第四層", "規則、例外、範例"]];
+// 每格：標題、這格是什麼、建議、寫出來長這樣、為什麼、字數（沒給＝照「寫出來」那段算，算進首頁文字）
+const ROWS = [
+ {g:"<b>怎麼想</b>：模型自己就會，越聰明越不用教"},
+ {k:"A", t:"目的", c:[
+  ["為了什麼","挑到最適合他的，讓他覺得被理解",2,"你在台灣幫人挑筆電。目標是幫他挑到最適合他的那一台，讓他覺得被理解。","模型再聰明，也不會知道我們拿什麼當成功。"],
+  ["來的是什麼人","多半不懂規格、說不清楚",2,"來找你的人大多不懂規格，也說不清楚自己要什麼。","一句話就讓它不丟規格給對方，很划算。"],
+  ["每種人怎麼招呼","學生、上班族、送禮的人",0,"（每種人各寫一段做法）","它看得懂對方是誰。寫了反而會把人塞進固定的類型。",600],
+  ["對話範例","好的回覆長什麼樣子",0,"（幾段示範對話）","3.0 放過例句，結果被照抄。",1500]]},
+ {k:"B", t:"怎麼想", c:[
+  ["五條原則","先懂人、查事實、清單跟著動…",2,"先懂人，再談機器；沒說出口的也要聽出來。\n事實用查的，意思由你判斷。\n清單要跟著他的話變。\n該問就問，該推薦就推薦，不限次數。\n像朋友一樣說話，只講他最需要的；猜的要說是猜的。","這是我們的主張，不是常識，要講。"],
+  ["每條為什麼","他在跟什麼比、哪裡卡住了",0,"他說出口的是線索，不是指令。想想他每天怎麼用這台電腦、哪裡卡住了、他在跟什麼比、這件事對他有多重。","先不寫。測試時如果它又只問規格，第一個加回來的就是這一格。"],
+  ["拿捏的尺","很在意算幾點、大一點是幾吋",0,"天天碰到的 8～10 點，明顯在意的 4～7 點，順口提的 1～3 點……","程式會把改完的結果給它看，它自己抓得到分寸。",300],
+  ["步驟和固定對應","先做什麼、再做什麼",0,"（聽懂 → 動清單 → 確認 → 問或推薦）","3.1 就是這樣寫的，你說過「給了太多奇怪的限制」。",3200]]},
+ {k:"C", t:"底線", c:[
+  ["兩條不能破的","數字要查過；他自己調的不動",2,"價格、規格、名次，查到了才說。\n他自己調過、鎖住、按了「不考慮」的，照他的。","破了他就不信我們了，值得每句都講。"],
+  ["資料庫只能讀","而且只看得到機型和知識庫",0,"（不用寫字，程式直接擋住）","很重要，但交給程式擋，比寫一句話可靠。",40],
+  ["程式會檢查什麼","交出回覆時核對哪些事",0,"（核對數字、卡片、推薦的機型……）","3.2 先講了，它就為了過檢查去動清單。真的有事時再告訴它。",400],
+  ["少見情況的規定","遇到某某時不可以怎樣",0,"（一條一條的例外）","寫不完，也會越加越多。",1000]]},
+ {g:"<b>只有我們知道的</b>：模型再聰明也猜不到，不寫就做不了事"},
+ {k:"D", t:"資料在哪、怎麼讀", c:[
+  ["三張表和查法","機型、知識庫、他旁邊的清單",2,"機型在 laptops，知識在 knowledge，他旁邊現在的清單在 current_list。用 query_db 自己寫查詢，只能讀。","有了這一句，查資料的四個工具就能合成一個。名次是程式算的，所以清單要由程式另外放成一張表。表名是暫定的。"],
+  ["最常用的 17 欄","價格、重量、續航…和高低範圍",2,"weight 重量（公斤，越低越好）：最低／四分之一／一半／四分之三／最高\n……共 17 欄","幾乎每句都要查。附上範圍，它才知道 1.4 公斤算不算輕。字數是 3.2 實際量的。",1005],
+  ["全部 289 欄","每一欄的名稱和意思",1,"docs/columns.md\n例如「打遊戲時的吵」和「剪片時的吵」是不同的兩欄","少見的問題才用得到，放文件。字數是估的。",9000],
+  ["資料庫的內部結構","其他二十幾張表、型別、怎麼測的",0,"（會員、對話紀錄、後台設定……）","和挑筆電沒有關係，也不該讓它看到。",3000]]},
+ {k:"E", t:"程式自動給什麼", c:[
+  ["這個人和先前的對話","記下的事，和前幾句說過的話",2,"# 這個人\n現在用的電腦：2 公斤，太重\n在哪裡用：每天背著通勤\n# 先前的對話\n……","沒有這個，每一句它都像第一次見面。字數照一段聊到第 2 句的對話。",353],
+  ["他現在的畫面","條件、在意程度、清單前 3 名、剛按了什麼",2,"預算 2 萬以內、1.6 公斤以內\n性能 28、螢幕 18、便攜 23……\n符合 291 台，前 3 名是……","它說的要和他看到的是同一件事。3.2 給前 8 名，這裡減成 3 名。",760],
+  ["清單後面的機型","第 4 名以後、他看過的幾台",1,"從 current_list 自己查","需要時查得到，不用每句都送。",1000],
+  ["全部的操作紀錄","他點過的每一下",0,"（從第一句到現在的完整紀錄）","真的影響判斷的，已經在前兩格了。",2000]]},
+ {k:"F", t:"怎麼動手", c:[
+  ["三隻手","改清單、記住他、交出回覆",2,"change_list 改旁邊的清單，他會當場看到。\nremember 記住這個人，下一句還認得他。\nreply 交出回覆和卡片，他只看得到這裡交的。","它要知道自己做得到什麼、做了他看不看得到。"],
+  ["最常用的填法","條件、在意程度、推薦卡、選項卡",2,"預算寫 {\"max\":20000}\n推薦卡寫 {\"type\":\"recommend\",\"laptops\":[…]}\n……","格式錯一個字，畫面就不會動。這是 Lite 最長的一塊，字數是估的。",1500],
+  ["其他六種卡片","對比、名詞解釋、軟體夠不夠…",1,"docs/cards.md","不是每句都用得到，放文件。",900],
+  ["每一格的例外","哪種條件不看哪一格",0,"（每個參數的完整規則）","填錯時，程式會回它哪裡錯，它自己改。3.2 寫到這一層，工具就占了 13,509 字。",10000]]},
+ {k:"G", t:"做完看到什麼", c:[
+  ["結果照實回報","改成了什麼、哪裡沒成功",2,"每次動手，程式會照實告訴你改成了什麼、哪裡沒成功。接下來怎麼辦，你自己判斷。","看得到結果，它才有東西可以判斷。"],
+  ["每個回報是什麼意思","台數、前五名、哪條線拿掉會多幾台",0,"count：兩份清單各從幾台變幾台……","回報直接用中文寫清楚，就不用另外解釋。",450],
+  ["看到之後怎麼辦","線收緊、放寬各有什麼代價",0,"線收緊，更貼近他要的、台數變少……","這就是判斷，交給它。",250],
+  ["錯誤對照表","每種錯誤代表什麼",0,"（錯誤代碼和說明）","錯誤訊息本身講清楚就好。",500]]},
+ {k:"H", t:"模組和文件目錄", c:[
+  ["有哪幾份文件","名稱和路徑",2,"全部欄位：docs/columns.md\n其他卡片：docs/cards.md","你說的目錄。只列它用得到的，所以現在只有兩份。"],
+  ["什麼時候該讀","每份一句話",2,"17 欄裡找不到他在意的事，讀欄位。想放推薦和選項以外的卡片，讀卡片。","沒寫的話，它可能每句都先去讀。2.0 時 86 句有 80 句這樣。"],
+  ["模組之間怎麼連","前台、主機、計算引擎",0,"（系統架構圖）","給我們看的。它只要知道自己碰得到的那幾樣。",800],
+  ["版本歷史","以前怎麼做、為什麼改",0,"（CHANGELOG）","對挑筆電沒有幫助。",5000]]},
+];
+const $ = (id) => document.getElementById(id), KEY = "agent40lite-layers-1";
+const cells = {}; ROWS.forEach((r) => r.c?.forEach((c, i) => { cells[r.k + (i + 1)] = {row: r, c, i}; }));
+const base = () => Object.fromEntries(Object.entries(cells).map(([k, v]) => [k, v.c[2]]));
+let pick = base(), cur = "A1";
+try { pick = {...pick, ...JSON.parse(localStorage.getItem(KEY) || "{}")}; } catch {}
+const len = (c) => c[5] ?? c[3].replace(/\s/g, "").length;
+const num = (n) => n.toLocaleString("en-US");
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+$("g").innerHTML = `<div></div>` + LAYERS.map(([a, b]) => `<div class="h">${a}<span>${b}</span></div>`).join("") + ROWS.map((r) => r.g ? `<div class="grp">${r.g}</div>` :
+  `<div class="r"><em>${r.k}</em><span>${r.t}</span></div>` + r.c.map((c, i) => `<div class="c" id="${r.k}${i + 1}"><b>${c[0]}</b><span>${c[1]}</span><div class="f"><span>約 ${num(len(c))} 字</span><button></button></div></div>`).join("")).join("");
+
+function paint() {
+  let all = 0, home = 0;
+  for (const [k, v] of Object.entries(cells)) {
+    const el = $(k), s = pick[k];
+    el.className = `c ${CLS[s]}${k === cur ? " on" : ""}`;
+    el.querySelector("button").textContent = `${S[s]} ⇄`;
+    if (s === 2) { all += len(v.c); if (v.c[5] === undefined) home += len(v.c); }
+  }
+  $("bar").style.width = `${Math.min(100, all / 179.5)}%`;
+  $("tot").textContent = `約 ${num(all)} 字`;
+  $("note").textContent = `AI 每想一步要讀的字。Lite 裡寫成句子的首頁約 ${num(home)} 字，其他是欄位、填法和他的現況。3.2 是實測，Lite 有幾格是估的。`;
+  const {row, c, i} = cells[cur];
+  $("d").innerHTML = `<h2>${c[0]}</h2><p class="p">${row.k} ${row.t}・${LAYERS[i][0]}・${S[pick[cur]]}</p><h3>寫出來大概長這樣</h3><blockquote>${esc(c[3])}</blockquote><h3>${pick[cur] === c[2] ? "為什麼這樣建議" : `Lumi 原本建議「${S[c[2]]}」，因為`}</h3><p>${c[4]}</p>`;
+}
+for (const k of Object.keys(cells)) {
+  const el = $(k), show = () => { if (cur !== k) { cur = k; paint(); } };
+  el.onmouseenter = show; el.onclick = show;
+  const b = el.querySelector("button"); b.onfocus = show;
+  b.onclick = () => { cur = k; pick[k] = (pick[k] + 2) % 3; try { localStorage.setItem(KEY, JSON.stringify(pick)); } catch {} paint(); };
+}
+$("reset").onclick = () => { pick = base(); try { localStorage.removeItem(KEY); } catch {} paint(); };
+$("copy").onclick = async () => {
+  const text = "4.0 Lite 我的選擇\n" + [2, 1, 0].map((s) => `${S[s]}：${Object.keys(cells).filter((k) => pick[k] === s).map((k) => `${k} ${cells[k].c[0]}`).join("、") || "無"}`).join("\n");
+  let ok = true; try { await navigator.clipboard.writeText(text); } catch { ok = false; }
+  $("copy").textContent = ok ? "已複製，貼給 Lumi" : "沒有複製成功"; setTimeout(() => { $("copy").textContent = "複製我的選擇"; }, 2000);
+};
+paint();
+}
+</script>
+</body>
+</html>
