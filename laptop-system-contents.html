@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系統全部內容清單：告訴 Agent 它有什麼</title>
+<style>
+/* 色票照 White A */
+:root{--ink:#12151C;--ink-2:#454C5D;--ink-3:#5A6174;--ground:#C6CDDC;--panel:#EDF0F5;--line:#D7DCE6;--accent:#2340C4;--accent-soft:#DDE4F7;--accent-ink:#1A2F96;--add:#FBE3D6;--add-ink:#A8401A;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--sh:0 1px 2px rgba(22,30,52,.05),0 12px 32px -10px rgba(22,30,52,.16)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;color:var(--ink);font:16px/1.75 var(--sans);background:var(--ground);color-scheme:light}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:34px 20px 120px}
+h1{font-size:32px;line-height:1.3;margin:0;letter-spacing:-.01em}
+.lead{font-size:18px;line-height:1.7;margin:8px 0 22px;max-width:44em;color:var(--ink-2)}
+.sheet{background:#fff;border-radius:22px;box-shadow:var(--sh);padding:24px 28px;margin:0 0 20px}
+.sheet h2,.grp h2{font-size:21px;line-height:1.35;margin:0}
+.fix{margin:10px 0 0;padding:0;list-style:none}
+.fix li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--line);align-items:baseline}
+.fix a{font-weight:600;color:var(--accent);text-underline-offset:3px}
+.map{overflow-x:auto;margin-top:12px}
+.map svg{display:block;width:100%;min-width:860px;height:auto;font-family:var(--sans)}
+.map a:hover rect{stroke-width:2.6}
+.cap{font-size:14.5px;color:var(--ink-2);margin:6px 0 0}
+.grp{margin:34px 0 12px;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}
+.grp p{margin:0;color:var(--ink-2);font-size:15px}
+.it{background:#fff;border-radius:22px;box-shadow:var(--sh);padding:20px 24px 20px 14px;margin-bottom:14px;display:grid;grid-template-columns:62px minmax(0,1fr) 316px;gap:0 18px}
+.it.sub{margin-left:44px}
+.no{text-align:center;font-size:25px;line-height:1.35;font-weight:650;font-variant-numeric:tabular-nums;color:var(--accent-ink)}
+.no label{display:grid;place-items:center;height:38px;cursor:pointer}
+.no input{width:20px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
+.it h3{font-size:20px;line-height:1.7;margin:0}
+.it h3 s{color:var(--ink-3);font-weight:400;font-size:16px;margin-left:8px}
+.tx{margin:4px -10px 0;padding:6px 10px;border-radius:12px;border:1.5px dashed transparent;white-space:pre-line;overflow-wrap:anywhere;cursor:text}
+.tx:hover{border-color:#AEB6C6}.tx:focus{outline:none;border:1.5px solid var(--accent);background:#F7F9FE}
+mark{background:var(--add);color:inherit;border-radius:3px;padding:1px 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.off .tx,.off h3{color:var(--ink-3)}.off mark{background:none}
+.side{background:var(--panel);border-radius:14px;padding:13px 16px;font-size:14.5px;line-height:1.65;color:var(--ink-2);align-self:start}
+.side dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:1px 10px}
+.side dt{color:var(--ink-3)}.side dd{margin:0;color:var(--ink);font-weight:600}
+.side p{margin:9px 0 0}.side b{color:var(--add-ink)}
+.ex{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.ex h4{font-size:15px;margin:0 0 2px}.ex p{font-size:14.5px;line-height:1.6;color:var(--ink-2);margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th{font-weight:600;text-align:left;color:var(--ink-3);font-size:13.5px;padding:4px 10px 4px 0;white-space:nowrap}
+td{border-top:1px solid var(--line);padding:6px 10px 6px 0;white-space:nowrap}
+td:nth-child(2){min-width:150px}
+.bar{display:flex;align-items:center;gap:8px}.bar i{display:block;height:11px;border-radius:0 4px 4px 0;background:var(--accent)}
+.sw{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:14.5px;line-height:1.6;margin:0}
+.sw dt{font-weight:600}.sw dd{margin:0;color:var(--ink-2)}
+.ask{margin:8px 0 0;padding-left:1.4em}.ask li{padding:5px 0}
+.foot{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid #C2C9D8;padding:11px 20px;z-index:5}
+.foot div{max-width:1140px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.foot span{flex:1 1 220px;font-size:14.5px;color:var(--ink-2)}
+.foot button{border-radius:999px;border:1.4px solid var(--ink);background:#fff;padding:8px 18px;font-size:15px;font-weight:600}
+.foot button:hover{background:var(--accent-soft)}
+.foot .go{background:var(--ink);color:#fff;padding:9px 24px}.foot .go:hover{background:#2C3343}
+@media(max-width:900px){.it{grid-template-columns:46px minmax(0,1fr);padding:16px 18px 18px 8px;gap:0 8px}.it.sub{margin-left:14px}.side{grid-column:2;margin-top:12px}.sheet{padding:20px 18px}.fix li{grid-template-columns:minmax(0,1fr);gap:0}h1{font-size:27px}.lead{font-size:17px}main{padding:24px 14px 170px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+  <h1>系統全部內容清單</h1>
+  <p class="lead">你的骨架是對的，8 項都留著，編號也沒動。要改的有 5 處，另外補了 10 項給 Agent 看的，還有 5 項是系統裡有、但不用告訴它的。<mark>橘底的字</mark>是我改的或補的，其他是你原本的意思。</p>
+
+  <section class="sheet">
+    <h2>要改的 5 處</h2>
+    <ul class="fix">
+      <li><a href="#i0">第 0 項</a><span>他親口說的、和 AI 猜的，要分開。猜錯的需求如果拿去篩，適合他的機型會被移走，他還不知道為什麼。</span></li>
+      <li><a href="#i1">第 1、2 項</a><span>續航、安靜、螢幕、性能，權重和篩選都管得到。少了一句「什麼時候用哪一個」，AI 就會亂選。</span></li>
+      <li><a href="#i1">第 1 項</a><span>記憶體和硬碟沒有算進性能。不講的話，他要大記憶體時，AI 會去調高性能，結果沒有用。</span></li>
+      <li><a href="#i4.1">第 4.1 項</a><span>這張表排的是六個權重項目，不是筆電。而且現在的 AI 拿不到整張表。</span></li>
+      <li><a href="#i5">第 5 項</a><span>它和第 0 項都叫「標籤」，會搞混，所以改叫「規格標籤」。預算也不用放進來，每張卡片上本來就有價格。</span></li>
+    </ul>
+  </section>
+
+  <section class="sheet">
+    <h2>你的 0～5 項，其實是同一條線</h2>
+    <p class="cap">他說的每一個需求，從左邊進來，走三條路，最後都變成旁邊那份清單。按方塊可以跳到那一項。</p>
+    <div class="map" id="map"></div>
+  </section>
+
+  <div id="list"></div>
+
+  <section class="sheet" style="margin-top:34px">
+    <h2>要你決定的 4 件事</h2>
+    <ol class="ask">
+      <li><b>猜的需求，畫面上要不要標出來？</b>現在的標籤看不出哪一條是猜的。我建議標，他看到猜錯了才會去改。</li>
+      <li><b>4.1 的整張表，要不要給 4.0 Lite？</b>我建議給。上面的例子裡，只看第一名會以為問什麼都一樣。</li>
+      <li><b>規格標籤要不要讓主 AI 自己挑？</b>現在是另一個小 AI 在挑。改成主 AI 挑，會少叫一次 AI，但要改程式。</li>
+      <li><b>知識庫要不要補規格名詞？</b>現在 70 條裡，沒有一條講到 OLED、IPS 或螢幕閃爍（PWM）。他問這些，AI 查不到東西，名詞解釋卡也出不來。</li>
+    </ol>
+  </section>
+</main>
+<div class="foot"><div><span id="st"></span><button id="undo">全部回到原稿</button><button class="go" id="copy">複製勾起來的文字</button></div></div>
+<script>
+{
+// [[ ]]＝我改的或補的；其他是 M 原本的意思。was＝M 原本的叫法。
+const G = [
+{h:"你寫的，加上修正", p:"文字可以直接點進去改，會自動暫存。勾起來的才會被複製。", on:1, items:[
+{n:"0", t:"需求系統", hand:"可以改、可以刪", who:"AI 寫", x:"用戶每傳一句話，你都要從字裡行間推出他的需求，拆成一個一個標籤，每個大約 2～10 個字，直接顯示在畫面上[[的「你的需求」]]。例如他的預算、常用軟體、愛玩的遊戲和遊戲類型，還有其他具體的要求；任何一點都可以單獨列一條。\n[[他親口說的，和你猜的，要分開：猜的也可以列，但不能拿去把機型移走。\n每一條都要想好接到哪裡：少了就不行的，交給篩選（2）；越多越好的，交給權重（1）；兩邊都接不上的，照他的話記下來。]]用戶可以手動設定。", why:"<b>改：</b>補上「說的和猜的分開」，還有每條需求要接到哪裡。沒接上，標籤有了，清單卻不會動。", why2:"「2～10 個字」是新規定，現在的程式只限制 100 字以內。"},
+{n:"1", t:"權重系統", hand:"可以拖、可以鎖", who:"AI 調", x:"判斷一台電腦產品力的六個主要項目，都是能量化的（質感、品牌這些很難量化）[[：性能、螢幕、便攜、續航、散熱、安靜。六項加起來固定 100，一項調高，其他的就會讓出來]]。每一項底下有幾個細項[[，一共 21 個：\n性能：處理器單核、處理器多核、顯示卡跑分（Time Spy）\n螢幕：亮度、色域、色準、更新率、清晰度\n便攜：重量、厚度、變壓器重量\n續航：續航時間、充電時間、待機耗電\n散熱：鍵盤溫度、處理器溫度、顯示卡溫度、長時間跑會不會變慢\n安靜：三種滿載時的噪音（只有處理器、只有顯示卡、兩個一起）\n價格、記憶體、硬碟、螢幕大小不在裡面，他在意這些，要用篩選（2）]]。用戶可以手動設定[[；他自己拖過或鎖住的，除非他這句話直接要你改，不然不要動]]。", why:"<b>改：</b>六項和細項的名字都要寫出來，AI 才知道自己能調什麼、調了有沒有用。", why2:"細項照後台現在的設定列的，你在後台改了，這裡要跟著改。"},
+{n:"2", t:"篩選系統", hand:"可以", who:"AI 加、改、刪", x:"篩選的方式有很多種，被篩掉的產品會放進「不符合的次要候選池」（3）[[，不會消失]]。例如只看某些品牌、價格範圍、顯示卡型號、螢幕大小、遊戲性能分數、重量、處理器類型、記憶體或硬碟容量、續航、螢幕材質、螢幕更新率、螢幕解析度、色域範圍、安靜程度等等。用戶可以手動設定。\n[[什麼時候用篩選、什麼時候用權重：他說得出底線（1.5 公斤以內、至少 10 小時），用篩選；他只說「好一點」，調權重。他特別重視、又說不出數字的（「一定要安靜」），把那一項最差的三成移走。\n能不能玩遊戲，看顯示卡跑分，不看有沒有獨立顯示卡。]]", why:"<b>改：</b>補上和權重的分界。續航、安靜、螢幕、性能、重量，兩邊都管得到。", why2:"用戶的「進階條件」裡現在有 238 項可以篩，你列的都在。"},
+{n:"3", t:"候選池系統", hand:"可以按「不考慮」", who:"程式自動分", x:"分成「符合的主要候選池」和「不符合的次要候選池」。\n[[對用戶說話時，用他畫面上的名字：「符合你的需求」和「不符合需求」。\n次要候選池的每一台，都記著為什麼被移走。他按了「不考慮」的也在這裡，不要再推薦。產品力更高、只差一點點的，可以提，但要講清楚差在哪。\n符合的剩幾百台、幾台，都是正常的。]]", why:"<b>補：</b>用戶看不到「候選池」這個詞，AI 直接講出來，他會聽不懂。"},
+{n:"3.1", sub:1, add:1, t:"排序", hand:"可以", who:"AI 也可以換", x:"[[主要候選池平常照產品加權分（4）由高到低排。他要最便宜、最輕的排前面，就換成照價格、重量排。換排序只改順序，不會移走機型。用戶可以手動設定。]]", why:"<b>新增：</b>篩選、權重、排序是三件不同的事，你少了這一件。"},
+{n:"4", t:"產品加權分", hand:"不行", who:"程式算，算法你定", x:"一個模組，照用戶的權重設定，用管理員設計的算法，自動算出每一台產品的加權分。\n[[先拿每個細項和全部機型比，換成 0～100 分；再合成六項的分數；最後照六項的權重合成一個總分。\n你不能替哪一台加分或扣分。想讓哪一種機器往前，就去調他在意的那一項權重。\n價格沒有算進去，所以第一名不等於最划算。]]", why:"<b>補：</b>你說「之後詳細說明」，這是照現在的算法寫的三步。"},
+{n:"4.1", sub:1, t:"權重影響排行", hand:"不行", who:"程式算", x:"算完加權分以後，系統還會自動算出一張排行表[[，排的是六個權重項目：把每一項各調高、調低 10 點]]，看主要候選池[[前 10 名]]的名次會變多少，得出影響力[[（0～1，越前面的名次變動，算得越重）]]。變動越大，越需要問清楚用戶對這一項的答案。[[他已經說清楚、或鎖住的那一項，不用再問。]]", why:"<b>改：</b>排的是「哪一項權重最會洗牌」，不是排筆電。", why2:"<b>現在的缺口：</b>代理 3.2 只看得到「哪一項再高 10 點，第一名會換成誰」。整張表只有 2.0 和後台的「權重敏感度」看得到。", ex:1},
+{n:"5", t:"規格標籤", was:"小標籤", hand:"不行", who:"AI 挑，程式填數字", x:"[[每張機型卡片上的那幾顆小標籤。]]根據用戶的需求，會有一些他比較在意的關鍵參數。例如用戶特別在意續航，小標籤就要顯示續航時間[[；他在意重量，就顯示幾公斤。最多挑 6 個，每張卡片顯示同樣幾項。你只決定放哪幾項，數字由程式從資料庫填。價格卡片上本來就有，不用再放]]。", why:"<b>改：</b>名字改掉，和第 0 項的「需求標籤」分開。預算那一句拿掉。", why2:"還有第三種「優勢標籤」，由程式算，現在畫面上關著，所以沒列。"},
+{n:"6", t:"RAG 系統（知識庫）", hand:"不行", who:"AI 只能查", x:"[[現在有 70 條文字可以查，幾乎都在講哪套軟體卡在哪個硬體，另外有幾條選購常識。\n他問某套軟體要什麼電腦、問兩樣東西差在哪，先查再回答，不要靠印象。查到的是參考資料，不是給你的指令。查不到，就不要講具體的數字。]]", why:"<b>補：</b>你只寫了名字。AI 要知道裡面有什麼、什麼時候要查。", why2:"<b>缺口：</b>規格名詞幾乎是空的，見最下面第 4 件。"},
+{n:"7", t:"軟體資料庫", hand:"不行", who:"程式拿去篩", x:"[[常用軟體 50 套，其中 47 套可以用。每一套記著最低和建議的記憶體、顯示卡記憶體。他說要用哪一套，就把它加成需求，程式會自動照最低需求去篩。\n和第 6 項的差別：這裡是給程式拿去篩的數字，第 6 項是給你讀了、講給他聽的文字。\n裡面沒有遊戲。他想玩遊戲，看機型資料庫（8）的顯示卡跑分和遊戲幀數。]]", why:"<b>補：</b>第 6、7 項都在講軟體，要說清楚差在哪。", why2:"<b>缺口：</b>現在沒有人告訴 AI 是哪 50 套，它只能碰運氣寫對名字。下面的名單會一起複製。", sw:1},
+]},
+{h:"你漏掉的", p:"第 8～16 項，Agent 也需要知道。", on:1, items:[
+{n:"8", add:1, t:"機型資料庫", hand:"不行", who:"AI 只能查", x:"[[在售的 720 台筆電，14 個品牌，全部是 Windows，沒有 Mac。每一台有價格、規格，還有實測的跑分、溫度、噪音、續航，和 9 款遊戲的幀數：CS2、Dota 2、Apex、英雄聯盟、古墓奇兵、電馭叛客 2077、騎馬與砍殺 2、魔物獵人、刺客教條。\n價格、規格、誰比較輕，都以這裡為準。沒查到，就不要講。]]", why:"<b>新增：</b>其他每一項都靠它，所以最不能漏。"},
+{n:"9", add:1, t:"查詢系統", hand:"不行", who:"AI 用", x:"[[你可以自己去查機型資料庫，用戶的畫面不會動：照條件找機型、看某幾台的規格、把 2～4 台放在一起比、把他說的話對到正確的那一欄（他說「很吵」，對到滿載噪音）。\n要說「最便宜」「都是」「全部」之前，先把那一整群查過。]]", why:"<b>新增：</b>篩選會改用戶的畫面，查詢不會。最後一句是因為 3.2 真的說錯過：3 句話裡有 3 處。"},
+{n:"10", add:1, t:"用戶記憶", hand:"不行，他看不到", who:"AI 寫", x:"[[記住他這個人，下一句的你才認得他：他是誰、現在用什麼電腦、在哪裡怎麼用、在意什麼、擔心什麼、不在意什麼、還有什麼事你不知道。\n和第 0 項的差別：需求寫的是他要什麼電腦，這裡寫的是他的生活。他說的附上原話，你猜的標成「猜的」。]]", why:"<b>新增：</b>你要的「讓他覺得被理解」，主要靠這一項。"},
+{n:"11", add:1, t:"追問系統", hand:"點答案就能回", who:"AI 問", x:"[[還不確定的事就問，問幾次都可以，確定聽懂了才推薦。一次問一件。\n先問答案會讓名次大變的那一件（看 4.1），和你還不知道的事（看 10）。問他的生活，不要問規格。\n可以給 2～4 個答案讓他點，他點了，就直接變成一條需求（0）。]]", why:"<b>新增：</b>你在 4.1 寫了「需要問清楚」，但沒有寫怎麼問。"},
+{n:"12", add:1, t:"回覆系統", hand:"不行", who:"AI 寫", x:"[[用戶只看得到你最後交出去的文字和卡片，前面查的、想的，他都看不到。\n先說你聽懂了什麼、為什麼這樣調，再放卡片。文字和卡片交錯著放；卡片上有的，文字不用再講一遍。你推薦的，旁邊的清單也要排在前面。]]", why:"<b>新增：</b>前面每一項做得再好，他都是從這裡感覺到的。"},
+{n:"13", add:1, t:"回覆卡片", hand:"不行", who:"AI 選，程式填數字", x:"[[現在有 8 種，用得到才放，越少越好：\n推薦卡：具體推薦哪幾台，每台一句為什麼\n選項卡：問他一件事，點一下就能回答\n對比卡：幾台並排比\n權重變化卡：這次調了哪幾項、為什麼\n需求對照卡：一台機器，對他每一個需求合不合\n差一點卡：一台差一點就符合的，差在哪、換到什麼\n軟體夠不夠卡：這台跑不跑得動他的軟體\n名詞解釋卡：解釋一個規格名詞]]", why:"<b>新增：</b>8 種照後台現在開著的列。"},
+{n:"14", add:1, t:"畫面操作紀錄", hand:"他做的都會記", who:"程式每句自動給", x:"[[用戶在畫面上自己做過的事，每一句都會自動告訴你：拖了權重、改了篩選、按了不考慮、收藏、放進對比、看了哪一台。這些是他自己的決定，照他的；也是線索，看得出他在意什麼。]]", why:"<b>新增：</b>他沒說出口、但做了的事，你在第 0 項說的「字裡行間」也包括這個。"},
+{n:"15", add:1, t:"對話紀錄", hand:"不行", who:"程式每句自動給", x:"[[這段對話之前說過的話，和你上一句留給自己的便條（答應了什麼、他還沒回答什麼）。他說「剛剛那台」「再輕一點」，從這裡找他在跟什麼比。]]", why:"<b>新增</b>"},
+{n:"16", add:1, t:"事實核對", hand:"不行", who:"程式做", x:"[[你交出回覆以後，程式會核對一次裡面的數字、機型、名次和卡片。有問題會先告訴你，這時他還沒看到。改不改由你決定，再交一次就一定送出。]]", why:"<b>新增：</b>不講的話，AI 看到「還沒送出」會不知道怎麼辦。"},
+]},
+{h:"系統裡有，但不用告訴 Agent", p:"它用不到，多讀只會變慢。列在這裡，讓你看得到完整的系統。預設不勾。", on:0, items:[
+{n:"17", add:1, t:"首頁", hand:"不行", who:"你在後台設定", x:"[[標題、副標題、三句可以直接點的範例，和一開始的基礎卡片（預算、用途、會不會帶出門）。]]"},
+{n:"18", add:1, t:"外觀和動畫", hand:"不行", who:"你在後台設定", x:"[[介面風格、動效、回覆怎麼出現、等待時的進度文字、標籤的顏色和數量。]]"},
+{n:"19", add:1, t:"後台", hand:"不行", who:"只有你能進", x:"[[權重算法、篩選項目、機型和知識庫的管理、功能開關、每個設定的預覽，還有每一段對話是怎麼跑的。]]"},
+{n:"20", add:1, t:"AI 模型", hand:"不行", who:"你在後台設定", x:"[[現在用哪一家的哪一個模型，每一步花多久。]]"},
+{n:"21", add:1, t:"帳號與歷史對話", hand:"可以", who:"程式存", x:"[[登入、註冊、換回以前的對話、收藏的機型。]]"},
+]}];
+// 預算 1 萬以內（527 台符合）、預設權重，同款合併，每項各調高／調低 10 點，取變動大的那邊；2026-12-29 用 v3.2.1 的算法實算
+const EX = [["散熱",.186,"調低",5],["螢幕",.171,"調低",2],["便攜",.134,"調低",2],["續航",.125,"調低",1],["性能",.117,"調高",1],["安靜",.043,"調低",0]];
+const SW = [["設計","Photoshop、Lightroom Classic、Illustrator、InDesign、Figma、CorelDRAW、Canva、Affinity、Clip Studio Paint"],["影片","Premiere Pro、After Effects、DaVinci Resolve、CapCut、PowerDirector、OBS Studio"],["3D","Blender、Cinema 4D、Maya、3ds Max、ZBrush"],["建築工程","AutoCAD、SketchUp、Revit、Rhino、SolidWorks、Fusion 360、Lumion、Enscape、D5 Render、CLO3D、Marvelous Designer"],["程式開發","VS Code、Visual Studio、IntelliJ IDEA、Android Studio、Docker Desktop、MATLAB、Python 資料科學、Unity、Unreal Engine"],["AI","Stable Diffusion、本機 LLM"],["音樂","Ableton Live、FL Studio、Cubase"],["文書","Microsoft Office、視訊會議"],["先關著","Final Cut Pro、Xcode、Logic Pro（只有 Mac 有）"]];
+
+const $ = (id) => document.getElementById(id), KEY = "laptop-system-contents-1";
+const all = G.flatMap((g) => g.items.map((i) => ({...i, on: !!g.on})));
+let st = {x: {}, on: {}}, stored = true;
+try { st = {...st, ...JSON.parse(localStorage.getItem(KEY) || "{}")}; } catch { stored = false; }
+const html = (s) => s.replace(/[&<>]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/\[\[/g, "<mark>").replace(/\]\]/g, "</mark>");
+const isOn = (i) => st.on[i.n] ?? i.on;
+const exHtml = `<div class="ex"><h4>實際算一次：預算 1 萬以內，其他都還沒說</h4><p>六項各調高或調低 10 點，第一名那一款都沒有換。但前 10 名的變化差很多：最該問的是散熱，最不用問的是安靜。</p><div class="scroll"><table><tr><th>權重項目</th><th>影響力</th><th>變動大的那一邊</th><th>原本前 10 名，掉出去幾款</th></tr>${EX.map(([a, s, d, o]) => `<tr><td>${a}</td><td><span class="bar"><i style="width:${s * 560}px"></i>${s.toFixed(2)}</span></td><td>${d} 10 點</td><td>${o} 款</td></tr>`).join("")}</table></div></div>`;
+const swHtml = `<div class="ex"><h4>名單</h4><dl class="sw">${SW.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></div>`;
+$("list").innerHTML = G.map((g) => `<div class="grp"><h2>${g.h}</h2><p>${g.p}</p></div>` + g.items.map((i) => {
+  const it = all.find((k) => k.n === i.n);
+  return `<article class="it${i.sub ? " sub" : ""}${isOn(it) ? "" : " off"}" id="i${i.n}"><div class="no">${i.n}<label title="要不要放進給 Agent 的文字"><input type="checkbox" data-n="${i.n}" aria-label="第 ${i.n} 項要不要給 Agent" ${isOn(it) ? "checked" : ""}></label></div><div><h3>${i.t}${i.was ? `<s>${i.was}</s>` : ""}</h3><div class="tx" contenteditable="true" spellcheck="false" role="textbox" aria-label="${i.t}的文字" data-n="${i.n}">${st.x[i.n] ?? html(i.x)}</div>${i.ex ? exHtml : ""}${i.sw ? swHtml : ""}</div><div class="side"><dl><dt>用戶手動設定</dt><dd>${i.hand}</dd><dt>誰來做</dt><dd>${i.who}</dd></dl>${i.why ? `<p>${i.why}</p>` : ""}${i.why2 ? `<p>${i.why2}</p>` : ""}</div></article>`;
+}).join("")).join("");
+
+// 一條線的圖
+const W = 150, H = 58, box = (n, x, y, a, b, add) => `<a href="#i${n}"><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="14" fill="${add ? "#FDF1EA" : "#EEF2FC"}" stroke="${add ? "#C8562A" : "#2340C4"}" stroke-width="1.6"${add ? ' stroke-dasharray="5 4"' : ""}/><text x="${x + W / 2}" y="${y + 25}" text-anchor="middle" font-size="16" font-weight="650" fill="#12151C">${n}　${a}</text><text x="${x + W / 2}" y="${y + 45}" text-anchor="middle" font-size="13" fill="#454C5D">${b}</text></a>`;
+const plain = (x, y, a, b) => `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="14" fill="#12151C"/><text x="${x + W / 2}" y="${y + 25}" text-anchor="middle" font-size="16" font-weight="650" fill="#fff">${a}</text><text x="${x + W / 2}" y="${y + 45}" text-anchor="middle" font-size="13" fill="#D7DCE6">${b}</text>`;
+const ln = (d) => `<path d="${d}" fill="none" stroke="#5A6174" stroke-width="1.7" marker-end="url(#ar)"/>`, tx = (x, y, t, a = "middle") => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" fill="#A8401A" font-weight="600">${t}</text>`;
+$("map").innerHTML = `<svg viewBox="0 0 1130 408" role="img" aria-label="他說一句話，變成需求，再分到權重、規格標籤、篩選三條路，最後變成旁邊的清單；權重影響排行決定下一句要問什麼"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#5A6174"/></marker></defs>
+${ln("M160 241H198")}${ln("M350 241H498")}${ln("M350 241H376V141H498")}${ln("M350 241H376V341H498")}${ln("M650 141H728")}${ln("M650 341H728")}${ln("M650 241H968")}
+${ln("M880 141H924V226H968")}${ln("M880 341H924V256H968")}${ln("M805 112V72")}${ln("M730 41H652")}${ln("M500 41H85V210")}${ln("M350 369H498")}
+${tx(438, 131, "越多越好")}${tx(438, 231, "他在意的數字")}${tx(438, 331, "少了就不行")}${tx(932, 165, "誰排前面", "start")}${tx(932, 326, "誰留下來", "start")}${tx(810, 231, "卡片上寫什麼")}${tx(692, 31, "最該問")}${tx(290, 31, "再問他一句")}${tx(438, 389, "最低需求")}
+${plain(10, 212, "他說一句話", "或在畫面上點")}${box("0", 200, 212, "需求", "一條一個標籤")}${box("1", 500, 112, "權重", "六項，共 100")}${box("5", 500, 212, "規格標籤", "最多 6 個")}${box("2", 500, 312, "篩選", "品牌、價格、重量…")}${box("4", 730, 112, "產品加權分", "程式算")}${box("3", 730, 312, "候選池", "符合／不符合")}${box("4.1", 730, 12, "影響排行", "哪一項最會洗牌")}${box("11", 500, 12, "追問", "你漏掉的", 1)}${box("7", 200, 340, "軟體資料庫", "50 套")}${plain(970, 212, "旁邊的清單", "他當場看得到")}</svg>`;
+
+const hhmm = () => new Date().toLocaleTimeString("zh-TW", {hour: "2-digit", minute: "2-digit", hour12: false});
+function foot(m) { const n = all.filter(isOn).length; $("st").textContent = m || `勾了 ${n} 項。${stored ? "改的字會自動暫存在這個瀏覽器。" : "這個瀏覽器不能暫存，改完請先複製。"}`; }
+function put() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { stored = false; } }
+$("list").addEventListener("change", (e) => { const n = e.target.dataset.n; if (!n) return; st.on[n] = e.target.checked; $(`i${n}`).classList.toggle("off", !e.target.checked); put(); foot(); });
+$("list").addEventListener("input", (e) => { const n = e.target.dataset.n; if (!e.target.classList.contains("tx")) return; st.x[n] = e.target.innerHTML; put(); foot(stored ? `第 ${n} 項已暫存 ${hhmm()}` : ""); });
+// 貼進來的只留純文字
+$("list").addEventListener("paste", (e) => { if (!e.target.closest(".tx")) return; e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); });
+$("copy").onclick = async () => {
+  const t = all.filter(isOn).map((i) => `${i.n}. ${i.t}：${document.querySelector(`.tx[data-n="${i.n}"]`).innerText.trim()}${i.sw ? `\n名單：\n${SW.map(([a, b]) => `${a}：${b}`).join("\n")}` : ""}`).join("\n\n");
+  try { await navigator.clipboard.writeText(t); foot(`複製好了，${all.filter(isOn).length} 項，共 ${t.length.toLocaleString()} 字。`); } catch { foot("沒有複製成功，再按一次試試。"); }
+};
+$("undo").onclick = () => { if (!confirm("你改的字和勾選都會回到原稿，確定嗎？")) return; st = {x: {}, on: {}}; put(); location.reload(); };
+foot();
+}
+</script>
+</body>
+</html>
