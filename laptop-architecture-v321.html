@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 筆電選購助手：系統架構圖（v3.2.1）</title>
+<meta name="description" content="七個模組各做什麼、怎麼連在一起，用一家賣筆電的店來講。">
+<style>
+:root{
+  --ground:#C6CDDC; --ground2:#BAC3D5; --panel:#EDF0F5; --card:#fff; --group:#EBEEF4;
+  --ink:#12151C; --ink2:#454C5D; --ink3:#5A6174; --line:#D0D6E2; --edge:#6D768A;
+  --blue:#2340C4; --blue-soft:#DDE4F7; --orange:#F0602A; --orange-ink:#A8401A; --good:#1D7349;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--ground)}
+body{margin:0;font:16px/1.75 var(--sans);color:var(--ink);background:linear-gradient(180deg,var(--ground),var(--ground2)) fixed;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-underline-offset:3px}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:24px;padding-block:44px 72px}
+
+header{max-width:800px;margin-bottom:32px}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.2;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+header p{margin:0 0 8px;font-size:17px;color:var(--ink2);max-width:40em}
+header .rule{color:var(--ink);font-weight:600}
+
+.cols{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:36px;align-items:start}
+.map{position:sticky;top:20px;margin:0}
+.map svg{display:block;width:100%;height:auto;max-height:calc(100vh - 84px);overflow:visible;font-family:var(--sans)}
+.map figcaption{font-size:14px;color:var(--ink2);margin-top:12px;line-height:1.6}
+
+/* 架構圖 */
+.node{cursor:pointer;text-decoration:none}
+.node rect{fill:var(--card);stroke:transparent;stroke-width:2;transition:fill .2s,stroke .2s}
+.node .nm{font-size:20px;font-weight:700;fill:var(--ink)}
+.node .rl{font-size:15px;fill:var(--ink3)}
+.node:hover rect{stroke:var(--blue)}
+.node:focus-visible{outline:none}
+.node:focus-visible rect{stroke:var(--blue);stroke-width:3.5}
+.node.on rect{fill:var(--blue)}
+.node.on text{fill:#fff}
+.node.ext rect{fill:none;stroke:var(--edge);stroke-width:1.6;stroke-dasharray:5 4}
+.node.ext.on rect{fill:var(--blue);stroke:var(--blue)}
+.who rect{fill:var(--ink)} .who text{fill:#fff;font-size:15px;font-weight:600}
+.who.on rect{fill:var(--blue)}
+.edge{fill:none;stroke:var(--edge);stroke-width:1.8;marker-end:url(#h);transition:stroke .2s}
+.edge.two{marker-start:url(#h)}
+.edge.on{stroke:var(--blue);stroke-width:3;marker-end:url(#hb)}
+.edge.two.on{marker-start:url(#hb)}
+.edge.down,.edge.up{stroke:var(--orange);stroke-width:3.4;stroke-dasharray:9 6;marker-end:none;marker-start:none;animation:flow .7s linear infinite}
+.edge.up{animation-direction:reverse;marker-start:url(#ho)}
+.edge.down{marker-end:url(#ho)}
+@keyframes flow{from{stroke-dashoffset:15}to{stroke-dashoffset:0}}
+.lb{font-size:14.5px;fill:var(--ink2)}
+.lb.on{fill:var(--ink);font-weight:700}
+
+/* 右邊 */
+.side{background:var(--panel);border-radius:30px;padding:12px 40px 40px;box-shadow:0 30px 60px -30px rgba(30,40,70,.35)}
+section{padding-block:36px 40px;border-top:1px solid var(--line);scroll-margin-top:8px}
+section:first-child{border-top:0}
+h2{display:flex;align-items:center;gap:12px;font-size:26px;line-height:1.3;margin:0 0 10px;letter-spacing:-.01em}
+h2 b{flex:none;width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;font-size:18px;display:grid;place-items:center;transition:background .2s}
+section.now h2 b{background:var(--blue)}
+h2 span{font-size:16px;font-weight:500;color:var(--ink3);letter-spacing:0}
+section>p{margin:0 0 16px;max-width:38em}
+h3{font-size:16px;margin:24px 0 8px}
+.box{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:0 1px 2px rgba(22,30,52,.05),0 12px 32px -14px rgba(22,30,52,.18)}
+.note{font-size:15px;color:var(--ink2);margin:14px 0 0!important}
+
+/* 1 前台的小畫面 */
+.screen{display:grid;grid-template-columns:82px 1fr 1.25fr;gap:8px;background:var(--ground);border-radius:18px;padding:10px;font-size:13px;line-height:1.45}
+.screen>div{background:var(--card);border-radius:12px;padding:10px}
+.screen strong{display:block;font-size:13.5px;margin-bottom:8px}
+.bar{height:7px;border-radius:4px;background:#DDE2EC;margin-bottom:7px}
+.me{margin:0 0 8px auto;width:max-content;max-width:100%;background:var(--blue);color:#fff;border-radius:14px 14px 4px 14px;padding:5px 11px}
+.sys{background:var(--group);border-radius:14px 14px 14px 4px;padding:7px 10px;margin-bottom:8px;color:var(--ink2)}
+.in{border:1.3px solid #C3CADB;border-radius:99px;padding:4px 11px;color:var(--ink3)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.tags i{font-style:normal;background:var(--blue-soft);color:#1A2F96;border-radius:6px;padding:2px 8px}
+.pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.pcs svg{display:block;width:100%;height:auto}
+.pcs.off{opacity:.42;margin-bottom:0}
+dl{margin:18px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:8px 18px}
+dt{font-weight:650} dd{margin:0;color:var(--ink2)}
+
+/* 2 後台 */
+.menu{list-style:none;margin:0;padding:6px 20px}
+.menu li{display:grid;grid-template-columns:8.2em 1fr max-content;gap:14px;padding:11px 0;border-top:1px solid #E4E8EF;align-items:baseline}
+.menu li:first-child{border-top:0}
+.menu b{font-weight:650} .menu span{color:var(--ink2)} .menu em{font-style:normal;color:var(--ink3);font-size:14px;font-variant-numeric:tabular-nums}
+
+/* 3 主機、一句話 */
+ol.steps{counter-reset:s;list-style:none;margin:0;padding:0}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 16px 44px;color:var(--ink2)}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:27px;height:27px;border-radius:50%;background:var(--card);border:1.5px solid var(--edge);font-size:14px;font-weight:650;display:grid;place-items:center;color:var(--ink);z-index:1}
+ol.steps li::after{content:"";position:absolute;left:13px;top:28px;bottom:-1px;width:1.5px;background:#B9C0CE}
+ol.steps li:last-child{padding-bottom:0} ol.steps li:last-child::after{display:none}
+ol.steps b{color:var(--ink);font-weight:650}
+
+/* 4 工具 */
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;padding-block:8px}
+.tools div{padding:12px 0;border-top:1px solid #E4E8EF}
+.tools div:nth-child(-n+2){border-top:0}
+.tools b{display:block;font-weight:650}
+.tools span{display:block;color:var(--ink2);font-size:15px;line-height:1.65}
+
+/* 5 知識庫 */
+.qa{display:grid;gap:10px}
+.qa p{margin:0}
+.qa .hit{border-left:3px solid var(--blue);padding-left:14px;color:var(--ink2)}
+
+/* 6 計算引擎 */
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lists .box{padding:14px 18px}
+.lists b{display:block}
+.lists span{font-size:15px;color:var(--ink2);display:block;line-height:1.6}
+.lists .no{background:none;box-shadow:none;border:1.5px dashed #A5AEC0}
+.wt{display:grid;grid-template-columns:3em 1fr 4.6em;gap:9px 14px;align-items:center;margin:0}
+.wt .t{position:relative;height:18px;border-radius:5px;background:var(--group)}
+.wt .t i,.wt .t u{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.wt .t i{background:#B4BDD0} .wt .t u{top:12px;background:var(--blue);border-radius:0 0 5px 5px}
+.wt .n{font-variant-numeric:tabular-nums;font-size:15px;color:var(--ink2);text-align:right}
+.wt .hot{color:var(--blue);font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;color:var(--ink2);margin-top:14px}
+.key i{display:inline-block;width:18px;height:9px;border-radius:3px;margin-right:7px}
+
+/* 7 資料庫 */
+.cabs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cabs .box{border-top:6px solid var(--ink)}
+.cabs b{display:block;font-size:17px;margin-bottom:4px}
+.cabs span{color:var(--ink2);font-size:15px;display:block;line-height:1.7}
+
+/* 一句話走一遍 */
+.say{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:20px}
+.say .me{margin:0;font-size:17px;padding:8px 18px;border-radius:20px 20px 5px 20px}
+button{font:600 15px/1 var(--sans);color:#fff;background:var(--ink);border:0;border-radius:99px;padding:13px 22px;cursor:pointer;box-shadow:0 6px 16px -6px rgba(18,21,28,.55)}
+button:hover{background:#2C3343} button:active{scale:.97}
+.trip li{border-radius:14px;cursor:pointer}
+.trip li .pth{display:block;font-size:14px;color:var(--ink3)}
+.trip li.now::before{background:var(--orange);border-color:var(--orange);color:#fff}
+.trip li.now{color:var(--ink)}
+.trip li.now .pth{color:var(--orange-ink);font-weight:650}
+.trip li:hover::before{border-color:var(--orange)}
+footer{margin-top:28px;font-size:14.5px;color:var(--ink2);max-width:52em}
+
+@media (max-width:1000px){
+  .wrap{padding-inline:16px;padding-block:28px 48px}
+  .cols{grid-template-columns:minmax(0,1fr);gap:28px}
+  .map{position:static;max-width:560px;margin-inline:auto}
+  .map svg{max-height:none}
+  .side{padding:4px 20px 28px;border-radius:24px}
+}
+@media (max-width:560px){
+  .screen{grid-template-columns:44px 1fr 1.15fr;gap:6px;padding:7px;font-size:12px}
+  .screen>div{padding:8px 7px} .screen strong{font-size:12px}
+  .pcs{grid-template-columns:1fr 1fr}
+  .tools,.cabs,.lists{grid-template-columns:1fr}
+  .tools div:nth-child(2){border-top:1px solid #E4E8EF}
+  .menu li{grid-template-columns:1fr max-content;gap:2px 12px} .menu span{grid-column:1/-1;grid-row:2}
+  dl{grid-template-columns:1fr;gap:0} dd{margin-bottom:8px}
+  h2{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.edge.down,.edge.up{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>AI 筆電選購助手是怎麼蓋的</h1>
+  <p>整個系統像一家賣筆電的店，裡面有 7 個模組。這張圖是完整的架構，往下捲會把模組一個一個放大；點圖上的任何一塊，也可以直接跳過去。</p>
+  <p class="rule">AI 負責聽懂人、說人話；價格、規格、排名，都由程式從倉庫裡查、算出來。</p>
+</header>
+
+<div class="cols">
+<figure class="map">
+<svg viewBox="0 0 520 684" role="group" aria-label="系統架構圖：買電腦的人用前台，管理者用後台，兩邊都連到主機；主機把打字說的話交給 AI 代理，拉權重、按篩選則直接交給計算引擎；AI 代理用知識庫、計算引擎和資料庫；所有東西都存在資料庫。">
+  <defs>
+    <marker id="h" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6D768A"/></marker>
+    <marker id="hb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2340C4"/></marker>
+    <marker id="ho" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F0602A"/></marker>
+  </defs>
+
+  <path class="edge two" data-e="u1" d="M130 42V72"/><path class="edge two" data-e="m2" d="M390 42V72"/>
+  <path class="edge two" data-e="13" d="M130 152V194"/><path class="edge two" data-e="23" d="M390 152V194"/>
+  <path class="edge two" data-e="34" d="M180 264V326"/><path class="edge two" data-e="36" d="M494 264V486"/>
+  <path class="edge two" data-e="4x" d="M322 371H364"/>
+  <path class="edge two" data-e="37" d="M24 264V606"/><path class="edge two" data-e="47" d="M72 416V606"/>
+  <path class="edge two" data-e="45" d="M160 416V486"/><path class="edge two" data-e="46" d="M292 416V486"/>
+  <path class="edge two" data-e="57" d="M173 562V606"/><path class="edge two" data-e="67" d="M383 562V606"/>
+
+  <text class="lb" data-l="u1" x="140" y="63">打字、點選</text><text class="lb" data-l="m2" x="400" y="63">調設定</text>
+  <text class="lb" data-l="34" x="190" y="300">打字說的話</text>
+  <text class="lb" data-l="36" x="484" y="292" text-anchor="end">拉權重、按篩選</text><text class="lb" data-l="36" x="484" y="312" text-anchor="end">（不經過 AI）</text>
+  <text class="lb" data-l="37" x="32" y="456">存檔</text><text class="lb" data-l="47" x="80" y="456">查規格</text>
+  <text class="lb" data-l="45" x="168" y="456">查知識</text><text class="lb" data-l="46" x="300" y="456">改清單、看清單</text>
+
+  <g class="who" data-n="u"><rect x="70" y="6" width="120" height="34" rx="17"/><text x="130" y="28" text-anchor="middle">買電腦的人</text></g>
+  <g class="who" data-n="m"><rect x="320" y="6" width="140" height="34" rx="17"/><text x="390" y="28" text-anchor="middle">你（管理者）</text></g>
+
+  <a class="node" data-n="1" href="#m1"><rect x="8" y="74" width="244" height="76" rx="16"/><text class="nm" x="26" y="107">1 前台</text><text class="rl" x="26" y="133">門市，用戶看到的網頁</text></a>
+  <a class="node" data-n="2" href="#m2"><rect x="268" y="74" width="244" height="76" rx="16"/><text class="nm" x="286" y="107">2 後台</text><text class="rl" x="286" y="133">店長辦公室，你用的網頁</text></a>
+  <a class="node" data-n="3" href="#m3"><rect x="8" y="196" width="504" height="66" rx="16"/><text class="nm" x="26" y="225">3 主機</text><text class="rl" x="26" y="249">總調度，接下每個動作、交給對的人做、存檔、送回畫面</text></a>
+  <a class="node" data-n="4" href="#m4"><rect x="46" y="328" width="274" height="86" rx="16"/><text class="nm" x="64" y="363">4 AI 代理</text><text class="rl" x="64" y="391">店員，聽懂人、決定做法、寫回覆</text></a>
+  <a class="node ext" data-n="x" href="#m4"><rect x="366" y="336" width="108" height="70" rx="16"/><text class="rl" x="420" y="366" text-anchor="middle">AI 模型</text><text class="rl" x="420" y="388" text-anchor="middle">外面租的</text></a>
+  <a class="node" data-n="5" href="#m5"><rect x="104" y="488" width="138" height="72" rx="16"/><text class="nm" x="120" y="519">5 知識庫</text><text class="rl" x="120" y="544">店員的小抄</text></a>
+  <a class="node" data-n="6" href="#m6"><rect x="256" y="488" width="256" height="72" rx="16"/><text class="nm" x="274" y="519">6 計算引擎</text><text class="rl" x="274" y="544">計算機，篩選、打分、排名</text></a>
+  <a class="node" data-n="7" href="#m7"><rect x="8" y="608" width="504" height="68" rx="16"/><text class="nm" x="26" y="638">7 資料庫</text><text class="rl" x="26" y="662">倉庫，放機型、知識、對話紀錄和你的設定</text></a>
+</svg>
+<figcaption>線兩頭都有箭頭，是因為每一段都有去有回：上面交代事情，下面交回結果。</figcaption>
+</figure>
+
+<main class="side">
+
+<section id="m1" data-lit="1">
+  <h2><b>1</b>前台 <span>門市</span></h2>
+  <p>買電腦的人看到的網頁，不用登入就能用。它不做決定，只把用戶做的事送給主機，再把結果畫出來。</p>
+  <div class="screen" role="img" aria-label="前台畫面示意：最左邊是對話列表，中間是聊天，右邊是你的需求和機型清單">
+    <div><strong>對話列表</strong><div class="bar"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div></div>
+    <div><strong>聊天</strong><div class="me">想要輕一點</div><div class="sys">回覆的文字，中間夾著推薦、對比等卡片</div><div class="in">輸入框</div></div>
+    <div><strong>你的需求</strong><div class="tags"><i>修圖</i><i>要輕</i><i>三萬內</i></div>
+      <strong>符合你的需求</strong><div class="pcs" id="pcs1"></div>
+      <strong>不符合需求</strong><div class="pcs off" id="pcs2"></div></div>
+  </div>
+  <dl>
+    <dt>聊天</dt><dd>用戶打字，系統用文字和卡片回答。</dd>
+    <dt>你的需求</dt><dd>系統聽到的條件會變成標籤，用戶可以自己改、自己刪。</dd>
+    <dt>機型清單</dt><dd>721 台都在，分成符合和不符合兩區，用戶每說一句就可能重排。</dd>
+    <dt>抽屜</dt><dd>篩選、權重、收藏、對比、設定，按了才從旁邊滑出來。</dd>
+  </dl>
+</section>
+
+<section id="m2" data-lit="2">
+  <h2><b>2</b>後台 <span>店長辦公室</span></h2>
+  <p>只有你用的網頁。你在這裡看每一句話是怎麼處理的，也在這裡調整整家店。現在側欄有 7 組、29 頁：</p>
+  <ul class="menu box">
+    <li><b>代理 3</b><span>看 AI 代理每一輪做了什麼，改它讀的說明</span><em>3 頁</em></li>
+    <li><b>對話檢視</b><span>翻每一段對話，看當時的畫面和過程</span><em>2 頁</em></li>
+    <li><b>權重計算 2.0</b><span>六項分數怎麼算、預設各占多少</span><em>3 頁</em></li>
+    <li><b>用戶介面</b><span>卡片、候選池、外觀、動畫、文案長什麼樣</span><em>11 頁</em></li>
+    <li><b>回覆流程</b><span>哪些機型會被移走、推薦理由怎麼寫</span><em>2 頁</em></li>
+    <li><b>系統基礎</b><span>機型、軟體、知識、AI 模型、功能開關</span><em>7 頁</em></li>
+    <li><b>實驗室</b><span>只試算、不會改到設定</span><em>1 頁</em></li>
+  </ul>
+  <p class="note">你改的東西存進資料庫，主機每處理一句話都會重新讀一次，所以大多下一句就生效；用戶畫面上的設定要重新整理網頁，只有換「代理版本」要重新啟動系統。</p>
+</section>
+
+<section id="m3" data-lit="3">
+  <h2><b>3</b>主機 <span>總調度</span></h2>
+  <p>前台和後台都只跟主機說話。它自己不懂筆電，負責的是照順序把事情交給對的人，最後收好。用戶說一句話，它會做這幾件事：</p>
+  <ol class="steps">
+    <li><b>先擋住重複的。</b>上一句還沒處理完，就不收下一句。</li>
+    <li><b>讀你的設定，找回這段對話。</b>用戶之前說過的條件、調過的權重都還在。</li>
+    <li><b>交給 AI 代理。</b>後台可以在 2.0、3.0、3.1、3.2 四個版本之間換，現在用的是 3.2。</li>
+    <li><b>順便挑規格。</b>另外請 AI 挑一下，這個人的機型卡片上該顯示哪幾項規格。</li>
+    <li><b>存檔。</b>回覆、清單、AI 每一次的呼叫都記下來，後台才看得到。</li>
+    <li><b>送回前台。</b>一起告訴它哪些卡片要換位置、哪些數字變了，畫面才知道怎麼動。</li>
+  </ol>
+  <p class="note">拉權重、按篩選、按「不考慮這台」、加入對比，這四種動作意思很清楚，不需要 AI 猜，主機就直接請計算引擎重算，所以很快。</p>
+</section>
+
+<section id="m4" data-lit="4">
+  <h2><b>4</b>AI 代理 <span>店員</span></h2>
+  <p>整家店裡唯一會「聽懂人」的地方。每一句話要做什麼、分幾步，都由它自己決定。它不能憑印象講規格，要用手上的 8 個工具去查、去改：</p>
+  <div class="tools box">
+    <div><b>記住這個人</b><span>他說「每天背去學校」，就記下來，下一句還記得。</span></div>
+    <div><b>改清單</b><span>照他的話加條件、調權重，右邊的清單跟著變。</span></div>
+    <div><b>看清單</b><span>他問「為什麼沒有那台」，就去查那台被什麼擋掉。</span></div>
+    <div><b>比機型</b><span>把 2 到 4 台放在一起，每一項誰好、差多少。</span></div>
+    <div><b>找欄位</b><span>他說「很吵」，就找出對應的規格是哪一欄。</span></div>
+    <div><b>照條件查</b><span>他問「有沒有三萬內的 16 吋」，就去倉庫裡數。</span></div>
+    <div><b>查知識</b><span>他問「剪片要多少記憶體」，就去翻小抄。</span></div>
+    <div><b>交回覆</b><span>把文字和卡片一次交出去。</span></div>
+  </div>
+  <h3>它的腦力是租來的</h3>
+  <p>代理每想一步，都會連到外面公司的 AI 模型，例如 DeepSeek。要換哪一家，在後台「AI 模型」頁改。</p>
+  <h3>交出去之前，程式會核對一次</h3>
+  <p>回覆裡的數字、機型、名次和查到的對不上，程式會告訴它，讓它再看一次。「都是、全是、最便宜」這種概括的話，程式目前還抓不到。</p>
+  <p class="note">想看細節：<a href="laptop-agent-32-docs.html">AI 每次讀到的全文</a>、<a href="laptop-agent-32-actual.html">2.0、3.1、3.2 逐項對照</a></p>
+</section>
+
+<section id="m5" data-lit="5">
+  <h2><b>5</b>知識庫 <span>店員的小抄</span></h2>
+  <p>放的是一條一條的短文，現在有 70 條，大多在講軟體需要什麼配備，也有購買常識。店員遇到要查證的事，就來這裡翻。</p>
+  <div class="box qa">
+    <p><b>用戶問</b>　剪片硬碟要多快才夠？</p>
+    <p class="hit">小抄裡有一條寫著，素材碼率大約 2000Mbps 以上，或用到 After Effects 的磁碟快取時，硬碟速度才會變成瓶頸。</p>
+  </div>
+  <p class="note">找的時候兩種方法一起用：字一樣的找得到，字不一樣但意思相近的也找得到。你在後台「知識庫」頁可以加新的、試搜，也看得到最近有哪些問題查不到。</p>
+</section>
+
+<section id="m6" data-lit="6">
+  <h2><b>6</b>計算引擎 <span>計算機</span></h2>
+  <p>推薦誰、誰排前面，都是這裡算的。它完全不用 AI，同樣的條件永遠算出同樣的結果。</p>
+  <h3>先照條件分成兩份</h3>
+  <div class="lists">
+    <div class="box"><b>符合你的需求</b><span>每一條硬條件都過，會被推薦。</span></div>
+    <div class="box no"><b>不符合需求</b><span>沒過的留在這裡，寫明卡在哪一條，不會消失。</span></div>
+  </div>
+  <h3>再照在意程度排名</h3>
+  <p>每台筆電有六項分數，用戶越在意的那一項，占的比重越大，六項加起來固定是 100。把分數照比重加起來，高的排前面；價格不算在裡面。</p>
+  <div class="box">
+    <div class="wt" id="wt"></div>
+    <div class="key"><span><i style="background:#B4BDD0"></i>平常的比重</span><span><i style="background:var(--blue)"></i>便攜多調 8 點以後</span></div>
+  </div>
+  <p class="note">便攜從 15 變成 23，其他五項就照比例各讓一點出來。排完名，它也會算出每台的優點和要接受的地方，用的都是真實數字。</p>
+</section>
+
+<section id="m7" data-lit="7">
+  <h2><b>7</b>資料庫 <span>倉庫</span></h2>
+  <p>所有要留下來的東西都放在這裡。前台和後台碰不到它，一定要透過主機拿。裡面可以想成四個櫃子：</p>
+  <div class="cabs">
+    <div class="box"><b>商品和知識</b><span>721 台機型、14 個品牌，每台將近 290 欄規格；50 套軟體的需求；70 條知識。</span></div>
+    <div class="box"><b>用戶</b><span>帳號、收藏、每一次「有沒有幫助」的回饋。</span></div>
+    <div class="box"><b>對話和過程</b><span>每一句話、每一張卡片、當時的清單、AI 每次讀了什麼又寫了什麼。</span></div>
+    <div class="box"><b>你的設定</b><span>功能開關、權重、外觀、給 AI 的說明、用哪家 AI 模型，還有誰改過什麼。</span></div>
+  </div>
+</section>
+
+<section id="trip">
+  <h2>跟著一句話走一遍</h2>
+  <div class="say"><div class="me">想要輕一點</div><button type="button" id="play">播放</button></div>
+  <ol class="steps trip">
+    <li data-step="u1:down,13:down" data-on="1,3"><span class="pth">前台交給主機</span><b>用戶按下送出。</b>前台把這句話送過去。</li>
+    <li data-step="37:up" data-on="3,7"><span class="pth">主機去資料庫拿</span><b>找回他是誰。</b>你的設定、他之前說過的條件，一起拿出來。</li>
+    <li data-step="34:down,4x:down" data-on="4,x"><span class="pth">主機交給 AI 代理</span><b>聽懂他的意思。</b>他多半是嫌現在那台重，代理把這件事記住。</li>
+    <li data-step="46:down" data-on="4,6"><span class="pth">AI 代理請計算引擎做</span><b>改清單。</b>代理決定重量的線劃在哪、便攜調高幾點。</li>
+    <li data-step="46:up,67:up" data-on="6,4"><span class="pth">計算引擎交回 AI 代理</span><b>重新算一遍。</b>剩幾台、新的前五名是誰、比原本輕多少，都是算好的數字。</li>
+    <li data-step="4x:down,34:up" data-on="4,3"><span class="pth">AI 代理交回主機</span><b>寫回覆。</b>代理看著這些數字寫，程式核對過才交出去。</li>
+    <li data-step="37:down" data-on="3,7"><span class="pth">主機存進資料庫</span><b>存檔。</b>整個過程都留下來，你在後台翻得到。</li>
+    <li data-step="13:up,u1:up" data-on="1,3"><span class="pth">主機送回前台</span><b>畫面更新。</b>左邊出現回覆，右邊的清單換成比較輕的排前面。</li>
+  </ol>
+</section>
+</main>
+</div>
+
+<footer>照 v3.2.1 的程式整理，數量是 2026-12-28 從開發資料庫查的。畫面是示意，不是截圖。上一張架構圖停在 v1.0.26，留在<a href="laptop-architecture-v1026.html">這裡</a>對照。</footer>
+</div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pc = '<svg viewBox="0 0 60 44" aria-hidden="true"><rect x="0" y="0" width="60" height="44" rx="6" fill="#EBEEF4"/><rect x="15" y="9" width="30" height="19" rx="2" fill="#454C5D"/><path d="M10 30h40l3 5H7z" fill="#A5AEC0"/></svg>';
+  document.getElementById("pcs1").innerHTML = pc.repeat(3);
+  document.getElementById("pcs2").innerHTML = pc.repeat(3);
+
+  // 權重：預設值，和便攜調高 8 點後（計算引擎的算法：其他項照比例讓出來，總和 100）
+  const W = [["性能", 34, 31], ["螢幕", 22, 20], ["便攜", 15, 23], ["續航", 13, 12], ["散熱", 10, 9], ["安靜", 6, 5]];
+  document.getElementById("wt").innerHTML = W.map(([n, a, b]) => {
+    const hot = b > a ? " hot" : "";
+    return `<span class="${hot}">${n}</span><span class="t"><i style="width:${a * 2.6}%"></i><u style="width:${b * 2.6}%"></u></span><span class="n${hot}">${a} → ${b}</span>`;
+  }).join("");
+
+  const nodes = $("[data-n]"), edges = $("[data-e]"), labels = $("[data-l]");
+  const secs = $("section[data-lit]"), steps = $(".trip li"), trip = document.getElementById("trip");
+  const EDGES = edges.map((e) => e.dataset.e);
+  let cur = null, lock = false, timer = 0;
+
+  // 圖上亮哪裡：模組＝它自己和連著它的線；一句話的步驟＝走過的線和方向
+  function light(el) {
+    if (el === cur) return;
+    cur = el;
+    let on = [], dir = {};
+    if (el && el.dataset.lit) {
+      on = [el.dataset.lit];
+      EDGES.filter((k) => k.includes(el.dataset.lit)).forEach((k) => (dir[k] = "on"));
+    } else if (el) {
+      on = el.dataset.on.split(",");
+      el.dataset.step.split(",").forEach((x) => { const [k, d] = x.split(":"); dir[k] = d; });
+    }
+    nodes.forEach((n) => n.classList.toggle("on", on.includes(n.dataset.n)));
+    edges.forEach((e) => { e.classList.remove("on", "down", "up"); if (dir[e.dataset.e]) e.classList.add(dir[e.dataset.e]); });
+    labels.forEach((l) => l.classList.toggle("on", !!dir[l.dataset.l]));
+    [...secs, ...steps].forEach((x) => x.classList.toggle("now", x === el));
+  }
+
+  // 捲到哪裡就亮哪裡；參考線從畫面上方慢慢移到下方，最後一步才亮得到
+  const all = [...secs, ...steps];
+  function spy() {
+    if (lock) return;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const y = innerHeight * (0.22 + 0.66 * (max > 0 ? scrollY / max : 0));
+    let hit = null;
+    for (const x of all) if (x.getBoundingClientRect().top <= y) hit = x;
+    light(hit);
+  }
+  addEventListener("scroll", spy, { passive: true });
+  addEventListener("resize", spy);
+
+  const play = document.getElementById("play");
+  function stop() { clearInterval(timer); timer = 0; play.textContent = "播放"; }
+  const free = () => { if (timer) stop(); lock = false; };
+  ["wheel", "touchmove"].forEach((t) => addEventListener(t, free, { passive: true }));
+  addEventListener("keydown", (e) => { if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(e.key)) free(); });
+
+  $("a.node").forEach((a) => a.addEventListener("click", () => {
+    if (timer) stop();
+    lock = true; light(document.querySelector(a.getAttribute("href")));
+  }));
+  steps.forEach((s) => {
+    s.addEventListener("mouseenter", () => { if (!timer) { lock = true; light(s); } });
+    s.addEventListener("click", () => { if (timer) stop(); lock = true; light(s); });
+  });
+  trip.addEventListener("mouseleave", () => { if (!timer) lock = false; });
+  play.addEventListener("click", () => {
+    if (timer) return stop();
+    lock = true;
+    let i = 0;
+    const go = () => {
+      if (i >= steps.length) return stop();
+      light(steps[i]); steps[i].scrollIntoView({ block: "nearest" }); i++;
+    };
+    play.textContent = "停止"; go();
+    timer = setInterval(go, 2400);
+  });
+  spy();
+})();
+</script>
+</body>
+</html>
