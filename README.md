@@ -7,7 +7,7 @@ GitHub Pages：https://mgitclau.github.io/mgitclau/
 | 頁面 | 連結 | 建立日期 |
 |------|------|----------|
 | AI 筆電選購助手 · 代理 4.0 Lite 哪些要留（四圈圖：照「少了會怎樣」由內到外分四圈，34 項各對到 3.2 現在的那段字；圓點大小＝字數，藍／橘／綠＝句子／格式／資料；每項可選「每次都給／用到才讀／不要」，右邊即時算每步讀多少字、會不會多走一步；4.0 Lite 還沒做，部分字數是估的） | https://mgitclau.github.io/mgitclau/laptop-agent-40-lite-rings.html | 2026-12-28 |
-| AI 筆電選購助手 · 代理 4.0 Lite 完整文案（9 份全文：首頁、五個工具用法、每句現填、其他卡片、全部欄位；每一條可以勾選、在右邊改字，自動暫存，按「儲存」留一版並複製改動；4.0 Lite 還沒做進系統，對話是編的） | https://mgitclau.github.io/mgitclau/laptop-agent-40-lite-copy.html | 2026-12-28 |
+| AI 筆電選購助手 · 代理 4.0 Lite 完整文案（10 份全文：首頁、產品力和在意程度、五個工具用法、每句現填、其他卡片、全部欄位；最上面列出這次補上的 30 點，點了就跳過去；每一條可以勾選、在右邊改字，自動暫存，按「儲存」留一版並複製改動；4.0 Lite 還沒做進系統，對話是編的） | https://mgitclau.github.io/mgitclau/laptop-agent-40-lite-copy.html | 2026-12-28 |
 | AI 筆電選購助手 · 代理 4.0 Lite 要寫多細（八樣東西 × 四層深度：每一格標「每句都給／用到才拿／不寫」，可以自己改、上面的總字數跟著變，滑過看寫出來長怎樣和為什麼；4.0 Lite 還沒做，部分字數是估的） | https://mgitclau.github.io/mgitclau/laptop-agent-40-lite-layers.html | 2026-12-28 |
 | AI 筆電選購助手 · 系統架構八張圖（照 v3.2.1 現在的程式畫：C4 四層放大、分層架構、資料流、時序、依賴、部署、23 張資料表的關係、arc42 總覽；八個分頁，滑過方塊或線看白話說明，手機用點的） | https://mgitclau.github.io/mgitclau/laptop-architecture-8-v321.html | 2026-12-28 |
 | AI 筆電選購助手 · 系統架構圖（v3.2.1：7 個模組各做什麼、怎麼連在一起，用一家賣筆電的店來講；左邊完整架構圖，右邊逐一放大前台、後台、主機、AI 代理、知識庫、計算引擎、資料庫；最後可以播放「想要輕一點」這句話走過哪些模組；給新手看） | https://mgitclau.github.io/mgitclau/laptop-architecture-v321.html | 2026-12-28 |
