@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系統全部功能圖：哪些要告訴 Agent</title>
+<style>
+/* 色票照 White A */
+:root{--ink:#12151C;--ink-2:#454C5D;--ink-3:#5A6174;--ground:#C6CDDC;--panel:#EDF0F5;--line:#DDE2EB;--accent:#2340C4;--soft:#DDE4F7;
+--w:#2340C4;--r:#1E8A6B;--u:#E0581F;--n:#A3ACBF;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--sh:0 1px 2px rgba(22,30,52,.05),0 12px 32px -10px rgba(22,30,52,.16)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;color:var(--ink);font:15px/1.55 var(--sans);background:var(--ground);color-scheme:light}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+main{max-width:1420px;margin:0 auto;padding:28px 20px 120px}
+h1{font-size:30px;line-height:1.3;margin:0}
+.lead{font-size:16.5px;line-height:1.65;color:var(--ink-2);margin:6px 0 18px;max-width:46em}
+.w{--c:var(--w)}.r{--c:var(--r)}.u{--c:var(--u)}.n{--c:var(--n)}
+/* 上面的總圖 */
+.map{display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1.12fr) 88px minmax(0,1fr);gap:14px 0;align-items:stretch}
+.area{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:14px 16px 16px}
+.area.D{background:var(--ink);color:#fff}
+.area h2{font-size:16px;line-height:1.35;margin:0 0 8px}
+.area h2 a{color:inherit;text-decoration:none}.area h2 a:hover{text-decoration:underline}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px}
+.mod{background:var(--panel);border-radius:11px;padding:7px 9px 9px}
+.D .mod{background:#262C3A}
+.mod>a{display:block;font-size:13.5px;font-weight:600;line-height:1.35;color:inherit;text-decoration:none;margin-bottom:5px}.mod>a:hover{text-decoration:underline}
+.dots{display:flex;flex-wrap:wrap;gap:3px}
+.dots a{width:13px;height:13px;border-radius:3.5px;border:2px solid var(--c);background:var(--c);display:block;transition:opacity .15s}
+.dots a.no{background:transparent}.D .dots .n{--c:#8691A8}.D .dots .w{--c:#7F9BFF}.D .dots .r{--c:#45C79E}.D .dots .u{--c:#FF8A55}
+.dots a:hover{transform:scale(1.35)}.dim{opacity:.13}
+.link{display:grid;align-content:center;gap:16px;text-align:center;font-size:13px;font-weight:600;color:var(--ink-2);line-height:1.35}
+.link i{display:block;font-style:normal;font-size:22px;line-height:1;color:var(--ink)}
+.down{grid-column:1/-1;display:flex;justify-content:center;gap:52px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.down i{font-style:normal;font-size:19px;color:var(--ink);margin-right:6px}
+.s1{grid-column:1/2}.s3{grid-column:3/4}.s5{grid-column:5/6}.full{grid-column:1/-1}
+.full .mods{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:10px;padding:6px 11px;font-size:14px;line-height:1.45;max-width:280px;box-shadow:0 10px 26px -8px rgba(22,30,52,.4);display:none}
+#tip b{display:block}#tip span{color:var(--ink-2)}
+/* 篩選列 */
+.bar{position:sticky;top:0;z-index:6;background:var(--ground);padding:14px 0 10px;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:7px}
+.bar button{display:flex;align-items:center;gap:7px;border:1.4px solid #98A2B6;background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.bar button:hover{border-color:var(--ink)}
+.bar button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.bar i{width:12px;height:12px;border-radius:3.5px;background:var(--c);flex:none}.bar small{font-size:13px;font-weight:500;opacity:.75;font-variant-numeric:tabular-nums}
+/* 下面的清單 */
+.sec>h2{font-size:21px;margin:22px 0 10px;line-height:1.35}
+.cols{columns:3 370px;column-gap:14px}
+.box{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:12px 8px 10px;margin:0 0 14px;break-inside:avoid}
+.box header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 8px 6px}
+.box h3{font-size:16px;margin:0;line-height:1.4}
+.box header button{border:0;background:none;color:var(--accent);font-size:13px;font-weight:600;padding:2px 4px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.row{display:grid;grid-template-columns:20px 11px minmax(0,1fr);gap:0 8px;align-items:start;padding:4px 8px;border-radius:9px;cursor:pointer;scroll-margin-top:110px}
+.row:hover{background:#F0F3F9}
+.row input{width:17px;height:17px;margin:3px 0 0;accent-color:var(--ink);cursor:pointer}
+.row>i{width:11px;height:11px;border-radius:3px;background:var(--c);margin-top:6px}
+.row b{font-weight:600}.row span{color:var(--ink-3);font-size:14px;margin-left:7px}
+.row em{font-style:normal;font-size:12.5px;margin-left:7px;white-space:nowrap}
+.row em.s{color:#8A5A00;font-weight:600}.row em.o{border:1px dashed #98A2B6;border-radius:5px;padding:0 5px;color:var(--ink-3)}
+.row:has(input:not(:checked)) b{font-weight:400;color:var(--ink-2)}
+.hit{animation:hit 1.6s}@keyframes hit{0%,60%{background:#FFE9A8}}
+.foot{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid #C2C9D8;padding:10px 20px;z-index:7}
+.foot div{max-width:1380px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.foot span{flex:1 1 220px;font-size:14.5px;color:var(--ink-2)}
+.foot button{border-radius:999px;border:1.4px solid var(--ink);background:#fff;padding:8px 17px;font-size:14.5px;font-weight:600}
+.foot button:hover{background:var(--soft)}.foot .go{background:var(--ink);color:#fff}.foot .go:hover{background:#2C3343}
+@media(max-width:1000px){.map{grid-template-columns:minmax(0,1fr)}.map>*{grid-column:1/-1!important}.link{display:flex;justify-content:center;gap:26px;padding:2px 0}.link i{transform:rotate(90deg);display:inline-block}main{padding:20px 12px 160px}h1{font-size:25px}.bar{position:static}html{scroll-padding-top:16px}.dots a{width:17px;height:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hit{animation:none;background:#FFE9A8}}
+</style>
+</head>
+<body>
+<main>
+  <h1>系統全部功能圖</h1>
+  <p class="lead">一個小方塊就是一個功能，總共 <b id="tot"></b> 個，分在 <b id="mt"></b> 個模組。實心＝建議告訴 Agent，空心＝先不用。移上去看名字，點了跳到下面那一行；下面每一行都可以自己勾。顏色照現在用的代理 3.2 標，按一種顏色就只看那一種。</p>
+  <div class="bar" id="bar"></div>
+  <div class="map" id="map"></div>
+  <div id="list"></div>
+</main>
+<div id="tip"></div>
+<div class="foot"><div><span id="st"></span><button id="undo">回到建議</button><button id="allc">複製整張清單</button><button class="go" id="copy">複製要告訴它的</button></div></div>
+<script>
+{
+const A = [{"id":"A","h":"他看得到的畫面：對話這邊","m":[{"t":"首頁與開場","r":[["n",0,0,"標題和一句說明","「你想買什麼樣的筆電呢？…」"],["n",0,0,"三句範例","點了只填進輸入框，不會直接送出"],["r",0,0,"基礎卡片","預算、用途、多常帶出門，點了先記成需求"],["n",0,0,"還沒開口就列出全部機型","720 台都看得到"]]},{"t":"輸入框","r":[["n",0,0,"打字送出","不能傳圖片"],["n",0,0,"範例句飛進輸入框",""],["w",0,1,"建議回覆","輸入框上方幾句可以直接點的話"]]},{"t":"等待時的進度行","r":[["n",0,0,"正在理解你的話","一送出就出現"],["u",0,0,"我聽懂了：…","直接拿它寫的需求標籤給用戶看"],["n",0,0,"不再考慮：…","這句拿掉了哪些需求"],["n",0,0,"符合條件的有 N 台","需求有變才報"],["u",0,0,"寫出它正在做什麼","「正在查…」，照它用的工具自動寫"],["n",0,0,"做完打勾，留在上面",""],["n",0,0,"「直接顯示」按鈕","跳過停頓"],["n",0,0,"每種情境可以放好幾句","每次隨機挑一句"]]},{"t":"回覆文字","r":[["w",0,0,"文字","只能純文字，# * 會原樣跑出來"],["w",0,0,"文字和卡片交錯","照它排的順序出現"],["w",0,0,"可以點的句子","點開看這台的實測數字"],["w",0,0,"標出「他需要多少」","例：修圖要 95%，會標在尺上"],["u",0,0,"點開後畫成一把尺","標出這台落在哪裡"],["u",0,0,"續航畫成一天的時間條","早上 9 點出門，幾點沒電"],["w",0,0,"可以點的機型名字","小圖加價格，點了開詳情"],["r",0,0,"用繁體、台灣的說法",""],["r",0,0,"不講內部的詞","主清單、欄名、機型編號，他看不懂"],["r",0,0,"寫好才給他看","被退回的草稿他看不到"],["n",0,0,"一個字一個字打出來",""],["w",0,1,"「不對」按鈕","它猜錯時，用戶點一下就更正"]]},{"t":"推薦卡","r":[["w",1,0,"挑哪幾台、怎麼排","最多 5 台"],["w",1,0,"每台一兩句為什麼",""],["r",0,0,"名稱、價格、規格自動放",""],["r",1,0,"放了不符合需求的，會被提醒",""],["r",0,0,"同一款不要放兩個配置",""],["u",0,0,"第一台放大標「首選」","其他縮成一行"],["u",0,0,"賣點標籤","最便宜、最輕、續航最長，程式在這幾台裡比"],["n",0,0,"機型照片",""]]},{"t":"選項卡","r":[["w",1,0,"一題，2～4 個答案","點一下就能回答"],["w",1,0,"每個答案帶一個條件","點了等於加上這條需求"],["r",1,0,"選了剩幾台","程式先算好，寫在旁邊"],["r",0,0,"點了先記成需求","再輪到它回覆"],["w",0,0,"用生活情境寫答案","「每天通勤」，不寫規格"],["w",0,0,"每個答案一個小圖示","有 16 種可以挑"],["n",0,1,"「都可以，你幫我決定」",""]]},{"t":"對比卡","r":[["w",0,0,"挑 2～3 台並排",""],["u",0,0,"固定六列","價格、重量、續航、亮度、記憶體、硬碟"],["u",0,0,"只有兩台時，左右對決",""],["u",0,0,"「你最在意哪一項」按鈕","一開始選權重最高的那項"],["u",0,0,"同時放進他的對比清單",""],["n",0,0,"每列最好的標綠字",""],["n",0,0,"一樣的規格收起來",""],["n",0,0,"機型照片",""]]},{"t":"權重變化卡","r":[["w",0,0,"放在回覆的哪裡","沒放的話，程式補在最後"],["w",0,0,"每一項為什麼調","他滑過 ＋／− 看得到"],["u",0,0,"只有它有意調的才標 ＋／−","跟著變的不標"],["n",0,0,"六條滑桿，原位留影子",""],["n",0,0,"一隻手指把滑桿推過去",""]]},{"t":"需求對照卡","r":[["w",0,0,"挑一台",""],["r",0,0,"每條需求合不合，附實際數字","符合、勉強、不符合"],["u",0,0,"「換一台」按鈕","他可以自己換成前 5 名任一台"],["n",0,0,"圖示、照片、條件原文",""]]},{"t":"差一點卡","r":[["w",1,0,"挑一台只差一點的",""],["r",1,0,"差在哪、換到什麼",""],["u",1,0,"「一鍵放寬」按鈕","按了，需求直接改成剛好包含這台"],["n",0,0,"差多少放大寫",""]]},{"t":"軟體夠不夠卡","r":[["w",1,0,"挑一台，加最多 4 套軟體",""],["r",1,0,"夠用、吃力、不夠","照最低和建議配置判斷"],["n",0,0,"軟體圖示",""]]},{"t":"名詞解釋卡","r":[["w",0,0,"名詞，加對他的影響",""],["r",0,0,"解釋一定取自知識庫","沒查到就出不來"],["w",0,0,"「怎麼看」三格","入門、夠用、很好"],["u",0,0,"「你的候選裡」","有幾台落在很好那一格"],["w",0,0,"最多 3 個相關名詞","點了接著問"]]},{"t":"其他卡片","r":[["u",0,0,"需求辨識卡","程式自動放，列出這句聽懂的需求"],["w",0,1,"實物比例卡","機身疊在 A4 紙上比大小"],["n",0,1,"知識出處卡","列出用到哪幾條知識"],["n",0,1,"候選數量卡、差一點機型卡",""],["n",0,1,"「有幫助／沒幫助」",""],["n",0,1,"「懂我／不太懂我」",""],["n",0,0,"舊對話才有的卡","追問卡、放寬卡、反問卡"]]},{"t":"對話紀錄","r":[["r",0,0,"這段對話說過的話","最近 15 輪"],["n",0,0,"開新對話、換回舊對話",""],["n",0,0,"對話標題","取他第一句話的前 24 個字"],["n",0,0,"操作灰字","「14:46 手動調整了篩選」，插在對話中間"],["n",0,0,"重複的操作只留一行",""]]}]},{"id":"B","h":"他看得到的畫面：機型清單這邊","m":[{"t":"需求標籤（需求匯總）","r":[["w",1,0,"新增、修改、刪除一條需求",""],["w",1,0,"14 種需求","預算、尺寸、重量、品牌、系統、記憶體、獨顯、更新率、軟體、用途、多常帶出門、特別重視、任何一項規格、其他"],["w",1,0,"決定要不要把不符合的移走",""],["w",0,0,"標籤上的字","他看得到，越短越好"],["w",0,0,"附上他的原話","點標籤看得到"],["r",1,0,"對不上規格的，也記下來","「其他」，只當紀錄"],["r",0,0,"他自己設過、改過的","它動到時，程式會提醒"],["u",0,0,"猜的沒有特別標出來","他分不出哪條是猜的"],["u",0,0,"點標籤看效果","「193 台不符合該需求」"],["u",0,0,"最多 30 條",""],["n",0,0,"來源字樣","來自手動篩選、手動修改、來自對話按鈕"],["n",0,0,"他自己改、自己刪","修改時用和篩選一樣的滑桿、按鈕"],["n",0,0,"上限和下限合成一顆","「遊戲效能 6750～18750」"],["n",0,0,"「僅供參考」標示","沒有拿去篩的需求"],["n",0,1,"信心顏色、實線虛線、往下滑時吸頂",""]]},{"t":"權重抽屜","r":[["w",1,0,"六項","性能、螢幕、便攜、續航、散熱、安靜"],["w",1,0,"調幾點，加一句為什麼",""],["w",1,0,"每項裡面的細項","重要度 0～100，平常 50，0 就是不算"],["r",1,0,"平常有算的 21 個細項",""],["u",1,0,"可以臨時加進來算的細項","共 168 個，例如某款遊戲的幀數、算圖跑分"],["r",1,0,"加起來固定 100","一項調高，其他就讓出來"],["r",1,0,"他自己拖過、鎖住的","除非這句話要它改，不然會被擋下來"],["r",0,0,"還沒調之前的權重","性能 34、螢幕 22、便攜 15、續航 13、散熱 10、安靜 6"],["n",0,0,"他自己拖滑桿，按套用",""],["n",0,0,"鎖的按鈕","同一項拖第二次才出現"],["n",0,0,"恢復系統建議",""],["n",0,0,"自己加入更多細項",""],["n",0,0,"沒套用就關，會先問他",""],["n",0,0,"回覆中不能拖",""]]},{"t":"篩選抽屜","r":[["r",1,0,"他自己設的條件","和它加的需求是同一份"],["u",0,0,"他自己點篩選時，不會叫它","等他說下一句，它才知道"],["n",0,0,"常用的 12 張卡","價格、品牌、尺寸、重量、遊戲效能、顯示卡、處理器、記憶體與硬碟、續航、螢幕、色域、安靜"],["n",0,0,"更多條件 4 張","顯示記憶體、亮度、厚度、接口與功能"],["u",1,0,"畫面上寫的參考刻度","1.5 公斤輕薄、2 公斤可通勤、45 分貝安靜、8 小時一整天、500 nits 戶外可用"],["u",1,0,"遊戲分數約等於哪張顯示卡",""],["r",1,0,"三種色域各看什麼","sRGB 一般用、DCI-P3 剪片、AdobeRGB 印刷；知識庫也查得到"],["n",0,0,"搜尋條件","打「雷電」「指紋」就找得到"],["n",0,0,"分布圖","每個價位、重量各有幾台"],["n",0,0,"每個選項旁邊的台數",""],["n",0,0,"0 台時，建議拿掉哪一條",""],["n",0,0,"品牌可以分子品牌選",""],["n",0,0,"點了馬上試算剩幾台",""],["n",0,0,"清除全部條件",""]]},{"t":"候選池（符合／不符合）","r":[["r",1,0,"兩邊各幾台",""],["r",1,0,"每一台為什麼被移走","全部原因都記著"],["r",1,0,"18 種固定原因，加任何一項規格","超出預算、超過重量、不在指定品牌…"],["r",1,0,"說了預算、品牌，一定會移走",""],["r",1,0,"說了軟體，照最低需求移走",""],["r",1,0,"「特別重視」哪一項，移走最差的三成","和全部機型比，不是和剩下的比"],["u",1,0,"那一項沒有資料的，當作符合",""],["r",1,0,"只差一點、分數更高的","「值得考慮」，每句最多給它 2 台"],["u",1,0,"「值得考慮」怎麼挑的","高 3 分以上、只差 1 條、超出預算 15% 以內"],["u",1,0,"「差一點」的範圍","預算 8% 或 2,000、尺寸 0.7 吋、重量 0.15 公斤、更新率 30 Hz"],["u",0,0,"不符合的不會自動搬回來",""],["r",0,0,"畫面上叫「符合你的需求」「不符合需求」",""],["n",0,0,"不符合的卡片變淡",""],["n",0,1,"「值得考慮」給用戶看",""]]},{"t":"排序","r":[["n",0,0,"系統自動排","平常照加權分"],["n",0,0,"用戶自己選","合適程度、價格低到高、價格高到低、重量輕到重"],["w",0,0,"它也可以換","任何一個數字規格都能排"],["r",0,0,"現在照什麼排",""],["n",0,0,"卡片上標出排序的那個數字","「重量 1.2 kg」"],["n",0,0,"用戶自己選預設排序","在設定裡"]]},{"t":"機型卡片","r":[["u",0,0,"左上角的加權分","他看得到，滑過寫「權重分」"],["u",1,0,"規格標籤","最多 6 個，電腦上顯示 5 個"],["u",0,0,"還沒開口時放的 5 個","處理器、顯示卡、記憶體、尺寸、重量"],["u",0,0,"照需求挑的，標淡藍底","滑過看得到為什麼挑它"],["u",0,0,"不符合的原因","最多 3 條，橘色字"],["n",0,0,"照片、品牌、型號、價格",""],["n",0,0,"沒有獨顯，就寫內顯型號",""],["n",0,0,"收藏、對比、不考慮收進右上角",""],["n",0,0,"一排幾張","電腦 4 張、手機 3 張"],["n",0,0,"每次再顯示 24 台","往下捲自動載入"],["n",0,0,"搜尋機型","品牌、型號、處理器、顯示卡"],["n",0,1,"優勢標籤","程式算的，「續航是強項」"]]},{"t":"單台詳情","r":[["u",0,0,"「對照你的需求」","逐項寫這台合不合"],["u",0,0,"購買連結","720 台都有，他問哪裡買，可以指到這裡"],["n",0,0,"全部規格和實測數字",""],["n",0,1,"評測影片連結",""]]},{"t":"收藏","r":[["r",0,0,"他收藏了哪幾台",""],["n",0,0,"放在清單最上面一區",""],["n",0,0,"登入後，換裝置也在",""]]},{"t":"對比清單","r":[["r",0,0,"他放進對比的幾台",""],["n",0,0,"最多 4 台",""],["n",0,0,"全螢幕對比頁","規格表、雷達圖、長條圖"]]},{"t":"不考慮","r":[["r",1,0,"他按了哪幾台","不要再推薦"],["w",0,0,"幫他排除，或拿回來",""],["r",0,0,"同一款的其他配置一起排除",""],["n",0,0,"用戶可以重新考慮",""]]}]},{"id":"C","h":"給用戶的細節：動畫、版面、帳號","m":[{"t":"動畫","r":[["u",0,0,"左右誰先動","需求卡出現，右邊先動清單；權重卡出現，才動權重和排名"],["n",0,0,"需求飛進右邊",""],["n",0,0,"台數跳動",""],["n",0,0,"不符合的變灰離開",""],["n",0,0,"權重滑桿自己移動",""],["n",0,0,"分數跳到新數字",""],["n",0,0,"重新排序時卡片滑動",""],["n",0,0,"新卡片淡入",""],["n",0,0,"第一名發亮",""],["n",0,0,"用戶的泡泡飛進對話",""],["n",0,0,"卡片自己的動畫","四種動法"],["n",0,0,"大卡片一段一段出現",""],["n",0,0,"回覆泡泡平滑變高",""],["n",0,0,"點畫面任何地方就跳過",""]]},{"t":"版面","r":[["n",0,0,"左欄可以收起來",""],["n",0,0,"對話欄可以拖寬",""],["n",0,0,"五套介面風格","現在用 White A"],["n",0,1,"左右對調",""],["n",0,1,"不符合的變成底部泡泡",""],["n",0,1,"iPad 直放左右並排",""]]},{"t":"用戶自己的設定","r":[["n",0,0,"動畫多寡、快慢",""],["n",0,0,"權重變了要不要自動重排",""],["n",0,0,"預設排序",""]]},{"t":"帳號","r":[["n",0,0,"不登入也能用",""],["n",0,0,"登入、註冊、登出",""]]}]},{"id":"D","h":"Agent 自己的","m":[{"t":"八個工具","r":[["w",0,0,"記住這個人","remember"],["w",1,0,"改清單","change_list：需求、權重、排序、排除"],["r",1,0,"看清單","look_list：某台在哪一邊、為什麼"],["r",1,0,"比機型","compare：2～4 台，誰好、差多少"],["r",1,0,"找欄位","find_columns：把「很吵」對到那一欄"],["r",1,0,"照條件查","query：查得到不符合需求的"],["r",1,0,"查知識","knowledge"],["w",0,0,"交回覆","reply"]]},{"t":"改完清單，程式交回什麼","r":[["r",1,0,"兩邊從幾台變幾台",""],["r",1,0,"新的前五名，原本第幾名",""],["r",1,0,"他要的那幾項，前五名原本和現在的數字","看得出有沒有真的變好"],["r",1,0,"每條需求拿掉會多幾台","最多算 8 條"],["r",1,0,"哪一項再高 10 點，第一名會換成誰",""],["r",0,0,"六項現在幾點、照什麼排",""],["r",0,0,"哪些沒套用、為什麼",""],["r",0,0,"哪些條件其實沒有作用",""],["u",1,0,"前幾名各幾分","只給名次，沒給分數"],["u",1,0,"六項權重的影響力排行","下一題問哪一項，看這張最清楚"]]},{"t":"試算","r":[["w",1,0,"先算給自己看，畫面不動","「改成 1.4 公斤會剩幾台」"]]},{"t":"每句話開頭自動給它的","r":[["r",0,0,"這是他說的第幾句",""],["r",1,0,"他現在的需求","每條會不會把機型移走"],["r",1,0,"六項權重","原本幾點、鎖了哪些"],["r",1,0,"兩邊各幾台，加前 8 名",""],["r",0,0,"上一句卡片上的機型","他說「再輕一點」，是跟這幾台比"],["r",0,0,"不考慮、對比、收藏了哪些",""],["r",0,0,"他最近在畫面上做了什麼","最多 30 筆"],["r",0,0,"他按過「直接看建議」","不想再被問"],["r",0,0,"自己上次做了什麼、為什麼",""],["r",0,0,"自己留的便條",""],["r",1,0,"常用規格的高低範圍","最低、四分之一、一半、四分之三、最高"],["r",1,0,"六項各包含哪些細項",""],["r",0,0,"知識庫有哪些內容",""]]},{"t":"記住這個人","r":[["w",1,0,"他是誰",""],["w",1,0,"現在用的電腦",""],["w",1,0,"在哪裡、怎麼用",""],["w",1,0,"在意什麼",""],["w",1,0,"擔心什麼",""],["w",1,0,"不在意什麼",""],["w",1,0,"還不知道的事","下一題多半從這裡來"],["r",0,0,"附上原話，程式會核對","找不到就改記成「猜的」"],["w",0,0,"他改口，就改掉舊的",""],["u",0,0,"用戶看不到這一份",""],["u",0,0,"最多 40 條",""]]},{"t":"交回覆時一起附的（用戶看不到）","r":[["w",0,0,"他這句話想做什麼",""],["w",0,0,"為什麼問這題、為什麼推薦","給你分析用"],["w",0,0,"這次是問他、推薦，還是其他",""],["w",0,0,"用到哪幾條知識",""],["w",0,0,"給下一句自己的便條",""]]},{"t":"送出前的核對","r":[["r",1,0,"數字對不上",""],["r",1,0,"機型、名次對不上",""],["r",0,0,"卡片出不來，或少一塊",""],["r",1,0,"還沒看到改完的清單就寫了回覆",""],["r",0,0,"只提醒一次，再交就送出",""],["u",1,0,"他說了在意的事，清單卻沒動","程式會提醒，但沒有先告訴它"],["u",1,0,"「都是、全部、最便宜」說錯，抓不到",""]]},{"t":"怎麼想","r":[["r",1,0,"先懂人，再談機器",""],["r",1,0,"清單要跟著他的話變",""],["r",1,0,"事實用查的，不靠印象",""],["r",1,0,"該問就問，該推薦就推薦",""],["r",0,0,"像朋友一樣說話",""],["r",0,0,"猜的要講明是猜的",""],["r",0,0,"步驟自己決定",""],["r",1,0,"調幾點的尺","很在意 8～10、明顯在意 4～7、順口提 1～3"],["r",1,0,"線劃在哪的尺","螢幕 1.5 吋、重量 0.3 公斤、續航 2 小時、聲音 3 分貝"],["u",1,0,"權重調對了，分數最高的就多半最適合他","你說的核心，現在的說明裡沒有這句"],["u",1,0,"挑對比省 token 重要","你說的，現在的說明裡也沒有"]]},{"t":"限制和保護","r":[["u",0,0,"一句最多想 40 步、5 分鐘","快到了，程式會請它收尾"],["r",0,0,"查一次最多列 20 款",""],["r",0,0,"查資料不能算平均、分組，也沒有「或」",""],["n",0,0,"連不上時自動再試一次",""],["n",0,0,"真的連不上，會跟用戶講清楚",""],["n",0,0,"格式多了括號，自動修好",""]]},{"t":"另一個小 AI","r":[["u",1,0,"專門挑規格標籤","看需求和權重，挑最多 6 項，附理由"],["u",0,0,"他送出訊息才挑","自己點篩選、拖權重不會重挑"],["n",0,0,"需求沒變，就沿用上一次的",""],["n",0,0,"來不及，就先用上一次的",""]]}]},{"id":"E","h":"程式自動算的","m":[{"t":"加權分怎麼來的","r":[["u",1,0,"每個細項先換成 0～100 分","和全部機型比，最好的一批 100、最差的一批 0"],["u",1,0,"細項照重要度合成六項",""],["r",1,0,"六項照權重合成一個總分",""],["r",1,0,"價格沒有算進去",""],["u",1,0,"這些也沒算進去","記憶體、硬碟、螢幕大小、接口、鍵盤手感、喇叭、外觀、保固"],["u",1,0,"第一名常常只有七十幾分","不代表它不好"],["u",1,0,"不能替某一台加分、扣分","只能調權重"]]},{"t":"權重影響排行","r":[["u",1,0,"六項各調高、調低 10 點",""],["u",1,0,"看前 10 名的名次變多少",""],["u",1,0,"算成 0～1 的影響力","越前面的名次變動，算得越重"],["u",1,0,"第一名會不會換",""],["n",0,0,"你可以在後台自己試","實驗室的「權重敏感度」"]]},{"t":"推薦理由","r":[["n",0,0,"首選附程式算的理由","它有寫說明時就不附"],["n",0,1,"為什麼是它、要接受什麼、和第二名比",""]]},{"t":"同一款怎麼認","r":[["r",0,0,"同一款的不同配置合在一起講",""],["n",0,0,"名稱去掉年份、配置再比",""]]},{"t":"品牌怎麼認","r":[["u",1,0,"大品牌底下有子品牌","華碩有 ROG；聯想有 ThinkPad、來酷、異能者；七彩虹有 COLORFIRE"],["n",0,0,"中文、英文、簡體、繁體都認得",""]]}]},{"id":"F","h":"資料","m":[{"t":"機型資料庫","r":[["r",1,0,"在售 720 台",""],["u",1,0,"14 個牌子，全部是 Windows","沒有 Mac"],["u",1,0,"沒有的牌子","微星、小米、宏碁、戴爾"],["r",0,0,"機身與外觀","材質、長寬厚、重量、充電器重量"],["r",0,0,"鍵盤、解鎖、喇叭","背光、數字鍵、指紋、人臉"],["r",0,0,"處理器","型號、核心數、時脈、NPU"],["r",0,0,"顯示卡","型號、顯示記憶體、功耗"],["r",0,0,"記憶體與硬碟","容量、速度、能不能自己加"],["r",0,0,"接口與網路","USB4、HDMI、網路孔、讀卡機、Wi-Fi"],["r",0,0,"電池與充電","容量、續航、充多久"],["r",0,0,"螢幕","面板、解析度、更新率、亮度、色域、色準、閃爍"],["r",0,0,"噪音與溫度","只跑處理器、只跑顯示卡、兩個一起"],["r",0,0,"跑分","處理器、顯示卡、算圖、剪輯、Office"],["r",0,0,"9 款遊戲的幀數","1080p、2K、4K，平均和最低"],["r",0,0,"保固",""]]},{"t":"軟體庫","r":[["u",1,0,"有哪 50 套","它不知道名單，只能碰運氣寫對名字"],["u",0,0,"有 3 套關著","Final Cut Pro、Xcode、Logic Pro，只有 Mac 有"],["r",1,0,"最低需求","記憶體、顯示記憶體，自動拿去篩"],["u",1,0,"建議配置","過得了最低、過不了建議，會吃力"],["u",0,0,"同一套軟體分用途","例：Premiere 的 4K 剪輯"],["u",0,0,"認得別名","說「PR」就是 Premiere Pro"]]},{"t":"知識庫","r":[["r",1,0,"70 條，多半講軟體卡在哪個硬體",""],["u",1,0,"沒有規格名詞","OLED、IPS、螢幕閃爍都查不到"],["r",0,0,"每條有出處",""],["r",0,0,"一次最多拿 5 條",""],["n",0,0,"意思相近和字面相同，兩種一起找",""],["n",0,0,"查不到的問題，後台會列出來",""]]},{"t":"欄位說明","r":[["r",1,0,"每一欄是什麼、哪邊算好",""],["r",1,0,"白話對到哪一欄","「燙」對到鍵盤溫度"]]},{"t":"它可能以為有，其實沒有","r":[["u",1,0,"不能上網查","只有機型資料庫、軟體庫、知識庫"],["u",1,0,"沒有即時價格、庫存、折扣",""],["u",0,0,"沒有用戶評價、銷量",""],["u",0,0,"不能幫他下單",""],["u",1,0,"沒有遊戲的配置需求","只有 9 款遊戲的幀數和顯示卡跑分"]]}]},{"id":"G","h":"只有你看得到的","m":[{"t":"後台：調畫面","r":[["n",0,0,"首頁內容",""],["n",0,0,"回覆卡片","每張卡要不要出現、長什麼樣子、怎麼動"],["n",0,0,"候選池方案","卡片大小、間距、一排幾張"],["n",0,0,"小標籤","底色、邊框、顯示幾項"],["n",0,0,"篩選介面、篩選項目",""],["n",0,0,"介面風格",""],["n",0,0,"動效、回覆動畫",""],["n",0,0,"進度文案",""],["n",0,0,"需求種類","14 種各長什麼樣子"],["n",0,0,"預覽窗","左邊原本、右邊新的，兩邊一起播"]]},{"t":"後台：調規則和資料","r":[["n",0,0,"標準化","原始數字怎麼換成 0～100"],["n",0,0,"細項設定","每一項算哪些、多重要"],["n",0,0,"權重與算法","預設權重"],["n",0,0,"候選池規則","「特別重視」移走幾成"],["n",0,0,"推薦理由",""],["n",0,0,"機型資料庫","總表、新增、修改、指標排行"],["n",0,0,"機型資料健檢","錯價、極端價、不是筆電、欄位異常"],["n",0,0,"欄位目錄",""],["n",0,0,"軟體庫",""],["n",0,0,"知識庫","新增、貼多行、搜尋試跑、換模型"],["n",0,0,"AI 模型","換供應商、測試、掃描哪些能用"],["n",0,0,"功能開關","475 個"]]},{"t":"後台：看它怎麼跑","r":[["n",0,0,"切換代理版本","2.0、3.0、3.1、3.2，現在是 3.2"],["n",0,0,"改它的說明","核心說明一份、工具用法八份"],["n",0,0,"對話紀錄","列表、篩選、標籤"],["n",0,0,"重播用戶當時的畫面",""],["n",0,0,"執行過程","劇本、時間軸、節點圖"],["n",0,0,"自動標出問題","特別慢、出錯、可疑資料"],["n",0,0,"執行分析","時間花在哪"],["n",0,0,"稽核紀錄","誰改了什麼設定"]]},{"t":"記錄","r":[["n",0,0,"34 種用戶操作",""],["n",0,0,"送給 AI 的全文、AI 回的原文",""],["n",0,0,"AI 的思考過程",""],["n",0,0,"每一步花多久、多少 token",""],["n",0,0,"用戶幾秒看到第一個字",""],["n",0,0,"每一輪的清單快照",""]]}]}];
+const K = {w: "它能動手做", r: "它看得到、已經知道", u: "跟它有關，但它現在不知道", n: "跟它無關，程式或用戶自己來"};
+const $ = (id) => document.getElementById(id), KEY = "laptop-system-map-1", esc = (s) => s.replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let st = {}, stored = true; try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { stored = false; }
+const F = []; // 全部功能攤平
+A.forEach((a, ai) => a.m.forEach((m, mi) => { m.id = `m${ai}_${mi}`; m.f = m.r.map(([k, s, o, t, d]) => { const f = {i: F.length, k, s, o, t, d, m, a, key: `${m.t}/${t}`, def: k !== "n" && !o}; F.push(f); return f; }); }));
+const on = (f) => st[f.key] ?? f.def;
+$("tot").textContent = F.length; $("mt").textContent = A.reduce((n, a) => n + a.m.length, 0);
+const area = (id, cls) => { const a = A.find((x) => x.id === id); return `<section class="area ${id} ${cls}"><h2><a href="#s${id}">${a.h}</a></h2><div class="mods">${a.m.map((m) => `<div class="mod"><a href="#${m.id}">${m.t}</a><div class="dots">${m.f.map((f) => `<a href="#f${f.i}" class="${f.k}" data-i="${f.i}" aria-label="${esc(f.t)}"></a>`).join("")}</div></div>`).join("")}</div></section>`; };
+$("map").innerHTML = area("A", "s1") + `<div class="link"><div><i>→</i>他說的話</div><div><i>←</i>回覆、卡片</div></div>` + area("D", "s3") + `<div class="link"><div><i>→</i>改清單</div><div><i>←</i>改完的樣子</div></div>` + area("B", "s5") + `<div class="down"><span><i>↓</i>去算、去查</span><span><i>↑</i>結果交回給它</span></div>` + area("E", "s1") + area("F", "s3") + area("C", "s5") + area("G", "full");
+const B = [["all", "全部", () => 1], ...Object.entries(K).map(([k, t]) => [k, t, (f) => f.k === k]), ["star", "★ 幫它選得準", (f) => f.s], ["off", "現在關著", (f) => f.o]];
+$("bar").innerHTML = B.map(([k, t, g]) => `<button data-b="${k}" aria-pressed="${k === "all"}">${K[k] ? `<i class="${k}"></i>` : ""}${t}<small>${F.filter(g).length}</small></button>`).join("");
+$("list").innerHTML = A.map((a) => `<section class="sec" id="s${a.id}"><h2>${a.h}</h2><div class="cols">${a.m.map((m) => `<div class="box" id="${m.id}"><header><h3>${m.t}</h3><button data-m="${m.id}"></button></header>${m.f.map((f) => `<label class="row ${f.k}" id="f${f.i}"><input type="checkbox" data-i="${f.i}"><i title="${K[f.k]}"></i><div><b>${esc(f.t)}</b>${f.d ? `<span>${esc(f.d)}</span>` : ""}${f.s ? '<em class="s">★</em>' : ""}${f.o ? '<em class="o">關著</em>' : ""}</div></label>`).join("")}</div>`).join("")}</div></section>`).join("");
+function paint(msg) {
+  F.forEach((f) => { const v = on(f); document.querySelector(`.row input[data-i="${f.i}"]`).checked = v; document.querySelector(`.dots a[data-i="${f.i}"]`).classList.toggle("no", !v); });
+  A.forEach((a) => a.m.forEach((m) => { document.querySelector(`button[data-m="${m.id}"]`).textContent = m.f.every(on) ? "整組不要" : "整組都要"; }));
+  $("st").textContent = msg || `要告訴它的：${F.filter(on).length} 個。${stored ? "勾選會自動記住。" : "這個瀏覽器記不住勾選，請先複製。"}`;
+}
+const set = (f, v) => { if (v === f.def) delete st[f.key]; else st[f.key] = v; };
+const put = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { stored = false; } };
+$("list").addEventListener("change", (e) => { const i = e.target.dataset.i; if (i === undefined) return; set(F[i], e.target.checked); put(); paint(); });
+$("list").addEventListener("click", (e) => { const b = e.target.closest("button[data-m]"); if (!b) return; const m = A.flatMap((a) => a.m).find((x) => x.id === b.dataset.m), v = !m.f.every(on); m.f.forEach((f) => set(f, v)); put(); paint(); });
+let cur = "all";
+$("bar").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return; cur = b.dataset.b; show();
+};
+function show() {
+  const g = B.find((x) => x[0] === cur)[2];
+  document.querySelectorAll("#bar button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.b === cur));
+  F.forEach((f) => { const y = !!g(f); $(`f${f.i}`).hidden = !y; $(`f${f.i}`).style.display = y ? "" : "none"; document.querySelector(`.dots a[data-i="${f.i}"]`).classList.toggle("dim", !y); });
+  A.forEach((a) => { a.m.forEach((m) => { $(m.id).style.display = m.f.some(g) ? "" : "none"; }); $(`s${a.id}`).style.display = a.m.some((m) => m.f.some(g)) ? "" : "none"; });
+}
+// 小方塊：馬上跳出名字；點了跳到那一行
+const tip = $("tip");
+$("map").addEventListener("pointerover", (e) => { const d = e.target.closest(".dots a"); if (!d) { tip.style.display = "none"; return; } const f = F[d.dataset.i], q = d.getBoundingClientRect(); tip.innerHTML = `<b>${esc(f.t)}</b>${f.d ? `<span>${esc(f.d)}</span><br>` : ""}<span>${K[f.k]}${f.o ? "・現在關著" : ""}</span>`; tip.style.display = "block"; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, q.left + q.width / 2 - w / 2))}px`; tip.style.top = `${q.top - h - 8 > 0 ? q.top - h - 8 : q.bottom + 8}px`; });
+$("map").addEventListener("pointerleave", () => { tip.style.display = "none"; });
+addEventListener("scroll", () => { tip.style.display = "none"; }, {passive: true});
+$("map").addEventListener("click", (e) => { const d = e.target.closest(".dots a"); if (!d) return; e.preventDefault(); if ($(`f${d.dataset.i}`).style.display === "none") { cur = "all"; show(); } const r = $(`f${d.dataset.i}`); r.scrollIntoView({block: "center"}); r.classList.remove("hit"); void r.offsetWidth; r.classList.add("hit"); });
+const text = (g, mark) => A.map((a) => { const ms = a.m.map((m) => { const l = m.f.filter(g); return l.length ? `【${m.t}】\n${l.map((f) => `- ${mark ? (on(f) ? "[要] " : "[不用] ") : ""}${f.t}${f.d ? `：${f.d}` : ""}${f.o ? "（現在關著）" : ""}`).join("\n")}` : ""; }).filter(Boolean); return ms.length ? `# ${a.h}\n${ms.join("\n\n")}` : ""; }).filter(Boolean).join("\n\n");
+const clip = async (t, m) => { try { await navigator.clipboard.writeText(t); paint(m); } catch { paint("沒有複製成功，再按一次試試。"); } };
+$("copy").onclick = () => clip(text(on), `複製好了：${F.filter(on).length} 個要告訴它的。`);
+$("allc").onclick = () => clip(text(() => 1, 1), `複製好了：全部 ${F.length} 個，每一個前面標了要或不用。`);
+$("undo").onclick = () => { if (!confirm("你勾的會全部回到我的建議，確定嗎？")) return; st = {}; put(); paint(); };
+paint();
+}
+</script>
+</body>
+</html>
