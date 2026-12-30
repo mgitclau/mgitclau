@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全球经济联动图 · 试点：非农这条链（三种看法）</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#F4F6F3; --surface:#FFFFFF; --ink:#14211F; --ink2:#51615D; --ink3:#87948F;
+  --line:#D9E1DC; --ring:#B4C6BF;
+  --up:#D4501E; --down:#1E6FC2; --flat:#87948F;
+  --up-on-ink:#FF9466; --down-on-ink:#7FBBFF;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#121A19; --surface:#1A2523; --ink:#E7EFEC; --ink2:#A3B2AD; --ink3:#71807B;
+    --line:#2A3835; --ring:#3A4D48;
+    --up:#E66E3A; --down:#4A96E6; --flat:#71807B;
+    --up-on-ink:#B8410F; --down-on-ink:#1A5CA8;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#121A19; --surface:#1A2523; --ink:#E7EFEC; --ink2:#A3B2AD; --ink3:#71807B;
+  --line:#2A3835; --ring:#3A4D48;
+  --up:#E66E3A; --down:#4A96E6; --flat:#71807B;
+  --up-on-ink:#B8410F; --down-on-ink:#1A5CA8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1360px;margin:0 auto;padding:22px 28px 96px}
+
+/* 顶部一行 */
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;font-size:13px;color:var(--ink2)}
+.top b{color:var(--ink);font-weight:600}
+
+/* 情境句：标题本身就是控制项 */
+.scn{font:700 clamp(23px,3vw,37px)/1.6 var(--serif);margin:26px 0 0;letter-spacing:.01em}
+.scn .part{white-space:nowrap}
+.pick{position:relative;display:inline-block}
+.pick select{appearance:none;-webkit-appearance:none;background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;font:inherit;padding:0 1em 0 .08em;margin:0 .12em;cursor:pointer;max-width:100%}
+.pick::after{content:"";position:absolute;right:.38em;top:50%;width:.3em;height:.3em;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-75%) rotate(45deg);pointer-events:none}
+.dir{display:inline-flex;vertical-align:.16em;margin:0 .2em;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;font:600 clamp(13px,.5em,17px)/1 var(--sans);letter-spacing:0}
+.dir button{border:0;background:transparent;padding:.55em .9em;cursor:pointer;display:inline-flex;gap:.4em;align-items:center;color:var(--ink2)}
+.dir button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.dir button[aria-pressed="true"] .tri.up{color:var(--up-on-ink)}
+.dir button[aria-pressed="true"] .tri.dn{color:var(--down-on-ink)}
+.flags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font-size:14px;color:var(--ink2)}
+.chip{border:1px solid var(--ink3);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:13.5px;display:inline-flex;gap:7px;align-items:center;color:var(--ink)}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip[aria-pressed="true"]::before{background:currentColor}
+.chip.plain::before{display:none}
+
+/* 「那么」一行 */
+.then{display:flex;flex-wrap:wrap;gap:4px 4px;align-items:center;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.then-k{font:700 22px/1 var(--serif);margin-right:10px}
+.res{border:0;background:transparent;padding:4px 9px 4px 6px;border-radius:6px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-size:14.5px}
+.res:hover,.res.sel{background:var(--surface)}
+.g{display:inline-grid;place-items:center;flex:none;width:1.4em;height:1.4em;border-radius:50%;color:#fff;font-size:.72em;line-height:1;font-style:normal}
+.g.up{background:var(--up)} .g.dn{background:var(--down)} .g.na{background:var(--flat)}
+.flip{font-size:11.5px;border:1px solid var(--ink);border-radius:4px;padding:0 4px;white-space:nowrap;font-weight:600}
+
+/* 三种看法 */
+.tabs{display:flex;flex-wrap:wrap;gap:0 30px;border-bottom:1px solid var(--line);margin-top:28px}
+.tab{border:0;background:none;padding:10px 0 11px;text-align:left;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--ink2)}
+.tab b{display:block;font-size:17px;font-weight:600}
+.tab span{font-size:12.5px}
+.tab[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0 32px;align-items:start}
+#view{min-width:0;padding-top:10px}
+#card{border-left:1px solid var(--line);padding:20px 0 20px 28px;position:sticky;top:0;max-height:100vh;overflow:auto}
+@media (max-width:1000px){
+  .main{grid-template-columns:1fr}
+  #card{border-left:0;border-top:1px solid var(--ink);margin-top:20px;padding:20px 0;position:static;max-height:none}
+}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--ink2);margin:8px 0 0;padding:0;list-style:none}
+.legend li{display:inline-flex;align-items:center;gap:6px}
+.legend svg{flex:none}
+
+/* 涟漪图 */
+.rip{display:block;width:100%;height:auto;overflow:hidden}
+.rings path{fill:none;stroke:var(--ring);stroke-width:.8}
+.ring-l{font-size:11.5px;fill:var(--ink3)}
+.pulse{fill:none;stroke:var(--ink);stroke-width:1.2;opacity:0;transform-box:fill-box;transform-origin:center;vector-effect:non-scaling-stroke}
+.edge{opacity:var(--o,1)}
+.edge .ln{fill:none;stroke-linecap:round}
+.rip.has-sel .edge.sel,.rip.has-sel .edge.rel,.rip.has-hover .edge.hov{opacity:1}
+.rip.has-hover .edge:not(.hov){opacity:.14}
+.rip.has-hover .node:not(.hov){opacity:.4}
+.edge.off .ln{stroke:var(--ink3);stroke-width:1;stroke-dasharray:2 5}
+.edge .hit{fill:none;stroke:transparent;stroke-width:18;cursor:pointer;outline:none}
+.edge .ch{fill:var(--ink);stroke:var(--paper);stroke-width:2}
+.edge:hover .ln,.edge.sel .ln{filter:saturate(1.25) brightness(.9)}
+.rip.has-sel:not(.has-hover) .edge:not(.sel):not(.rel){opacity:.2}
+.rip.has-sel:not(.has-hover) .node:not(.sel):not(.rel){opacity:.4}
+.node{cursor:pointer;outline:none}
+.dot.up{fill:var(--up)} .dot.dn{fill:var(--down)} .dot.na{fill:var(--paper);stroke:var(--ink3);stroke-width:1.5}
+.node .glyph{fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node .glyph.na{fill:var(--ink3)}
+.node text{text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.node .glyph{stroke:none}
+.node .nl{font-size:13.5px;font-weight:600;fill:var(--ink)}
+.node .ns{font-size:12px;fill:var(--ink2)}
+.node .nf{font-size:11.5px;font-weight:600;fill:var(--ink)}
+.node .na2{font-size:11.5px;fill:var(--ink)}
+.node .flipring{fill:none;stroke:var(--ink);stroke-width:1.6}
+.node .drop{fill:none;stroke:var(--ink);stroke-width:1;opacity:.3}
+.node .hit{fill:transparent}
+.node:focus-visible .hit,.node.sel .hit{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+.edge .hit:focus-visible{stroke:var(--ink);stroke-opacity:.15}
+@media (prefers-reduced-motion:no-preference){
+  .rip.anim .node,.rip.anim .edge,.rip.anim .rings>*{animation:fade .45s ease-out backwards;animation-delay:calc(var(--k,0)*170ms)}
+  .rip.anim .pulse{animation:pulse 1.2s ease-out}
+}
+@keyframes fade{from{opacity:0}}
+@keyframes pulse{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(var(--s,20))}}
+
+/* 传导链 */
+.chain{padding:14px 0 8px;max-width:760px}
+.pickrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--ink2)}
+.verdict{font:700 21px/1.6 var(--serif);margin:20px 0 4px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.verdict-sub{color:var(--ink2);margin:0 0 18px;max-width:40em}
+.route{border-top:1px solid var(--line);padding:16px 0 10px}
+.route>header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:12px}
+.route h3{margin:0;font-size:15px;font-weight:600}
+.route .via{color:var(--ink2);font-size:13px}
+.route .push{margin-left:auto;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.route.off{color:var(--ink2)}
+.steps{list-style:none;margin:0;padding:0}
+.st-node{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center;font-weight:600}
+.st-node .state{font-weight:400;color:var(--ink2);font-size:13.5px}
+.st-edge{margin:3px 0 3px 8px;padding:9px 12px 11px 20px;border-left:3px solid var(--line);cursor:pointer;border-radius:0 8px 8px 0}
+.st-edge.up{border-left-color:var(--up)} .st-edge.dn{border-left-color:var(--down)}
+.st-edge.w1{border-left-width:2px;margin-left:8.5px} .st-edge.w3{border-left-width:5px;margin-left:7px}
+.st-edge.off{border-left-style:dotted}
+.st-edge:hover,.st-edge.sel{background:var(--surface)}
+.st-edge p{margin:0}
+.st-edge .t{font-size:14.5px}
+.st-edge .w{margin-top:2px;color:var(--ink2);font-size:13.5px;max-width:42em}
+.st-edge .m{margin-top:5px;font-size:12.5px;color:var(--ink2)}
+.nowbox{margin-top:7px;font-size:13px;padding:5px 10px;border:1.5px solid var(--ink);border-radius:6px;display:inline-block;color:var(--ink)}
+
+/* 对照表 */
+.tblwrap{overflow-x:auto;margin-top:12px}
+.tbl-lead{margin:14px 0 0;color:var(--ink2);font-size:14px;max-width:46em}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl thead th{font-weight:600;vertical-align:bottom;border-bottom:1px solid var(--ink)}
+.tbl thead small{display:block;font-weight:400;color:var(--ink2);font-size:12px}
+.tbl thead button{all:unset;cursor:pointer;display:block}
+.tbl thead button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tbl .now{background:var(--surface)}
+.tbl thead .nowtag{display:inline-block;font-size:11px;font-weight:600;background:var(--ink);color:var(--paper);border-radius:4px;padding:0 5px;margin-bottom:3px}
+.tbl th[scope="row"]{font-weight:600;white-space:nowrap}
+.tbl th[scope="row"] small{display:block;font-weight:400;color:var(--ink3);font-size:12px}
+.cell{all:unset;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;width:100%;border-radius:6px}
+.cell:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.cell small{color:var(--ink2);font-size:12.5px}
+.tbl td.selc{box-shadow:inset 0 0 0 2px var(--ink)}
+.hit-y{font-weight:600} .hit-n{font-weight:600}
+
+/* 卡片 */
+#card h2{font:700 21px/1.45 var(--serif);margin:2px 0 8px}
+#card h3{font-size:13px;font-weight:600;color:var(--ink2);margin:20px 0 4px}
+#card p{margin:0 0 8px}
+.c-path{font-size:13px;color:var(--ink2);margin:0 0 2px !important;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.c-now{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:0 0 14px !important}
+.c-alert{border:1.5px solid var(--ink);border-radius:8px;padding:10px 12px 4px;margin:0 0 14px}
+.c-alert b{display:block;font-size:13px;margin-bottom:2px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:14px 0 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts dt{font-size:12px;color:var(--ink2)}
+.facts dd{margin:0;font-weight:600}
+.facts dd small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px;line-height:1.5}
+.facts .wide{grid-column:1/-1}
+.rows{list-style:none;margin:0;padding:0}
+.rows>li{padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.rows>li:first-child{border-top:0;padding-top:4px}
+.rows .hd{font-weight:600;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.rows cite{font-style:normal;font-weight:600;display:block;font-size:13.5px}
+.rows p{margin:3px 0 0 !important}
+.linkbtn{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--ink);font-size:13px}
+.navbtn{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;padding:6px 6px;margin:0 -6px;border-radius:6px;cursor:pointer;text-align:left;font-size:14px}
+.navbtn:hover{background:var(--surface)}
+.navbtn small{color:var(--ink2);margin-left:auto;white-space:nowrap}
+.badge{font-size:11.5px;border:1px solid var(--ink3);border-radius:4px;padding:0 5px;color:var(--ink2);white-space:nowrap;font-weight:400}
+.muted{color:var(--ink2)}
+.solid{display:inline-block;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:999px;padding:6px 16px;cursor:pointer;font-size:13.5px;font-weight:600;margin-top:14px}
+
+/* 历史检验 */
+#eps{margin-top:56px;border-top:1px solid var(--ink);padding-top:22px}
+#eps h2{font:700 24px/1.4 var(--serif);margin:0 0 6px}
+#eps .lead{color:var(--ink2);max-width:46em;margin:0 0 16px}
+.ep-list{display:flex;flex-wrap:wrap;gap:8px}
+.ep{border:1px solid var(--ink3);background:transparent;border-radius:8px;padding:7px 12px;cursor:pointer;text-align:left;font-size:13.5px;display:flex;flex-direction:column;gap:0;max-width:260px}
+.ep time{font-size:12px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.ep[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ep[aria-pressed="true"] time{color:inherit;opacity:.8}
+.ep[aria-pressed="true"] .badge{color:inherit;border-color:currentColor}
+.ep-detail{margin-top:20px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 40px}
+@media (max-width:800px){.ep-detail{grid-template-columns:1fr}}
+.ep-detail h3{font:700 19px/1.5 var(--serif);margin:0 0 6px}
+.ep-detail h4{font-size:13px;font-weight:600;color:var(--ink2);margin:16px 0 4px}
+.ep-detail p{margin:0 0 8px}
+.score{font:700 19px/1.5 var(--serif);margin:0 0 8px}
+.chk{width:100%;border-collapse:collapse;font-size:13.5px}
+.chk th,.chk td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.chk thead th{font-size:12px;color:var(--ink2);font-weight:400}
+.chk td span{display:inline-flex;gap:6px;align-items:center}
+
+/* 页尾说明 */
+.foot{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;color:var(--ink2);font-size:13px;max-width:60em}
+.foot p{margin:0 0 6px}
+
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12.5px;line-height:1.5;padding:6px 10px;border-radius:6px;max-width:280px;opacity:0;transition:opacity .1s}
+#tip.on{opacity:1}
+@media (max-width:640px){
+  .wrap{padding:16px 16px 80px}
+  .tabs{gap:0 20px}
+  .tab span{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span><b>全球经济联动图</b>　试点原型：只含一条链，用来选展示形式</span>
+    <span id="scope"></span>
+  </div>
+
+  <h1 class="scn" id="scn"></h1>
+  <div class="flags" id="flags"></div>
+  <div class="then" id="then"></div>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="main">
+    <div id="view" role="tabpanel"></div>
+    <aside id="card" aria-live="polite"></aside>
+  </div>
+
+  <section id="eps"></section>
+  <div class="foot" id="foot"></div>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const DATA = {"meta":{"title":"试点：非农这条链","updated":"2026-12-30","scope":"范围：非农 → 利率预期 → 美债 → 美元 → 新兴市场与黄金，另加美股","notes":["图上说的是数据公布当天到几天内的方向。把时间拉长到几个月，有些线会变弱甚至相反，卡片里「把时间拉长会怎样」有写。","强、中、弱是相对的分档，不是精确数值。多数论文的样本止于 2019 年前后，2020 年以后是否仍然成立，大多没有正式检验。","即使是最稳的几条线，也只是「多数时候如此」：非农意外和当天利率、美元、黄金走势的相关系数只有约 0.3，大意外当天大约每 3 到 4 次就有 1 次走反。","「历史数据怎么说」里的百分比，是用 2008–2026 年约 210 个非农日的收盘价在样本内算的，混有当天其他新闻，分组的门槛也是事后选的，没有做过样本外验证。100 次上下的统计够说「多数时候」，20 到 30 次的只够提出假设。","核对方式：论文和历史案例由两个子代理分头调研，再由第三个独立核对。75 项论文引用里 58 项已核实、14 项部分核实、3 项无法核实、0 项有误，页面只采用了核实过的内容；14 个案例的非农数字和市场涨跌幅全部重算过，一致。","这是帮助理解的工具，不是投资建议。"]},"nodes":[{"id":"nfp","name":"美国非农就业","up":"比预期强","down":"比预期弱","rank":0,"what":"美国每月第一个星期五公布的就业报告：上个月新增了多少个工作（不含农业）。市场看的不是数字本身，而是它比大家事先预期的多还是少。","measure":"实际值减预期值。1 个标准差的意外大约是 9 万到 12 万人。","caveat":"就业报告里其实有四个数：新增人数、工资、失业率、前两个月的修正。这张图只用了「新增人数比预期多还是少」。四个数互相打架时，市场可能跟着别的数走。"},{"id":"fed","name":"利率预期","up":"上升","down":"下降","rank":0,"what":"市场认为美联储未来一两年会把利率定在多高。上升代表市场觉得会更晚降息或更多加息；美联储官员讲话变鹰（更想加息）也会让它上升。","measure":"最直接的指标是 2 年期美债收益率，或联邦基金利率期货。"},{"id":"conf","name":"对经济的信心","up":"变强","down":"变弱","rank":1,"what":"投资人觉得经济和企业获利会变好还是变差，愿不愿意冒险。信心急剧变弱就是恐慌、避险。","measure":"常反过来用恐慌指数 VIX 看：VIX 低代表信心足，冲到 25 以上代表恐慌。","br":4},{"id":"cred","name":"对美国信用的怀疑","up":"升温","down":"降温","rank":2,"what":"投资人担不担心美国的财政、政策或美元本身靠不靠得住。平时几乎不动。近年升温的例子：2025 年 4 月关税冲击、2025 年 5 月穆迪调降美国评级、2026 年 1 月。","measure":"没有单一指标。可以看的信号：长期美债收益率上升，同时美元下跌、黄金上涨。","caveat":"它对美股没有稳定的规律：2025 年 5 月美股跌 1.9%，2026 年 1 月美元大跌时美股却小涨，所以图上没有画这条线。"},{"id":"y10","name":"长期美债收益率","up":"上升","down":"下降","rank":1,"what":"美国政府借 10 年的钱要付的利息，是全世界很多资产定价的基准。它等于利率预期，加上投资人为长期持有而要求的额外补偿（期限溢价）。","measure":"10 年期美债收益率。","caveat":"它上升有三种完全不同的原因：利率预期升、对经济的信心升、或投资人不放心美国。后面的指标怎么走，看的是「为什么升」，不是「升了」。到「对照表」里选「同一个结果，换起因」可以并排看。","br":4},{"id":"real","name":"实际利率","up":"上升","down":"下降","rank":0,"what":"长期美债收益率扣掉预期通胀后剩下的部分，也就是借钱出去真正能赚到的购买力。就业这类数据推动的主要是这一块。","measure":"10 年期抗通胀美债（TIPS）的收益率。"},{"id":"spx","name":"美股","up":"涨","down":"跌","rank":3,"what":"美国大型股票的整体表现。","measure":"标普 500 指数。","data":"2008–2026 年约 210 个非农日里，非农意外和当天美股涨跌的相关系数不到 0.1，等于看不出固定方向。分开看：过去 60 个交易日收益率与美股同向（市场怕衰退）时，大意外当天美股跟着非农方向走的占 66%（79 次）；反向（市场怕加息）时只有 34%（29 次）。另一份研究数过 2010–2019 年的 111 次就业报告：66 次股票和收益率同向，45 次反向。","caveat":"两件事要说清楚。第一，平时好非农对美股到底是小利多还是没影响，说法不一：2019 年以前的论文说平均小涨，2008 年以来的日度数据看不出方向。图上平时显示的「轻微涨」把握很低。第二，上面 66% 对 34% 的差别是在同一批数据里找出来的，反向那一组只有 29 次；把 60 天换成 120 天，差距缩小到 62% 对 44%，统计上就不显著了。它只能算待检验的假设。另外，「通胀高时好消息就是坏消息」这个流行说法也站不住：核心通胀在 3% 以上时，22 次强非农里美股仍有 55% 上涨。"},{"id":"usd","name":"美元","up":"走强","down":"走弱","rank":2,"what":"美元对其他发达国家货币（欧元、日元、英镑等）的汇率。","measure":"美元指数 DXY。","caveat":"美元同时有两个身份：利差货币（美国利息高就涨）和避险货币（大家害怕就涨）。平时前者主导，恐慌时后者主导。"},{"id":"emfx","name":"新兴市场货币","up":"升值","down":"贬值","rank":1,"what":"巴西、印度、墨西哥、南非、土耳其等新兴国家的货币对美元的汇率。","measure":"美联储的新兴市场美元指数（反过来看），或各国货币汇率。","caveat":"国家之间差别很大。同一次冲击下，盯住汇率、美元债多、此前涌入热钱多的国家伤得重得多。","br":4},{"id":"emeq","name":"新兴市场股市","up":"涨","down":"跌","rank":2,"what":"新兴国家的股市，以及国际资金是流进还是流出。","measure":"MSCI 新兴市场指数（常用 EEM 这档基金代表）。","br":4},{"id":"embond","name":"新兴市场债券收益率","up":"上升","down":"下降","rank":0,"what":"新兴国家政府用本国货币借 10 年的钱要付的利息。上升代表它们借钱变贵。","measure":"各国本币 10 年期公债收益率。","br":4},{"id":"gold","name":"黄金","up":"涨","down":"跌","rank":0,"what":"以美元计价的金价。","measure":"伦敦现货金价或纽约黄金期货。","data":"2008 年以来美股单周跌 5% 以上的 26 周里，黄金涨跌恰好各半。","caveat":"「一出事黄金就涨」不是可靠的规律。恐慌到要卖资产换现金时（2020 年 3 月、2026 年 11 月），黄金跟着一起被卖。图上没有画「恐慌 → 黄金」这条线。"}],"switches":[{"id":"fear","kind":"select","lead":"而市场这时","label":"市场环境","default":"calm","options":[{"id":"calm","label":"没有特别担心的事","hint":"平时","desc":"市场平静，没有一边倒的担忧。利率和信心两条路大致势均力敌。","tell":"恐慌指数 VIX 在 25 以下，而且过去 60 个交易日里，美债收益率和美股之间没有明显的同向或反向。"},{"id":"hike","label":"最怕通胀和加息","hint":"像 2022–2023 年","desc":"市场最担心利率会更高、高得更久。任何让利率预期上升的消息都被放大，好消息不太被当成好消息。","tell":"过去 60 个交易日，美债收益率和美股反着走（收益率升、股票跌）。这个判断法来自样本内的统计，还没有经过样本外检验。看的是「担心」而不是通胀数字本身：2018 年 2 月核心通胀只有约 1.6%，市场照样因为怕加息而大跌。"},{"id":"rec","label":"最怕经济衰退","hint":"像 2019 年初、2024 年 8–10 月","desc":"市场最担心经济会不会垮。数据好就松一口气，数据差就更怕；利率高一点反而被看成经济撑得住。","tell":"过去 60 个交易日，美债收益率和美股同涨同跌。这个判断法来自样本内的统计，还没有经过样本外检验。"},{"id":"panic","label":"陷入恐慌","hint":"像 2008 年、2020 年 3 月","desc":"金融市场本身出事，大家抢着避险。单一份数据的份量变小，美元和美债由避险需求主导。","tell":"前一天恐慌指数 VIX 在 25 以上。"}]},{"id":"locked","kind":"toggle","only":["nfp"],"label":"美联储动不了","default":"no","hint":"利率贴着零，或市场认为美联储短期内不会理会数据，例如 2009–2015 年的零利率时期。再强的就业也推不动利率预期，好消息只剩「信心」这一条路可走。","options":[{"id":"no","label":"否"},{"id":"yes","label":"是"}]},{"id":"big","kind":"toggle","only":["nfp"],"label":"同一天有更大的新闻","default":"no","hint":"同一天出了银行倒闭、关税、战争这类大事，非农被盖过。这不是线反了，而是别的力量更大，这时该去看那件大事。","options":[{"id":"no","label":"否"},{"id":"yes","label":"是"}]}],"triggers":["nfp","fed","conf","cred"],"compare":{"chip":"同一个结果，换起因","title":"同样是「长期美债收益率在动」，起因不同，后面的指标完全不同：","note":"前三栏收益率都是上升，第四栏是下降。这张对照是从论文和历史案例归纳出来的，不是任何一篇论文的结论；其中黄金在各种起因下的方向，没有论文直接估计过。","rows":["y10","real","spx","usd","emfx","emeq","embond","gold"],"columns":[{"id":"a","label":"经济数据比预期强","hint":"平时的强非农","trigger":"nfp","dir":1,"env":{}},{"id":"b","label":"美联储变鹰","hint":"像 2013 年缩减恐慌","trigger":"fed","dir":1,"env":{}},{"id":"d","label":"怀疑美国信用","hint":"像 2025 年 4 月","trigger":"cred","dir":1,"env":{}},{"id":"c","label":"全球恐慌","hint":"像 2011 年 8 月","trigger":"conf","dir":-1,"env":{"fear":"panic"}}]},"edges":[{"id":"nfp-fed","from":"nfp","to":"fed","sign":1,"strength":"强","lag":"几分钟内","title":"就业越强，利率预期越高","why_short":"就业强代表经济偏热，美联储更可能加息或晚点降息。","why":"美联储的任务是稳物价、保就业。就业比预期强，说明经济偏热，它就更可能加息或推迟降息，市场会立刻把这个预期反映到 2 年期美债上。在所有经济数据里，非农推动利率的力道最大。","strength_note":"意外每多 1 个标准差（约 10 万人），2 年期收益率约升 4.5 个基点，也就是 0.045 个百分点","confidence":"高","confidence_why":"三篇论文、三段不同的样本，数字几乎一样（4.46、4.56、约 5 个基点）。","holds":"美联储被认为会看数据行事，利率有上下调整的空间，市场没有恐慌。加息周期刚启动时最强。","data":"去掉疫情期后，意外达到 5 万人以上的 103 个非农日里，2 年期收益率同方向的占 74%（不算 2 年期没动的 8 天；算进去是 68%）。非农意外和当天 2 年期变动的相关系数约 0.35：方向多数时候对，但大约每 3 到 4 次有 1 次走反。","cases":[{"when":{"big":"yes"},"strength":"无","label":"同一天有更大的新闻，非农被盖过","why":"2023 年 3 月 10 日非农很强，但同一天硅谷银行倒闭，2 年期反而大跌 30 个基点。这不是线反了，是别的力量更大。"},{"when":{"locked":"yes"},"strength":"无","label":"美联储动不了时，这条线失效","why":"零利率时期，短期利率对消息几乎没有反应，1 到 2 年期利率到 2011 年底也明显变迟钝。另一项研究发现，市场认为美联储「不看数据」时，利率对非农意外没有显著反应。"},{"when":{"fear":"panic"},"strength":"弱","label":"恐慌时，这条线变弱","why":"市场盯着危机本身，数据的份量变小。恐慌指数 VIX 每高 1 点，2 年期的反应约少 0.3 个基点；2008 年雷曼倒闭前后降到最低。"}],"unmodeled":[{"label":"标题数字不等于真正的新闻","why":"2023 年 1 月 6 日新增人数高于预期，但工资涨幅低于预期、稍后公布的服务业指数又很差，2 年期反而跌了 21 个基点。不是线反了，而是「强非农」这个标签贴错了。"}],"evidence":[{"cite":"Gürkaynak, Kısacıkoğlu & Wright (2020), American Economic Review","finding":"1992–2018 年，1 个标准差的非农意外在 20 分钟内让 2 年期收益率升 4.46 个基点、10 年期升 3.96 个基点。原文称非农是迄今最重要的宏观数据发布。","url":"https://refet.bilkent.edu.tr/GKW_AER_2020_published.pdf","check":"已核实"},{"cite":"Swanson & Williams (2014), American Economic Review","finding":"1990–2000 年，1 个标准差（10.25 万人）的非农意外让 2 年期升 4.56 个基点。零利率时期，1 到 2 年期利率到 2011 年底才明显变迟钝。","url":"https://sites.socsci.uci.edu/~swanson2/papers/hfzb.pdf","check":"已核实"},{"cite":"Goldberg & Grisse (2013), 纽约联储 Staff Report 626","finding":"同样大小的非农意外，2 年期的反应在 −2 到 +13 个基点之间变动（2000–2011 年）。VIX 和利率水平越高，反应越小。","url":"https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr626.pdf","check":"已核实"},{"cite":"Bauer, Pflueger & Sunderam (2024), Quarterly Journal of Economics","finding":"市场认为美联储很看数据时，利率对非农意外反应显著；认为它不看数据时没有显著反应。这里只采用方向，论文里的具体幅度口径存疑。","url":"https://cpflueger.github.io/carolinpflueger_repository/BauerPfluegerSunderam_rules_April2024.pdf","check":"部分核实"}],"episodes":["e20230203","e20241004","e20230310","e20120803"]},{"id":"nfp-conf","from":"nfp","to":"conf","sign":1,"strength":"强","lag":"几分钟内","title":"就业越强，对经济的信心越足","why_short":"就业好代表经济没问题，投资人更敢冒险。","why":"就业好，代表企业在招人、家庭有收入，经济和企业获利的前景变好，投资人更愿意持有股票这类有风险的资产。这是一条绕过利率的路：好非农公布后，恐慌指数平均下降，27 个国家的股市几乎全部上涨。","strength_note":"意外每多 1 个标准差，海外股市 30 分钟内平均涨约 0.17%，VIX 期货约降 1.2%","confidence":"中","confidence_why":"主要依据是一篇 1996–2019 年的论文，结论清楚；但 2020 年以后没有正式检验。","holds":"市场不太担心加息。怕衰退时最强：刚走出衰退的阶段，股市对好消息的反应是平常的两倍以上。","cases":[{"when":{"big":"yes"},"strength":"无","label":"同一天有更大的新闻，非农被盖过","why":"2025 年 4 月 4 日非农远好于预期，但关税战升级，美股当天跌近 6%，就业数据被完全忽略。"},{"when":{"fear":"hike"},"strength":"弱","label":"怕加息时，好消息不太被当成好消息","why":"经济过热、市场预期美联储要收紧时，「怕联储」会把好消息几乎完全抵消。研究发现，股市对好消息的反应在扩张后期会衰减到接近零。"},{"when":{"fear":"panic"},"strength":"弱","label":"恐慌时，一份数据撑不起信心","why":"市场盯着危机本身，单一份数据的份量变小。这一条是从历史案例归纳的推断，没有论文直接检验。"}],"evidence":[{"cite":"Boehm & Kroner (2026), Review of Economic Studies","finding":"27 国股指，1996–2019 年。1 个标准差的非农好意外，30 分钟内海外股市平均涨 0.17%，VIX 期货约降 1.2%（VIX 期货的样本从 2011 年起）。作者判断起作用的主要是投资人承受风险的意愿上升，不是对美联储的猜测。","url":"https://www.restud.com/wp-content/uploads/2025/03/MS29621manuscript.pdf","check":"已核实"},{"cite":"Elenev, Law, Song & Yaron (2024), Journal of Financial Economics","finding":"1998–2017 年，股市对好消息的反应在走出衰退时放大两倍以上，约四年后衰减到几乎为零；经济过热且预期收紧时，怕联储把好消息完全抵消。","url":"https://economics.indiana.edu/documents/fearing-the-fed.pdf","check":"已核实（读的是工作论文版）"}],"episodes":["e20241004","e20250801"]},{"id":"fed-y10","from":"fed","to":"y10","sign":1,"strength":"强","lag":"几分钟到当天","title":"利率预期越高，长期美债收益率越高","why_short":"长期利率是未来一连串短期利率的平均，短的升，长的跟着升。","why":"10 年期收益率可以看成未来十年短期利率的平均，再加一点长期持有的补偿。市场预期未来利率更高，长期收益率就跟着升，只是幅度小一些。","strength_note":"美联储意外加息 1 个百分点，2 年期约升 0.61、10 年期约升 0.32 个百分点","longrun":"这条线只在短期内强。2000–2019 年，10 年期跟随 1 年期变动的比例，按天看是 0.87，按 12 个月看只剩 0.23：当月的反应有一半以上会在之后半年吐回去。","confidence":"高","confidence_why":"当天到几天内的证据很一致。拉长到几个月以后，把握只有中。","holds":"看的是当天到几天；变动是意外，而不是早就被预期到的。早被预期到的加息几乎不动价格。","data":"2 年期变动达 4 个基点以上的非农日里，10 年期有 94% 同方向。","cases":[],"unmodeled":[{"label":"美联储降息了，长期收益率反而升","why":"2024 年 9 月到 2025 年 1 月美联储降息 1 个百分点，10 年期反升 1.13 个百分点。其实 2 年期同期也升了 0.78 个百分点，说明市场在撤回对后续降息的押注。该连到收益率的是「预期」，不是美联储的「动作」。"},{"label":"美联储太鹰时，最远期的利率反而降","why":"意外加息会让市场认为长期通胀更低，所以 10 年以后的远期利率会小幅下降。"}],"evidence":[{"cite":"Kuttner (2001), Journal of Monetary Economics","finding":"美联储目标利率意外上调 1 个百分点：2 年期升 0.61、10 年期升 0.32 个百分点。早被预期到的加息几乎不动价格。","url":"https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr99.pdf","check":"已核实（读的是工作论文版）"},{"cite":"Hanson, Lucca & Wright (2021), Quarterly Journal of Economics","finding":"2000–2019 年，10 年期跟随 1 年期变动的比例：按天看 0.87，按 12 个月看 0.23。","url":"https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr810.pdf","check":"已核实（读的是工作论文版）"},{"cite":"Gürkaynak, Sack & Swanson (2005), American Economic Review","finding":"美联储意外加息 1 个基点，10 年后的远期利率反而降 0.16 个基点，因为市场认为长期通胀会更低。","url":"https://sites.socsci.uci.edu/~swanson2/papers/sensitivity.pdf","check":"已核实"}],"episodes":["e20230203","e2013taper"]},{"id":"conf-y10","from":"conf","to":"y10","sign":1,"strength":"弱","lag":"当天到数周","title":"信心越足，长期美债收益率越高","why_short":"敢冒险时钱离开安全的美债；恐慌时反过来抢美债。","why":"美债是公认最安全的资产。大家对经济有信心时，钱从美债流向股票，美债价格跌、收益率升。恐慌时相反，资金涌进美债避险，收益率下降。所以「美债收益率下降」有时不是好事，而是恐慌的信号。","strength_note":"八次新兴市场货币大贬值里，有四次 10 年期美债收益率是下降的：2011 年欧债危机降 1.00 个百分点，2020 年新冠降 1.24 个百分点","confidence":"中","confidence_why":"方向在多次危机里都看得到，但主要依据是美联储工作人员的短文，不是同行评审的论文。","holds":"市场没有到抢现金的地步。","cases":[{"when":{"fear":"panic"},"strength":"强","label":"恐慌时，资金抢美债，这条线变得很强","why":"2011 年 8 月标普调降美国评级后的一个交易日，被降级的美债反而成了避险去处，10 年期收益率跌 18 个基点。"}],"unmodeled":[{"label":"恐慌到抢现金时，连美债也被卖","why":"2020 年 3 月 9 日到 18 日，美联储把利率降到零，10 年期收益率反而升了 64 个基点：投资人为了换现金，卖掉最好卖的资产。"}],"evidence":[{"cite":"Harikrishnan, Silk & Yoldas (2023), 美联储 FEDS Notes（工作人员短文，非同行评审）","finding":"八次新兴市场货币大贬值里，有四次 10 年期美债收益率是下降的。新兴货币更怕全球恐慌，而不是美国利率高。","url":"https://www.federalreserve.gov/econres/notes/feds-notes/u-s-interest-rates-and-emerging-market-currencies-taking-stock-10-years-after-the-taper-tantrum-20231004.html","check":"已核实"}],"episodes":["e201108","e202003"]},{"id":"cred-y10","from":"cred","to":"y10","sign":1,"strength":"强","lag":"数天到数周","title":"越怀疑美国信用，长期美债收益率越高","why_short":"不放心借钱给美国，就要求更高的利息。","why":"投资人担心美国的财政或政策时，会要求更高的利息才肯长期持有美债。这部分额外的补偿叫期限溢价。这时收益率上升，不是因为经济好，也不是因为美联储要加息。","confidence":"低","confidence_why":"只有 2025–2026 年几次事件，样本极小，而且原因还有争议：有研究认为关税本身解释不了当时美债收益率的走势，更多来自同期的其他冲击和美债流动性变差。","holds":"担忧针对的是美国自己，而不是全球性的恐慌。","cases":[],"unmodeled":[{"label":"2011 年同样是美国被降级，收益率却大跌","why":"当时市场怕的是衰退和欧债危机，美债仍然是避险去处。同一个触发，结果相反，差别在市场把它读成「全球恐慌」还是「美国自己有问题」。"},{"label":"有时美元大跌，收益率却没动","why":"2026 年 1 月 16 日到 27 日，美元指数跌 3.2%、黄金涨 10.6%，10 年期收益率却持平。"}],"evidence":[{"cite":"Jiang, Krishnamurthy, Lustig & Richmond (2026), 工作论文（未发表）","finding":"2025 年 4 月 1 日到 21 日，美国对德国的 10 年期利差扩大 0.48 个百分点。作者解释为全球对美元安全资产的需求下降。","url":"https://www.hoover.org/sites/default/files/2026-01/DollarErosion.pdf","check":"已核实（论文尚未发表）"},{"cite":"Pinter, Smets & Üslü (2025), BIS Working Papers 1282","finding":"关税冲击本身解释不了美元的持续下跌和国债收益率的走势，更多来自同期的其他冲击和美债流动性恶化。","url":"https://www.bis.org/publications/working-paper-1282-market-whiplash-after-2025-tariff-shock-event-targeted-var-approach.pdf","check":"已核实"}],"episodes":["e202504","e202505"]},{"id":"y10-real","from":"y10","to":"real","sign":1,"strength":"强","lag":"当天","title":"长期美债收益率升，实际利率跟着升","why_short":"收益率的变动，大部分是扣掉通胀后的那一块在动。","why":"名义收益率等于实际利率加预期通胀。就业这类数据推动的主要是实际利率那一块：10 年期名义收益率每动 6.6 个基点，约有 5.2 个来自实际利率。","strength_note":"实际利率约占八成","confidence":"高","confidence_why":"两篇论文立场不同，但就非农这一项，数字一致。","holds":"消息是关于就业或经济活动的。如果消息是关于物价的，通胀预期那一块会占得更多。","cases":[],"evidence":[{"cite":"Beechey & Wright (2009), Journal of Monetary Economics","finding":"2004–2008 年，1 个标准差的非农意外让 10 年期实际收益率升约 6 个基点，通胀补偿只升 1.4 个基点。","url":"https://www.federalreserve.gov/pubs/feds/2008/200839/index.html","check":"已核实（读的是工作论文版）"},{"cite":"Bauer (2015), International Journal of Central Banking","finding":"30 分钟内：10 年期名义收益率 +6.61 个基点，其中实际利率 +5.18、通胀补偿 +1.43。","url":"https://www.frbsf.org/wp-content/uploads/wp2014-09.pdf","check":"已核实（读的是工作论文版）"}],"episodes":[]},{"id":"fed-spx","from":"fed","to":"spx","sign":-1,"strength":"中","lag":"几分钟到当天","title":"利率预期越高，美股越受压","why_short":"利率高，借钱贵，未来的获利折算到现在也更不值钱。","why":"利率上升有两个坏处：企业和家庭借钱变贵；股票未来的获利，用更高的利率折算回现在就更不值钱。这是「利率这条路」，它和下面「信心那条路」方向相反，美股最后往哪走，看哪一条赢。","strength_note":"美联储意外降息 0.25 个百分点，股市约涨 1%；加息则反过来","confidence":"中","confidence_why":"美联储决议日的证据很扎实。但 2022–2023 年加息周期里非农对美股的影响，没有找到正式的估计。","holds":"利率预期上升是因为美联储更想收紧，而不只是因为经济变好。","cases":[{"when":{"fear":"hike"},"strength":"强","label":"怕加息时，这条线变强","why":"市场最担心的就是利率，任何让利率预期上升的消息都被放大。一份预印本研究发现，货币政策越不确定，利率这条路的杀伤力越大，足以让好消息的总效果变成负的。"},{"when":{"fear":"rec"},"strength":"弱","label":"怕衰退时，这条线变弱","why":"市场更在意经济会不会垮。经济有闲置、预期宽松的时候，股市对好消息的反应最强，利率升一点挡不住。"}],"evidence":[{"cite":"Bernanke & Kuttner (2005), Journal of Finance","finding":"1989–2002 年，美联储意外降息 0.25 个百分点，股市约涨 1%。","url":"https://www.federalreserve.gov/pubs/feds/2004/200416/200416pap.pdf","check":"已核实（读的是工作论文版）"},{"cite":"Jarociński & Karadi (2020), American Economic Journal: Macroeconomics","finding":"美联储公告日里有 34% 是股票和利率同向变动：那代表市场读到的是经济信息，不是单纯的紧缩。","url":"https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2133.en.pdf","check":"已核实（读的是工作论文版）"},{"cite":"Pinchuk (2022), arXiv 预印本（未经同行评审）","finding":"好数据透过获利预期推高股价、透过利率压低股价；货币政策越不确定，利率那一股越强，总反应可能变负。","url":"https://arxiv.org/pdf/2212.04525","check":"已核实（预印本，未经同行评审）"}],"episodes":["e20230203","e20260807","e20221104"]},{"id":"conf-spx","from":"conf","to":"spx","sign":1,"strength":"强","lag":"几分钟内","title":"信心越足，美股越涨","why_short":"看好经济和获利，就愿意出更高的价钱买股票。","why":"股价反映的是对未来获利的预期，以及投资人愿意承担多少风险。信心足的时候两者都往上。这是「信心这条路」，和上面「利率那条路」方向相反。","confidence":"中","confidence_why":"方向没有争议。有争议的是它相对利率那条路有多强：有的研究认为看经济周期，有的认为看政策不确定性，还有一篇在季度数据里没有发现差别。","holds":"任何时候都成立，只是会不会被利率那条路压过。","cases":[],"evidence":[{"cite":"Andersen, Bollerslev, Diebold & Vega (2007), Journal of International Economics","finding":"1998–2002 年：扩张期好消息压低股价，收缩期好消息推高股价；整段合起来几乎没有显著反应。作者提醒样本只有一次扩张和一次收缩。","url":"https://www.federalreserve.gov/pubs/ifdp/2006/871/ifdp871.pdf","check":"已核实（读的是工作论文版）"},{"cite":"Modugno & Palazzo (2025), 美联储 FEDS 2025-007","finding":"反方意见：2003–2019 年按季度看，经济活动类的好消息平均就是推高股价，而且没有发现随经济状态而变。","url":"https://www.federalreserve.gov/econres/feds/files/2025007pap.pdf","check":"已核实"}],"episodes":["e20241004","e20250801","e20240802"]},{"id":"fed-usd","from":"fed","to":"usd","sign":1,"strength":"中","lag":"几分钟到一季","title":"利率预期越高，美元越强","why_short":"美国利息更高，钱流向美元资产。","why":"美国利率比其他国家高，持有美元资产的回报更好，资金流入，美元升值。要注意美元跟的是「利率预期」这一块：长期收益率如果是因为没人想买美债而上升，美元反而会跌，那走的是「对美国信用的怀疑」那条线。","strength_note":"非农每多 10 万人，美元对欧元 20 分钟内约升 0.13%；美国与其他发达国家的 10 年期利差每扩大 0.1 个百分点，同一季美元约升 0.6%（这是相关，不是因果）","longrun":"有研究推算，美元在数据公布后先涨，日后会慢慢贬回去，甚至超过当初的涨幅。","confidence":"中","confidence_why":"平时方向可靠，但这是整条链里最容易被别的力量盖过的一环：有明显波动的 83 个美联储会议日里，35 天美元的方向和利率意外相反。","holds":"市场平静；利率预期变动是因为美联储的路径或美国的增长。","data":"前一天 VIX 低于 25 时，非农大意外当天美元同方向的占 74%（87 次）；VIX 在 25 以上时只有 45%，但只有 20 次，太少，只能当作待检验的假设。2025 年全年按周看，2 年期收益率与美元指数的相关系数是 −0.19，但在那一年的 11 个非农日里，两者仍有 7 次同向。","cases":[{"when":{"fear":"panic"},"strength":"弱","label":"恐慌时，美元不看利差","why":"2008 年 1 月到 2009 年 6 月的危机期间，好非农反而让美元对欧元贬约 0.05%，平时是升约 0.11%。好消息让恐慌缓解，资金离开避险的美元。"}],"unmodeled":[{"label":"宽松被读成坏消息，美元反而升","why":"大衰退期间，美联储承诺长期低利率，被市场读成「经济很糟」，资金逃向安全资产，美元反而升值。"}],"evidence":[{"cite":"Faust, Rogers, Wang & Wright (2007), Journal of Monetary Economics","finding":"1987–2002 年，非农每多 10 万人，美元对马克（后为欧元）20 分钟内约升 0.13%。","url":"https://www.federalreserve.gov/pubs/ifdp/2003/784/ifdp784.pdf","check":"已核实（读的是工作论文版）"},{"cite":"Obstfeld & Zhou (2022), Brookings Papers on Economic Activity","finding":"美国与其他发达国家的 10 年期利差扩大 0.1 个百分点，同一季美元约升 0.6%。但美元融资压力的解释力远大于利差。","url":"https://www.brookings.edu/wp-content/uploads/2022/09/BPEA-FA22_WEB_Obstfeld-Zhou.pdf","check":"已核实"},{"cite":"Gürkaynak, Kara, Kısacıkoğlu & Lee (2021), Journal of International Economics","finding":"1994–2018 年有明显波动的 83 个美联储会议日里，35 天美元的方向和利率意外相反。没有单一机制能解释全部。","url":"https://refet.bilkent.edu.tr/GKKL_paper_final.pdf","check":"已核实"},{"cite":"Ben Omrane & Savaşer (2016), Journal of International Financial Markets, Institutions and Money","finding":"2005–2012 年，1 个标准差的非农好意外：平时美元对欧元 5 分钟内升约 0.11%，2008 年 1 月到 2009 年 6 月的危机期反而贬约 0.05%。对英镑同样反转，对日元只是减弱、没有反转。","url":"https://yoksis.bilkent.edu.tr/pdf/files/12468.pdf","check":"已核实"}],"episodes":["e20230203","e20100604","e2013taper"]},{"id":"conf-usd","from":"conf","to":"usd","sign":-1,"strength":"弱","lag":"当天","title":"信心越弱，美元越强","why_short":"美元是避险货币：大家害怕时买它，放心时卖它。","why":"全世界的债务和贸易大量用美元计价，出事时大家都要美元，所以恐慌时美元升值；敢冒险的时候，资金离开美元去追更高的回报。2007 年以后这股力量明显变强。","strength_note":"2007 年以前，风险偏好几乎解释不了美元；之后解释力升到 10% 到 60%","confidence":"中","confidence_why":"避险时美元升值有多篇论文支持。但恐慌的源头是美国自己时会失灵。","holds":"恐慌的源头不在美国。","data":"2008 年以来美股单周跌 5% 以上的 26 周里，美元指数有 19 周上涨；下跌的 7 周里包括 2025 年 4 月。这 26 周集中在几次危机里，不是互相独立的样本。","cases":[{"when":{"fear":"panic"},"strength":"强","label":"恐慌时，避险成了美元的主导力量","why":"2010 年 6 月 4 日非农不如预期，照理美元该跌，但欧债危机下资金涌向美元，美元指数反而涨 1.25%。"}],"unmodeled":[{"label":"恐慌的源头是美国自己时，美元反而跌","why":"2025 年 4 月关税冲击那几周，美股大跌而美元也跌。这时起作用的是「对美国信用的怀疑」那条线。"}],"evidence":[{"cite":"Lilley, Maggiori, Neiman & Schreger (2022), Review of Economics and Statistics","finding":"2007 年前，风险偏好指标几乎解释不了美元；2007 年后解释力升到 10% 到 60%（样本到 2018 年，其中 2013 年以后比 2007–2012 年弱）。避险时美元升，敢冒险时美元跌。","url":"https://globalcapitalallocation.s3.us-east-2.amazonaws.com/LMNS_Paper.pdf","check":"已核实"},{"cite":"Georgiadis, Müller & Schumann (2024), Journal of Monetary Economics","finding":"全球风险上升会让美元升值，进而收紧全球金融条件。美元本身是放大器。","url":"https://ideas.repec.org/a/eee/moneco/v144y2024ics0304393224000023.html","check":"已核实（只读到摘要）"}],"episodes":["e20120803","e20100604","e202003"]},{"id":"cred-usd","from":"cred","to":"usd","sign":-1,"strength":"强","lag":"数天到数周","title":"越怀疑美国信用，美元越弱","why_short":"不放心美国，就卖出美元资产，或者做对冲。","why":"平时美债收益率上升会吸引资金、推高美元。但如果上升是因为投资人不放心美国，他们会卖出或对冲美元资产，于是出现「收益率升、美元跌」。2025 年 4 月 1 日到 21 日，美德 10 年期利差扩大 0.48 个百分点，照常理美元至少该升 4.8%，实际对欧元跌了 6.5%。","confidence":"低","confidence_why":"原因有三种说法，还没有定论：美元的储备地位受损；海外投资者集中补做汇率对冲，其实没有抛售美国资产；同期其他冲击和美债流动性变差。","longrun":"这种状态不一定持久。国际清算银行指出，2026 年 9 月到 11 月美国收益率上升时，美元又跟着升值了，老关系看起来恢复了。","holds":"担忧针对的是美国自己的政策或财政。","data":"2025 年 4 月 4 日到 11 日：10 年期收益率升 47 个基点，美元指数跌 3.1%。","cases":[],"evidence":[{"cite":"Jiang, Krishnamurthy, Lustig & Richmond (2026), 工作论文（未发表）","finding":"2025 年 4 月 1 日到 21 日，美德 10 年期利差扩大 0.48 个百分点，美元对欧元却跌 6.5%。","url":"https://www.hoover.org/sites/default/files/2026-01/DollarErosion.pdf","check":"已核实（论文尚未发表）"},{"cite":"欧洲央行《金融稳定评估》特稿（2025 年 11 月）","finding":"收益率与美元的正相关在 2024 年很强，2025 年 4 月 2 日后一度转负，到 11 月仍未完全恢复。","url":"https://www.ecb.europa.eu/press/financial-stability-publications/fsr/special/html/ecb.fsrart202511_01~fdf147a04a.en.html","check":"已核实"},{"cite":"Shin, Wooldridge & Xia (2025), BIS Bulletin 105","finding":"2025 年 4 月美元下跌，更可能的原因是海外投资者补做汇率对冲，他们并没有抛售美国资产。","url":"https://www.bis.org/publications/bulletin-105-us-dollars-slide-april-2025-role-fx-hedging.pdf","check":"已核实"}],"episodes":["e202504","e202505"]},{"id":"usd-emfx","from":"usd","to":"emfx","sign":-1,"strength":"强","lag":"当天开始，持续数季","title":"美元越强，新兴市场货币越弱","why_short":"新兴国家借了很多美元债，美元贵了，还债更吃力，资金外流。","why":"一部分是真实的压力：新兴国家的企业和政府借了很多美元债，美元升值让还债变贵，银行收紧放贷，资金外流，货币进一步贬值。另一部分只是算术：新兴货币的价格本来就是对美元报的，所以这里的「美元」指的是美元对发达国家货币。","longrun":"影响会拖很久：美元对发达货币升值 10%，26 个新兴经济体的实际 GDP 约在 8 个季度后见底，约少 1.5%。","confidence":"高","confidence_why":"方向很少反过来。幅度则取决于美元为什么涨，以及这个国家本身脆不脆弱。","holds":"市场没有恐慌。","data":"美元指数变动 0.3% 以上的 112 个非农日里，新兴货币按这个方向走的占 71%。","cases":[],"unmodeled":[{"label":"恐慌时美元指数会误导","why":"2024 年 8 月 1 日到 5 日，美元指数跌 1.7%，墨西哥比索却贬了约 4%：资金直接逃离新兴市场，而美元指数是因为日元大涨才下跌的。"},{"label":"美元因为美国经济好而涨时，伤害小","why":"2016 年美国大选后美元和美债收益率齐升，新兴货币跌得比发达货币还少。"}],"evidence":[{"cite":"Obstfeld & Zhou (2022), Brookings Papers on Economic Activity","finding":"1999–2019 年，美元对发达货币升值 10%，26 个新兴经济体的货币立刻贬值并继续走弱，实际 GDP 约 8 季后见底。盯住汇率、美元负债高的国家伤得更重。","url":"https://www.brookings.edu/wp-content/uploads/2022/09/BPEA-FA22_WEB_Obstfeld-Zhou.pdf","check":"已核实"},{"cite":"Hofmann, Shim & Shin (2020), Journal of Money, Credit and Banking","finding":"新兴货币对美元升值 1%，该国债券利差在 50 个交易日内最多降约 0.1 个百分点（单独估计时；和贸易加权汇率一起估计时约 0.2）。起作用的是对美元的汇率，不是对贸易伙伴一篮子货币的汇率。","url":"https://www.newyorkfed.org/medialibrary/media/research/conference/2019/jmcb-anniversary/Shin_Hofmann_work775.pdf","check":"已核实（读的是工作论文版）"}],"episodes":["e20230203","e20240802"]},{"id":"conf-emfx","from":"conf","to":"emfx","sign":1,"strength":"中","lag":"当天","title":"信心越足，新兴市场货币越强","why_short":"敢冒险时钱流进新兴市场；一恐慌，最先从这里撤。","why":"新兴市场是高风险、高回报的地方。大家敢冒险时资金流入、货币升值；全球一恐慌，资金最先从这里撤。研究发现，最能解释各国货币贬多少的是恐慌指数，其次才是各国自身的脆弱度。","confidence":"中","confidence_why":"历次危机的方向一致，但主要依据是美联储工作人员的短文。","holds":"任何时候都成立，恐慌时更强。","data":"2008 年以来美股单周跌 5% 以上的 26 周里，新兴货币有 24 周走弱。这 26 周集中在几次危机里，不是互相独立的样本。","cases":[{"when":{"fear":"panic"},"strength":"强","label":"恐慌时，资金直接逃离新兴市场","why":"2020 年 3 月是有记录以来新兴市场单月流出最多的一次，超过 800 亿美元。"}],"evidence":[{"cite":"Harikrishnan, Silk & Yoldas (2023), 美联储 FEDS Notes（工作人员短文，非同行评审）","finding":"八次新兴货币大贬值里，VIX 对各国贬值幅度的解释力最高，各国的脆弱度得分其次。","url":"https://www.federalreserve.gov/econres/notes/feds-notes/u-s-interest-rates-and-emerging-market-currencies-taking-stock-10-years-after-the-taper-tantrum-20231004.html","check":"已核实"}],"episodes":["e202003","e201108"]},{"id":"fed-emfx","from":"fed","to":"emfx","sign":-1,"strength":"弱","lag":"两天到两个季度","title":"美国利率预期越高，新兴市场货币额外受压","why_short":"美国加息时，投资人对新兴市场要求更高的风险补偿。","why":"除了透过美元，美国加息还会让投资人对新兴市场要求更高的风险补偿：美国政策利率升 1 个百分点，新兴市场货币的风险补偿两个季度后约升 3 个百分点，发达国家没有这个现象。","confidence":"高","confidence_why":"「伤害大小取决于利率为什么升」这个结论，三个机构用三种方法得到的一致。","holds":"利率预期上升来自美联储更鹰或通胀更高。","cases":[{"when":{"fear":"hike"},"strength":"中","label":"美联储变鹰造成的加息，杀伤力大得多","why":"同样是 2 年期美债升 1 个百分点：在「联储更鹰」的非农日，新兴货币两天内贬约 10%；在「经济更强」的非农日约贬 3.8%，而且统计上不显著。"}],"evidence":[{"cite":"Kalemli-Özcan (2019), Jackson Hole 研讨会论文","finding":"美国政策利率升 1 个百分点，新兴市场货币的风险补偿两个季度后约升 3 个百分点；发达国家没有这种反应。","url":"https://www.aeaweb.org/conference/2020/preliminary/paper/t7RfHzk3","check":"已核实（读的是会议稿）"},{"cite":"Hoek, Kamin & Yoldas (2022), Journal of International Economics（数字取自 2020 年工作论文版）","finding":"22 个新兴市场，2010–2019 年非农日。2 年期美债升 1 个百分点时新兴货币两天内的贬值：联储更鹰 10.1%，经济更强 3.8%（不显著）。","url":"https://www.federalreserve.gov/econres/ifdp/files/ifdp1269.pdf","check":"已核实（工作论文版；发表版看不到）"}],"episodes":["e2013taper"]},{"id":"fed-emeq","from":"fed","to":"emeq","sign":-1,"strength":"中","lag":"股价两天内；资金流数周到数月","title":"美国利率预期越高，新兴市场股市越受压","why_short":"美国利息高了，没必要去新兴市场冒险，资金回流美国。","why":"美国的无风险利息变高，去新兴市场冒险的吸引力下降，资金回流。只有意外才算数：加息如果比预期的慢，资金反而流入。","strength_note":"市场对三年后联邦基金利率的预期上移 1 个百分点，流入新兴市场的证券投资当期约少 150 亿美元（2010–2013 年的估计）","confidence":"高","confidence_why":"「取决于利率为什么升」这个结论，美联储、世界银行、学界的研究一致。","holds":"利率预期上升来自美联储更鹰或通胀更高；该国本身脆弱。","data":"按周看，10 年期收益率升 8 个基点以上时：美股同涨的约 145 周里，新兴货币走弱的占 47%；美股下跌的约 87 周里占 77% 到 79%。","cases":[{"when":{"fear":"hike"},"strength":"强","label":"美联储变鹰造成的加息，杀伤力大得多","why":"2 年期美债升 1 个百分点时，新兴股市两天内：「联储更鹰」跌 8.9%，「经济更强」跌 1.4% 而且不显著。"},{"when":{"fear":"rec"},"strength":"弱","label":"利率是因为经济好而升时，几乎无害","why":"世界银行的研究发现，美债收益率上升如果来自美国经济更强，流入新兴市场的资金反而增加、股市上涨。"}],"unmodeled":[{"label":"2013 年：基本面好也没用","why":"缩减恐慌期间，财政好、外汇储备多、增长快都没有提供保护；市场越大、越好卖的国家跌得越多。"},{"label":"2022–2023 年：较脆弱的国家比模型预测的耐打","why":"美联储工作人员拿一个结构模型做对照：较脆弱的新兴国家表现好于模型预测，但较不脆弱的国家增长明显差于预测。结果好坏参半，说明脆弱度不是唯一的因素。"}],"evidence":[{"cite":"Hoek, Kamin & Yoldas (2022), Journal of International Economics（数字取自 2020 年工作论文版）","finding":"22 个新兴市场，2010–2019 年非农日。2 年期美债升 1 个百分点时新兴股市两天内：联储更鹰 −8.9%，经济更强 −1.4%（不显著）。","url":"https://www.federalreserve.gov/econres/ifdp/files/ifdp1269.pdf","check":"已核实（工作论文版；发表版看不到）"},{"cite":"Arteta, Kamin & Ruch (2025), Journal of Money, Credit and Banking（数字取自 2022 年世界银行工作论文）","finding":"美债收益率上升若来自经济更强，新兴市场资金流入增加、股市上涨；若来自美联储更鹰，资金流出、货币贬值、发生金融危机的概率从 3.5% 升到 6.6%。","url":"https://documents1.worldbank.org/curated/en/099036212082239238/pdf/IDU032d1feef0db0d0480e0b3190f92d87c50de8.pdf","check":"已核实（读的是工作论文版）"},{"cite":"Koepke (2018), Journal of International Financial Markets, Institutions and Money","finding":"市场对三年后联邦基金利率的预期上移 1 个百分点，流入新兴市场的证券投资当期约少 150 亿美元。这个数只用了 2010–2013 年 48 个月的数据。预期上移的冲击约是下移的 2 到 2.5 倍。","url":"https://mpra.ub.uni-muenchen.de/63519/1/MPRA_paper_63519.pdf","check":"已核实（读的是工作论文版）"},{"cite":"Eichengreen & Gupta (2015), Emerging Markets Review","finding":"2013 年缩减恐慌：财政好、外储多、增长快都没有提供保护；市场越大越好卖的国家跌得越多。","url":"https://eml.berkeley.edu/~eichengr/tapering_Jan14.pdf","check":"已核实（读的是工作论文版）"}],"episodes":["e2013taper","e20230203"]},{"id":"conf-emeq","from":"conf","to":"emeq","sign":1,"strength":"强","lag":"几分钟内","title":"信心越足，新兴市场股市越涨","why_short":"全球的风险资产同涨同跌，美国数据好，海外股市跟着涨。","why":"全球的风险资产有很强的同涨同跌。美国数据好、投资人更敢冒险时，海外股市几乎全部跟涨。所以从非农到新兴市场有两条方向相反的路：利率那条往下，信心这条往上。","strength_note":"一个共同的全球因子，解释了全球风险资产价格两成以上的波动","confidence":"中","confidence_why":"方向清楚。但「新兴股市跟着美股走」本身带有循环的成分，货币的证据比股市更有说服力。","holds":"任何时候都成立。","cases":[],"evidence":[{"cite":"Boehm & Kroner (2026), Review of Economic Studies","finding":"27 国股指（含巴西、墨西哥、南非、土耳其等），1996–2019 年。1 个标准差的非农好意外，30 分钟内海外股市平均涨 0.17%，除一国外全部显著上涨。","url":"https://www.restud.com/wp-content/uploads/2025/03/MS29621manuscript.pdf","check":"已核实"},{"cite":"Miranda-Agrippino & Rey (2020), Review of Economic Studies","finding":"一个全球因子解释了全球风险资产价格 20% 以上的波动；美联储收紧会让全球风险资产下跌、跨境信贷收缩。","url":"https://lbsresearch.london.edu/id/eprint/1400/1/rdaa019.pdf","check":"已核实"}],"episodes":["e20241004","e202003"]},{"id":"usd-emeq","from":"usd","to":"emeq","sign":-1,"strength":"弱","lag":"数周到数季","title":"美元越强，流向新兴市场的钱越少","why_short":"全球银行多用美元放贷，美元升值时它们会收紧。","why":"全球银行多用美元放贷。美元升值会让借美元的人更吃紧，银行跟着收紧跨境放贷，流向新兴市场的钱变少。","strength_note":"广义美元升值 1 个百分点，跨境美元银行贷款的增速约降 0.49 个百分点","confidence":"中","confidence_why":"有两篇论文支持方向，但衡量的是银行贷款，不是股价。","holds":"任何时候都成立，作用比较慢。","cases":[],"evidence":[{"cite":"Avdjiev, Du, Koch & Shin (2019), American Economic Review: Insights","finding":"2002–2015 年，广义美元升值 1 个百分点，跨境美元银行贷款增速降 0.49 个百分点。","url":"https://www.bis.org/publications/working-paper-592-dollar-bank-leverage-and-deviation-covered-interest-parity.pdf","check":"已核实（读的是工作论文版）"},{"cite":"Bruno & Shin (2015), Journal of Monetary Economics","finding":"美联储收紧会减少跨境银行资金，并伴随美元升值。","url":"https://ideas.repec.org/a/eee/moneco/v71y2015icp119-132.html","check":"已核实（只读到摘要）"}],"episodes":[]},{"id":"fed-embond","from":"fed","to":"embond","sign":1,"strength":"强","lag":"两天内","title":"美国利率预期越高，新兴市场债券收益率越高","why_short":"全球借钱的成本以美债为锚，美国升，新兴国家得付更多才留得住资金。","why":"全球借钱的成本以美债为锚。美国利率升，新兴国家要付更高的利息才留得住资金。这是整条链里最稳的一支：不管美国利率是因为经济好还是因为美联储变鹰而升，方向都一样。","strength_note":"2 年期美债升 1 个百分点，新兴市场本币 10 年期收益率两天内约升 0.77 个百分点","confidence":"高","confidence_why":"在两种起因下都显著：经济更强时升 0.59，联储更鹰时升 1.07 个百分点。","holds":"任何起因下都成立。","cases":[],"evidence":[{"cite":"Hoek, Kamin & Yoldas (2022), Journal of International Economics（数字取自 2020 年工作论文版）","finding":"2 年期美债升 1 个百分点，新兴市场本币 10 年期收益率两天内：平均 +0.77，经济更强 +0.59，联储更鹰 +1.07 个百分点，三者都显著。","url":"https://www.federalreserve.gov/econres/ifdp/files/ifdp1269.pdf","check":"已核实（工作论文版；发表版看不到）"}],"episodes":[]},{"id":"real-gold","from":"real","to":"gold","sign":-1,"strength":"中","lag":"当天到一个月","title":"实际利率越高，黄金越跌","why_short":"黄金不生利息；别处的实际利息越高，抱着黄金越不划算。","why":"黄金不会付利息。实际利率越高，持有黄金而放弃的利息越多，金价承压。要注意这是「变动对变动」的关系：实际利率上升会压低金价。但不能说「实际利率高，所以金价低」，2022 年以后两者是同时在高位的。","strength_note":"实际利率一个月升 1 个百分点，金价约跌 10%。但按天看，实际利率只能解释金价变动的约 1%","longrun":"按年看，这个关系在 2022 年以后断了：2022 到 2024 年实际收益率大升，黄金不跌反涨。主流解释是各国央行大量买金，但有一篇论文检验后并不支持，目前没有定论。2026 年两者又回到反向，但那只是一年的观察。","confidence":"中","confidence_why":"方向在各个时期都是负的，但强弱很不稳：非农当天明显，平常日子在 2024 年以后很弱。按天、按月、按年估出来的大小也相差十倍以上。","holds":"看的是几天到一个月的变动，而不是长期的水平。","data":"实际收益率变动 4 个基点以上的约 110 个非农日里，黄金有 74% 反向；2022 年以后仍有约 70%。但这只是非农当天。用全部交易日算，两者的日相关在 2022–2023 年是 −0.47，2024–2025 年只有 −0.16，2026 年 −0.11，弱得多。","cases":[],"unmodeled":[{"label":"被迫抛售时，实际利率跌，黄金也跌","why":"2026 年 11 月 13 日到 20 日人工智能股崩跌，实际收益率降 14 个基点，黄金却跌了 9.5%：机构为了补保证金，把黄金也卖了。"},{"label":"怀疑美国信用时，实际利率升，黄金也涨","why":"这种情况走的是「对美国信用的怀疑 → 黄金」那条线，它会压过这一条。"}],"evidence":[{"cite":"Mak & Vaccaro-Grange (2026), IMF Note 2026/007","finding":"金价变动与 10 年期美债收益率变动的月度相关：2009–2020 年 −0.44，2022–2026 年仍为 −0.35。作者称这是各时期里最稳定的发现。","url":"https://www.imf.org/-/media/files/publications/imf-notes/2026/english/insea2026007.pdf","check":"已核实"},{"cite":"Barsky, Epstein, Lafont-Mueller & Yoo (2021), Chicago Fed Letter 464","finding":"长期实际利率升 1 个百分点：按年看实际金价 −13.1%，按季 −3.4%，按天 −1.1%。方向都是负的，但按天看解释力只有约 1%。","url":"https://www.chicagofed.org/publications/chicago-fed-letter/2021/464","check":"已核实"},{"cite":"Nasser (2026), Economies（MDPI 期刊，审稿期短，权重较低）","finding":"水平关系在 2022 年底断了，但短期敏感度没变：实际收益率一个月升 1 个百分点，金价约跌 10%，断点前后几乎一样。检验不支持「央行买金」是原因，但作者承认样本短。","url":"https://www.mdpi.com/2227-7099/15/1/1","check":"已核实（期刊审稿不到一个月）"},{"cite":"欧洲央行《欧元的国际角色》专栏（2025 年 6 月）","finding":"金价与实际利率的负相关从 2008 年维持到 2022 年初，俄乌战争后瓦解，提示地缘风险等因素的影响。","url":"https://www.ecb.europa.eu/press/other-publications/ire/focus/html/ecb.irebox202506_01~f93400a4aa.en.html","check":"已核实"},{"cite":"Erb & Harvey (2013), Financial Analysts Journal","finding":"常被引用的「相关系数 −0.82」出自这里，但作者自己提醒它可能是虚假相关：换成更长的英国数据只剩 −0.31。","url":"https://people.duke.edu/~charvey/Research/Published_Papers/P113_The_golden_dilemma.pdf","check":"已核实"}],"episodes":["e20230203","e20250801","e202003"]},{"id":"usd-gold","from":"usd","to":"gold","sign":-1,"strength":"弱","lag":"当天","title":"美元越强，黄金越跌","why_short":"黄金用美元标价，美元贵了，别国买家买不起那么多。","why":"黄金用美元标价。美元升值时，同一盎司黄金对其他国家的买家变贵，需求减少。但这有一大部分只是换算效应：任何货币贬值，用它标价的黄金都会涨，美元并不特殊。","confidence":"低","confidence_why":"两种口径结论不同。国际货币基金组织用月平均、英镑计价的数据发现，2022 年以来美元对发达货币升值时金价反而涨；但按天、用美元价格看，两者仍然反向（2022 年后全部交易日的相关约 −0.4）。而且支持负相关的论文，样本多在 2013 年以前。","holds":"美元是因为利率上升而涨。","data":"美元指数变动 0.3% 以上的 112 个非农日里，黄金有 78% 反向；2022 年以后的非农日是 85%。","cases":[],"unmodeled":[{"label":"两者都被当成避险时，会一起涨","why":"2010 年 6 月 4 日欧债危机中，美元和黄金同一天上涨。"},{"label":"这条线和「实际利率 → 黄金」不独立","why":"非农推高实际利率的同时也推高美元。把两条线的影响直接相加会重复计算，所以这条只算弱。"}],"evidence":[{"cite":"Mak & Vaccaro-Grange (2026), IMF Note 2026/007","finding":"用月平均数据、把金价改用英镑计价以剔除换算效应后，美元对发达货币升 1% 对应的金价变动：2007 年前 −0.57%，2022–2026 年变成 +0.22%。对新兴货币的美元指数则不显著。","url":"https://www.imf.org/-/media/files/publications/imf-notes/2026/english/insea2026007.pdf","check":"已核实"},{"cite":"Roache & Rossi (2009), IMF Working Paper 09/140","finding":"1997–2009 年，黄金期货与美元同一天的相关系数是 −0.44。1 个标准差的非农好意外，金价当天约跌 0.18%。","url":"https://www.imf.org/external/pubs/ft/wp/2009/wp09140.pdf","check":"已核实"},{"cite":"Pukthuanthong & Roll (2011), Journal of Banking & Finance","finding":"任何货币贬值时，用它标价的黄金都会涨。美元并不特殊，很大一部分只是换算效应。","url":"https://ideas.repec.org/a/eee/jbfina/v35y2011i8p2070-2083.html","check":"已核实（只读到摘要）"}],"episodes":["e20230203","e20100604"]},{"id":"cred-gold","from":"cred","to":"gold","sign":1,"strength":"强","lag":"数天到数周","title":"越怀疑美国信用，黄金越涨","why_short":"不放心美元和美债时，黄金是少数不属于任何国家的储值工具。","why":"不放心美元和美债时，黄金是少数不属于任何国家的储值工具。这时会出现「实际利率升、黄金也涨」，和平时相反。2025 年 4 月 4 日到 11 日，实际收益率升 45 个基点，黄金涨 6.9%。","confidence":"低","confidence_why":"没有论文按这种起因正式估计过黄金的反应，只有 2025–2026 年的几次事件。这条线是从案例归纳的推断。","holds":"担忧针对的是美国自己。","cases":[],"evidence":[{"cite":"Arslanalp, Eichengreen & Simpson-Bell (2023), Journal of International Economics","finding":"主要储备货币国实施的金融制裁，与各国央行储备里黄金占比上升有关。注意这说的是央行持有的比例，不是金价。","url":"https://ideas.repec.org/a/eee/inecon/v145y2023ics0022199623001083.html","check":"已核实（只读到摘要）"}],"episodes":["e202504","e202505"]}],"episodes":[{"id":"e20100604","date":"2010-06-04","kind":"反转","title":"非农不如预期，美元反而涨","trigger":{"node":"nfp","dir":-1},"env":{"fear":"panic"},"numbers":"非农初值 +43.1 万，预期约 +51 万到 52 万。其中 41.1 万是人口普查临时工，私营部门只增 4.1 万。","story":"欧债危机正在发酵，前一天恐慌指数 VIX 已到 29.5。同一天匈牙利官员发出类似希腊的危机警告，资金涌入美债，欧元跌到四年低点。","moves":{"fed":{"dir":-1,"text":"2 年期 −10 基点"},"y10":{"dir":-1,"text":"−19 基点"},"real":{"dir":-1,"text":"−8 基点"},"spx":{"dir":-1,"text":"−3.44%"},"usd":{"dir":1,"text":"+1.25%"},"emfx":{"dir":-1,"text":"贬 0.45%"},"emeq":{"dir":-1,"text":"−3.55%"},"gold":{"dir":1,"text":"+0.65%"}},"lesson":"恐慌时美元是避险货币，不是利差货币：数据差，大家更怕，反而买美元。这天美元和黄金一起涨。同一天还有匈牙利的消息，不能全算在非农头上。","sources":[{"title":"NBC News 当日报道","url":"https://www.nbcnews.com/id/wbna37506915"}],"check":"数字已独立重算，一致"},{"id":"e201108","date":"2011-08-05 → 08-08","kind":"对照","title":"标普调降美国评级：美债反而被抢购","trigger":{"node":"conf","dir":-1},"env":{"fear":"panic"},"numbers":"8 月 5 日收盘后，标普把美国的评级从 AAA 调降。VIX 从 32 升到 48。","story":"当时市场怕的是衰退和欧债危机。被降级的美债反而成了避险去处，收益率大跌。请和 2025-05 穆迪降级那一次对照：同一个触发，结果相反。","moves":{"y10":{"dir":-1,"text":"−18 基点"},"real":{"dir":-1,"text":"−12 基点"},"spx":{"dir":-1,"text":"−6.7%"},"usd":{"dir":1,"text":"+0.3%"},"emfx":{"dir":-1,"text":"贬 0.5%"},"emeq":{"dir":-1,"text":"−8.3%"},"gold":{"dir":1,"text":"+3.7%"}},"lesson":"市场把降级读成「全球恐慌」，所以走的是避险那条路：美债涨、美元涨、新兴市场大跌。","sources":[{"title":"NBC News 当日报道","url":"https://www.nbcnews.com/news/amp/wbna44054114"}],"check":"数字已独立重算，一致"},{"id":"e20120803","date":"2012-08-03","kind":"反转","title":"非农强于预期，美元反而跌","trigger":{"node":"nfp","dir":1},"env":{"locked":"yes"},"numbers":"非农初值 +16.3 万，预期约 +10 万。失业率反而升到 8.3%。","story":"零利率时期，2 年期美债收益率被压在 0.2% 到 0.3% 附近，当天完全没动。好消息只剩「信心变好」这一条路可走，资金离开避险的美元。前一天欧洲央行开会后欧元大跌，当天的反弹可能有一部分与非农无关。","moves":{"fed":{"dir":0,"text":"2 年期持平"},"y10":{"dir":1,"text":"+9 基点"},"real":{"dir":1,"text":"+3 基点"},"spx":{"dir":1,"text":"+1.90%"},"usd":{"dir":-1,"text":"−1.14%"},"emfx":{"dir":1,"text":"升 0.67%"},"emeq":{"dir":1,"text":"+3.10%"},"gold":{"dir":1,"text":"+1.17%"}},"lesson":"要看的不是利率是不是零，而是 2 年期动不动得了。它动不了时，美元变成「风险温度计」：好消息反而让美元跌。","miss":"黄金没说中：实际利率小升，黄金却涨，当天黄金跟着风险资产一起走。","sources":[{"title":"美联社，经 TheBlaze 转载","url":"https://www.theblaze.com/news/2012/08/03/market-recap-stocks-absolutely-in-love-with-fridays-jobs-numbers"},{"title":"The Moneychanger 当日通讯（个人通讯，权威性低）","url":"https://the-moneychanger.com/archive/commentary/2012/20120803.html"}],"check":"数字已独立重算，一致"},{"id":"e2013taper","date":"2013-05-21 → 09-05","kind":"照常","title":"缩减恐慌：美联储一句话，新兴市场大跌","trigger":{"node":"fed","dir":1},"env":{},"numbers":"5 月 22 日，美联储主席伯南克提到可能缩减购债规模。","story":"此前几年大量资金流入新兴市场。美联储一松口要收紧，长期美债收益率在三个半月里升了超过 1 个百分点，印度卢比贬约 19%，巴西雷亚尔贬约 14%。5 月 22 日到 9 月 17 日，新兴市场的股票和债券基金流出约 550 亿美元。","moves":{"y10":{"dir":1,"text":"+104 基点"},"real":{"dir":1,"text":"+126 基点"},"spx":{"dir":-1,"text":"−0.8%"},"usd":{"dir":-1,"text":"−1.5%"},"emfx":{"dir":-1,"text":"贬 4.6%"},"emeq":{"dir":-1,"text":"−9.3%"},"gold":{"dir":-1,"text":"−0.3%"}},"lesson":"这是「美联储变鹰」的典型：收益率升、美股跌、新兴市场股汇双杀。","miss":"美元指数没说中：这段期间它反而小跌，压力集中在新兴货币，不在欧元和日元。","sources":[{"title":"美联储 2023 年回顾短文","url":"https://www.federalreserve.gov/econres/notes/feds-notes/u-s-interest-rates-and-emerging-market-currencies-taking-stock-10-years-after-the-taper-tantrum-20231004.html"},{"title":"旧金山联储 Economic Letter 2014-06","url":"https://www.frbsf.org/wp-content/uploads/el2014-06.pdf"},{"title":"加拿大央行《金融体系评论》2013 年 12 月（基金流出金额）","url":"https://www.bankofcanada.ca/wp-content/uploads/2013/12/fsr-december2013.pdf"}],"check":"数字已独立重算，一致"},{"id":"e202003","date":"2020-03-09 → 03-18","kind":"被迫抛售","title":"新冠恐慌：连美债和黄金都被卖","trigger":{"node":"conf","dir":-1},"env":{"fear":"panic"},"numbers":"美联储在 3 月把利率降到零。VIX 从 54 升到 76。","story":"恐慌到了抢现金的地步。投资人为了换现金，卖掉最好卖的资产，包括美债和黄金。3 月新兴市场流出超过 800 亿美元，是有记录以来最大的单月。","moves":{"y10":{"dir":1,"text":"+64 基点"},"real":{"dir":1,"text":"+100 基点"},"spx":{"dir":-1,"text":"−12.7%"},"usd":{"dir":1,"text":"+6.6%"},"emfx":{"dir":-1,"text":"贬 5.1%"},"emeq":{"dir":-1,"text":"−17.4%"},"gold":{"dir":-1,"text":"−11.8%"}},"lesson":"美元、美股、新兴市场都照避险的规律走。但美债和黄金没有。","miss":"美债收益率、实际利率、黄金都没说中。原因是「机构被迫买卖」：补保证金、换现金，和看法无关。这张图还没有这条线。顺带一提：实际利率升 100 个基点而黄金跌，「实际利率 → 黄金」那条线本身是照常的，断掉的是「一出事黄金就涨」这个常识。","sources":[{"title":"英国央行副行长 Cunliffe 演讲（BIS 收录）","url":"https://www.bis.org/speeches/20220210-learning-dash-cash-findings-and-next-steps-margining-practices.pdf"},{"title":"国际清算银行 2020 年年报","url":"https://www.bis.org/publications/aer-2020/global-sudden-stop"}],"check":"数字已独立重算，一致"},{"id":"e20221104","date":"2022-11-04","kind":"解释不了","title":"同样怕加息、同样强非农，反应却全反了","trigger":{"node":"nfp","dir":1},"env":{"fear":"hike"},"numbers":"非农初值 +26.1 万，预期约 +20 万。但失业率升到 3.7%，工资增速放缓到 4.7%。","story":"美联储正在快速加息，环境和一个月前几乎一样；一个月前的强非农让美股跌了 2.8%。这一次却是美股大涨、美元大跌。当天还有中国可能放松防疫的传闻。","moves":{"fed":{"dir":-1,"text":"2 年期 −5 基点"},"y10":{"dir":1,"text":"+3 基点"},"real":{"dir":-1,"text":"−5 基点"},"spx":{"dir":1,"text":"+1.36%"},"usd":{"dir":-1,"text":"−1.82%"},"emfx":{"dir":1,"text":"升 0.35%"},"emeq":{"dir":1,"text":"+4.23%"},"gold":{"dir":1,"text":"+2.80%"}},"lesson":"这是任何「按环境定方向」规则的反例，放在这里是为了提醒：这张图不是每次都对。","miss":"几乎全没说中。事后的解释有两个：报告里的失业率和工资其实偏弱，「强非农」这个标签贴得不准；加上中国的消息。但这都是事后才说得出来的。","sources":[{"title":"路透社当日报道","url":"https://finance.yahoo.com/news/global-markets-global-shares-rise-170338947.html"},{"title":"Investing.com 当日报道","url":"https://finance.yahoo.com/news/gold-rockets-dollar-plunges-rare-150503171.html"}],"check":"数字已独立重算，一致"},{"id":"e20230203","date":"2023-02-03","kind":"照常","title":"超强非农遇上怕加息：好消息当坏消息","trigger":{"node":"nfp","dir":1},"env":{"fear":"hike"},"numbers":"非农初值 +51.7 万，预期约 +19 万。失业率降到 3.4%。","story":"美联储正在快速加息，政策利率 4.50% 到 4.75%。市场原本押注即将暂停，这份报告让期货转为至少再加息两次。","moves":{"fed":{"dir":1,"text":"2 年期 +21 基点"},"y10":{"dir":1,"text":"+13 基点"},"real":{"dir":1,"text":"+13 基点"},"spx":{"dir":-1,"text":"−1.04%"},"usd":{"dir":1,"text":"+1.15%"},"emfx":{"dir":-1,"text":"贬 0.92%"},"emeq":{"dir":-1,"text":"−1.78%"},"gold":{"dir":-1,"text":"−2.81%"}},"lesson":"怕加息时，利率那条路压过信心那条路，所以就业越好，股市越跌。其他的线全部照常。","sources":[{"title":"路透社当日盘中报道","url":"https://finance.yahoo.com/news/global-markets-stocks-fall-u-155747617.html"}],"check":"数字已独立重算，一致"},{"id":"e20230310","date":"2023-03-10","kind":"被盖过","title":"非农很强，但硅谷银行同一天倒闭","trigger":{"node":"nfp","dir":1},"env":{"fear":"hike","big":"yes"},"numbers":"非农初值 +31.1 万，预期约 +22 万。","story":"同一周早些时候，2 年期美债收益率还在 5% 以上。这天硅谷银行被监管机构关闭，市场的焦点一下子从通胀变成银行危机，避险资金涌入美债。","moves":{"fed":{"dir":-1,"text":"2 年期 −30 基点"},"y10":{"dir":-1,"text":"−23 基点"},"real":{"dir":-1,"text":"−19 基点"},"spx":{"dir":-1,"text":"−1.45%"},"usd":{"dir":-1,"text":"−0.69%"},"emfx":{"dir":-1,"text":"贬 0.25%"},"emeq":{"dir":-1,"text":"−0.53%"},"gold":{"dir":1,"text":"+1.78%"}},"lesson":"这不是线反了，是非农被更大的新闻盖过。打开「同一天有更大的新闻」后，这张图会直接告诉你它没法判断，该去看那件大事。","sources":[{"title":"CNBC 当日报道","url":"https://www.cnbc.com/2023/03/10/us-treasury-yields-investors-await-key-jobs-data.html"}],"check":"数字已独立重算，一致"},{"id":"e20240802","date":"2024-08-02","kind":"转折日","title":"非农不如预期，引发全球抛售","trigger":{"node":"nfp","dir":-1},"env":{"fear":"hike"},"numbers":"非农初值 +11.4 万，预期约 +17.5 万。失业率从 4.1% 跳到 4.3%。","story":"在这之前，政策利率在 5.25% 到 5.50% 的高位，市场还处在「坏消息当好消息」的模式：数据弱代表可以降息。这一天突然转成怕衰退。到 8 月 5 日，日元套利交易平仓，恐慌指数 VIX 从 8 月 1 日的 19 升到 39。","moves":{"fed":{"dir":-1,"text":"2 年期 −28 基点"},"y10":{"dir":-1,"text":"−19 基点"},"real":{"dir":-1,"text":"−3 基点"},"spx":{"dir":-1,"text":"−1.84%"},"usd":{"dir":-1,"text":"−1.16%"},"emfx":{"dir":-1,"text":"贬 0.18%"},"emeq":{"dir":-1,"text":"−1.42%"},"gold":{"dir":-1,"text":"−0.44%"}},"lesson":"市场怕的东西，就在这一天换了。任何事前的判断在转折日都会错。","miss":"美股和新兴市场没说中。把上面的环境改成「最怕经济衰退」就说中了，但那是事后才知道的。黄金小跌、新兴货币在美元下跌时照样贬值，是机构被迫平仓造成的。","sources":[{"title":"investingLive 当日汇市总结","url":"https://investinglive.com/news/forexlive-americas-fx-news-wrap-2-aug-bond-market-cuts-rate-for-fed-after-weak-jobs-data-20240802/"},{"title":"BIS Bulletin 90","url":"https://www.bis.org/publ/bisbull90.pdf"}],"check":"数字已独立重算，一致"},{"id":"e20241004","date":"2024-10-04","kind":"照常","title":"强非农遇上怕衰退：好消息就是好消息","trigger":{"node":"nfp","dir":1},"env":{"fear":"rec"},"numbers":"非农初值 +25.4 万，预期约 +15 万。失业率降到 4.1%。","story":"此前两个月市场一直在担心衰退。这份数据增强了软着陆的信心，原本押注 12 月降息 0.5 个百分点的仓位消失。","moves":{"fed":{"dir":1,"text":"2 年期 +23 基点"},"y10":{"dir":1,"text":"+13 基点"},"real":{"dir":1,"text":"+11 基点"},"spx":{"dir":1,"text":"+0.90%"},"usd":{"dir":1,"text":"+0.52%"},"emfx":{"dir":1,"text":"升 0.32%"},"emeq":{"dir":1,"text":"+0.92%"},"gold":{"dir":-1,"text":"−0.43%"}},"lesson":"怕衰退时，信心那条路赢。利率预期大幅上升，也挡不住美股和新兴股市涨。","sources":[{"title":"CNBC 当日报道","url":"https://www.cnbc.com/2024/10/04/fed-close-to-pulling-off-the-elusive-economic-soft-landing-in-2024-after-great-september-jobs-report.html"}],"check":"数字已独立重算，一致"},{"id":"e202504","date":"2025-04-04 → 04-11","kind":"反转","title":"关税冲击：美债收益率升，美元却跌","trigger":{"node":"cred","dir":1},"env":{},"numbers":"4 月 2 日美国宣布关税，4 月 4 日中国反制。4 月 4 日当天的非农远好于预期（+22.8 万对 +13.7 万），被完全忽略。","story":"一周之内 10 年期美债收益率升了近 0.5 个百分点。平时这会推高美元，这次美元却大跌、黄金大涨。原因到现在没有定论：有人认为是美元的地位受损，国际清算银行则认为主要是海外投资者集中补做汇率对冲。","moves":{"y10":{"dir":1,"text":"+47 基点"},"real":{"dir":1,"text":"+45 基点"},"usd":{"dir":-1,"text":"−3.1%"},"emfx":{"dir":1,"text":"升 0.5%"},"emeq":{"dir":1,"text":"+2.9%"},"gold":{"dir":1,"text":"+6.9%"}},"lesson":"同样是长期美债收益率上升，起因是「不放心美国」时，美元和黄金的方向和平时完全相反。","sources":[{"title":"欧洲央行《金融稳定评估》特稿","url":"https://www.ecb.europa.eu/press/financial-stability-publications/fsr/special/html/ecb.fsrart202511_01~fdf147a04a.en.html"},{"title":"BIS Bulletin 105","url":"https://www.bis.org/publ/bisbull105.pdf"}],"check":"数字已独立重算，一致"},{"id":"e202505","date":"2025-05-16 → 05-21","kind":"对照","title":"穆迪调降美国评级：这次美债被卖","trigger":{"node":"cred","dir":1},"env":{},"numbers":"5 月 16 日收盘后，穆迪调降美国的评级。VIX 从 17 升到 21。","story":"这次市场怕的是美国自己的财政和政策。美债、美元一起跌，黄金涨，媒体称之为「卖出美国」。请和 2011-08 标普降级那一次对照：同一个触发，结果相反。","moves":{"y10":{"dir":1,"text":"+15 基点"},"real":{"dir":1,"text":"+14 基点"},"usd":{"dir":-1,"text":"−1.5%"},"emfx":{"dir":1,"text":"升 0.6%"},"emeq":{"dir":-1,"text":"−0.2%"},"gold":{"dir":1,"text":"+4.0%"}},"lesson":"市场把降级读成「美国自己有问题」，所以走的是信用那条路：美债跌、美元跌、黄金涨。","miss":"新兴市场股市没说中，不过实际只跌了 0.2%，接近持平。","sources":[{"title":"Yahoo Finance 报道","url":"https://ca.finance.yahoo.com/news/sell-america-back-long-dated-021324835.html"}],"check":"数字已独立重算，一致"},{"id":"e20250801","date":"2025-08-01","kind":"照常","title":"非农不如预期加巨额下修：坏消息就是坏消息","trigger":{"node":"nfp","dir":-1},"env":{},"numbers":"非农初值 +7.3 万，预期约 +10 万。前两个月合计下修 25.8 万。","story":"真正的冲击是修正：5 月和 6 月的新增就业被大幅改小。9 月降息的概率从约 40% 升到 75% 以上。同一天还有新关税和亚马逊业绩指引不佳。","moves":{"fed":{"dir":-1,"text":"2 年期 −25 基点"},"y10":{"dir":-1,"text":"−14 基点"},"real":{"dir":-1,"text":"−8 基点"},"spx":{"dir":-1,"text":"−1.60%"},"usd":{"dir":-1,"text":"−1.34%"},"emfx":{"dir":0,"text":"几乎没动"},"emeq":{"dir":-1,"text":"−0.74%"},"gold":{"dir":1,"text":"+3.24%"}},"lesson":"没有一边倒的担忧时，信心那条路略占上风：数据差，美股跌。美元随利率预期走弱，黄金上涨。","sources":[{"title":"CNBC 当日直播","url":"https://www.cnbc.com/2025/07/31/stock-market-today-live-updates.html"}],"check":"数字已独立重算，一致"},{"id":"e20260807","date":"2026-08-07","kind":"反转","title":"非农不如预期，美股反而涨：坏消息当好消息","trigger":{"node":"nfp","dir":-1},"env":{"fear":"hike"},"numbers":"非农初值 −2.3 万，预期约 +8.5 万。前两个月合计下修 10.3 万。","story":"当时核心通胀约 3%，市场在等美联储加息。就业转弱让市场觉得它会按兵不动，9 月加息的概率从约 55% 降到 44%。","moves":{"fed":{"dir":-1,"text":"2 年期 −6 基点"},"y10":{"dir":-1,"text":"−4 基点"},"real":{"dir":-1,"text":"−3 基点"},"spx":{"dir":1,"text":"+0.62%"},"usd":{"dir":-1,"text":"−0.37%"},"emfx":{"dir":1,"text":"升 0.28%"},"emeq":{"dir":1,"text":"+0.95%"},"gold":{"dir":1,"text":"+2.33%"}},"lesson":"怕加息时，坏数据代表利率不必再升，利率那条路往上推的力量压过了信心变差。","sources":[{"title":"Yahoo Finance 当日报道","url":"https://finance.yahoo.com/markets/stocks/articles/stock-market-today-aug-7-213800176.html"}],"check":"数字已独立重算，一致"}]};
+</script>
+<script>
+(function(){
+'use strict';
+const D = DATA;
+const $ = (s, el) => (el || document).querySelector(s);
+const SVGNS = 'http://www.w3.org/2000/svg';
+function mk(ns, tag, attrs, kids){
+  const el = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+  for (const k in (attrs || {})){
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.setAttribute('class', v);
+    else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(3)){
+    if (c == null || c === false) continue;
+    el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+const h = (tag, attrs, ...kids) => mk(null, tag, attrs, kids);
+const S = (tag, attrs, ...kids) => mk(SVGNS, tag, attrs, kids);
+
+/* ---------- 数据索引 ---------- */
+const NODE = Object.fromEntries(D.nodes.map(n => [n.id, n]));
+const EDGE = Object.fromEntries(D.edges.map(e => [e.id, e]));
+const EPS = D.episodes || [];
+const EP = Object.fromEntries(EPS.map(e => [e.id, e]));
+const SW = Object.fromEntries(D.switches.map(s => [s.id, s]));
+const OUT = {}, IN = {};
+D.edges.forEach(e => { (OUT[e.from] = OUT[e.from] || []).push(e); (IN[e.to] = IN[e.to] || []).push(e); });
+const DEF_ENV = Object.fromEntries(D.switches.map(s => [s.id, s.default]));
+const WT = {'强': 1, '中': 0.67, '弱': 0.34, '无': 0};
+const VIEWS = [
+  {id: 'ripple', name: '涟漪图', sub: '一眼看全：谁被波及'},
+  {id: 'chain', name: '传导链', sub: '一步一步：怎么传过去的'},
+  {id: 'table', name: '对照表', sub: '换个环境：结果会不会反过来'}
+];
+
+/* ---------- 状态 ---------- */
+const st = {
+  view: 'ripple', trigger: D.triggers[0], dir: 1, env: Object.assign({}, DEF_ENV),
+  sel: null, dest: null, ep: null,
+  by: (D.switches.find(s => s.kind !== 'toggle') || D.switches[0]).id
+};
+function readHash(){
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get('theme') === 'dark' || p.get('theme') === 'light') document.documentElement.setAttribute('data-theme', p.get('theme'));
+  if (VIEWS.some(v => v.id === p.get('v'))) st.view = p.get('v');
+  if (NODE[p.get('t')]) st.trigger = p.get('t');
+  if (p.get('d')) st.dir = p.get('d') === '-1' ? -1 : 1;
+  (p.get('env') || '').split(';').forEach(kv => {
+    const [k, v] = kv.split(':');
+    if (SW[k] && SW[k].options.some(o => o.id === v)) st.env[k] = v;
+  });
+  const s = (p.get('s') || '').split(':');
+  if (s[0] === 'e' && EDGE[s[1]]) st.sel = {t: 'e', id: s[1]};
+  if (s[0] === 'n' && NODE[s[1]]) st.sel = {t: 'n', id: s[1]};
+  if (NODE[p.get('to')]) st.dest = p.get('to');
+  if (SW[p.get('by')] || p.get('by') === '@cause') st.by = p.get('by');
+  if (EP[p.get('ep')]) applyEpisode(p.get('ep'), true);
+}
+function writeHash(){
+  const p = new URLSearchParams();
+  p.set('v', st.view); p.set('t', st.trigger); p.set('d', st.dir);
+  const env = Object.keys(st.env).filter(k => st.env[k] !== DEF_ENV[k]).map(k => k + ':' + st.env[k]).join(';');
+  if (env) p.set('env', env);
+  if (st.sel) p.set('s', st.sel.t + ':' + st.sel.id);
+  if (st.dest) p.set('to', st.dest);
+  if (st.view === 'table') p.set('by', st.by);
+  if (st.ep) p.set('ep', st.ep);
+  history.replaceState(null, '', '#' + p.toString().replace(/%3A/g, ':').replace(/%3B/g, ';').replace(/%40/g, '@'));
+}
+
+/* ---------- 推演：一个指标动了，其他的怎么动 ---------- */
+function matches(when, env){
+  return Object.keys(when).every(k => Array.isArray(when[k]) ? when[k].includes(env[k]) : env[k] === when[k]);
+}
+function resolve(e, env){
+  let sign = e.sign, strength = e.strength, cs = null;
+  for (const c of (e.cases || [])){
+    if (c.when && matches(c.when, env)){
+      cs = c;
+      if (c.sign != null) sign = c.sign;
+      if (c.strength != null) strength = c.strength;
+      break;
+    }
+  }
+  return {sign, strength, w: WT[strength], cs, flipped: sign !== e.sign, changed: sign !== e.sign || strength !== e.strength};
+}
+function layout(trigger){
+  const reach = new Set();
+  (function dfs(n){ if (reach.has(n)) return; reach.add(n); (OUT[n] || []).forEach(e => dfs(e.to)); })(trigger);
+  const indeg = {};
+  reach.forEach(n => { indeg[n] = 0; });
+  D.edges.forEach(e => { if (reach.has(e.from) && reach.has(e.to) && e.to !== trigger) indeg[e.to]++; });
+  const layer = {[trigger]: 0}, order = [], q = [trigger], done = new Set();
+  while (q.length){
+    const n = q.shift();
+    if (done.has(n)) continue;
+    done.add(n); order.push(n);
+    for (const e of (OUT[n] || [])){
+      if (e.to === trigger || done.has(e.to)) continue;
+      layer[e.to] = Math.max(layer[e.to] || 0, layer[n] + 1);
+      if (--indeg[e.to] <= 0) q.push(e.to);
+    }
+  }
+  reach.forEach(n => { if (!done.has(n)){ order.push(n); layer[n] = layer[n] || 1; } });
+  return {reach, order, layer};
+}
+function run(trigger, dir, env){
+  const L = layout(trigger), N = {}, E = {};
+  N[trigger] = {dir, mag: 1, layer: 0, contrib: [], pos: 0, neg: 0, conflict: false};
+  for (const n of L.order){
+    if (n === trigger) continue;
+    let s = 0, pos = 0, neg = 0;
+    const contrib = [];
+    for (const e of (IN[n] || [])){
+      const u = N[e.from];
+      if (!u) continue;
+      const r = resolve(e, env);
+      const push = u.dir * r.sign * u.mag * r.w;
+      E[e.id] = Object.assign({push, fromDir: u.dir}, r);
+      if (push > 0) pos += push; else neg -= push;
+      s += push;
+      contrib.push({e, r, push});
+    }
+    contrib.sort((a, b) => Math.abs(b.push) - Math.abs(a.push));
+    N[n] = {dir: Math.abs(s) < 0.05 ? 0 : Math.sign(s), mag: Math.min(1, Math.abs(s)), layer: L.layer[n], contrib, pos, neg, conflict: pos > 0.05 && neg > 0.05};
+  }
+  return {N, E, L};
+}
+let R = null, B = null;   // R = 现在的环境；B = 平时（所有开关都在预设值）
+const isDefaultEnv = () => Object.keys(DEF_ENV).every(k => st.env[k] === DEF_ENV[k]);
+function vsNormal(id, cur){
+  const c = (cur || R).N[id], b = B.N[id];
+  if (!c || !b || c.dir === b.dir) return null;
+  return c.dir * b.dir < 0 ? 'flip' : 'diff';
+}
+
+/* ---------- 文字 ---------- */
+const cls = d => d > 0 ? 'up' : d < 0 ? 'dn' : 'na';
+const glyph = d => d > 0 ? '▲' : d < 0 ? '▼' : '–';
+const magWord = m => m >= 0.8 ? '明显' : m >= 0.4 ? '中等' : m > 0.05 ? '轻微' : '';
+const G = d => h('i', {class: 'g ' + cls(d), 'aria-hidden': 'true'}, glyph(d));
+function word(id, n){
+  const nd = NODE[id];
+  if (n.dir > 0) return nd.up;
+  if (n.dir < 0) return nd.down;
+  return (n.pos + n.neg) > 0.05 ? '两边抵消' : '不受影响';
+}
+function stateText(id, n){
+  const w = word(id, n), m = n.dir ? magWord(n.mag) : '';
+  return m && id !== st.trigger ? w + ' · ' + m : w;
+}
+const pushWord = p => (p > 0 ? '往上推' : p < 0 ? '往下推' : '现在不起作用');
+function envLabel(){
+  return D.switches.map(s => {
+    const o = s.options.find(x => x.id === st.env[s.id]);
+    if (s.kind === 'toggle') return st.env[s.id] !== s.default ? s.label : null;
+    return o.label;
+  }).filter(Boolean).join('、');
+}
+function whenLabel(when){
+  return Object.keys(when).map(k => {
+    const s = SW[k], vals = Array.isArray(when[k]) ? when[k] : [when[k]];
+    if (s.kind === 'toggle') return s.label;
+    return s.label + '＝' + vals.map(v => (s.options.find(o => o.id === v) || {}).label).join(' 或 ');
+  }).join('，而且 ');
+}
+function caseEffect(e, c){
+  const sign = c.sign != null ? c.sign : e.sign, strength = c.strength != null ? c.strength : e.strength;
+  if (strength === '无') return '失效';
+  if (sign !== e.sign) return '方向反过来';
+  if (WT[strength] > WT[e.strength]) return '变强';
+  if (WT[strength] < WT[e.strength]) return '变弱';
+  return '有变化';
+}
+
+/* ---------- 改变状态 ---------- */
+const applies = s => !s.only || s.only.includes(st.trigger);
+function dropStaleEnv(){
+  D.switches.forEach(s => { if (!applies(s)) st.env[s.id] = s.default; });
+}
+function setScenario(patch){
+  Object.assign(st, patch);
+  dropStaleEnv();
+  if (!('ep' in patch)) st.ep = null;
+  update(true);
+}
+function select(sel){
+  st.sel = sel;
+  markSelection(); renderThen(); renderCard(); writeHash();
+  if (st.view !== 'ripple') renderView(false);
+  if (sel && matchMedia('(max-width:1000px)').matches) $('#card').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+function applyEpisode(id, quiet){
+  const ep = EP[id];
+  st.trigger = ep.trigger.node; st.dir = ep.trigger.dir;
+  st.env = Object.assign({}, DEF_ENV, ep.env || {});
+  st.ep = id; st.sel = null; st.dest = null;
+  if (!quiet){ update(true); $('#scn').scrollIntoView({behavior: 'smooth', block: 'start'}); }
+}
+function update(animate){
+  R = run(st.trigger, st.dir, st.env);
+  B = run(st.trigger, st.dir, DEF_ENV);
+  if (st.sel && st.sel.t === 'n' && !R.N[st.sel.id]) st.sel = null;
+  if (st.sel && st.sel.t === 'e' && !(R.N[EDGE[st.sel.id].from] && R.N[EDGE[st.sel.id].to])) st.sel = null;
+  if (st.dest && (!R.N[st.dest] || st.dest === st.trigger)) st.dest = null;
+  renderScenario(); renderThen(); renderTabs(); renderView(animate); renderCard(); renderEpisodes(); writeHash();
+}
+
+/* ---------- 情境句 ---------- */
+function picker(options, value, onchange, label){
+  const s = h('select', {'aria-label': label, onchange: ev => onchange(ev.target.value)},
+    options.map(o => h('option', {value: o[0], selected: o[0] === value}, o[1])));
+  s.value = value;
+  return h('span', {class: 'pick'}, s);
+}
+function fitPickers(){
+  document.querySelectorAll('.pick select').forEach(s => {
+    const probe = h('span', {style: 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;letter-spacing:inherit'}, s.options[s.selectedIndex].text);
+    s.parentNode.append(probe);
+    const fs = parseFloat(getComputedStyle(s).fontSize);
+    s.style.width = Math.ceil(probe.getBoundingClientRect().width + fs * 1.15) + 'px';
+    probe.remove();
+  });
+}
+function renderScenario(){
+  const el = $('#scn'); el.textContent = '';
+  const t = NODE[st.trigger];
+  const dirBtn = d => h('button', {type: 'button', 'aria-pressed': String(st.dir === d), onclick: () => setScenario({dir: d})},
+    h('span', {class: 'tri ' + cls(d), 'aria-hidden': 'true'}, glyph(d)), d > 0 ? t.up : t.down);
+  el.append(
+    h('span', {class: 'part'}, '如果 ', picker(D.triggers.map(id => [id, NODE[id].name]), st.trigger,
+      v => setScenario({trigger: v, sel: null, dest: null}), '起点指标')),
+    h('span', {class: 'part'}, h('span', {class: 'dir', role: 'group', 'aria-label': '方向'}, dirBtn(1), dirBtn(-1)), '，'),
+    ' '
+  );
+  D.switches.filter(s => s.kind !== 'toggle').forEach(s => {
+    el.append(h('span', {class: 'part'}, s.lead + ' ',
+      picker(s.options.map(o => [o.id, o.label]), st.env[s.id],
+        v => setScenario({env: Object.assign({}, st.env, {[s.id]: v})}), s.label), '，'), ' ');
+  });
+  const fl = $('#flags'); fl.textContent = '';
+  const toggles = D.switches.filter(s => s.kind === 'toggle' && applies(s));
+  if (toggles.length){
+    fl.append('这时还有特殊情况吗：');
+    toggles.forEach(s => {
+      const on = st.env[s.id] !== s.default;
+      const other = s.options.find(o => o.id !== s.default).id;
+      const b = h('button', {type: 'button', class: 'chip', 'aria-pressed': String(on),
+        onclick: () => setScenario({env: Object.assign({}, st.env, {[s.id]: on ? s.default : other})})}, s.label);
+      if (s.hint) tip(b, s.hint);
+      fl.append(b);
+    });
+  }
+  $('#scope').textContent = D.meta.scope || '';
+  fitPickers();
+}
+function renderThen(){
+  const el = $('#then'); el.textContent = '';
+  el.append(h('span', {class: 'then-k'}, '那么'));
+  const ids = R.L.order.filter(id => id !== st.trigger);
+  if (!ids.length){ el.append(h('span', {class: 'muted'}, '这个指标在目前的数据里没有下游，换一个起点试试。')); return; }
+  ids.forEach(id => {
+    const n = R.N[id], v = vsNormal(id);
+    el.append(h('button', {type: 'button', class: 'res' + (st.sel && st.sel.t === 'n' && st.sel.id === id ? ' sel' : ''),
+      onclick: () => select({t: 'n', id})},
+      G(n.dir), NODE[id].name, h('span', {class: 'muted'}, word(id, n)),
+      v === 'flip' ? h('span', {class: 'flip'}, '与平时相反') : v === 'diff' ? h('span', {class: 'flip'}, '与平时不同') : null));
+  });
+}
+function renderTabs(){
+  const el = $('#tabs'); el.textContent = '';
+  VIEWS.forEach(v => el.append(h('button', {type: 'button', class: 'tab', role: 'tab', 'aria-selected': String(st.view === v.id),
+    onclick: () => { st.view = v.id; renderTabs(); renderView(true); writeHash(); }}, h('b', null, v.name), h('span', null, v.sub))));
+}
+function renderView(animate){
+  const host = $('#view');
+  host.textContent = '';
+  if (st.view === 'ripple') renderRipple(host, animate);
+  else if (st.view === 'chain') renderChain(host);
+  else renderTable(host);
+}
+
+/* ---------- 看法一：涟漪图 ---------- */
+function ringPath(cx, cy, r, amp, m, phase, t0, t1){
+  const steps = Math.max(48, Math.ceil(r * (t1 - t0) / 3));
+  let d = '';
+  for (let i = 0; i <= steps; i++){
+    const t = t0 + (t1 - t0) * i / steps, rr = r + amp * Math.sin(m * t + phase);
+    d += (i ? 'L' : 'M') + (cx + rr * Math.cos(t)).toFixed(1) + ' ' + (cy + rr * Math.sin(t)).toFixed(1);
+  }
+  return d;
+}
+function nodeRadius(id){
+  if (id === st.trigger) return 20;
+  const n = R.N[id];
+  if (!n.dir) return 10;
+  return n.mag >= 0.8 ? 16 : n.mag >= 0.4 ? 13.5 : 11;
+}
+function renderRipple(host, animate){
+  const Wd = Math.max(320, Math.floor(host.clientWidth)), narrow = Wd < 700;
+  const ids = R.L.order, ep = st.ep ? EP[st.ep] : null;
+  const maxL = Math.max(1, ...ids.map(i => R.N[i].layer));
+  const byL = [];
+  ids.forEach(i => { const k = R.N[i].layer; (byL[k] = byL[k] || []).push(i); });
+  const maxCount = Math.max(...byL.map(a => (a || []).length));
+  if (ids.length < 2){ host.append(h('p', {class: 'muted'}, '这个指标在目前的数据里没有下游。')); return; }
+
+  let H, cx, cy, dR;
+  if (!narrow){
+    H = Math.min(740, Math.max(380, (maxCount - 1) * 146 + 250));
+    cx = 78; cy = H / 2 - 22; dR = Math.min(240, (Wd - cx - 84) / maxL);
+  } else {
+    dR = 176; cx = Wd / 2; cy = 58; H = cy + maxL * dR + 96;
+  }
+  const pos = {[st.trigger]: {x: cx, y: cy}};
+  const extra = id => (vsNormal(id) ? 1 : 0) + (ep && ep.moves && ep.moves[id] ? 1 : 0);
+  for (let k = 1; k <= maxL; k++){
+    const arr = byL[k] || [];
+    const bary = id => {
+      const ps = (IN[id] || []).filter(e => pos[e.from]);
+      return ps.length ? ps.reduce((a, e) => a + (narrow ? pos[e.from].x : pos[e.from].y), 0) / ps.length : (narrow ? cx : cy);
+    };
+    const key = {};
+    arr.forEach((id, i) => { key[id] = bary(id) + ((NODE[id].rank != null ? NODE[id].rank : i) * 0.01); });
+    arr.sort((a, b) => key[a] - key[b]);
+    const r = k * dR, c = arr.length;
+    const maxSpread = narrow ? Math.min(Wd - 124, 1.55 * r) : Math.min(H - 200, 1.5 * r);
+    const gap = c > 1 ? Math.min(maxSpread / (c - 1), narrow ? 136 : 146) : 0;
+    arr.forEach((id, i) => {
+      const off = (i - (c - 1) / 2) * gap, far = Math.sqrt(Math.max(0, r * r - off * off));
+      pos[id] = narrow ? {x: cx + off, y: cy + far} : {x: cx + far, y: cy + off};
+    });
+  }
+
+  const svg = S('svg', {viewBox: '0 0 ' + Wd + ' ' + H, width: Wd, height: H, class: 'rip' + (animate ? ' anim' : ''),
+    role: 'group', 'aria-label': '涟漪图：从起点一圈圈往外，看谁被波及'});
+  const defs = S('defs'); svg.append(defs);
+
+  // 水波圈：每一圈是一步（两股细线交缠，像钞票上的纹）
+  const gR = S('g', {class: 'rings'});
+  for (let k = 1; k <= maxL; k++){
+    const r = k * dR, m = Math.max(8, Math.round(r / 5));
+    const t0 = narrow ? 0.03 : -Math.PI / 2 + 0.02, t1 = narrow ? Math.PI - 0.03 : Math.PI / 2 - 0.02;
+    gR.append(S('path', {d: ringPath(cx, cy, r, 2.3, m, 0, t0, t1), style: '--k:' + k}),
+              S('path', {d: ringPath(cx, cy, r, 2.3, m, Math.PI, t0, t1), style: '--k:' + k}));
+    let lx, ly;
+    if (!narrow){
+      const top = 16, dy = cy - top;
+      if (r > dy){ lx = cx + Math.sqrt(r * r - dy * dy) + 8; ly = top + 4; } else { lx = cx + 10; ly = cy - r - 8; }
+    } else {
+      const left = 8, dx = cx - left;
+      if (r > dx){ lx = left; ly = cy + Math.sqrt(r * r - dx * dx) - 8; } else { lx = cx - r + 4; ly = cy + 26; }
+    }
+    gR.append(S('text', {x: lx.toFixed(1), y: ly.toFixed(1), class: 'ring-l', style: '--k:' + k}, '第 ' + k + ' 步'));
+  }
+  svg.append(gR);
+  svg.append(S('circle', {class: 'pulse', cx, cy, r: 24, style: '--s:' + (maxL * dR / 24).toFixed(1)}));
+
+  // 线
+  const gE = S('g', {class: 'edges'});
+  const twoLine = id => narrow && NODE[id].br && id !== st.trigger;
+  const labelH = id => 40 + extra(id) * 15 + (twoLine(id) ? 16 : 0);
+  D.edges.forEach((e, idx) => {
+    const a = pos[e.from], b = pos[e.to];
+    if (!a || !b) return;
+    const er = R.E[e.id];
+    const active = er && Math.abs(er.push) > 0.01;
+    const ra = nodeRadius(e.from) + 3, rb = nodeRadius(e.to) + 10;
+    const span = R.N[e.to].layer - R.N[e.from].layer;
+    let p0, p3, c1, c2;
+    if (!narrow){ p0 = {x: a.x + ra, y: a.y}; p3 = {x: b.x - rb, y: b.y}; }
+    else { p0 = {x: a.x, y: a.y + ra + labelH(e.from)}; p3 = {x: b.x, y: b.y - rb}; }
+    const ctrl = bow => narrow
+      ? [{x: p0.x + bow, y: p0.y + (p3.y - p0.y) * 0.45}, {x: p3.x + bow, y: p3.y - (p3.y - p0.y) * 0.45}]
+      : [{x: p0.x + (p3.x - p0.x) * 0.45, y: p0.y + bow}, {x: p3.x - (p3.x - p0.x) * 0.45, y: p3.y + bow}];
+    const others = ids.filter(id => id !== e.from && id !== e.to).map(id => {
+      const q = pos[id], rr = nodeRadius(id);
+      return {x0: q.x - 44, x1: q.x + 44, y0: q.y - rr - 6, y1: q.y + rr + labelH(id)};
+    });
+    let best = null;
+    for (const bow of (span > 1 ? [0, -46, 46, -84, 84, -122, 122, -160, 160] : [0])){
+      const [k1, k2] = ctrl(bow);
+      let pen = 0;
+      for (let i = 1; i < 24; i++){
+        const t = i / 24, u = 1 - t;
+        const x = u * u * u * p0.x + 3 * u * u * t * k1.x + 3 * u * t * t * k2.x + t * t * t * p3.x;
+        const y = u * u * u * p0.y + 3 * u * u * t * k1.y + 3 * u * t * t * k2.y + t * t * t * p3.y;
+        if (x < 6 || x > Wd - 6 || y < 6 || y > H - 6) pen += 3;
+        for (const o of others) if (x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1) pen += 1;
+      }
+      pen += Math.abs(bow) / 400;
+      if (!best || pen < best.pen) best = {pen, k1, k2};
+    }
+    c1 = best.k1; c2 = best.k2;
+    const d = 'M' + p0.x.toFixed(1) + ' ' + p0.y.toFixed(1) + 'C' + c1.x.toFixed(1) + ' ' + c1.y.toFixed(1) + ' ' + c2.x.toFixed(1) + ' ' + c2.y.toFixed(1) + ' ' + p3.x.toFixed(1) + ' ' + p3.y.toFixed(1);
+    const fade = active ? (0.38 + 0.62 * Math.min(1, Math.abs(er.push) / 0.6)).toFixed(2) : 1;
+    const g = S('g', {class: 'edge' + (active ? '' : ' off'), 'data-id': e.id, style: '--k:' + (R.N[e.to].layer - 0.4) + ';--o:' + fade});
+    const ln = S('path', {class: 'ln', d});
+    if (active){
+      const gid = 'gr-' + e.id;
+      defs.append(S('linearGradient', {id: gid, gradientUnits: 'userSpaceOnUse', x1: p0.x, y1: p0.y, x2: p3.x, y2: p3.y},
+        S('stop', {offset: '0.2', style: 'stop-color:var(--' + (er.fromDir > 0 ? 'up' : 'down') + ')'}),
+        S('stop', {offset: '0.8', style: 'stop-color:var(--' + (er.push > 0 ? 'up' : 'down') + ')'})));
+      const sw = 1.3 + 3.6 * Math.abs(er.push);
+      ln.setAttribute('stroke', 'url(#' + gid + ')');
+      ln.setAttribute('stroke-width', sw.toFixed(2));
+      // 箭头
+      let ux = p3.x - c2.x, uy = p3.y - c2.y; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+      const hw = 3 + sw * 0.75, hl = 7 + sw * 0.6;
+      const tipx = p3.x + ux * hl, tipy = p3.y + uy * hl;
+      g.append(ln, S('path', {d: 'M' + tipx.toFixed(1) + ' ' + tipy.toFixed(1) + 'L' + (p3.x - uy * hw).toFixed(1) + ' ' + (p3.y + ux * hw).toFixed(1) + 'L' + (p3.x + uy * hw).toFixed(1) + ' ' + (p3.y - ux * hw).toFixed(1) + 'Z',
+        style: 'fill:var(--' + (er.push > 0 ? 'up' : 'down') + ')'}));
+    } else {
+      g.append(ln);
+    }
+    if (er && er.cs){
+      // 曲线中点（t=0.5）
+      const mx = (p0.x + 3 * c1.x + 3 * c2.x + p3.x) / 8, my = (p0.y + 3 * c1.y + 3 * c2.y + p3.y) / 8;
+      g.append(S('rect', {class: 'ch', x: (mx - 4.5).toFixed(1), y: (my - 4.5).toFixed(1), width: 9, height: 9, transform: 'rotate(45 ' + mx.toFixed(1) + ' ' + my.toFixed(1) + ')'}));
+    }
+    const hit = S('path', {class: 'hit', d, tabindex: 0, role: 'button',
+      'aria-label': NODE[e.from].name + ' 到 ' + NODE[e.to].name + '：' + e.title,
+      onclick: () => select({t: 'e', id: e.id}),
+      onkeydown: ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); select({t: 'e', id: e.id}); } }});
+    tip(hit, () => NODE[e.from].name + ' → ' + NODE[e.to].name + '：' + e.title + (er && er.cs ? '（现在和平时不一样）' : '') + (active ? '' : '（现在不起作用）'));
+    g.append(hit);
+    g.addEventListener('mouseenter', () => hover({t: 'e', id: e.id}));
+    g.addEventListener('mouseleave', () => hover(null));
+    gE.append(g);
+  });
+  svg.append(gE);
+
+  // 指标
+  const gN = S('g', {class: 'nodes'});
+  ids.forEach(id => {
+    const n = R.N[id], p = pos[id], r = nodeRadius(id), v = vsNormal(id);
+    const g = S('g', {class: 'node', 'data-id': id, transform: 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')',
+      tabindex: 0, role: 'button', style: '--k:' + n.layer,
+      'aria-label': NODE[id].name + '：' + stateText(id, n) + (v ? '，与平时' + (v === 'flip' ? '相反' : '不同') : ''),
+      onclick: () => select({t: 'n', id}),
+      onkeydown: ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); select({t: 'n', id}); } }});
+    if (id === st.trigger) g.append(S('circle', {class: 'drop', r: r + 5}), S('circle', {class: 'drop', r: r + 10}));
+    if (v) g.append(S('circle', {class: 'flipring', r: r + 4.5}));
+    g.append(S('circle', {class: 'dot ' + cls(n.dir), r}),
+             S('text', {class: 'glyph ' + cls(n.dir), y: n.dir > 0 ? -1 : 1, 'font-size': (r * 0.95).toFixed(1)}, glyph(n.dir)));
+    let y = r + (id === st.trigger ? 28 : 19);
+    if (twoLine(id)){
+      g.append(S('text', {class: 'nl', y}, NODE[id].name.slice(0, NODE[id].br))); y += 16;
+      g.append(S('text', {class: 'nl', y}, NODE[id].name.slice(NODE[id].br))); y += 16;
+    } else { g.append(S('text', {class: 'nl', y}, NODE[id].name)); y += 16; }
+    g.append(S('text', {class: 'ns', y}, stateText(id, n))); y += 15;
+    if (v){ g.append(S('text', {class: 'nf', y}, v === 'flip' ? '◎ 与平时相反' : '◎ 与平时不同')); y += 15; }
+    if (ep && ep.moves && ep.moves[id]){
+      const mv = ep.moves[id], ok = n.dir && mv.dir ? (n.dir === mv.dir ? ' ✓' : ' ✗') : '';
+      g.append(S('text', {class: 'na2', y}, '实际 ' + mv.text + ok));
+    }
+    g.append(S('circle', {class: 'hit', r: Math.max(26, r + 9)}));
+    tip(g, () => NODE[id].name + '：' + stateText(id, n) + '。点开看是谁在推它。');
+    g.addEventListener('mouseenter', () => hover({t: 'n', id}));
+    g.addEventListener('mouseleave', () => hover(null));
+    gN.append(g);
+  });
+  svg.append(gN);
+  host.append(svg);
+
+  host.append(h('ul', {class: 'legend'},
+    h('li', null, G(1), '橙色＝上升、走强'),
+    h('li', null, G(-1), '蓝色＝下降、走弱'),
+    h('li', null, legendSvg('<path d="M2 7H26" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M34 7H58" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>', 60), '线越粗推力越强，离起点越远越弱'),
+    h('li', null, legendSvg('<rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="currentColor"/>', 14), '这条线现在和平时不一样'),
+    h('li', null, legendSvg('<circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="3.5" fill="currentColor"/>', 16), '结果与平时相反'),
+    h('li', null, legendSvg('<path d="M2 7H26" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5"/>', 28), '现在不起作用')));
+  markSelection();
+}
+function legendSvg(inner, w){
+  const span = h('span', null);
+  span.innerHTML = '<svg width="' + w + '" height="14" viewBox="0 0 ' + w + ' 14" aria-hidden="true">' + inner + '</svg>';
+  return span.firstChild;
+}
+function hover(x){
+  const svg = $('.rip');
+  if (!svg) return;
+  const ns = new Set(), es = new Set();
+  if (x && x.t === 'e'){ const e = EDGE[x.id]; es.add(e.id); ns.add(e.from); ns.add(e.to); }
+  if (x && x.t === 'n'){
+    ns.add(x.id);
+    (IN[x.id] || []).forEach(e => { if (R.N[e.from]){ es.add(e.id); ns.add(e.from); } });
+    (OUT[x.id] || []).forEach(e => { if (R.N[e.to]){ es.add(e.id); ns.add(e.to); } });
+  }
+  svg.classList.toggle('has-hover', !!x);
+  svg.querySelectorAll('.edge').forEach(g => g.classList.toggle('hov', es.has(g.getAttribute('data-id'))));
+  svg.querySelectorAll('.node').forEach(g => g.classList.toggle('hov', ns.has(g.getAttribute('data-id'))));
+}
+function markSelection(){
+  const svg = $('.rip');
+  if (!svg) return;
+  const rel = new Set(), relE = new Set();
+  if (st.sel && st.sel.t === 'e'){ const e = EDGE[st.sel.id]; rel.add(e.from); rel.add(e.to); relE.add(e.id); }
+  if (st.sel && st.sel.t === 'n'){
+    rel.add(st.sel.id);
+    (IN[st.sel.id] || []).forEach(e => { if (R.N[e.from]){ relE.add(e.id); rel.add(e.from); } });
+  }
+  svg.classList.toggle('has-sel', !!st.sel);
+  svg.querySelectorAll('.edge').forEach(g => {
+    const id = g.getAttribute('data-id');
+    g.classList.toggle('sel', !!st.sel && st.sel.t === 'e' && st.sel.id === id);
+    g.classList.toggle('rel', relE.has(id));
+  });
+  svg.querySelectorAll('.node').forEach(g => {
+    const id = g.getAttribute('data-id');
+    g.classList.toggle('sel', !!st.sel && st.sel.t === 'n' && st.sel.id === id);
+    g.classList.toggle('rel', rel.has(id));
+  });
+}
+
+/* ---------- 看法二：传导链 ---------- */
+function allPaths(from, to){
+  const out = [];
+  (function dfs(n, acc, seen){
+    if (out.length >= 8) return;
+    if (n === to){ out.push(acc.slice()); return; }
+    for (const e of (OUT[n] || [])){
+      if (seen.has(e.to)) continue;
+      seen.add(e.to); acc.push(e); dfs(e.to, acc, seen); acc.pop(); seen.delete(e.to);
+    }
+  })(from, [], new Set([from]));
+  return out;
+}
+function defaultDest(){
+  const ids = R.L.order.filter(id => id !== st.trigger);
+  return ids.find(id => vsNormal(id) === 'flip') || ids.find(id => R.N[id].conflict) || ids[ids.length - 1];
+}
+const NUM = ['一', '二', '三', '四', '五', '六', '七', '八'];
+function renderChain(host){
+  const ids = R.L.order.filter(id => id !== st.trigger);
+  if (!ids.length){ host.append(h('p', {class: 'muted'}, '这个指标在目前的数据里没有下游。')); return; }
+  const dest = st.dest || defaultDest();
+  const box = h('div', {class: 'chain'});
+  box.append(h('div', {class: 'pickrow'}, '看它怎么传到',
+    ids.map(id => h('button', {type: 'button', class: 'chip plain', 'aria-pressed': String(id === dest),
+      onclick: () => { st.dest = id; renderView(false); writeHash(); }}, NODE[id].name))));
+
+  const n = R.N[dest], b = B.N[dest], v = vsNormal(dest);
+  box.append(h('p', {class: 'verdict'}, G(n.dir), NODE[dest].name + ' ' + stateText(dest, n),
+    v ? h('span', {class: 'flip'}, v === 'flip' ? '与平时相反' : '与平时不同') : null));
+  const sub = [];
+  if (n.conflict) sub.push('有两股力量在拉扯：往上推的' + magWord(Math.min(1, n.pos)) + '，往下推的' + magWord(Math.min(1, n.neg)) + '，现在' + (n.dir > 0 ? '往上' : n.dir < 0 ? '往下' : '谁也没') + (n.dir ? '的更强。' : '赢。'));
+  if (v) sub.push('平时它会「' + word(dest, b) + '」，现在的环境（' + envLabel() + '）把结果改了。下面标了黑框的那一步就是原因。');
+  if (!sub.length) sub.push('下面是从「' + NODE[st.trigger].name + '」传到它的每一条路。点任何一步看原因和依据。');
+  box.append(h('p', {class: 'verdict-sub'}, sub.join('')));
+
+  const routes = allPaths(st.trigger, dest).map(path => {
+    let push = st.dir, mag = 1;
+    const steps = path.map(e => { const r = resolve(e, st.env); push *= r.sign; mag *= r.w; return {e, r, push: push * (mag > 0 ? 1 : 0), mag}; });
+    return {path, steps, push: mag > 0.01 ? push : 0, mag};
+  }).sort((a, b2) => b2.mag - a.mag);
+
+  routes.forEach((rt, i) => {
+    const off = rt.mag <= 0.01;
+    const sec = h('section', {class: 'route' + (off ? ' off' : '')});
+    const via = rt.path.slice(0, -1).map(e => NODE[e.to].name);
+    sec.append(h('header', null,
+      h('h3', null, '路线' + NUM[i]),
+      h('span', {class: 'via'}, via.length ? '经过 ' + via.join('、') : '直接影响'),
+      h('span', {class: 'push'}, off ? '这条路现在走不通' : [G(rt.push), '把' + NODE[dest].name + pushWord(rt.push) + ' · ' + magWord(rt.mag)])));
+    const ol = h('ol', {class: 'steps'});
+    ol.append(h('li', {class: 'st-node'}, G(st.dir), NODE[st.trigger].name, h('span', {class: 'state'}, word(st.trigger, R.N[st.trigger]))));
+    rt.steps.forEach(s => {
+      const e = s.e, r = s.r, act = r.w > 0;
+      const stepPush = R.E[e.id] ? R.E[e.id].push : 0;
+      const wcls = r.w >= 1 ? ' w3' : r.w <= 0.34 ? ' w1' : '';
+      const li = h('li', {class: 'st-edge ' + (act ? cls(stepPush) : 'off') + wcls + (st.sel && st.sel.t === 'e' && st.sel.id === e.id ? ' sel' : ''),
+        tabindex: 0, role: 'button',
+        onclick: () => select({t: 'e', id: e.id}),
+        onkeydown: ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); select({t: 'e', id: e.id}); } }},
+        h('p', {class: 't'}, '所以：' + e.title),
+        h('p', {class: 'w'}, e.why_short || e.why),
+        h('p', {class: 'm'}, (act ? '影响' + r.strength : '现在不起作用') + ' · ' + e.lag + ' · 把握' + e.confidence),
+        r.cs ? h('p', {class: 'nowbox'}, '现在和平时不一样：' + r.cs.label) : null);
+      ol.append(li);
+      const tn = R.N[e.to];
+      const beaten = e.to === dest && act && tn.dir && Math.sign(rt.push) !== tn.dir;
+      ol.append(h('li', {class: 'st-node'}, G(tn.dir), NODE[e.to].name, h('span', {class: 'state'}, stateText(e.to, tn)),
+        beaten ? h('span', {class: 'state'}, '（这条路' + pushWord(rt.push) + '，但被别的路压过）') : null));
+    });
+    sec.append(ol);
+    box.append(sec);
+  });
+  host.append(box);
+}
+
+/* ---------- 看法三：对照表 ---------- */
+function renderTable(host){
+  const ids = R.L.order.filter(id => id !== st.trigger);
+  if (!ids.length){ host.append(h('p', {class: 'muted'}, '这个指标在目前的数据里没有下游。')); return; }
+  const modes = D.switches.filter(s => s.kind !== 'toggle').map(s => ({id: s.id, label: '同一件事，换' + s.label}));
+  if (D.compare) modes.push({id: '@cause', label: D.compare.chip});
+  if (!modes.some(m => m.id === st.by)) st.by = modes[0].id;
+  const byCause = st.by === '@cause';
+  const sw = byCause ? null : SW[st.by], ep = st.ep ? EP[st.ep] : null;
+  const wrap = h('div', null);
+  const toggles = D.switches.filter(s => applies(s) && (s.kind === 'toggle' || s.id !== st.by));
+  wrap.append(h('div', {class: 'pickrow', style: 'margin-top:14px'},
+    modes.map(m => h('button', {type: 'button', class: 'chip plain', 'aria-pressed': String(m.id === st.by),
+      onclick: () => { st.by = m.id; renderView(false); writeHash(); }}, m.label))));
+  wrap.append(h('p', {class: 'tbl-lead'}, byCause ? D.compare.title
+    : '同一件事（' + NODE[st.trigger].name + ' ' + word(st.trigger, R.N[st.trigger]) + '），放在不同的' + sw.label + '里：'));
+  if (byCause) ids.length = 0, D.compare.rows.forEach(id => ids.push(id));
+  const sameEnv = (a, b) => Object.keys(DEF_ENV).every(k => a[k] === b[k]);
+  const cols = byCause
+    ? D.compare.columns.map(c => {
+        const env = Object.assign({}, DEF_ENV, c.env || {});
+        return {o: {id: c.id, label: c.label, hint: c.hint}, env, trigger: c.trigger, dir: c.dir, run: run(c.trigger, c.dir, env),
+          now: st.trigger === c.trigger && st.dir === c.dir && sameEnv(st.env, env)};
+      })
+    : sw.options.map(o => {
+        const env = Object.assign({}, st.env, {[sw.id]: o.id});
+        return {o, env, trigger: st.trigger, dir: st.dir, run: run(st.trigger, st.dir, env), now: st.env[sw.id] === o.id};
+      });
+  const baseCol = byCause ? cols[0] : (cols.find(c => c.o.id === sw.default) || cols[0]);
+  const goCol = (c, sel) => { st.trigger = c.trigger; st.dir = c.dir; st.env = Object.assign({}, c.env); st.ep = null; st.dest = null; st.sel = sel || null; update(false); };
+  const tbl = h('table', {class: 'tbl'});
+  tbl.append(h('thead', null, h('tr', null,
+    h('th', {scope: 'col'}, '指标'),
+    cols.map(c => h('th', {scope: 'col', class: c.now ? 'now' : null},
+      h('button', {type: 'button', onclick: () => goCol(c)},
+        c.now ? h('span', {class: 'nowtag'}, '现在选的') : null,
+        h('span', {style: 'display:block'}, c.o.label),
+        c.o.hint ? h('small', null, c.o.hint) : null))),
+    ep && !byCause ? h('th', {scope: 'col'}, '实际发生', h('small', null, ep.date)) : null)));
+  const tb = h('tbody');
+  ids.forEach(id => {
+    const tr = h('tr', null, h('th', {scope: 'row'}, NODE[id].name, !byCause && R.N[id] ? h('small', null, '第 ' + R.N[id].layer + ' 步') : null));
+    cols.forEach(c => {
+      const n = c.run.N[id], bn = byCause ? null : B.N[id];
+      if (!n){ tr.append(h('td', {class: c.now ? 'now' : ''}, h('span', {class: 'muted'}, id === c.trigger ? '（起因）' : '图上没画这条线'))); return; }
+      const differs = bn && n.dir !== bn.dir;
+      const selc = c.now && st.sel && st.sel.t === 'n' && st.sel.id === id;
+      const btn = h('button', {type: 'button', class: 'cell',
+        onclick: () => { if (!c.now) goCol(c, id === c.trigger ? null : {t: 'n', id}); else select({t: 'n', id}); }},
+        G(n.dir), h('span', null, word(id, n)), n.dir && id !== c.trigger ? h('small', null, magWord(n.mag)) : null,
+        id === c.trigger ? h('small', null, '起因') : null,
+        differs ? h('span', {class: 'flip'}, n.dir * bn.dir < 0 ? '相反' : '不同') : null);
+      tip(btn, () => '点开看：在「' + c.o.label + '」时，是谁在推' + NODE[id].name);
+      tr.append(h('td', {class: (c.now ? 'now' : '') + (selc ? ' selc' : '')}, btn));
+    });
+    if (ep && !byCause){
+      const mv = ep.moves && ep.moves[id], n = R.N[id];
+      tr.append(h('td', null, mv ? h('span', {class: 'cell', style: 'cursor:default'}, G(mv.dir), mv.text,
+        n.dir && mv.dir ? h('span', {class: n.dir === mv.dir ? 'hit-y' : 'hit-n'}, n.dir === mv.dir ? '✓ 说中' : '✗ 没说中') : null) : h('span', {class: 'muted'}, '没有数据')));
+    }
+    tb.append(tr);
+  });
+  tbl.append(tb);
+  wrap.append(h('div', {class: 'tblwrap'}, tbl));
+  const others = toggles.filter(s => st.env[s.id] !== s.default).map(s => s.kind === 'toggle' ? s.label : s.label + '＝' + s.options.find(o => o.id === st.env[s.id]).label);
+  wrap.append(h('p', {class: 'muted', style: 'font-size:12.5px;margin:10px 0 0'}, byCause ? (D.compare.note || '') + '点表头可以切到那个起因，点格子看原因。'
+    : '标「相反」或「不同」的格子，是和平时（' + baseCol.o.label + '，而且没有特殊情况）比。' + (others.length ? '上面打开的特殊情况（' + others.join('、') + '）对每一栏都生效。' : '') + '点表头可以切到那个环境，点格子看原因。'));
+  host.append(wrap);
+}
+
+/* ---------- 卡片 ---------- */
+function renderCard(){
+  const c = $('#card'); c.textContent = ''; c.scrollTop = 0;
+  if (!st.sel) c.append(cardOverview());
+  else if (st.sel.t === 'e') c.append(cardEdge(EDGE[st.sel.id]));
+  else c.append(cardNode(st.sel.id));
+}
+function edgeBtn(e, extraText){
+  const er = R.E[e.id];
+  return h('button', {type: 'button', class: 'navbtn', onclick: () => select({t: 'e', id: e.id})},
+    er ? G(er.push) : G(0), h('span', null, NODE[e.from].name + ' → ' + NODE[e.to].name, extraText ? h('span', {class: 'muted'}, '　' + extraText) : null),
+    h('small', null, er && Math.abs(er.push) > 0.01 ? pushWord(er.push) : '不起作用'));
+}
+function cardOverview(){
+  const f = document.createDocumentFragment();
+  const changed = D.edges.filter(e => R.E[e.id] && R.E[e.id].cs);
+  const flipped = R.L.order.filter(id => id !== st.trigger && vsNormal(id));
+  f.append(h('p', {class: 'c-path'}, '现在的环境'), h('h2', null, envLabel() || '平时'));
+  D.switches.filter(s => applies(s)).forEach(s => {
+    const o = s.options.find(x => x.id === st.env[s.id]);
+    if (s.kind === 'toggle' && st.env[s.id] === s.default) return;
+    const desc = s.kind === 'toggle' ? s.hint : o.desc;
+    if (desc) f.append(h('p', null, desc));
+    if (o.tell) f.append(h('p', {class: 'muted'}, '怎么判断：' + o.tell));
+  });
+  if (isDefaultEnv()){
+    f.append(h('p', {class: 'muted'}, '把上面的环境换一个，或打开一个特殊情况，就能看到哪些线会变、哪些结果会反过来。'));
+  } else {
+    f.append(h('h3', null, '和平时不一样的线（' + changed.length + ' 条）'));
+    if (changed.length) f.append(h('ul', {class: 'rows'}, changed.map(e => h('li', null, edgeBtn(e), h('p', {class: 'muted'}, R.E[e.id].cs.label)))));
+    else f.append(h('p', {class: 'muted'}, '从这个起点出发，没有线受影响。'));
+    f.append(h('h3', null, '结果和平时不一样的指标（' + flipped.length + ' 个）'));
+    if (flipped.length) f.append(h('ul', {class: 'rows'}, flipped.map(id => h('li', null,
+      h('button', {type: 'button', class: 'navbtn', onclick: () => select({t: 'n', id})}, G(R.N[id].dir), NODE[id].name,
+        h('small', null, '平时：' + word(id, B.N[id]) + ' → 现在：' + word(id, R.N[id])))))));
+    else f.append(h('p', {class: 'muted'}, '线的强弱变了，但每个指标最后的方向和平时一样。'));
+  }
+  f.append(h('p', {class: 'muted', style: 'margin-top:18px !important'}, '点图上任何一条线或一个指标，这里会显示原因、强弱、多久见效、什么时候会反转、历史案例和论文依据。'));
+  return f;
+}
+function cardEdge(e){
+  const f = document.createDocumentFragment();
+  const er = R.E[e.id] || resolve(e, st.env);
+  const active = er.push != null && Math.abs(er.push) > 0.01;
+  f.append(
+    h('p', {class: 'c-path'}, NODE[e.from].name + ' → ' + NODE[e.to].name),
+    h('h2', null, e.title),
+    h('p', {class: 'c-now'}, '现在：', active ? [G(er.push), '把' + NODE[e.to].name + pushWord(er.push) + '，影响' + er.strength] : [G(0), er.w > 0 ? '上游没动，这条线没有东西可传' : '这条线不起作用']));
+  if (er.cs) f.append(h('div', {class: 'c-alert'}, h('b', null, '现在和平时不一样：' + caseEffect(e, er.cs)), h('p', null, er.cs.label + '。' + (er.cs.why || ''))));
+  f.append(h('h3', null, '为什么'), h('p', null, e.why));
+  f.append(h('dl', {class: 'facts'},
+    h('div', null, h('dt', null, '平时的方向'), h('dd', null, e.sign > 0 ? '同向' : '反向', h('small', null, e.sign > 0 ? '一个升，另一个也升' : '一个升，另一个降'))),
+    h('div', null, h('dt', null, '平时影响多强'), h('dd', null, e.strength, e.strength_note ? h('small', null, e.strength_note) : null)),
+    h('div', null, h('dt', null, '多久见效'), h('dd', null, e.lag)),
+    h('div', null, h('dt', null, '把握'), h('dd', null, e.confidence)),
+    e.confidence_why ? h('div', {class: 'wide'}, h('dt', null, '为什么是这个把握'), h('dd', null, h('small', null, e.confidence_why))) : null));
+  if (e.longrun) f.append(h('h3', null, '把时间拉长会怎样'), h('p', null, e.longrun));
+  if (e.data) f.append(h('h3', null, '历史数据怎么说'), h('p', null, e.data));
+  if (e.holds) f.append(h('h3', null, '什么时候成立'), h('p', null, e.holds));
+  f.append(h('h3', null, '什么时候会变'));
+  if ((e.cases || []).length){
+    f.append(h('ul', {class: 'rows'}, e.cases.map(c => {
+      const on = er.cs === c;
+      return h('li', null,
+        h('div', {class: 'hd'}, c.label, h('span', {class: 'badge'}, caseEffect(e, c)), on ? h('span', {class: 'flip'}, '现在就是') : null),
+        c.why ? h('p', {class: 'muted'}, c.why) : null,
+        c.when && !on ? h('p', null, h('button', {type: 'button', class: 'linkbtn',
+          onclick: () => setScenario({env: Object.assign({}, st.env, Object.fromEntries(Object.keys(c.when).map(k => [k, Array.isArray(c.when[k]) ? c.when[k][0] : c.when[k]])))})},
+          '切到这个情况看看（' + whenLabel(c.when) + '）')) : null,
+        !c.when && c.note ? h('p', {class: 'muted'}, c.note) : null);
+    })));
+  } else f.append(h('p', {class: 'muted'}, '目前的调研里没有找到让这条线反转的情况。'));
+  if ((e.unmodeled || []).length){
+    f.append(h('h3', null, '还没放进这张图的例外'), h('ul', {class: 'rows'}, e.unmodeled.map(u => h('li', null, h('div', {class: 'hd'}, u.label), u.why ? h('p', {class: 'muted'}, u.why) : null))));
+  }
+  const eps = (e.episodes || []).map(id => EP[id]).filter(Boolean);
+  if (eps.length){
+    f.append(h('h3', null, '历史案例'), h('ul', {class: 'rows'}, eps.map(ep => h('li', null,
+      h('div', {class: 'hd'}, ep.date + '　' + ep.title, h('span', {class: 'badge'}, ep.kind)),
+      ep.numbers ? h('p', {class: 'muted'}, ep.numbers) : null,
+      h('p', null, h('button', {type: 'button', class: 'linkbtn', onclick: () => { applyEpisode(ep.id); $('#eps').scrollIntoView({behavior: 'smooth'}); }}, '用这个案例检验整张图'))))));
+  }
+  f.append(h('h3', null, '论文依据'));
+  if ((e.evidence || []).length){
+    f.append(h('ul', {class: 'rows'}, e.evidence.map(v => h('li', null,
+      h('cite', null, v.cite),
+      h('p', null, v.finding),
+      h('p', null, v.url ? h('a', {href: v.url, target: '_blank', rel: 'noopener'}, '看原文') : null, v.url ? '　' : '', v.check ? h('span', {class: 'badge'}, v.check) : null)))));
+  } else f.append(h('p', {class: 'muted'}, '这条线还没有找到正式论文支持，只是推断。'));
+  return f;
+}
+function cardNode(id){
+  const f = document.createDocumentFragment();
+  const n = R.N[id], b = B.N[id], nd = NODE[id], v = vsNormal(id);
+  f.append(h('p', {class: 'c-path'}, id === st.trigger ? '起点' : '第 ' + n.layer + ' 步被波及'),
+    h('h2', null, nd.name),
+    h('p', {class: 'c-now'}, '现在：', G(n.dir), stateText(id, n)));
+  if (v) f.append(h('div', {class: 'c-alert'}, h('b', null, v === 'flip' ? '与平时相反' : '与平时不同'),
+    h('p', null, '平时它会「' + word(id, b) + '」，在现在的环境（' + envLabel() + '）里变成「' + word(id, n) + '」。看下面哪条线标了变化。')));
+  if (nd.what) f.append(h('h3', null, '这是什么'), h('p', null, nd.what));
+  if (nd.measure) f.append(h('p', {class: 'muted'}, '怎么看它：' + nd.measure));
+  if (nd.data) f.append(h('h3', null, '历史数据怎么说'), h('p', null, nd.data));
+  if (nd.caveat) f.append(h('h3', null, '这张图没画到的'), h('p', null, nd.caveat));
+  if (id !== st.trigger){
+    f.append(h('h3', null, '是谁在推它'));
+    if (n.conflict) f.append(h('p', null, '有两股力量在拉扯，粗的那条赢。'));
+    f.append(h('ul', {class: 'rows'}, n.contrib.map(c => h('li', null, edgeBtn(c.e, c.r.cs ? '◆ ' + caseEffect(c.e, c.r.cs) : (Math.abs(c.push) > 0.01 ? '影响' + c.r.strength : ''))))));
+  }
+  const outs = (OUT[id] || []).filter(e => R.N[e.to]);
+  if (outs.length){ f.append(h('h3', null, '它接着会推谁'), h('ul', {class: 'rows'}, outs.map(e => h('li', null, edgeBtn(e))))); }
+  if (id !== st.trigger && D.triggers.includes(id) && outs.length){
+    f.append(h('button', {type: 'button', class: 'solid', onclick: () => setScenario({trigger: id, dir: n.dir || 1, sel: null, dest: null})}, '改从「' + nd.name + '」开始看'));
+  }
+  return f;
+}
+
+/* ---------- 历史检验 ---------- */
+function renderEpisodes(){
+  const host = $('#eps'); host.textContent = '';
+  if (!EPS.length) return;
+  host.append(h('h2', null, '用历史检验这张图'),
+    h('p', {class: 'lead'}, '点一个案例，上面会换成当时的情况，并对照当时市场实际怎么走。每个案例的环境是事后设定的，而且这些案例本身就是整理规则时用的材料，所以说中的比例偏乐观。这是在检查「这套规则解释得了历史吗」，不是在证明它能预测。'));
+  host.append(h('div', {class: 'ep-list'}, EPS.map(ep => h('button', {type: 'button', class: 'ep', 'aria-pressed': String(st.ep === ep.id),
+    onclick: () => { if (st.ep === ep.id) setScenario({ep: null}); else applyEpisode(ep.id); }},
+    h('time', null, ep.date, h('span', {class: 'badge'}, ep.kind)), ep.title))));
+  if (!st.ep) return;
+  const ep = EP[st.ep];
+  const rows = Object.keys(ep.moves || {}).filter(id => R.N[id] && id !== st.trigger);
+  let hit = 0, judged = 0;
+  rows.forEach(id => { const p = R.N[id].dir, a = ep.moves[id].dir; if (p && a){ judged++; if (p === a) hit++; } });
+  const left = h('div', null,
+    h('h3', null, ep.date + '　' + ep.title),
+    ep.numbers ? h('p', null, h('b', null, ep.numbers)) : null,
+    h('p', null, ep.story),
+    ep.lesson ? [h('h4', null, '这个案例说明什么'), h('p', null, ep.lesson)] : null,
+    (ep.sources || []).length ? [h('h4', null, '来源'), h('p', null, ep.sources.map((s, i) => [i ? '　' : '', h('a', {href: s.url, target: '_blank', rel: 'noopener'}, s.title)]), ep.check ? ['　', h('span', {class: 'badge'}, ep.check)] : null)] : null);
+  const right = h('div', null,
+    h('p', {class: 'score'}, judged ? '这张图说中 ' + hit + ' / ' + judged + ' 项' : '这个案例没有可对照的项目'),
+    h('table', {class: 'chk'},
+      h('thead', null, h('tr', null, h('th', null, '指标'), h('th', null, '图上说'), h('th', null, '实际'), h('th', null, ''))),
+      h('tbody', null, rows.map(id => {
+        const n = R.N[id], mv = ep.moves[id];
+        const res = n.dir && mv.dir ? (n.dir === mv.dir ? '✓ 说中' : '✗ 没说中') : '没法比';
+        return h('tr', null, h('td', null, h('button', {type: 'button', class: 'linkbtn', style: 'font-size:13.5px', onclick: () => { select({t: 'n', id}); $('#tabs').scrollIntoView({behavior: 'smooth'}); }}, NODE[id].name)),
+          h('td', null, h('span', null, G(n.dir), word(id, n))), h('td', null, h('span', null, G(mv.dir), mv.text)), h('td', {class: n.dir === mv.dir ? 'hit-y' : 'hit-n'}, res));
+      }))),
+    ep.miss ? h('p', {class: 'muted', style: 'margin-top:10px'}, ep.miss) : null);
+  host.append(h('div', {class: 'ep-detail'}, left, right));
+}
+
+/* ---------- 页尾 ---------- */
+function renderFoot(){
+  const el = $('#foot');
+  const nEv = D.edges.reduce((a, e) => a + (e.evidence || []).length, 0);
+  el.append(h('p', null, '这份数据：' + D.nodes.length + ' 个指标、' + D.edges.length + ' 条线、' + nEv + ' 条论文依据、' + EPS.length + ' 个历史案例。更新于 ' + D.meta.updated + '。'));
+  (D.meta.notes || []).forEach(t => el.append(h('p', null, t)));
+}
+
+/* ---------- 提示框 ---------- */
+const tipEl = $('#tip');
+function tip(el, text){
+  const show = ev => {
+    tipEl.textContent = typeof text === 'function' ? text() : text;
+    tipEl.classList.add('on');
+    move(ev);
+  };
+  const move = ev => {
+    let x, y;
+    if (ev && ev.clientX != null && ev.type !== 'focus'){ x = ev.clientX + 14; y = ev.clientY + 16; }
+    else { const r = el.getBoundingClientRect(); x = r.left + r.width / 2; y = r.bottom + 8; }
+    const w = tipEl.offsetWidth, hh = tipEl.offsetHeight;
+    tipEl.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px';
+    tipEl.style.top = (y + hh > innerHeight - 8 ? y - hh - 28 : y) + 'px';
+  };
+  const hide = () => tipEl.classList.remove('on');
+  el.addEventListener('mouseenter', show); el.addEventListener('mousemove', move); el.addEventListener('mouseleave', hide);
+  el.addEventListener('focus', show); el.addEventListener('blur', hide);
+  el.addEventListener('click', hide);
+}
+
+/* ---------- 自检：网址加 #selftest，列出每个历史案例图上说的和实际的 ---------- */
+function selfTest(){
+  const lines = [];
+  let H = 0, J = 0;
+  EPS.forEach(ep => {
+    const env = Object.assign({}, DEF_ENV, ep.env || {});
+    const r = run(ep.trigger.node, ep.trigger.dir, env);
+    let hit = 0, judged = 0; const parts = [];
+    Object.keys(ep.moves).forEach(id => {
+      const p = r.N[id] ? r.N[id].dir : null, a = ep.moves[id].dir;
+      const m = r.N[id] ? r.N[id].mag.toFixed(2) : '--';
+      let mark = '?';
+      if (p && a){ judged++; if (p === a){ hit++; mark = 'ok'; } else mark = 'MISS'; }
+      parts.push(id + ':' + (p == null ? 'x' : p) + '(' + m + ')/' + a + ' ' + mark);
+    });
+    H += hit; J += judged;
+    lines.push(ep.id + ' [' + ep.kind + '] ' + hit + '/' + judged + ' | ' + parts.join(' | '));
+  });
+  lines.push('TOTAL ' + H + '/' + J);
+  document.body.append(h('pre', {id: 'selftest'}, lines.join('\n')));
+}
+
+/* ---------- 启动 ---------- */
+const SELFTEST = location.hash.indexOf('selftest') >= 0;
+readHash();
+renderFoot();
+update(true);
+if (SELFTEST) selfTest();
+let rz = null, lastW = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === lastW) return;
+  lastW = innerWidth;
+  clearTimeout(rz); rz = setTimeout(() => { if (st.view === 'ripple') renderView(false); }, 120);
+});
+})();
+</script>
+</body>
+</html>
